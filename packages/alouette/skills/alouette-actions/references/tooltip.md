@@ -1,9 +1,12 @@
 # Tooltip — describing an element on hover and focus
 
 A disabled `Button`, `IconButton` or `ActionButton` takes `disabledReason`
-and renders this itself. `Tooltip` is for any other element: an icon-only
-button's label, a truncated value. It takes a `render` prop and hands it the
-props to spread on the described element:
+and renders this itself, and `TooltipIconButton` shows an icon-only button's
+own label. `Tooltip` is for any other element, or for a detail the label does
+not carry: a truncated value, what an action will change. Its content is the
+element's description, read after its name, so it never repeats the label. It
+takes a `render` prop and hands it the props to spread on the described
+element:
 
 ```tsx
 import { Tooltip } from "alouette";
@@ -28,6 +31,10 @@ alone in the same tree, so toggling it never remounts the element. The panel
 opens on hover (not on a tap) and on keyboard focus, above the element or below
 it when there is no room above, and stays open while the pointer is on it.
 Don't nest two tooltips around one element.
+
+`describes={false}` shows the panel without describing the element, for
+content its accessible name already carries: no `aria-describedby`, no
+accessibility hint. `TooltipIconButton` is built on it.
 
 Native has no hover: `Tooltip` shows no panel there and only announces the
 content as the element's accessibility hint.

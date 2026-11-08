@@ -8,6 +8,12 @@ export interface TooltipProps {
    * it never remounts the trigger.
    */
   content: string | null | undefined;
+  /**
+   * `false` shows the panel without describing the element: for content the
+   * element's accessible name already carries (an icon-only button's label),
+   * which a screen reader would otherwise read twice. Default `true`.
+   */
+  describes?: boolean;
   render: (triggerProps: TooltipTriggerProps) => ReactNode;
 }
 
@@ -17,6 +23,10 @@ export interface TooltipProps {
  * `content` as the element's accessibility hint. Nesting tooltips around one
  * element is not supported.
  */
-export function Tooltip({ content, render }: TooltipProps): ReactNode {
-  return render(content ? { accessibilityHint: content } : {});
+export function Tooltip({
+  content,
+  describes = true,
+  render,
+}: TooltipProps): ReactNode {
+  return render(content && describes ? { accessibilityHint: content } : {});
 }

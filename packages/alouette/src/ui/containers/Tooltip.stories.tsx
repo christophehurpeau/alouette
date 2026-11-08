@@ -25,7 +25,7 @@ The panel opens on hover and on keyboard focus (never on a click, which leaves t
 
 For a disabled button, pass \`disabledReason\` to \`Button\`, \`IconButton\` or \`ActionButton\` instead: it disables the button, describes it with the reason and renders this tooltip, shown on hover since a disabled button takes no focus.
 
-The handlers sit on the described element itself, so spread \`triggerProps\` last, or merge them with \`mergeTooltipTriggerProps(ownProps, triggerProps)\` to keep the element's own \`aria-describedby\` and handlers. \`content={null}\` renders the element alone, in the same tree. The panel opens above the element, or below it when there is no room above, and lines up with its right edge near the right of the viewport.
+The handlers sit on the described element itself, so spread \`triggerProps\` last, or merge them with \`mergeTooltipTriggerProps(ownProps, triggerProps)\` to keep the element's own \`aria-describedby\` and handlers. \`content={null}\` renders the element alone, in the same tree. \`describes={false}\` shows the panel without describing the element, for content its accessible name already carries (\`TooltipIconButton\`). The panel opens above the element, or below it when there is no room above, and lines up with its right edge near the right of the viewport.
 
 ### Usage
 ~~~tsx

@@ -10,7 +10,8 @@ description: >
   buttons; LinkText and ExternalLinkText the links inside a sentence.
   PressableBox and PressableListItem are the bases of a custom pressable card
   or row: nothing becomes interactive by being wrapped. A disabled button says why with
-  disabledReason, and Tooltip describes any other element. Menus of actions
+  disabledReason, TooltipIconButton shows an icon-only button's label on
+  hover, and Tooltip describes any other element. Menus of actions
   are alouette-menus. Load when adding buttons, an async action, dialog or form
   actions, text links, a tooltip, or a custom pressable card or list row.
 sources:
@@ -18,6 +19,7 @@ sources:
   - packages/alouette/src/ui/actions/ActionButton.tsx
   - packages/alouette/src/ui/actions/DecisionBar.tsx
   - packages/alouette/src/ui/actions/IconButton.tsx
+  - packages/alouette/src/ui/actions/TooltipIconButton.tsx
   - packages/alouette/src/ui/actions/PressableBox.tsx
   - packages/alouette/src/ui/actions/PressableListItem.tsx
   - packages/alouette/src/ui/actions/LinkText.tsx
@@ -172,6 +174,24 @@ import { XRegularIcon } from "alouette-icons/phosphor-icons/X";
 makes the icon take 80% of the button. `variant` is `"tonal" | "filled" |
 "soft"` — an icon-only button has no `outlined`.
 
+When the glyph alone does not say what the button does (a toolbar toggle, an
+action without a common icon), use `TooltipIconButton`: it takes the same
+props and shows the `aria-label` on hover and keyboard focus on web. The label
+already names the button, so it is not added as its description too. Don't
+wrap an `IconButton` in a `Tooltip` whose content is its own label: a screen
+reader then reads it twice.
+
+```tsx
+import { TooltipIconButton } from "alouette";
+import { RowsRegularIcon } from "alouette-icons/phosphor-icons/Rows";
+
+<TooltipIconButton
+  icon={<RowsRegularIcon />}
+  aria-label="Show unified diff"
+  onPress={showUnified}
+/>;
+```
+
 ### Disabled with a reason
 
 When an action is unavailable for a reason the user should know, pass
@@ -194,8 +214,9 @@ description.
 
 Don't wrap a disabled button in a DOM element carrying `title`:
 react-native-web forwards no `title`, the wrapper is web-only, and the reason
-then has to be repeated in `aria-label`. Any other element (an icon-only
-button's label, a truncated value) is described by a `Tooltip`, whose `render`
+then has to be repeated in `aria-label`. An icon-only button's label is shown
+by `TooltipIconButton`; any other element (a truncated value, a detail the
+label does not carry) is described by a `Tooltip`, whose `render`
 hands the props to spread on it; native shows no panel and announces the
 content as the accessibility hint. The trigger props, `mergeTooltipTriggerProps`
 and placement: [references/tooltip.md](references/tooltip.md).
