@@ -124,6 +124,7 @@ export type { DecisionBarProps } from "./ui/actions/DecisionBar";
 export { DecisionBar } from "./ui/actions/DecisionBar";
 export type { IconButtonProps } from "./ui/actions/IconButton";
 export { IconButton } from "./ui/actions/IconButton";
+export { TooltipIconButton } from "./ui/actions/TooltipIconButton";
 export type { MenuProps, MenuTriggerParams } from "./ui/actions/Menu";
 export { Menu } from "./ui/actions/Menu";
 export type { MenuItemProps } from "./ui/actions/MenuItem";

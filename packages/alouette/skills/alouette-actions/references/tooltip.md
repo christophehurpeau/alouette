@@ -1,9 +1,12 @@
 # Tooltip — describing an element on hover and focus
 
 A disabled `Button`, `IconButton` or `ActionButton` takes `disabledReason`
-and renders this itself. `Tooltip` is for any other element: an icon-only
-button's label, a truncated value. It takes a `render` prop and hands it the
-props to spread on the described element:
+and renders this itself, and `TooltipIconButton` shows an icon-only button's
+own label. `Tooltip` is for any other element, or for a detail the label does
+not carry: a truncated value, what an action will change. Its content is the
+element's description, read after its name, so it never repeats the label. It
+takes a `render` prop and hands it the props to spread on the described
+element:
 
 ```tsx
 import { Tooltip } from "alouette";
