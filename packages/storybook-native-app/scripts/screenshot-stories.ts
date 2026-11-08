@@ -39,7 +39,6 @@ const { values, positionals } = parseArgs({
     list: { type: "string" },
     width: { type: "string", default: "1200" },
     out: { type: "string" },
-    upload: { type: "string" },
   },
 });
 
@@ -110,29 +109,48 @@ function startStaticServer(): Promise<http.Server> {
 
 type StoryStatus = "error" | "success";
 
+interface StoryOutcome {
+  status: StoryStatus;
+  error?: string;
+}
+
 // Resolves on Storybook's `storyFinished`, emitted once the story has rendered
 // and its `play` has run. The listener is attached from an init script the
 // moment Storybook installs its channel, so the event cannot be missed, and
 // reports through a Playwright binding, which keeps working once
 // `freeze=finished` has stopped the page's timers.
+//
+// A `play` that throws is reported on `playFunctionThrewException`:
+// `storyFinished` still says `success` then, as the static preview does not
+// rethrow play exceptions.
+//
+// `freeze=finished` also sets `inert` on `body` from the start, which takes
+// the focus away from every element while `play` runs: a `userEvent.tab()` or
+// a `focus()` would land nowhere. The init script removes it; the timers stay
+// frozen once the story has finished, which is what holds a captured state.
 async function listenForStoryFinished(
   page: Page,
-): Promise<() => Promise<StoryStatus>> {
-  const { promise, resolve } = Promise.withResolvers<StoryStatus>();
+): Promise<() => Promise<StoryOutcome>> {
+  const { promise, resolve } = Promise.withResolvers<StoryOutcome>();
   await page.exposeFunction("__onStoryFinished", resolve);
   await page.addInitScript(() => {
     interface Channel {
-      on: (
-        event: string,
-        listener: (payload: { status: StoryStatus }) => void,
-      ) => void;
+      on: (event: string, listener: (payload: unknown) => void) => void;
     }
     const scope = globalThis as unknown as {
-      __onStoryFinished: (status: StoryStatus) => void;
+      __onStoryFinished: (outcome: StoryOutcome) => void;
       __storybookChannelInstalled?: boolean;
     };
+    new MutationObserver(() => {
+      document.body?.removeAttribute("inert");
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["inert"],
+    });
     const listened = new WeakSet<Channel>();
     let channel: Channel | undefined;
+    let playError: string | undefined;
     Object.defineProperty(globalThis, "__STORYBOOK_ADDONS_CHANNEL__", {
       configurable: true,
       get: () => channel,
@@ -141,9 +159,20 @@ async function listenForStoryFinished(
         scope.__storybookChannelInstalled = true;
         if (listened.has(next)) return;
         listened.add(next);
-        next.on("storyFinished", ({ status }) =>
-          scope.__onStoryFinished(status),
-        );
+        next.on("playFunctionThrewException", (payload) => {
+          playError = (payload as { message?: string }).message;
+        });
+        next.on("unhandledErrorsWhilePlaying", (payload) => {
+          playError ??= (payload as { message?: string }[])[0]?.message;
+        });
+        next.on("storyFinished", (payload) => {
+          const { status } = payload as { status: StoryStatus };
+          scope.__onStoryFinished(
+            playError === undefined
+              ? { status }
+              : { status: "error", error: playError },
+          );
+        });
       },
     });
   });
@@ -185,7 +214,7 @@ async function explainStoryTimeout(
 
 async function waitForStoryFinished(
   page: Page,
-  storyFinished: () => Promise<StoryStatus>,
+  storyFinished: () => Promise<StoryOutcome>,
   storyId: string,
 ): Promise<void> {
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -194,13 +223,17 @@ async function waitForStoryFinished(
       resolve("timeout");
     }, storyFinishedTimeoutMs);
   });
-  const status = await Promise.race([storyFinished(), timedOut]);
+  const outcome = await Promise.race([storyFinished(), timedOut]);
   clearTimeout(timeout);
-  if (status === "timeout") {
+  if (outcome === "timeout") {
     throw new Error(await explainStoryTimeout(page, storyId));
   }
-  if (status === "error") {
-    throw new Error(`Story ${storyId} failed to render or its play threw`);
+  if (outcome.status === "error") {
+    throw new Error(
+      outcome.error === undefined
+        ? `Story ${storyId} failed to render or its play threw`
+        : `Story ${storyId}: its play threw: ${outcome.error}`,
+    );
   }
 }
 
@@ -258,58 +291,6 @@ async function capture(shots: Shot[], outDir: string): Promise<string[]> {
   return files;
 }
 
-function git(args: string[], input?: string): string {
-  return execFileSync("git", args, {
-    cwd: packageDir,
-    input,
-    stdio: ["pipe", "pipe", "pipe"],
-  })
-    .toString()
-    .trim();
-}
-
-// The images are served from the repository the commit is pushed to, which
-// is `origin`, not necessarily the repository `gh` defaults to (a fork).
-function githubRepoOfOrigin(): string {
-  const url = git(["remote", "get-url", "origin"]);
-  const repo = /github\.com[:/](?<repo>[^/]+\/[^/]+?)(?:\.git)?$/.exec(url)
-    ?.groups?.repo;
-  if (repo === undefined) {
-    throw new Error(`origin is not a GitHub repository: ${url}`);
-  }
-  return repo;
-}
-
-function upload(files: string[], pr: string): string[] {
-  const tree = git(
-    ["mktree"],
-    files
-      .map(
-        (file) =>
-          `100644 blob ${git(["hash-object", "-w", file])}\t${path.basename(file)}\n`,
-      )
-      .join(""),
-  );
-  const branch = `refs/heads/pr-assets/${pr}`;
-  const repo = githubRepoOfOrigin();
-  // Chained onto the previous upload, never force-pushed: a PR body keeps
-  // linking the earlier commits by SHA, which must stay reachable.
-  const parent = git(["ls-remote", "origin", branch]).split("\t")[0];
-  if (parent) git(["fetch", "--quiet", "origin", branch]);
-  const commit = git([
-    "commit-tree",
-    tree,
-    ...(parent ? ["-p", parent] : []),
-    "-m",
-    `chore: screenshots for #${pr}`,
-  ]);
-  git(["push", "--quiet", "origin", `${commit}:${branch}`]);
-  return files.map(
-    (file) =>
-      `<img src="https://raw.githubusercontent.com/${repo}/${commit}/${path.basename(file)}" width="600">`,
-  );
-}
-
 if (!values["no-build"]) {
   execFileSync("pnpm", ["run", "build-storybook"], {
     cwd: packageDir,
@@ -330,7 +311,7 @@ if (values.list !== undefined) {
 } else {
   if (positionals.length === 0) {
     throw new Error(
-      "Usage: screenshot-stories [--no-build] [--width 1200] [--out dir] [--upload <pr>] <storyId>[#<section title>]...",
+      "Usage: screenshot-stories [--no-build] [--width 1200] [--out dir] <storyId>[#<section title>]...",
     );
   }
   const outDir =
@@ -346,7 +327,4 @@ if (values.list !== undefined) {
   }
   const files = await capture(shots, outDir);
   console.log(files.join("\n"));
-  if (values.upload !== undefined) {
-    console.log(upload(files, values.upload).join("\n\n"));
-  }
 }

@@ -266,7 +266,10 @@ export const TestsMenuStory: ThisStory = {
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Document actions">
-        <MenuDemo />
+        {/* At the right, where an end-aligned panel has room to its left. */}
+        <View className="items-end">
+          <MenuDemo />
+        </View>
       </Story.Section>
     </Story>
   ),
@@ -353,5 +356,34 @@ export const TestsMenuStory: ThisStory = {
       expect(canvas.getByText("last action: rename")).toBeTruthy(),
     );
     await expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  },
+};
+
+/**
+ * An end-aligned menu whose trigger sits at the left edge of the viewport: the
+ * panel would open past that edge, and slides back into the viewport.
+ */
+export const LeftEdgeMenuStory: ThisStory = {
+  name: "Menu Left Edge",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <View className="items-start p-xs">
+      <MenuDemo />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button", {
+      name: "Actions",
+    });
+    await userEvent.click(trigger);
+    const menu = await screen.findByRole("menu", { name: "Document actions" });
+    const menuBox = menu.getBoundingClientRect();
+    await expect(menuBox.width).toBeGreaterThan(
+      trigger.getBoundingClientRect().width,
+    );
+    await expect(menuBox.left).toBeGreaterThanOrEqual(8);
+    await expect(menuBox.right).toBeLessThanOrEqual(
+      document.documentElement.clientWidth - 8,
+    );
   },
 };

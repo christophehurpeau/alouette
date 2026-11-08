@@ -19,6 +19,8 @@ interface AnchorPosition {
   bottom: number;
   left: number;
   width: number;
+  /** Without a classic scrollbar, unlike `100vw`. */
+  viewportWidth: number;
 }
 
 function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
@@ -31,7 +33,21 @@ function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
     bottom: rect.bottom + window.scrollY,
     left: rect.left + window.scrollX,
     width: rect.width,
+    viewportWidth: document.documentElement.clientWidth,
   };
+}
+
+const viewportGutterPx = 8;
+
+function offsetIntoViewport(
+  naturalLeft: number,
+  panelWidth: number,
+  viewportWidth: number,
+): number {
+  const maxLeft = viewportWidth - viewportGutterPx - panelWidth;
+  return (
+    Math.max(viewportGutterPx, Math.min(naturalLeft, maxLeft)) - naturalLeft
+  );
 }
 
 export function Popover({
@@ -47,7 +63,9 @@ export function Popover({
   children,
 }: PopoverProps): ReactNode {
   const contentRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<AnchorPosition>();
+  const [offsetX, setOffsetX] = useState(0);
 
   useLayoutEffect(() => {
     const anchor = anchorRef?.current as HTMLElement | null | undefined;
@@ -65,6 +83,31 @@ export function Popover({
       window.removeEventListener("resize", update);
     };
   }, [anchorRef, open]);
+
+  // Measured once laid out, before paint, and again whenever the content
+  // resizes it: the panel's width is its content's. Where the panel would sit
+  // untranslated follows from the box and the alignment, never from the
+  // offset already applied, so a measure is right whatever was rendered.
+  useLayoutEffect(() => {
+    const box = contentRef.current;
+    const panel = panelRef.current;
+    if (!position || !box || !panel) return undefined;
+    const slideIntoViewport = (): void => {
+      const boxRect = box.getBoundingClientRect();
+      const panelWidth = panel.getBoundingClientRect().width;
+      const naturalLeft =
+        align === "end" ? boxRect.right - panelWidth : boxRect.left;
+      setOffsetX(
+        offsetIntoViewport(naturalLeft, panelWidth, position.viewportWidth),
+      );
+    };
+    slideIntoViewport();
+    const observer = new ResizeObserver(slideIntoViewport);
+    observer.observe(panel);
+    return () => {
+      observer.disconnect();
+    };
+  }, [position, align, width]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -116,10 +159,13 @@ export function Popover({
   if (!position) return null;
 
   return createPortal(
-    // The box keeps the anchor's own width and the panel is laid out inside it,
-    // so alignment needs no measuring pass: a flex item wider than its row
-    // overflows away from the edge it is justified against — `justify-end`
-    // therefore pins the panel's right edge to the anchor's.
+    // The box keeps the anchor's own width and the panel is laid out inside it:
+    // a flex item wider than its row overflows away from the edge it is
+    // justified against — `justify-end` therefore pins the panel's right edge
+    // to the anchor's. A `content` panel is `shrink-0`, or it would shrink to
+    // the row down to its min-content width and wrap a tooltip after every
+    // word; where that overflow crosses an edge of the viewport, `offsetX`
+    // slides it back in, and it is never wider than the viewport.
     <div
       ref={contentRef}
       aria-label={ariaLabel}
@@ -132,7 +178,20 @@ export function Popover({
         width: position.width,
       }}
     >
-      <div className={width === "content" ? "w-max" : "w-full"}>{content}</div>
+      {width === "content" ? (
+        <div
+          ref={panelRef}
+          className="w-max shrink-0"
+          style={{
+            maxWidth: position.viewportWidth - 2 * viewportGutterPx,
+            translate: `${offsetX}px 0`,
+          }}
+        >
+          {content}
+        </div>
+      ) : (
+        <div className="w-full">{content}</div>
+      )}
     </div>,
     document.body,
   );

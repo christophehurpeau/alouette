@@ -31,7 +31,8 @@ export interface PopoverProps {
   /**
    * `anchor` (the default) makes the panel as wide as the anchor, which is what
    * a field dropdown wants; `content` lets it size to its own content, for a
-   * menu whose trigger is narrower than its items. Anchored web only.
+   * menu whose trigger is narrower than its items, and slides it back inside
+   * the viewport where it would cross an edge. Anchored web only.
    */
   width?: "anchor" | "content";
   /**
