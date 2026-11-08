@@ -1,4 +1,4 @@
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
@@ -197,6 +197,18 @@ export const TestsCheckboxGroupStory: ThisStory = {
     await expect(args.onValuesChange).toHaveBeenLastCalledWith(["week"]);
 
     month.click();
+    await expect(month).toHaveAttribute("aria-checked", "false");
+
+    // Space toggles the focused checkbox, as Enter does.
+    day.focus();
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(day).toHaveAttribute("aria-checked", "true"));
+    await expect(args.onValuesChange).toHaveBeenLastCalledWith(["week", "day"]);
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(day).toHaveAttribute("aria-checked", "false"));
+
+    month.focus();
+    await userEvent.keyboard(" ");
     await expect(month).toHaveAttribute("aria-checked", "false");
   },
 };
