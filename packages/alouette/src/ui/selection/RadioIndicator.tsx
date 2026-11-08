@@ -52,8 +52,8 @@ export interface RadioIndicatorProps {
 }
 
 /**
- * Circle-dot indicator shared by Radio and RadioCard, exported for a caller
- * that composes its own row. Display-only: its hover/focus/active colors are
+ * Circle-dot indicator shared by Radio and RadioCard. Prefer those: compose
+ * it only for a row they cannot render. Display-only: its hover/focus/active colors are
  * driven by the `group` on the pressable that contains it, which owns
  * `role="radio"` and `aria-checked`.
  */

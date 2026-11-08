@@ -171,16 +171,26 @@ group.
 
 ### Composing a row: `CheckboxIndicator` / `RadioIndicator`
 
-A `Checkbox` row is the pressable and its `label` a plain string. When the
-content beside the box is formatted or holds a link (a task list, where only
-the box toggles), draw the box with the exported `CheckboxIndicator` inside your
-own pressable and lay the content out beside it. `RadioIndicator` is the radio
-ring, for the same case.
+Avoid them: a choice is a `Checkbox`, `CheckboxCard`, `Radio` or `RadioCard`
+(in their groups), which hold the role, the checked and disabled states, the
+accessible name, the target, the focus ring and the group's value in one place.
+A label that is only longer, or needs a second line, is a `CheckboxCard` /
+`RadioCard` `description`, not a composed row.
+
+Compose only when those cannot render the content: their `label` is a plain
+string and the whole row is the pressable, so content that is formatted or
+holds a link (a task list, where only the box toggles and the link must not)
+cannot go in it. Then draw the box with `CheckboxIndicator` inside your own
+pressable and lay the content out beside it; `RadioIndicator` is the radio ring,
+for the same case.
 
 The indicator only draws (`selected`, `disabled`, `withPressEffect` to take the
-press on the box alone). The pressable owns everything else: `group` in its
-`className` (the indicator's hover/focus/press colors are `group-*`), the role
-and `aria-checked`, the accessible name, the 44px target and the focus ring.
+press on the box alone). Everything the components above handle becomes yours on
+the pressable: `group` in its `className` (the indicator's hover/focus/press
+colors are `group-*`), the role and `aria-checked`, the accessible name, the
+44px target, the focus ring, and `disabled` + `aria-disabled` alongside the
+indicator's `disabled`. Nothing ties it to a `CheckboxGroup` or `RadioGroup`:
+the value lives in your own state.
 
 ```tsx
 import {

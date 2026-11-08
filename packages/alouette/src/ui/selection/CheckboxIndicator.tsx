@@ -68,8 +68,9 @@ export interface CheckboxIndicatorProps {
 }
 
 /**
- * Checked-box indicator shared by Checkbox and CheckboxCard, exported for a
- * caller that composes its own row (a task list whose content holds a link).
+ * Checked-box indicator shared by Checkbox and CheckboxCard. Prefer those:
+ * compose it only for a row they cannot render (a task list whose content
+ * holds a link).
  * Display-only: its hover/focus/active colors are driven by the `group` on the
  * pressable that contains it, which owns `role="checkbox"` and
  * `aria-checked`.
