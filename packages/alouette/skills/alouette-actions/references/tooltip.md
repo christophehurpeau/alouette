@@ -29,7 +29,8 @@ opens on hover (not on a tap) and on keyboard focus, above the element or below
 it when there is no room above, and stays open while the pointer is on it. It
 sizes to its content up to 280px whatever the element's width, starting at the
 element's left edge, or ending at its right edge near the right of the
-viewport.
+viewport, and slides back inside the viewport where neither fits (a centered
+element on a phone).
 Don't nest two tooltips around one element.
 
 Native has no hover: `Tooltip` shows no panel there and only announces the

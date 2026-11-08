@@ -34,6 +34,15 @@ function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
   };
 }
 
+const viewportGutterPx = 8;
+
+/** The shift that brings a panel laid out at `left` inside the viewport. */
+function offsetIntoViewport(left: number, panelWidth: number): number {
+  const maxLeft =
+    document.documentElement.clientWidth - viewportGutterPx - panelWidth;
+  return Math.max(viewportGutterPx, Math.min(left, maxLeft)) - left;
+}
+
 export function Popover({
   open,
   onClose,
@@ -47,7 +56,9 @@ export function Popover({
   children,
 }: PopoverProps): ReactNode {
   const contentRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<AnchorPosition>();
+  const [offsetX, setOffsetX] = useState(0);
 
   useLayoutEffect(() => {
     const anchor = anchorRef?.current as HTMLElement | null | undefined;
@@ -65,6 +76,16 @@ export function Popover({
       window.removeEventListener("resize", update);
     };
   }, [anchorRef, open]);
+
+  // Measured once laid out, before paint: the panel's width is its content's.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!position || !panel || width !== "content") return;
+    const rect = panel.getBoundingClientRect();
+    setOffsetX((current) =>
+      offsetIntoViewport(rect.left - current, rect.width),
+    );
+  }, [position, width]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -116,13 +137,13 @@ export function Popover({
   if (!position) return null;
 
   return createPortal(
-    // The box keeps the anchor's own width and the panel is laid out inside it,
-    // so alignment needs no measuring pass: a flex item wider than its row
-    // overflows away from the edge it is justified against — `justify-end`
-    // therefore pins the panel's right edge to the anchor's. A `content` panel
-    // is `shrink-0`, or it would shrink to the row down to its min-content
-    // width and wrap a tooltip after every word. It is not clamped to the
-    // viewport: the caller picks an `align` that fits.
+    // The box keeps the anchor's own width and the panel is laid out inside it:
+    // a flex item wider than its row overflows away from the edge it is
+    // justified against — `justify-end` therefore pins the panel's right edge
+    // to the anchor's. A `content` panel is `shrink-0`, or it would shrink to
+    // the row down to its min-content width and wrap a tooltip after every
+    // word; where that overflow crosses an edge of the viewport, `offsetX`
+    // slides it back in, and it is never wider than the viewport.
     <div
       ref={contentRef}
       aria-label={ariaLabel}
@@ -135,9 +156,20 @@ export function Popover({
         width: position.width,
       }}
     >
-      <div className={width === "content" ? "w-max shrink-0" : "w-full"}>
-        {content}
-      </div>
+      {width === "content" ? (
+        <div
+          ref={panelRef}
+          className="w-max shrink-0"
+          style={{
+            maxWidth: `calc(100vw - ${2 * viewportGutterPx}px)`,
+            translate: `${offsetX}px 0`,
+          }}
+        >
+          {content}
+        </div>
+      ) : (
+        <div className="w-full">{content}</div>
+      )}
     </div>,
     document.body,
   );
