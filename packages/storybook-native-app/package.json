@@ -22,7 +22,7 @@
     "test:prepare": "playwright install chromium"
   },
   "dependencies": {
-    "@babel/core": "7.29.7",
+    "@babel/core": "7.29.13",
     "@expo-google-fonts/chivo-mono": "0.4.2",
     "@expo-google-fonts/sora": "0.4.2",
     "@expo/metro-config": "58.0.20",
