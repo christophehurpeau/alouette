@@ -39,7 +39,6 @@ const { values, positionals } = parseArgs({
     list: { type: "string" },
     width: { type: "string", default: "1200" },
     out: { type: "string" },
-    upload: { type: "string" },
   },
 });
 
@@ -292,58 +291,6 @@ async function capture(shots: Shot[], outDir: string): Promise<string[]> {
   return files;
 }
 
-function git(args: string[], input?: string): string {
-  return execFileSync("git", args, {
-    cwd: packageDir,
-    input,
-    stdio: ["pipe", "pipe", "pipe"],
-  })
-    .toString()
-    .trim();
-}
-
-// The images are served from the repository the commit is pushed to, which
-// is `origin`, not necessarily the repository `gh` defaults to (a fork).
-function githubRepoOfOrigin(): string {
-  const url = git(["remote", "get-url", "origin"]);
-  const repo = /github\.com[:/](?<repo>[^/]+\/[^/]+?)(?:\.git)?$/.exec(url)
-    ?.groups?.repo;
-  if (repo === undefined) {
-    throw new Error(`origin is not a GitHub repository: ${url}`);
-  }
-  return repo;
-}
-
-function upload(files: string[], pr: string): string[] {
-  const tree = git(
-    ["mktree"],
-    files
-      .map(
-        (file) =>
-          `100644 blob ${git(["hash-object", "-w", file])}\t${path.basename(file)}\n`,
-      )
-      .join(""),
-  );
-  const branch = `refs/heads/pr-assets/${pr}`;
-  const repo = githubRepoOfOrigin();
-  // Chained onto the previous upload, never force-pushed: a PR body keeps
-  // linking the earlier commits by SHA, which must stay reachable.
-  const parent = git(["ls-remote", "origin", branch]).split("\t")[0];
-  if (parent) git(["fetch", "--quiet", "origin", branch]);
-  const commit = git([
-    "commit-tree",
-    tree,
-    ...(parent ? ["-p", parent] : []),
-    "-m",
-    `chore: screenshots for #${pr}`,
-  ]);
-  git(["push", "--quiet", "origin", `${commit}:${branch}`]);
-  return files.map(
-    (file) =>
-      `<img src="https://raw.githubusercontent.com/${repo}/${commit}/${path.basename(file)}" width="600">`,
-  );
-}
-
 if (!values["no-build"]) {
   execFileSync("pnpm", ["run", "build-storybook"], {
     cwd: packageDir,
@@ -364,7 +311,7 @@ if (values.list !== undefined) {
 } else {
   if (positionals.length === 0) {
     throw new Error(
-      "Usage: screenshot-stories [--no-build] [--width 1200] [--out dir] [--upload <pr>] <storyId>[#<section title>]...",
+      "Usage: screenshot-stories [--no-build] [--width 1200] [--out dir] <storyId>[#<section title>]...",
     );
   }
   const outDir =
@@ -380,7 +327,4 @@ if (values.list !== undefined) {
   }
   const files = await capture(shots, outDir);
   console.log(files.join("\n"));
-  if (values.upload !== undefined) {
-    console.log(upload(files, values.upload).join("\n\n"));
-  }
 }

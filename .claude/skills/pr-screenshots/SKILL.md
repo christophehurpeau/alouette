@@ -27,11 +27,27 @@ for this.
      modes one under the other — and crop sections of a long one.
    - `--width <px>` (default 1200) for a narrow-viewport shot.
 
-3. Publish what you looked at: the same arguments with `--no-build --upload <pr>`
-   commit the files to the orphan branch `pr-assets/<pr>` (chained, never
-   force-pushed) and print an `<img>` tag per file, pinned to the commit SHA.
-4. Add the tags to a `## Screenshots` section of the PR body, above the
-   attribution line, with a one-line caption each.
+3. Publish what you looked at with `gh --attach`, which uploads each file as
+   GitHub's own attachment (`github.com/user-attachments/assets/…`), as a
+   drag and drop in the browser does. Write the PR body to a file in `<dir>`
+   with a `## Screenshots` section above the attribution line, one image per
+   file under a one-line caption, referenced by its relative path:
+
+   ```md
+   `Tooltip Narrow Trigger`: the panel reaches its `max-w-[280px]`.
+
+   ![Tooltip on a small button](./containers-tooltip--tooltip-narrow-trigger-story.png)
+   ```
+
+   ```sh
+   gh pr edit <pr> --body-file <dir>/body.md \
+     --attach <dir>/<file>.png --attach <dir>/<other>.png
+   ```
+
+   `gh` rewrites each `./<file>.png` reference to the uploaded URL (paths
+   resolve from the body file's directory). Check with `gh pr view <pr>` that
+   no `./` reference is left. Never commit screenshots to the repository or to
+   a branch.
 
 ## No story shows the change
 
@@ -44,8 +60,10 @@ not show it.
 
 ## Before / after for a fix
 
-Revert the fix in the working tree, capture and upload the story (it builds),
-restore the fix, then capture and upload again: two tags, captioned before and
-after. The `play` asserting the fix fails on the "before" build, so give that
+Revert the fix in the working tree, capture the story with `--out <dir>/before`
+(it builds), restore the fix, then capture with `--out <dir>/after`: the two
+files share a name, so the body references `./before/<file>.png` and
+`./after/<file>.png`, captioned before and after, attached in one
+`gh pr edit`. The `play` asserting the fix fails on the "before" build, so give that
 run a story whose `play` does not assert it, or capture it with the assertion
 temporarily removed.
