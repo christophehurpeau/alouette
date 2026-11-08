@@ -169,6 +169,40 @@ group.
 <Checkbox label="I accept the terms" checked={accepted} onValueChange={setAccepted} />
 ```
 
+### Composing a row: `CheckboxIndicator` / `RadioIndicator`
+
+A `Checkbox` row is the pressable and its `label` a plain string. When the
+content beside the box is formatted or holds a link (a task list, where only
+the box toggles), draw the box with the exported `CheckboxIndicator` inside your
+own pressable and lay the content out beside it. `RadioIndicator` is the radio
+ring, for the same case.
+
+The indicator only draws (`selected`, `disabled`, `withPressEffect` to take the
+press on the box alone). The pressable owns everything else: `group` in its
+`className` (the indicator's hover/focus/press colors are `group-*`), the role
+and `aria-checked`, the accessible name, the 44px target and the focus ring.
+
+```tsx
+import { CheckboxIndicator, InteractiveBox, Text, View } from "alouette";
+
+<View className="flex-row items-center gap-xs">
+  <InteractiveBox
+    withFocusVisibleOutline
+    withPressEffect={false}
+    role="checkbox"
+    aria-checked={done}
+    aria-label="Read the migration guide"
+    className="group min-h-control-md min-w-control-md items-center justify-center rounded-xs hover:bg-interactive-soft-hover active:bg-interactive-soft-active"
+    onPress={() => setDone(!done)}
+  >
+    <CheckboxIndicator withPressEffect selected={done} />
+  </InteractiveBox>
+  <Text className="shrink">
+    Read the <ExternalLinkText href={url} text="migration guide" />
+  </Text>
+</View>;
+```
+
 ## ColorModePicker
 
 The ready-made light/dark control built on that icon pill, over a stored
