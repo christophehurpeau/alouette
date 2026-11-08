@@ -20,6 +20,8 @@ function withoutDescription(
   };
 }
 
+export type TooltipIconButtonProps = IconButtonProps;
+
 /**
  * An `IconButton` showing its `aria-label` on hover and keyboard focus on web,
  * so what it does is not left to the glyph. A non-empty `disabledReason` takes
@@ -29,7 +31,7 @@ function withoutDescription(
 export function TooltipIconButton({
   disabledReason,
   ...iconButtonProps
-}: IconButtonProps): ReactNode {
+}: TooltipIconButtonProps): ReactNode {
   const disabled = hasDisabledReason(disabledReason);
   return (
     <Tooltip
