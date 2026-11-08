@@ -209,5 +209,14 @@ export const TooltipInteractionStory: ThisStory = {
     const detailsTooltip = await screen.findByRole("tooltip", { hidden: true });
     await expectBeside(detailsTooltip, detailsButton);
     await expectInViewport(detailsTooltip);
+    const detailsTooltipRect = detailsTooltip.getBoundingClientRect();
+    const detailsButtonRect = detailsButton.getBoundingClientRect();
+    await expect(detailsTooltipRect.right).toBeCloseTo(
+      detailsButtonRect.right,
+      0,
+    );
+    // Wider than its 44px trigger: long content fills the panel's
+    // `max-w-[280px]` rather than wrapping after every word.
+    await expect(detailsTooltipRect.width).toBeCloseTo(280, 0);
   },
 };

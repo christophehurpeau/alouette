@@ -119,7 +119,9 @@ export function Popover({
     // The box keeps the anchor's own width and the panel is laid out inside it,
     // so alignment needs no measuring pass: a flex item wider than its row
     // overflows away from the edge it is justified against — `justify-end`
-    // therefore pins the panel's right edge to the anchor's.
+    // therefore pins the panel's right edge to the anchor's. A `content` panel
+    // is `shrink-0`: a flex item shrinks to fit its row down to its min-content
+    // width, which would wrap a tooltip after every word under a narrow anchor.
     <div
       ref={contentRef}
       aria-label={ariaLabel}
@@ -132,7 +134,9 @@ export function Popover({
         width: position.width,
       }}
     >
-      <div className={width === "content" ? "w-max" : "w-full"}>{content}</div>
+      <div className={width === "content" ? "w-max shrink-0" : "w-full"}>
+        {content}
+      </div>
     </div>,
     document.body,
   );
