@@ -4,6 +4,7 @@ import {
   ArchiveDuotoneIcon,
   ArchiveRegularIcon,
 } from "alouette-icons/phosphor-icons/Archive";
+import type { ReactNode } from "react";
 import { Button } from "../actions/Button";
 import { IconButton } from "../actions/IconButton";
 import { View } from "../primitives/View";
@@ -162,6 +163,69 @@ export const TooltipNarrowTriggerStory: ThisStory = {
       0,
     );
     await expect(tooltipRect.width).toBeCloseTo(280, 0);
+  },
+};
+
+/** A trigger in each bottom corner of the viewport. */
+function BottomCornerTooltips(): ReactNode {
+  return (
+    <View className="h-screen flex-row items-end justify-between p-md">
+      <Tooltip
+        content="Going back discards the changes made on this step; the previous step keeps what you entered there."
+        render={(triggerProps) => (
+          <Button {...triggerProps} size="sm" text="Back" />
+        )}
+      />
+      <Tooltip
+        content="Moving on saves this step; you can come back to it from the summary at the end of the form."
+        render={(triggerProps) => (
+          <Button {...triggerProps} size="sm" text="Next" />
+        )}
+      />
+    </View>
+  );
+}
+
+async function expectCornerTooltip(
+  canvasElement: HTMLElement,
+  name: string,
+): Promise<HTMLElement> {
+  const button = within(canvasElement).getByRole("button", { name });
+  await userEvent.hover(button);
+  const tooltip = await screen.findByRole("tooltip", { hidden: true });
+  const tooltipRect = tooltip.getBoundingClientRect();
+  const buttonRect = button.getBoundingClientRect();
+  // Opens above: there is no room under a trigger at the bottom.
+  await expect(tooltipRect.bottom).toBeLessThanOrEqual(buttonRect.top);
+  await expectInViewport(tooltip);
+  await expect(tooltipRect.bottom).toBeLessThanOrEqual(window.innerHeight);
+  await expect(tooltipRect.width).toBeCloseTo(280, 0);
+  return button;
+}
+
+export const TooltipBottomLeftStory: ThisStory = {
+  name: "Tooltip Bottom Left",
+  parameters: { layout: "fullscreen" },
+  render: () => <BottomCornerTooltips />,
+  play: async ({ canvasElement }) => {
+    const button = await expectCornerTooltip(canvasElement, "Back");
+    await expect(
+      screen.getByRole("tooltip", { hidden: true }).getBoundingClientRect()
+        .left,
+    ).toBeCloseTo(button.getBoundingClientRect().left, 0);
+  },
+};
+
+export const TooltipBottomRightStory: ThisStory = {
+  name: "Tooltip Bottom Right",
+  parameters: { layout: "fullscreen" },
+  render: () => <BottomCornerTooltips />,
+  play: async ({ canvasElement }) => {
+    const button = await expectCornerTooltip(canvasElement, "Next");
+    await expect(
+      screen.getByRole("tooltip", { hidden: true }).getBoundingClientRect()
+        .right,
+    ).toBeCloseTo(button.getBoundingClientRect().right, 0);
   },
 };
 
