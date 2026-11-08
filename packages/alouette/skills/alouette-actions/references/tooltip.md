@@ -32,6 +32,10 @@ opens on hover (not on a tap) and on keyboard focus, above the element or below
 it when there is no room above, and stays open while the pointer is on it.
 Don't nest two tooltips around one element.
 
+`describes={false}` shows the panel without describing the element, for
+content its accessible name already carries: no `aria-describedby`, no
+accessibility hint. `TooltipIconButton` is built on it.
+
 Native has no hover: `Tooltip` shows no panel there and only announces the
 content as the element's accessibility hint.
 

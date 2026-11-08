@@ -108,6 +108,11 @@ export const TooltipIconButtonInteractionStory: ThisStory = {
       screen.queryByRole("tooltip", { hidden: true });
 
     await expect(button).not.toHaveAttribute("aria-describedby");
+    await expect(
+      [...document.querySelectorAll("span[hidden]")].map(
+        (span) => span.textContent,
+      ),
+    ).not.toContain("Archive the project");
     await expect(disabledButton).toBeDisabled();
     await expect(disabledButton).toHaveAccessibleDescription(
       "A deployment of this project is still running",
