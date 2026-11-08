@@ -288,7 +288,12 @@ The two platforms present it differently, and that is deliberate:
   default, `"end"` for a panel hanging off a small trigger near the right edge)
   and `width` its sizing: `"anchor"` (default, as wide as the anchor — what a
   field dropdown wants) or `"content"`, sizing to its own content for a menu
-  whose trigger is narrower than its items. `side="top"` opens it above the
+  whose trigger is narrower than its items. A `"content"` panel takes its
+  max-content width, so cap it with a `max-w-[…]` on the panel itself (as
+  `Tooltip` does) or a long line never wraps. Where it would cross an edge of
+  the viewport, including when its content grows while open, it slides back
+  inside with an 8px margin; it is capped at the viewport's width, though a
+  `min-w-*` on the panel itself still wins. `side="top"` opens it above the
   anchor, for a trigger pinned at the bottom of the viewport. All three are
   anchored-web only, like `anchorRef` itself. It follows the anchor through page and nested
   scrolling, sits above react-native-web's own `Modal` layer (so a popover inside

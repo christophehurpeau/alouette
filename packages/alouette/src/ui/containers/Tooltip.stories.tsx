@@ -4,6 +4,8 @@ import {
   ArchiveDuotoneIcon,
   ArchiveRegularIcon,
 } from "alouette-icons/phosphor-icons/Archive";
+import { type ReactNode, useState } from "react";
+import { Button } from "../actions/Button";
 import { IconButton } from "../actions/IconButton";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
@@ -25,7 +27,7 @@ The panel opens on hover and on keyboard focus (never on a click, which leaves t
 
 For a disabled button, pass \`disabledReason\` to \`Button\`, \`IconButton\` or \`ActionButton\` instead: it disables the button, describes it with the reason and renders this tooltip, shown on hover since a disabled button takes no focus.
 
-The handlers sit on the described element itself, so spread \`triggerProps\` last, or merge them with \`mergeTooltipTriggerProps(ownProps, triggerProps)\` to keep the element's own \`aria-describedby\` and handlers. \`content={null}\` renders the element alone, in the same tree. The panel opens above the element, or below it when there is no room above, and lines up with its right edge near the right of the viewport.
+The handlers sit on the described element itself, so spread \`triggerProps\` last, or merge them with \`mergeTooltipTriggerProps(ownProps, triggerProps)\` to keep the element's own \`aria-describedby\` and handlers. \`content={null}\` renders the element alone, in the same tree. \`describes={false}\` shows the panel without describing the element, for content its accessible name already carries (\`TooltipIconButton\`). The panel opens above the element, or below it when there is no room above, and lines up with its right edge near the right of the viewport.
 
 ### Usage
 ~~~tsx
@@ -128,6 +130,222 @@ async function expectBeside(
 }
 
 /**
+ * A sentence-long reason on a small button: the panel reaches its
+ * `max-w-[280px]` instead of wrapping after every word. Ends with the panel
+ * open, so it is snapshotted.
+ */
+export const TooltipNarrowTriggerStory: ThisStory = {
+  name: "Tooltip Narrow Trigger",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Disabled reason on a small button">
+        <View className="h-[160px] flex-row items-end">
+          <Button
+            text="Deploy"
+            size="sm"
+            disabledReason="Deploying is paused: the project has no environment, no branch is connected, and no build has run yet."
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Deploy" });
+
+    await userEvent.hover(button);
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    await expectBeside(tooltip, button);
+    await expectInViewport(tooltip);
+    const tooltipRect = tooltip.getBoundingClientRect();
+    await expect(tooltipRect.left).toBeCloseTo(
+      button.getBoundingClientRect().left,
+      0,
+    );
+    await expect(tooltipRect.width).toBeCloseTo(280, 0);
+  },
+};
+
+/** A trigger in each bottom corner of the viewport. */
+function BottomCornerTooltips(): ReactNode {
+  return (
+    <View className="h-screen flex-row items-end justify-between p-md">
+      <Tooltip
+        content="Going back discards the changes made on this step; the previous step keeps what you entered there."
+        render={(triggerProps) => (
+          <Button {...triggerProps} size="sm" text="Back" />
+        )}
+      />
+      <Tooltip
+        content="Moving on saves this step; you can come back to it from the summary at the end of the form."
+        render={(triggerProps) => (
+          <Button {...triggerProps} size="sm" text="Next" />
+        )}
+      />
+    </View>
+  );
+}
+
+async function expectCornerTooltip(
+  canvasElement: HTMLElement,
+  name: string,
+): Promise<HTMLElement> {
+  const button = within(canvasElement).getByRole("button", { name });
+  await userEvent.hover(button);
+  const tooltip = await screen.findByRole("tooltip", { hidden: true });
+  const tooltipRect = tooltip.getBoundingClientRect();
+  const buttonRect = button.getBoundingClientRect();
+  // Opens above: there is no room under a trigger at the bottom.
+  await expect(tooltipRect.bottom).toBeLessThanOrEqual(buttonRect.top);
+  await expectInViewport(tooltip);
+  await expect(tooltipRect.bottom).toBeLessThanOrEqual(window.innerHeight);
+  await expect(tooltipRect.width).toBeCloseTo(280, 0);
+  return button;
+}
+
+export const TooltipBottomLeftStory: ThisStory = {
+  name: "Tooltip Bottom Left",
+  parameters: { layout: "fullscreen" },
+  render: () => <BottomCornerTooltips />,
+  play: async ({ canvasElement }) => {
+    const button = await expectCornerTooltip(canvasElement, "Back");
+    await expect(
+      screen.getByRole("tooltip", { hidden: true }).getBoundingClientRect()
+        .left,
+    ).toBeCloseTo(button.getBoundingClientRect().left, 0);
+  },
+};
+
+export const TooltipBottomRightStory: ThisStory = {
+  name: "Tooltip Bottom Right",
+  parameters: { layout: "fullscreen" },
+  render: () => <BottomCornerTooltips />,
+  play: async ({ canvasElement }) => {
+    const button = await expectCornerTooltip(canvasElement, "Next");
+    await expect(
+      screen.getByRole("tooltip", { hidden: true }).getBoundingClientRect()
+        .right,
+    ).toBeCloseTo(button.getBoundingClientRect().right, 0);
+  },
+};
+
+/**
+ * A trigger in the middle of a 375px phone: the panel fits neither from the
+ * trigger's left edge nor up to its right edge, and slides back into the
+ * viewport.
+ */
+export const TooltipPhoneCenterStory: ThisStory = {
+  name: "Tooltip Phone Center",
+  parameters: {
+    layout: "fullscreen",
+    viewport: {
+      options: {
+        phone: {
+          name: "Phone (375px)",
+          styles: { width: "375px", height: "667px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: () => (
+    <View className="h-screen items-center justify-end p-md">
+      <Tooltip
+        content="Saving publishes the draft to everyone on the project; the previous version stays in the history."
+        render={(triggerProps) => (
+          <Button {...triggerProps} size="sm" text="Save" />
+        )}
+      />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.clientWidth).toBe(375);
+    const button = within(canvasElement).getByRole("button", { name: "Save" });
+    await userEvent.hover(button);
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltipRect = tooltip.getBoundingClientRect();
+    await expect(tooltipRect.bottom).toBeLessThanOrEqual(
+      button.getBoundingClientRect().top,
+    );
+    await expect(tooltipRect.width).toBeCloseTo(280, 0);
+    await expect(tooltipRect.left).toBeGreaterThanOrEqual(8);
+    await expect(tooltipRect.right).toBeLessThanOrEqual(375 - 8);
+  },
+};
+
+function CopyLinkButton(): ReactNode {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Tooltip
+      content={
+        copied
+          ? "Copied: anyone with the link can open the draft until you turn sharing off in the project settings."
+          : "Copy the link"
+      }
+      render={(triggerProps) => (
+        <Button
+          {...triggerProps}
+          size="sm"
+          text="Share"
+          onPress={() => {
+            setCopied(true);
+          }}
+        />
+      )}
+    />
+  );
+}
+
+/**
+ * A tooltip whose content grows while it is open, on a 375px phone: the short
+ * panel fits up to the trigger's right edge, the long one would not, and
+ * slides back into the viewport.
+ */
+export const TooltipContentChangeStory: ThisStory = {
+  name: "Tooltip Content Change",
+  parameters: {
+    layout: "fullscreen",
+    viewport: {
+      options: {
+        phone: {
+          name: "Phone (375px)",
+          styles: { width: "375px", height: "667px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: () => (
+    <View className="h-screen items-center justify-end p-md">
+      <CopyLinkButton />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.clientWidth).toBe(375);
+    const button = within(canvasElement).getByRole("button", { name: "Share" });
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    await expect(tooltip).toHaveTextContent("Copy the link");
+    await expect(tooltip.getBoundingClientRect().right).toBeCloseTo(
+      button.getBoundingClientRect().right,
+      0,
+    );
+
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(tooltip).toHaveTextContent(/^Copied/));
+    await waitFor(async () => {
+      const tooltipRect = tooltip.getBoundingClientRect();
+      await expect(tooltipRect.width).toBeCloseTo(280, 0);
+      await expect(tooltipRect.left).toBeGreaterThanOrEqual(8);
+      await expect(tooltipRect.right).toBeLessThanOrEqual(375 - 8);
+    });
+  },
+};
+
+/**
  * Hover (onto the panel too), keyboard focus and Escape, in one mode so the
  * names are unique. Ends with the panel open, so it is snapshotted.
  */
@@ -178,6 +396,14 @@ export const TooltipInteractionStory: ThisStory = {
     await expect(tooltip).toHaveTextContent("Archive the project");
     await expectBeside(tooltip, button);
     await expectInViewport(tooltip);
+    // Overflows its 44px trigger on the right rather than wrapping.
+    await expect(tooltip.getBoundingClientRect().left).toBeCloseTo(
+      button.getBoundingClientRect().left,
+      0,
+    );
+    await expect(tooltip.getBoundingClientRect().width).toBeGreaterThan(
+      button.getBoundingClientRect().width * 2,
+    );
 
     // The pointer can move onto the panel without closing it.
     await userEvent.hover(tooltip);
@@ -209,5 +435,14 @@ export const TooltipInteractionStory: ThisStory = {
     const detailsTooltip = await screen.findByRole("tooltip", { hidden: true });
     await expectBeside(detailsTooltip, detailsButton);
     await expectInViewport(detailsTooltip);
+    const detailsTooltipRect = detailsTooltip.getBoundingClientRect();
+    const detailsButtonRect = detailsButton.getBoundingClientRect();
+    await expect(detailsTooltipRect.right).toBeCloseTo(
+      detailsButtonRect.right,
+      0,
+    );
+    // Wider than its 44px trigger: long content fills the panel's
+    // `max-w-[280px]` rather than wrapping after every word.
+    await expect(detailsTooltipRect.width).toBeCloseTo(280, 0);
   },
 };

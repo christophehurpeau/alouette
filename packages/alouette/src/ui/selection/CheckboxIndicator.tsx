@@ -68,9 +68,12 @@ export interface CheckboxIndicatorProps {
 }
 
 /**
- * Checked-box indicator shared by Checkbox and CheckboxCard. Its
- * hover/focus/active colors are driven by the `group` on the pressable that
- * contains it.
+ * Checked-box indicator shared by Checkbox and CheckboxCard. Prefer those:
+ * compose it only for a row they cannot render (a task list whose content
+ * holds a link).
+ * Display-only: its hover/focus/active colors are driven by the `group` on the
+ * pressable that contains it, which owns `role="checkbox"` and
+ * `aria-checked`.
  */
 export function CheckboxIndicator({
   selected,

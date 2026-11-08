@@ -124,6 +124,8 @@ export type { DecisionBarProps } from "./ui/actions/DecisionBar";
 export { DecisionBar } from "./ui/actions/DecisionBar";
 export type { IconButtonProps } from "./ui/actions/IconButton";
 export { IconButton } from "./ui/actions/IconButton";
+export type { TooltipIconButtonProps } from "./ui/actions/TooltipIconButton";
+export { TooltipIconButton } from "./ui/actions/TooltipIconButton";
 export type { MenuProps, MenuTriggerParams } from "./ui/actions/Menu";
 export { Menu } from "./ui/actions/Menu";
 export type { MenuItemProps } from "./ui/actions/MenuItem";
@@ -183,6 +185,10 @@ export type { CheckboxCardGroupProps } from "./ui/inputs/CheckboxCardGroup";
 export { CheckboxCardGroup } from "./ui/inputs/CheckboxCardGroup";
 export type { CheckboxCardProps } from "./ui/inputs/CheckboxCard";
 export { CheckboxCard } from "./ui/inputs/CheckboxCard";
+export type { CheckboxIndicatorProps } from "./ui/selection/CheckboxIndicator";
+export { CheckboxIndicator } from "./ui/selection/CheckboxIndicator";
+export type { RadioIndicatorProps } from "./ui/selection/RadioIndicator";
+export { RadioIndicator } from "./ui/selection/RadioIndicator";
 export type {
   SegmentedOrientation,
   SegmentedVariant,

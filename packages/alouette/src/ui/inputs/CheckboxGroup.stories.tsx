@@ -1,7 +1,12 @@
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { ExternalLinkText } from "../actions/ExternalLinkText";
+import { InteractiveBox } from "../containers/Box";
+import { Text } from "../primitives/Text";
+import { View } from "../primitives/View";
+import { CheckboxIndicator } from "../selection/CheckboxIndicator";
 import { Story } from "../story-components/Story";
 import { Checkbox } from "./Checkbox";
 import { CheckboxGroup } from "./CheckboxGroup";
@@ -198,6 +203,18 @@ export const TestsCheckboxGroupStory: ThisStory = {
 
     month.click();
     await expect(month).toHaveAttribute("aria-checked", "false");
+
+    // Space toggles the focused checkbox, as Enter does.
+    day.focus();
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(day).toHaveAttribute("aria-checked", "true"));
+    await expect(args.onValuesChange).toHaveBeenLastCalledWith(["week", "day"]);
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(day).toHaveAttribute("aria-checked", "false"));
+
+    month.focus();
+    await userEvent.keyboard(" ");
+    await expect(month).toHaveAttribute("aria-checked", "false");
   },
 };
 
@@ -244,5 +261,93 @@ export const TestsStandaloneCheckboxStory: ThisStory = {
     await expect(locked).toHaveAttribute("aria-checked", "true");
     locked.click();
     await expect(locked).toHaveAttribute("aria-checked", "true");
+  },
+};
+
+interface TaskListItemProps {
+  label: string;
+  defaultChecked?: boolean;
+  children: ReactNode;
+}
+
+function TaskListItem({
+  label,
+  defaultChecked = false,
+  children,
+}: TaskListItemProps): ReactNode {
+  const [checked, setChecked] = useState(defaultChecked);
+  return (
+    <View className="flex-row items-center gap-xs">
+      <InteractiveBox
+        withFocusVisibleOutline
+        withPressEffect={false}
+        role="checkbox"
+        aria-checked={checked}
+        aria-label={label}
+        className="group min-h-control-md min-w-control-md items-center justify-center rounded-xs hover:bg-interactive-soft-hover active:bg-interactive-soft-active"
+        onPress={() => {
+          setChecked(!checked);
+        }}
+      >
+        <CheckboxIndicator withPressEffect selected={checked} />
+      </InteractiveBox>
+      <Text className="shrink text-base">{children}</Text>
+    </View>
+  );
+}
+
+export const ComposedCheckboxIndicatorStory: ThisStory = {
+  name: "CheckboxIndicator Composed",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A task list: the box alone is the pressable, beside formatted content that may hold a link. The pressable carries `group`, the role, the checked state and the accessible name; `CheckboxIndicator` only draws.",
+      },
+    },
+  },
+  render: () => (
+    <Story>
+      <Story.Section title="Task list">
+        <TaskListItem defaultChecked label="Write the release notes">
+          Write the <Text className="font-body-bold">release notes</Text>
+        </TaskListItem>
+        <TaskListItem label="Read the migration guide">
+          Read the{" "}
+          <ExternalLinkText
+            href="https://github.com/christophehurpeau/alouette"
+            text="migration guide"
+          />
+        </TaskListItem>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const notes = canvas.getAllByRole("checkbox", {
+      name: "Write the release notes",
+    })[0];
+    const guide = canvas.getAllByRole("checkbox", {
+      name: "Read the migration guide",
+    })[0];
+    if (!notes || !guide) throw new Error("Missing task checkbox");
+
+    await expect(notes).toHaveAttribute("aria-checked", "true");
+    await expect(guide).toHaveAttribute("aria-checked", "false");
+    await expect(guide.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      44,
+    );
+    await expect(guide.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+      44,
+    );
+
+    // The link sits outside the pressable: it does not toggle the box.
+    const link = canvas.getAllByRole("link", { name: /migration guide/ })[0];
+    if (!link) throw new Error("Missing link");
+    await expect(guide.contains(link)).toBe(false);
+
+    guide.click();
+    await waitFor(() => expect(guide).toHaveAttribute("aria-checked", "true"));
   },
 };

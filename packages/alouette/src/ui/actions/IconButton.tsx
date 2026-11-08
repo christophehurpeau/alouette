@@ -99,7 +99,7 @@ export interface IconButtonProps extends Omit<
   disabledReason?: string | null;
 }
 
-function IconButtonPressable({
+export function IconButtonPressable({
   icon,
   activeIcon,
   disabled,

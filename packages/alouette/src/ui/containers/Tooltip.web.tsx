@@ -66,7 +66,11 @@ function useIsClient(): boolean {
   );
 }
 
-export function Tooltip({ content, render }: TooltipProps): ReactNode {
+export function Tooltip({
+  content,
+  describes = true,
+  render,
+}: TooltipProps): ReactNode {
   const descriptionId = useId();
   const isClient = useIsClient();
   const anchorRef = useRef<HTMLElement | null>(null);
@@ -113,7 +117,7 @@ export function Tooltip({ content, render }: TooltipProps): ReactNode {
   // hands the DOM event through, hence the casts.
   const triggerProps: TooltipTriggerProps = content
     ? {
-        "aria-describedby": descriptionId,
+        "aria-describedby": describes ? descriptionId : undefined,
         onPointerEnter: (event) => {
           const { pointerType, currentTarget } =
             event as unknown as PointerEvent<HTMLElement>;
@@ -142,7 +146,7 @@ export function Tooltip({ content, render }: TooltipProps): ReactNode {
       {/* Always in the DOM so the description resolves while the panel is
           closed; `hidden` still counts for `aria-describedby`. In `body`, so
           the trigger's parent keeps its children as they were. */}
-      {content && isClient
+      {content && describes && isClient
         ? createPortal(
             <span hidden id={descriptionId}>
               {content}
@@ -159,8 +163,9 @@ export function Tooltip({ content, render }: TooltipProps): ReactNode {
           anchorRef={anchorRef as RefObject<ComponentRef<typeof RNView> | null>}
           onClose={close}
         >
-          {/* The trigger already carries the content as its description: the
-              panel is its visual twin, hidden so it is not read twice. */}
+          {/* The trigger already carries the content, as its description or
+              its name: the panel is its visual twin, hidden so it is not read
+              twice. */}
           <View
             aria-hidden
             role="tooltip"
