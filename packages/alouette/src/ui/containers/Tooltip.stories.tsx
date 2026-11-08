@@ -178,6 +178,14 @@ export const TooltipInteractionStory: ThisStory = {
     await expect(tooltip).toHaveTextContent("Archive the project");
     await expectBeside(tooltip, button);
     await expectInViewport(tooltip);
+    // Overflows its 44px trigger on the right rather than wrapping.
+    await expect(tooltip.getBoundingClientRect().left).toBeCloseTo(
+      button.getBoundingClientRect().left,
+      0,
+    );
+    await expect(tooltip.getBoundingClientRect().width).toBeGreaterThan(
+      button.getBoundingClientRect().width * 2,
+    );
 
     // The pointer can move onto the panel without closing it.
     await userEvent.hover(tooltip);

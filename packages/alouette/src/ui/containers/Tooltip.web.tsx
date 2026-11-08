@@ -48,7 +48,14 @@ function placementFor(trigger: HTMLElement): Placement {
   const spaceBelow = window.innerHeight - rect.bottom;
   return {
     side: rect.top < minSpaceAbove && spaceBelow > rect.top ? "bottom" : "top",
-    align: rect.left + panelMaxWidth > window.innerWidth ? "end" : "start",
+    // `end` only where the panel fits left of the trigger's right edge: the
+    // panel keeps its width, so a flip on a narrow viewport would push it off
+    // the left edge, out of reach.
+    align:
+      rect.left + panelMaxWidth > window.innerWidth &&
+      rect.right >= panelMaxWidth
+        ? "end"
+        : "start",
   };
 }
 

@@ -120,8 +120,9 @@ export function Popover({
     // so alignment needs no measuring pass: a flex item wider than its row
     // overflows away from the edge it is justified against — `justify-end`
     // therefore pins the panel's right edge to the anchor's. A `content` panel
-    // is `shrink-0`: a flex item shrinks to fit its row down to its min-content
-    // width, which would wrap a tooltip after every word under a narrow anchor.
+    // is `shrink-0`, or it would shrink to the row down to its min-content
+    // width and wrap a tooltip after every word. It is not clamped to the
+    // viewport: the caller picks an `align` that fits.
     <div
       ref={contentRef}
       aria-label={ariaLabel}
