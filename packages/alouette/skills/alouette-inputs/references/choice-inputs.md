@@ -169,6 +169,56 @@ group.
 <Checkbox label="I accept the terms" checked={accepted} onValueChange={setAccepted} />
 ```
 
+### Composing a row: `CheckboxIndicator` / `RadioIndicator`
+
+Avoid them: a choice is a `Checkbox`, `CheckboxCard`, `Radio` or `RadioCard`
+(in their groups), which hold the role, the checked and disabled states, the
+accessible name, the target, the focus ring and the group's value in one place.
+A label that is only longer, or needs a second line, is a `CheckboxCard` /
+`RadioCard` `description`, not a composed row.
+
+Compose only when those cannot render the content: their `label` is a plain
+string and the whole row is the pressable, so content that is formatted or
+holds a link (a task list, where only the box toggles and the link must not)
+cannot go in it. Then draw the box with `CheckboxIndicator` inside your own
+pressable and lay the content out beside it; `RadioIndicator` is the radio ring,
+for the same case.
+
+The indicator only draws (`selected`, `disabled`, `withPressEffect` to take the
+press on the box alone). Everything the components above handle becomes yours on
+the pressable: `group` in its `className` (the indicator's hover/focus/press
+colors are `group-*`), the role and `aria-checked`, the accessible name, the
+44px target, the focus ring, and `disabled` + `aria-disabled` alongside the
+indicator's `disabled`. Nothing ties it to a `CheckboxGroup` or `RadioGroup`:
+the value lives in your own state.
+
+```tsx
+import {
+  CheckboxIndicator,
+  ExternalLinkText,
+  InteractiveBox,
+  Text,
+  View,
+} from "alouette";
+
+<View className="flex-row items-center gap-xs">
+  <InteractiveBox
+    withFocusVisibleOutline
+    withPressEffect={false}
+    role="checkbox"
+    aria-checked={done}
+    aria-label="Read the migration guide"
+    className="group min-h-control-md min-w-control-md items-center justify-center rounded-xs hover:bg-interactive-soft-hover active:bg-interactive-soft-active"
+    onPress={() => setDone(!done)}
+  >
+    <CheckboxIndicator withPressEffect selected={done} />
+  </InteractiveBox>
+  <Text className="shrink">
+    Read the <ExternalLinkText href={url} text="migration guide" />
+  </Text>
+</View>;
+```
+
 ## ColorModePicker
 
 The ready-made light/dark control built on that icon pill, over a stored

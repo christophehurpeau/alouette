@@ -41,6 +41,8 @@ sources:
   - packages/alouette/src/ui/inputs/Checkbox.tsx
   - packages/alouette/src/ui/inputs/CheckboxCardGroup.tsx
   - packages/alouette/src/ui/inputs/CheckboxCard.tsx
+  - packages/alouette/src/ui/selection/CheckboxIndicator.tsx
+  - packages/alouette/src/ui/selection/RadioIndicator.tsx
   - packages/alouette/src/ui/inputs/ColorModePicker.tsx
   - packages/alouette/src/ui/inputs/ColorModePicker.stories.tsx
 ---

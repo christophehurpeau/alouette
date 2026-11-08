@@ -183,6 +183,10 @@ export type { CheckboxCardGroupProps } from "./ui/inputs/CheckboxCardGroup";
 export { CheckboxCardGroup } from "./ui/inputs/CheckboxCardGroup";
 export type { CheckboxCardProps } from "./ui/inputs/CheckboxCard";
 export { CheckboxCard } from "./ui/inputs/CheckboxCard";
+export type { CheckboxIndicatorProps } from "./ui/selection/CheckboxIndicator";
+export { CheckboxIndicator } from "./ui/selection/CheckboxIndicator";
+export type { RadioIndicatorProps } from "./ui/selection/RadioIndicator";
+export { RadioIndicator } from "./ui/selection/RadioIndicator";
 export type {
   SegmentedOrientation,
   SegmentedVariant,
