@@ -39,14 +39,15 @@ function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
 
 const viewportGutterPx = 8;
 
-/** The shift that brings a panel laid out at `left` inside the viewport. */
 function offsetIntoViewport(
-  left: number,
+  naturalLeft: number,
   panelWidth: number,
   viewportWidth: number,
 ): number {
   const maxLeft = viewportWidth - viewportGutterPx - panelWidth;
-  return Math.max(viewportGutterPx, Math.min(left, maxLeft)) - left;
+  return (
+    Math.max(viewportGutterPx, Math.min(naturalLeft, maxLeft)) - naturalLeft
+  );
 }
 
 export function Popover({
@@ -84,18 +85,20 @@ export function Popover({
   }, [anchorRef, open]);
 
   // Measured once laid out, before paint, and again whenever the content
-  // resizes it: the panel's width is its content's.
+  // resizes it: the panel's width is its content's. Where the panel would sit
+  // untranslated follows from the box and the alignment, never from the
+  // offset already applied, so a measure is right whatever was rendered.
   useLayoutEffect(() => {
+    const box = contentRef.current;
     const panel = panelRef.current;
-    if (!position || !panel) return undefined;
+    if (!position || !box || !panel) return undefined;
     const slideIntoViewport = (): void => {
-      const rect = panel.getBoundingClientRect();
-      setOffsetX((current) =>
-        offsetIntoViewport(
-          rect.left - current,
-          rect.width,
-          position.viewportWidth,
-        ),
+      const boxRect = box.getBoundingClientRect();
+      const panelWidth = panel.getBoundingClientRect().width;
+      const naturalLeft =
+        align === "end" ? boxRect.right - panelWidth : boxRect.left;
+      setOffsetX(
+        offsetIntoViewport(naturalLeft, panelWidth, position.viewportWidth),
       );
     };
     slideIntoViewport();
