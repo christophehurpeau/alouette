@@ -230,6 +230,51 @@ export const TooltipBottomRightStory: ThisStory = {
 };
 
 /**
+ * A trigger in the middle of a 375px phone: the panel fits neither from the
+ * trigger's left edge nor up to its right edge, and slides back into the
+ * viewport.
+ */
+export const TooltipPhoneCenterStory: ThisStory = {
+  name: "Tooltip Phone Center",
+  parameters: {
+    layout: "fullscreen",
+    viewport: {
+      options: {
+        phone: {
+          name: "Phone (375px)",
+          styles: { width: "375px", height: "667px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: () => (
+    <View className="h-screen items-center justify-end p-md">
+      <Tooltip
+        content="Saving publishes the draft to everyone on the project; the previous version stays in the history."
+        render={(triggerProps) => (
+          <Button {...triggerProps} size="sm" text="Save" />
+        )}
+      />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.clientWidth).toBe(375);
+    const button = within(canvasElement).getByRole("button", { name: "Save" });
+    await userEvent.hover(button);
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltipRect = tooltip.getBoundingClientRect();
+    await expect(tooltipRect.bottom).toBeLessThanOrEqual(
+      button.getBoundingClientRect().top,
+    );
+    await expect(tooltipRect.width).toBeCloseTo(280, 0);
+    await expect(tooltipRect.left).toBeGreaterThanOrEqual(8);
+    await expect(tooltipRect.right).toBeLessThanOrEqual(375 - 8);
+  },
+};
+
+/**
  * Hover (onto the panel too), keyboard focus and Escape, in one mode so the
  * names are unique. Ends with the panel open, so it is snapshotted.
  */
