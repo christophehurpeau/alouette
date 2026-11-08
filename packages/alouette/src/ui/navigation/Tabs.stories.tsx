@@ -1,4 +1,4 @@
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   BellDuotoneIcon,
@@ -291,5 +291,12 @@ export const TestsTabsStory: ThisStory = {
       expect(iconStats).toHaveAttribute("aria-selected", "true"),
     );
     await expect(iconWeek).toHaveAttribute("aria-selected", "false");
+
+    // Space selects the focused tab, as Enter does.
+    iconWeek.focus();
+    await userEvent.keyboard(" ");
+    await waitFor(() =>
+      expect(iconWeek).toHaveAttribute("aria-selected", "true"),
+    );
   },
 };

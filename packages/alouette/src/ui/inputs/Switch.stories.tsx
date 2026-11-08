@@ -1,4 +1,4 @@
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid, stateTitle } from "../story-components/StoryGrid";
@@ -140,5 +140,11 @@ export const Tests: StoryObj<typeof Switch> = {
     await expect(getComputedStyle(uncontrolledSwitch).outlineWidth).toBe("0px");
     await expect(getComputedStyle(track).outlineWidth).toBe("2px");
     await expect(getComputedStyle(track).outlineOffset).toBe("2px");
+
+    // Space toggles the focused switch, as Enter does.
+    await userEvent.keyboard(" ");
+    await waitFor(() =>
+      expect(uncontrolledSwitch).toHaveAttribute("aria-checked", "false"),
+    );
   },
 };

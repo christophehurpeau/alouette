@@ -1,4 +1,4 @@
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
@@ -167,5 +167,11 @@ export const TestsRadioGroupStory: StoryObj<typeof RadioGroup> = {
     month.click();
     await expect(month).toHaveAttribute("aria-checked", "false");
     await expect(week).toHaveAttribute("aria-checked", "true");
+
+    // Space selects the focused radio, as Enter does.
+    day.focus();
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(day).toHaveAttribute("aria-checked", "true"));
+    await expect(week).toHaveAttribute("aria-checked", "false");
   },
 };

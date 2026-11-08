@@ -12,6 +12,7 @@ import { tv } from "../../core/tv";
 import { twMerge } from "../../core/twMerge";
 import { useSafeAreaInsets } from "../../core/useSafeAreaInsets";
 import { AccentScope } from "./AccentScope";
+import { withSpaceKeyPress } from "./withSpaceKeyPress";
 // Allow Box to shrink inside a flex row or column (react-native-web's View
 // defaults to flex-shrink: 0). overflow is intentionally left off so multi-layer
 // box-shadows are not clipped.
@@ -85,7 +86,7 @@ export function InteractiveBox({
       // Pressable sets pointerEvents to "none" while disabled, which would hide
       // the not-allowed cursor.
       pointerEvents="auto"
-      {...rest}
+      {...withSpaceKeyPress(rest)}
       className={interactiveBoxVariants({
         withFocusVisibleOutline,
         withPressEffect: rest.disabled ? false : withPressEffect,
@@ -123,7 +124,7 @@ export function InteractiveBoxHitSlop({
       // the not-allowed cursor.
       pointerEvents="auto"
       className={`group flex-center outline-solid outline-0 ${className ?? ""}`}
-      {...rest}
+      {...withSpaceKeyPress(rest)}
     >
       {cloneElement(child, {
         className: hitSlopChildVariants({
