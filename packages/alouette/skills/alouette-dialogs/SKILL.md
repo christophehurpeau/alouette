@@ -291,8 +291,9 @@ The two platforms present it differently, and that is deliberate:
   whose trigger is narrower than its items. A `"content"` panel takes its
   max-content width, so cap it with a `max-w-[…]` on the panel itself (as
   `Tooltip` does) or a long line never wraps. Where it would cross an edge of
-  the viewport, it slides back inside with an 8px margin, and it is never
-  wider than the viewport. `side="top"` opens it above the
+  the viewport, including when its content grows while open, it slides back
+  inside with an 8px margin; it is capped at the viewport's width, though a
+  `min-w-*` on the panel itself still wins. `side="top"` opens it above the
   anchor, for a trigger pinned at the bottom of the viewport. All three are
   anchored-web only, like `anchorRef` itself. It follows the anchor through page and nested
   scrolling, sits above react-native-web's own `Modal` layer (so a popover inside

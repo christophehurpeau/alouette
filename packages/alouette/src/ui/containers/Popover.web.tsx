@@ -19,6 +19,8 @@ interface AnchorPosition {
   bottom: number;
   left: number;
   width: number;
+  /** Without a classic scrollbar, unlike `100vw`. */
+  viewportWidth: number;
 }
 
 function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
@@ -31,15 +33,19 @@ function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
     bottom: rect.bottom + window.scrollY,
     left: rect.left + window.scrollX,
     width: rect.width,
+    viewportWidth: document.documentElement.clientWidth,
   };
 }
 
 const viewportGutterPx = 8;
 
 /** The shift that brings a panel laid out at `left` inside the viewport. */
-function offsetIntoViewport(left: number, panelWidth: number): number {
-  const maxLeft =
-    document.documentElement.clientWidth - viewportGutterPx - panelWidth;
+function offsetIntoViewport(
+  left: number,
+  panelWidth: number,
+  viewportWidth: number,
+): number {
+  const maxLeft = viewportWidth - viewportGutterPx - panelWidth;
   return Math.max(viewportGutterPx, Math.min(left, maxLeft)) - left;
 }
 
@@ -77,15 +83,28 @@ export function Popover({
     };
   }, [anchorRef, open]);
 
-  // Measured once laid out, before paint: the panel's width is its content's.
+  // Measured once laid out, before paint, and again whenever the content
+  // resizes it: the panel's width is its content's.
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    if (!position || !panel || width !== "content") return;
-    const rect = panel.getBoundingClientRect();
-    setOffsetX((current) =>
-      offsetIntoViewport(rect.left - current, rect.width),
-    );
-  }, [position, width]);
+    if (!position || !panel) return undefined;
+    const slideIntoViewport = (): void => {
+      const rect = panel.getBoundingClientRect();
+      setOffsetX((current) =>
+        offsetIntoViewport(
+          rect.left - current,
+          rect.width,
+          position.viewportWidth,
+        ),
+      );
+    };
+    slideIntoViewport();
+    const observer = new ResizeObserver(slideIntoViewport);
+    observer.observe(panel);
+    return () => {
+      observer.disconnect();
+    };
+  }, [position, align, width]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -161,7 +180,7 @@ export function Popover({
           ref={panelRef}
           className="w-max shrink-0"
           style={{
-            maxWidth: `calc(100vw - ${2 * viewportGutterPx}px)`,
+            maxWidth: position.viewportWidth - 2 * viewportGutterPx,
             translate: `${offsetX}px 0`,
           }}
         >

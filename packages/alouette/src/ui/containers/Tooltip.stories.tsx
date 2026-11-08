@@ -4,7 +4,7 @@ import {
   ArchiveDuotoneIcon,
   ArchiveRegularIcon,
 } from "alouette-icons/phosphor-icons/Archive";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "../actions/Button";
 import { IconButton } from "../actions/IconButton";
 import { View } from "../primitives/View";
@@ -271,6 +271,77 @@ export const TooltipPhoneCenterStory: ThisStory = {
     await expect(tooltipRect.width).toBeCloseTo(280, 0);
     await expect(tooltipRect.left).toBeGreaterThanOrEqual(8);
     await expect(tooltipRect.right).toBeLessThanOrEqual(375 - 8);
+  },
+};
+
+function CopyLinkButton(): ReactNode {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Tooltip
+      content={
+        copied
+          ? "Copied: anyone with the link can open the draft until you turn sharing off in the project settings."
+          : "Copy the link"
+      }
+      render={(triggerProps) => (
+        <Button
+          {...triggerProps}
+          size="sm"
+          text="Share"
+          onPress={() => {
+            setCopied(true);
+          }}
+        />
+      )}
+    />
+  );
+}
+
+/**
+ * A tooltip whose content grows while it is open, on a 375px phone: the short
+ * panel fits up to the trigger's right edge, the long one would not, and
+ * slides back into the viewport.
+ */
+export const TooltipContentChangeStory: ThisStory = {
+  name: "Tooltip Content Change",
+  parameters: {
+    layout: "fullscreen",
+    viewport: {
+      options: {
+        phone: {
+          name: "Phone (375px)",
+          styles: { width: "375px", height: "667px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: () => (
+    <View className="h-screen items-center justify-end p-md">
+      <CopyLinkButton />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.clientWidth).toBe(375);
+    const button = within(canvasElement).getByRole("button", { name: "Share" });
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    await expect(tooltip).toHaveTextContent("Copy the link");
+    await expect(tooltip.getBoundingClientRect().right).toBeCloseTo(
+      button.getBoundingClientRect().right,
+      0,
+    );
+
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(tooltip).toHaveTextContent(/^Copied/));
+    await waitFor(async () => {
+      const tooltipRect = tooltip.getBoundingClientRect();
+      await expect(tooltipRect.width).toBeCloseTo(280, 0);
+      await expect(tooltipRect.left).toBeGreaterThanOrEqual(8);
+      await expect(tooltipRect.right).toBeLessThanOrEqual(375 - 8);
+    });
   },
 };
 
