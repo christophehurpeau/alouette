@@ -4,6 +4,7 @@ import {
   ArchiveDuotoneIcon,
   ArchiveRegularIcon,
 } from "alouette-icons/phosphor-icons/Archive";
+import { Button } from "../actions/Button";
 import { IconButton } from "../actions/IconButton";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
@@ -126,6 +127,43 @@ async function expectBeside(
     panelRect.bottom <= triggerRect.top || panelRect.top >= triggerRect.bottom,
   ).toBe(true);
 }
+
+/**
+ * A sentence-long reason on a small button: the panel reaches its
+ * `max-w-[280px]` instead of wrapping after every word. Ends with the panel
+ * open, so it is snapshotted.
+ */
+export const TooltipNarrowTriggerStory: ThisStory = {
+  name: "Tooltip Narrow Trigger",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Disabled reason on a small button">
+        <View className="h-[160px] flex-row items-end">
+          <Button
+            text="Deploy"
+            size="sm"
+            disabledReason="Deploying is paused: the project has no environment, no branch is connected, and no build has run yet."
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Deploy" });
+
+    await userEvent.hover(button);
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    await expectBeside(tooltip, button);
+    await expectInViewport(tooltip);
+    const tooltipRect = tooltip.getBoundingClientRect();
+    await expect(tooltipRect.left).toBeCloseTo(
+      button.getBoundingClientRect().left,
+      0,
+    );
+    await expect(tooltipRect.width).toBeCloseTo(280, 0);
+  },
+};
 
 /**
  * Hover (onto the panel too), keyboard focus and Escape, in one mode so the
