@@ -65,7 +65,14 @@ describe("writeTheme", () => {
 
     expect(contents).toContain("  light_brand: {");
     expect(contents).not.toContain('"light_brand"');
-    expect(contents).toContain("/* oxlint-disable eslint-js/camelcase */");
+  });
+
+  it("emits no lint directive, which would be reported when unused", () => {
+    const { themeVariablesPath } = writeTheme({ outDir });
+    const contents = readFileSync(themeVariablesPath, "utf8");
+
+    expect(contents).not.toContain("oxlint-disable");
+    expect(contents).not.toContain("eslint-disable");
   });
 
   it("writes files a formatter leaves unchanged", async () => {
