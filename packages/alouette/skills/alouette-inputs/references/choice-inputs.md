@@ -183,7 +183,13 @@ press on the box alone). The pressable owns everything else: `group` in its
 and `aria-checked`, the accessible name, the 44px target and the focus ring.
 
 ```tsx
-import { CheckboxIndicator, InteractiveBox, Text, View } from "alouette";
+import {
+  CheckboxIndicator,
+  ExternalLinkText,
+  InteractiveBox,
+  Text,
+  View,
+} from "alouette";
 
 <View className="flex-row items-center gap-xs">
   <InteractiveBox
