@@ -17,6 +17,7 @@ import { ScrollView } from "../primitives/ScrollView";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { PortalAccentScope } from "./PortalAccentScope";
+import { PortalClickBoundary } from "./PortalClickBoundary";
 
 // Yoga only knows `relative` and `absolute` — `position: sticky` is a web-only
 // feature and the class compiles away on native. A component that pins an
@@ -242,21 +243,23 @@ export function Modal({
       animationType={reducedMotion ? "none" : "fade"}
       onRequestClose={onClose}
     >
-      <PortalAccentScope accent={accent}>
-        <View className="flex-1 flex-center p-l">
-          {/* Backdrop is an absolutely-filled sibling behind the panel, so it
-              catches outside clicks without wrapping the panel — clicks inside
-              the panel never reach it. aria-hidden + focusable={false} keep this
-              dismiss target out of the accessibility tree and the tab order. */}
-          <Pressable
-            aria-hidden
-            focusable={false}
-            className="absolute inset-0 bg-translucent"
-            onPress={onClose}
-          />
-          <ModalPanel aria-modal {...panelProps} onClose={onClose} />
-        </View>
-      </PortalAccentScope>
+      <PortalClickBoundary>
+        <PortalAccentScope accent={accent}>
+          <View className="flex-1 flex-center p-l">
+            {/* Backdrop is an absolutely-filled sibling behind the panel, so it
+                catches outside clicks without wrapping the panel — clicks inside
+                the panel never reach it. aria-hidden + focusable={false} keep this
+                dismiss target out of the accessibility tree and the tab order. */}
+            <Pressable
+              aria-hidden
+              focusable={false}
+              className="absolute inset-0 bg-translucent"
+              onPress={onClose}
+            />
+            <ModalPanel aria-modal {...panelProps} onClose={onClose} />
+          </View>
+        </PortalAccentScope>
+      </PortalClickBoundary>
     </RNModal>
   );
 }

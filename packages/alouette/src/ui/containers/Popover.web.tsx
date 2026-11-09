@@ -8,6 +8,7 @@ import {
 import { createPortal } from "react-dom";
 import type { PopoverProps } from "./Popover";
 import { PortalAccentScope } from "./PortalAccentScope";
+import { PortalClickBoundary } from "./PortalClickBoundary";
 
 // Above react-native-web's `Modal`, which positions its own portal at
 // `zIndex: 9999` — a popover inside a Modal/AlertDialog would otherwise open
@@ -135,7 +136,9 @@ export function Popover({
   if (!open) return null;
 
   const content = (
-    <PortalAccentScope accent={accent}>{children}</PortalAccentScope>
+    <PortalClickBoundary>
+      <PortalAccentScope accent={accent}>{children}</PortalAccentScope>
+    </PortalClickBoundary>
   );
 
   if (!anchorRef) {

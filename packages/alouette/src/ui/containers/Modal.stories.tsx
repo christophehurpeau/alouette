@@ -4,6 +4,7 @@ import { WarningRegularIcon } from "alouette-icons/phosphor-icons/Warning";
 import { type ReactElement, type ReactNode, useState } from "react";
 import { Button } from "../actions/Button";
 import { DecisionBar } from "../actions/DecisionBar";
+import { PressableListItem } from "../actions/PressableListItem";
 import { Paragraph } from "../primitives/Text";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
@@ -406,5 +407,42 @@ export const Tests: StoryObj<typeof Modal> = {
     await waitFor(async () => {
       await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+  },
+};
+
+const rowPress = fn();
+
+export const InsidePressableRowTests: StoryObj<typeof Modal> = {
+  name: "Modal Inside A Pressable Row Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Opened from a row's actions">
+        <PressableListItem
+          aria-label="Open the row"
+          actions={
+            <ModalDemo title="Row dialog" triggerLabel="Open row dialog">
+              <Paragraph>Inert body text.</Paragraph>
+            </ModalDemo>
+          }
+          onPress={rowPress}
+        >
+          <Paragraph>Row</Paragraph>
+        </PressableListItem>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    rowPress.mockClear();
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open row dialog" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+
+    // React bubbles a click through the component tree, portal or not: without
+    // a boundary, this click reaches the row and presses it.
+    await userEvent.click(within(dialog).getByText("Inert body text."));
+    await expect(rowPress).not.toHaveBeenCalled();
   },
 };
