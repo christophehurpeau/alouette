@@ -44,7 +44,7 @@ export interface MenuProps {
    * `top` opens the panel above the trigger, for one pinned at the bottom of
    * the viewport. Anchored web only.
    */
-  side?: PopoverProps["side"];
+  side?: "bottom" | "top";
   /**
    * `content` (the default) sizes the panel to its items, for a trigger
    * narrower than them; `anchor` makes it exactly as wide as a full-width

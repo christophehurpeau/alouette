@@ -4,6 +4,7 @@ import type { VariantProps } from "tailwind-variants";
 import { controlHeightsPx } from "../../controlSizes";
 import { useDensity } from "../../core/DensityContext";
 import { tv } from "../../core/tv";
+import type { TooltipProps } from "../containers/Tooltip";
 import { mergeTooltipTriggerProps } from "../containers/mergeTooltipTriggerProps";
 import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
@@ -97,6 +98,13 @@ export interface IconButtonProps extends Omit<
    * with the reason and, on web, shows the reason on hover.
    */
   disabledReason?: string | null;
+  /**
+   * The side of the button its tooltip opens on, on web — the
+   * `disabledReason` panel, and `TooltipIconButton`'s label: `left` or `right`
+   * beside a button in a vertical strip pinned to an edge of the screen.
+   * Default and fallback are `Tooltip`'s `side`.
+   */
+  tooltipSide?: TooltipProps["side"];
 }
 
 export function IconButtonPressable({
@@ -109,7 +117,7 @@ export function IconButtonPressable({
   className,
   forceStyle,
   ...pressableProps
-}: Omit<IconButtonProps, "disabledReason">): ReactNode {
+}: Omit<IconButtonProps, "disabledReason" | "tooltipSide">): ReactNode {
   const density = useDensity();
   const diameter =
     typeof size === "number" ? size : controlHeightsPx[density][size];
@@ -144,11 +152,13 @@ export function IconButtonPressable({
 
 export function IconButton({
   disabledReason,
+  tooltipSide,
   ...iconButtonProps
 }: IconButtonProps): ReactNode {
   return (
     <DisabledReasonTooltip
       disabledReason={disabledReason}
+      side={tooltipSide}
       render={(triggerProps) => (
         <IconButtonPressable
           {...mergeTooltipTriggerProps(iconButtonProps, triggerProps)}
