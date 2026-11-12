@@ -387,3 +387,86 @@ export const LeftEdgeMenuStory: ThisStory = {
     );
   },
 };
+
+const longMenuItemCount = 40;
+
+function LongMenu(): ReactNode {
+  return (
+    <Menu
+      label="Scripts"
+      align="start"
+      header={<Text className="text-sm text-muted">tasks.json</Text>}
+      render={(trigger) => <Button size="sm" text="Scripts" {...trigger} />}
+    >
+      {Array.from({ length: longMenuItemCount }, (_, index) => (
+        <MenuItem
+          key={index}
+          label={`Script ${String(index + 1)}`}
+          onPress={fn()}
+        />
+      ))}
+    </Menu>
+  );
+}
+
+function scrollParentOf(element: HTMLElement): HTMLElement {
+  let parent = element.parentElement;
+  while (parent) {
+    const { overflowY } = getComputedStyle(parent);
+    if (overflowY === "auto" || overflowY === "scroll") return parent;
+    parent = parent.parentElement;
+  }
+  throw new Error("expected the menu items inside a scroll container");
+}
+
+function isWithin(inner: DOMRect, outer: DOMRect): boolean {
+  return inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1;
+}
+
+/**
+ * More items than the viewport holds below the trigger: the panel stops at
+ * the viewport edge and its items scroll, the header staying in place, and
+ * the keyboard brings the focused item into view.
+ */
+export const LongMenuStory: ThisStory = {
+  name: "Menu Long",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <View className="items-start p-xs">
+      <LongMenu />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Scripts" }),
+    );
+    const menu = await screen.findByRole("menu", { name: "Scripts" });
+    const scroller = scrollParentOf(menu);
+    const header = screen.getByText("tasks.json");
+    const headerTop = header.getBoundingClientRect().top;
+
+    await expect(scroller.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      document.documentElement.clientHeight - 8,
+    );
+    await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+
+    const first = within(menu).getByRole("menuitem", { name: "Script 1" });
+    const last = within(menu).getByRole("menuitem", {
+      name: `Script ${String(longMenuItemCount)}`,
+    });
+    await waitFor(() => expect(first).toHaveFocus());
+
+    await userEvent.keyboard("{End}");
+    await expect(last).toHaveFocus();
+    await expect(
+      isWithin(last.getBoundingClientRect(), scroller.getBoundingClientRect()),
+    ).toBe(true);
+    await expect(header.getBoundingClientRect().top).toBe(headerTop);
+    // The page itself does not move: only the panel scrolls.
+    await expect(window.scrollY).toBe(0);
+
+    await userEvent.keyboard("{Home}");
+    await expect(first).toHaveFocus();
+    await expect(scroller.scrollTop).toBe(0);
+  },
+};

@@ -11,6 +11,8 @@ import type { View as RNView } from "react-native";
 import type { Accent } from "../../core/AlouetteConfig";
 import { Box } from "../containers/Box";
 import { Popover, type PopoverProps } from "../containers/Popover";
+import { usePopoverAvailableHeight } from "../containers/PopoverAvailableHeight";
+import { ScrollView } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
 import { MenuContextProvider } from "./MenuContext";
 import { useMenuKeyboard } from "./useMenuKeyboard";
@@ -53,6 +55,37 @@ export interface MenuProps {
   width?: PopoverProps["width"];
   onOpenChange?: (open: boolean) => void;
   children: ReactNode;
+}
+
+interface MenuPanelProps {
+  side: NonNullable<PopoverProps["side"]>;
+  header: ReactNode;
+  children: ReactNode;
+}
+
+// Read under the Popover, which publishes the height left on the side it
+// opens on: the panel is capped to it and the items scroll, the header
+// staying in place. The panel and the surface shrink to the cap — a View does
+// not by default — and the ScrollView takes what the header leaves.
+function MenuPanel({ side, header, children }: MenuPanelProps): ReactNode {
+  const availableHeight = usePopoverAvailableHeight();
+  return (
+    <View
+      className={side === "top" ? "pb-xxs" : "pt-xxs"}
+      style={
+        availableHeight === undefined
+          ? undefined
+          : { maxHeight: availableHeight }
+      }
+    >
+      <Box className="surface-popover min-w-[220px] shrink">
+        {header === undefined ? null : (
+          <View className="px-m py-xs">{header}</View>
+        )}
+        <ScrollView>{children}</ScrollView>
+      </Box>
+    </View>
+  );
 }
 
 /**
@@ -113,18 +146,13 @@ export function Menu({
         accent={accent ?? "neutral"}
         onClose={close}
       >
-        <View className={side === "top" ? "pb-xxs" : "pt-xxs"}>
-          <Box className="surface-popover min-w-[220px]">
-            {header === undefined ? null : (
-              <View className="px-m py-xs">{header}</View>
-            )}
-            <MenuContextProvider value={contextValue}>
-              <View ref={setMenuNode} role="menu" aria-label={label}>
-                {children}
-              </View>
-            </MenuContextProvider>
-          </Box>
-        </View>
+        <MenuPanel side={side} header={header}>
+          <MenuContextProvider value={contextValue}>
+            <View ref={setMenuNode} role="menu" aria-label={label}>
+              {children}
+            </View>
+          </MenuContextProvider>
+        </MenuPanel>
       </Popover>
     </>
   );

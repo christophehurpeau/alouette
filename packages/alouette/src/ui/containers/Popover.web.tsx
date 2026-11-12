@@ -9,6 +9,7 @@ import {
 import { createPortal } from "react-dom";
 import { tv } from "../../core/tv";
 import type { PopoverProps } from "./Popover";
+import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
 
@@ -70,6 +71,10 @@ interface AnchorPosition {
   spaceLeft: number;
   /** Between the anchor and the right edge of the viewport. */
   spaceRight: number;
+  /** Between the anchor and the top edge of the viewport. */
+  spaceTop: number;
+  /** Between the anchor and the bottom edge of the viewport. */
+  spaceBottom: number;
   /** Without a classic scrollbar, unlike `100vw`. */
   viewportWidth: number;
   viewportHeight: number;
@@ -78,6 +83,7 @@ interface AnchorPosition {
 function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
   const rect = anchor.getBoundingClientRect();
   const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = document.documentElement.clientHeight;
   // Page coordinates rather than viewport ones: the portal lands in `body`, so
   // an absolutely positioned popover then follows the page as it scrolls and
   // only needs recomputing when the anchor itself moves.
@@ -90,12 +96,26 @@ function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
     height: rect.height,
     spaceLeft: rect.left,
     spaceRight: viewportWidth - rect.right,
+    spaceTop: rect.top,
+    spaceBottom: viewportHeight - rect.bottom,
     viewportWidth,
-    viewportHeight: document.documentElement.clientHeight,
+    viewportHeight,
   };
 }
 
 const viewportGutterPx = 8;
+
+// Beside the anchor the panel slides vertically back inside the viewport, so
+// all of it is available; below or above, only the room left on that side is,
+// since the side is never flipped.
+function availableHeightFor(
+  side: PopoverSide,
+  position: AnchorPosition,
+): number {
+  if (isLateral(side)) return position.viewportHeight - 2 * viewportGutterPx;
+  const space = side === "top" ? position.spaceTop : position.spaceBottom;
+  return Math.max(0, space - viewportGutterPx);
+}
 
 function offsetIntoViewport(
   naturalStart: number,
@@ -292,6 +312,11 @@ export function Popover({
   if (!position) return null;
 
   const styles = anchoredPopoverVariants({ side, align, width });
+  const anchoredContent = (
+    <PopoverAvailableHeightContext value={availableHeightFor(side, position)}>
+      {content}
+    </PopoverAvailableHeightContext>
+  );
 
   // Where the panel's overflow crosses an edge of the viewport, `offset`
   // slides it back in. Below or above the anchor, an `anchor` panel is the
@@ -309,10 +334,10 @@ export function Popover({
           className={styles.panel()}
           style={panelStyleFor(side, position, offset)}
         >
-          {content}
+          {anchoredContent}
         </div>
       ) : (
-        <div className={styles.panel()}>{content}</div>
+        <div className={styles.panel()}>{anchoredContent}</div>
       )}
     </div>,
     document.body,

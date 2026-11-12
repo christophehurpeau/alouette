@@ -30,10 +30,15 @@ export function useMenuKeyboard({
     const readItems = (): HTMLElement[] => [
       ...menu.querySelectorAll<HTMLElement>(enabledItemSelector),
     ];
+    // The items scroll inside a panel capped to the viewport: the browser's own
+    // scroll on focus may centre the item or move the page, so the item is
+    // only brought into the panel's view, by the least scroll.
     const focusItem = (index: number): void => {
       const items = readItems();
       if (items.length === 0) return;
-      items[(index + items.length) % items.length]?.focus();
+      const item = items[(index + items.length) % items.length];
+      item?.focus({ preventScroll: true });
+      item?.scrollIntoView({ block: "nearest" });
     };
 
     // A set of choices opens on the current one.
@@ -73,7 +78,10 @@ export function useMenuKeyboard({
       const item = (event.target as HTMLElement | null)?.closest<HTMLElement>(
         enabledItemSelector,
       );
-      if (item && item !== document.activeElement) item.focus();
+      // Already under the pointer: scrolling it would move the row away.
+      if (item && item !== document.activeElement) {
+        item.focus({ preventScroll: true });
+      }
     };
 
     menu.addEventListener("keydown", onKeyDown);
