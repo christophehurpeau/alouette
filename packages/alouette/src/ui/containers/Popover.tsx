@@ -1,9 +1,15 @@
 import type { ComponentRef, ReactNode, RefObject } from "react";
-import { Modal, Pressable, type View as RNView } from "react-native";
+import {
+  Modal,
+  Pressable,
+  type View as RNView,
+  useWindowDimensions,
+} from "react-native";
 import { useReducedMotion } from "../../core/ReducedMotionContext";
 import { SafeAreaProvider } from "../../core/SafeAreaProvider";
 import { useSafeAreaInsets } from "../../core/useSafeAreaInsets";
 import { View } from "../primitives/View";
+import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import type { PortalAccentScopeProps } from "./PortalAccentScope";
 import { PortalAccentScope } from "./PortalAccentScope";
 
@@ -76,6 +82,12 @@ function PopoverOverlay({
   children,
 }: PopoverOverlayProps): ReactNode {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  // The same gap below the content as above it, inside the safe area.
+  const availableHeight = Math.max(
+    0,
+    windowHeight - insets.top - insets.bottom - 2 * statusBarGap,
+  );
   return (
     <View
       className={
@@ -102,7 +114,9 @@ function PopoverOverlay({
         onPress={onClose}
       />
       <View aria-label={ariaLabel} className="w-full">
-        {children}
+        <PopoverAvailableHeightContext value={availableHeight}>
+          {children}
+        </PopoverAvailableHeightContext>
       </View>
     </View>
   );
