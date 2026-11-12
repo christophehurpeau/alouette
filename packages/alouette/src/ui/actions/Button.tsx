@@ -20,6 +20,7 @@ import {
   defaultExternalOpenLinkBehavior,
 } from "../../expo/ExternalLink.shared";
 import { AccentScope } from "../containers/AccentScope";
+import type { TooltipProps } from "../containers/Tooltip";
 import { mergeTooltipTriggerProps } from "../containers/mergeTooltipTriggerProps";
 import {
   type CircularProgressSize,
@@ -186,6 +187,12 @@ export interface ButtonProps
    */
   disabledReason?: string | null;
   /**
+   * The side of the button the `disabledReason` panel opens on, on web —
+   * `left` or `right` beside a button in a vertical strip pinned to an edge of
+   * the screen. Default and fallback are `Tooltip`'s `side`.
+   */
+  tooltipSide?: TooltipProps["side"];
+  /**
    * Forwarded to the underlying `PressableBox`, so the button can anchor a
    * `Popover` or a `Menu`. React 19 carries it in with the other props.
    */
@@ -220,7 +227,7 @@ function ButtonPressable({
   className,
   forceStyle,
   ...pressableProps
-}: Omit<ButtonProps, "disabledReason">): ReactNode {
+}: Omit<ButtonProps, "disabledReason" | "tooltipSide">): ReactNode {
   const accent = useAccentOrInheritedOrBrand(accentProp);
   const density = useDensity();
   const isLoading = state === "loading";
@@ -305,11 +312,13 @@ function ButtonPressable({
 
 export function Button({
   disabledReason,
+  tooltipSide,
   ...buttonProps
 }: ButtonProps): ReactNode {
   return (
     <DisabledReasonTooltip
       disabledReason={disabledReason}
+      side={tooltipSide}
       render={(triggerProps) => (
         <ButtonPressable
           {...mergeTooltipTriggerProps(buttonProps, triggerProps)}

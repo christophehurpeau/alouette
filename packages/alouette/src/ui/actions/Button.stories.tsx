@@ -286,6 +286,16 @@ export const Variants: ThisStory = {
           />
         </Story.SubSection>
 
+        <Story.SubSection title="Disabled reason on the left">
+          <View className="flex-row justify-end">
+            <Button
+              text="Archive"
+              tooltipSide="left"
+              disabledReason="A deployment of this project is still running"
+            />
+          </View>
+        </Story.SubSection>
+
         <Story.SubSection title="Very long text">
           <StoryGrid.Row flexWrap>
             {(["sm", "md", "lg"] as const).map((size) => (

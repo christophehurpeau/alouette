@@ -4,6 +4,12 @@ import {
   ArchiveDuotoneIcon,
   ArchiveRegularIcon,
 } from "alouette-icons/phosphor-icons/Archive";
+import { BrowserRegularIcon } from "alouette-icons/phosphor-icons/Browser";
+import { FunnelRegularIcon } from "alouette-icons/phosphor-icons/Funnel";
+import { GitDiffRegularIcon } from "alouette-icons/phosphor-icons/GitDiff";
+import { GitPullRequestRegularIcon } from "alouette-icons/phosphor-icons/GitPullRequest";
+import { SortAscendingRegularIcon } from "alouette-icons/phosphor-icons/SortAscending";
+import { TerminalWindowRegularIcon } from "alouette-icons/phosphor-icons/TerminalWindow";
 import { type ReactNode, useState } from "react";
 import { Button } from "../actions/Button";
 import { IconButton } from "../actions/IconButton";
@@ -28,6 +34,8 @@ The panel opens on hover and on keyboard focus (never on a click, which leaves t
 For a disabled button, pass \`disabledReason\` to \`Button\`, \`IconButton\` or \`ActionButton\` instead: it disables the button, describes it with the reason and renders this tooltip, shown on hover since a disabled button takes no focus.
 
 The handlers sit on the described element itself, so spread \`triggerProps\` last, or merge them with \`mergeTooltipTriggerProps(ownProps, triggerProps)\` to keep the element's own \`aria-describedby\` and handlers. \`content={null}\` renders the element alone, in the same tree. \`describes={false}\` shows the panel without describing the element, for content its accessible name already carries (\`TooltipIconButton\`). The panel opens above the element, or below it when there is no room above, and lines up with its right edge near the right of the viewport.
+
+\`side\` asks for a side: \`bottom\` mirrors the default, and \`left\` / \`right\` open the panel beside the element, top edges lined up — for an element in a vertical strip pinned to an edge of the screen, where a panel above would cover its neighbour. A side beside the element without room for a full 280px panel gives way to the opposite one, then to above or below. A disabled button takes the same choice as \`tooltipSide\`.
 
 ### Usage
 ~~~tsx
@@ -106,6 +114,54 @@ export const TooltipVariantsStory: ThisStory = {
             />
           )}
         />
+      </Story.Section>
+      <Story.Section title="Side">
+        <View className="flex-row justify-center gap-xs">
+          <Tooltip
+            side="left"
+            content="Opens on the left"
+            render={(triggerProps) => (
+              <IconButton
+                {...triggerProps}
+                icon={<ArchiveRegularIcon />}
+                aria-label="Archive, left"
+              />
+            )}
+          />
+          <Tooltip
+            side="top"
+            content="Opens above"
+            render={(triggerProps) => (
+              <IconButton
+                {...triggerProps}
+                icon={<ArchiveRegularIcon />}
+                aria-label="Archive, top"
+              />
+            )}
+          />
+          <Tooltip
+            side="bottom"
+            content="Opens below"
+            render={(triggerProps) => (
+              <IconButton
+                {...triggerProps}
+                icon={<ArchiveRegularIcon />}
+                aria-label="Archive, bottom"
+              />
+            )}
+          />
+          <Tooltip
+            side="right"
+            content="Opens on the right"
+            render={(triggerProps) => (
+              <IconButton
+                {...triggerProps}
+                icon={<ArchiveRegularIcon />}
+                aria-label="Archive, right"
+              />
+            )}
+          />
+        </View>
       </Story.Section>
     </Story>
   ),
@@ -444,5 +500,304 @@ export const TooltipInteractionStory: ThisStory = {
     // Wider than its 44px trigger: long content fills the panel's
     // `max-w-[280px]` rather than wrapping after every word.
     await expect(detailsTooltipRect.width).toBeCloseTo(280, 0);
+  },
+};
+
+async function closeTooltip(trigger: HTMLElement): Promise<void> {
+  await userEvent.unhover(trigger);
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("tooltip", { hidden: true }),
+    ).not.toBeInTheDocument(),
+  );
+}
+
+// The panel's `mr-xxs` / `ml-xxs`.
+const lateralGapPx = 4;
+
+async function expectOnTheLeft(
+  panel: HTMLElement,
+  trigger: HTMLElement,
+): Promise<void> {
+  await expect(panel.getBoundingClientRect().right).toBeCloseTo(
+    trigger.getBoundingClientRect().left - lateralGapPx,
+    0,
+  );
+}
+
+async function expectOnTheRight(
+  panel: HTMLElement,
+  trigger: HTMLElement,
+): Promise<void> {
+  await expect(panel.getBoundingClientRect().left).toBeCloseTo(
+    trigger.getBoundingClientRect().right + lateralGapPx,
+    0,
+  );
+}
+
+/**
+ * A strip of toggles pinned to the right edge of the screen: each panel opens
+ * on the left, beside its trigger, rather than over the neighbouring one. The
+ * last toggle sits at the bottom of the viewport with a long disabled reason,
+ * so its panel slides up to stay inside. Ends with that panel open, so it is
+ * snapshotted.
+ */
+export const TooltipSideLeftStory: ThisStory = {
+  name: "Tooltip Side Left",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <View className="h-screen flex-row justify-end">
+      <View className="justify-between border-l border-muted p-xs">
+        <View className="gap-xs">
+          <Tooltip
+            side="left"
+            content="Preview the running app"
+            render={(triggerProps) => (
+              <IconButton
+                {...triggerProps}
+                size="sm"
+                variant="soft"
+                icon={<BrowserRegularIcon />}
+                aria-label="Browser"
+              />
+            )}
+          />
+          <Tooltip
+            side="left"
+            content="A shell in the project's folder"
+            render={(triggerProps) => (
+              <IconButton
+                {...triggerProps}
+                size="sm"
+                variant="soft"
+                icon={<TerminalWindowRegularIcon />}
+                aria-label="Terminal"
+              />
+            )}
+          />
+          <Tooltip
+            side="left"
+            content="The changes not yet committed"
+            render={(triggerProps) => (
+              <IconButton
+                {...triggerProps}
+                size="sm"
+                variant="soft"
+                icon={<GitDiffRegularIcon />}
+                aria-label="Diffs"
+              />
+            )}
+          />
+        </View>
+        <IconButton
+          size="sm"
+          variant="soft"
+          tooltipSide="left"
+          icon={<GitPullRequestRegularIcon />}
+          aria-label="Pull request"
+          disabledReason="No pull request yet: push the branch and open one, and its checks and reviews will show here."
+        />
+      </View>
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const terminal = canvas.getByRole("button", { name: "Terminal" });
+    await userEvent.hover(terminal);
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    await expectOnTheLeft(tooltip, terminal);
+    await expect(tooltip.getBoundingClientRect().top).toBeCloseTo(
+      terminal.getBoundingClientRect().top,
+      0,
+    );
+    await expectInViewport(tooltip);
+    await closeTooltip(terminal);
+
+    const pullRequest = canvas.getByRole("button", { name: "Pull request" });
+    await userEvent.hover(pullRequest);
+    const reason = await screen.findByRole("tooltip", { hidden: true });
+    await expect(reason).toHaveTextContent(/^No pull request yet/);
+    await expectOnTheLeft(reason, pullRequest);
+    const reasonRect = reason.getBoundingClientRect();
+    await expect(reasonRect.width).toBeCloseTo(280, 0);
+    // Top edges lined up, it would run past the bottom of the viewport.
+    await expect(reasonRect.top).toBeLessThan(
+      pullRequest.getBoundingClientRect().top,
+    );
+    await expect(Math.round(reasonRect.bottom)).toBeLessThanOrEqual(
+      window.innerHeight - 8,
+    );
+    await expectInViewport(reason);
+  },
+};
+
+/** A rail pinned to the left edge: each panel opens on the right. */
+export const TooltipSideRightStory: ThisStory = {
+  name: "Tooltip Side Right",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <View className="h-screen flex-row">
+      <View className="gap-xs border-r border-muted p-xs">
+        <Tooltip
+          side="right"
+          content="Show only the projects you own"
+          render={(triggerProps) => (
+            <IconButton
+              {...triggerProps}
+              size="sm"
+              variant="soft"
+              icon={<FunnelRegularIcon />}
+              aria-label="Filter"
+            />
+          )}
+        />
+        <Tooltip
+          side="right"
+          content="Most recently deployed first"
+          render={(triggerProps) => (
+            <IconButton
+              {...triggerProps}
+              size="sm"
+              variant="soft"
+              icon={<SortAscendingRegularIcon />}
+              aria-label="Sort"
+            />
+          )}
+        />
+      </View>
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const sort = within(canvasElement).getByRole("button", { name: "Sort" });
+    await userEvent.hover(sort);
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    await expectOnTheRight(tooltip, sort);
+    await expect(tooltip.getBoundingClientRect().top).toBeCloseTo(
+      sort.getBoundingClientRect().top,
+      0,
+    );
+    await expectInViewport(tooltip);
+  },
+};
+
+/**
+ * Asked sides without room: `right` at the right edge opens on the left (a
+ * disabled `Button`'s `tooltipSide`), and `bottom` at the bottom of the
+ * viewport opens above — while in the middle it opens below, where the
+ * default would open above.
+ */
+export const TooltipSideFallbackStory: ThisStory = {
+  name: "Tooltip Side Fallback",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <View className="h-screen justify-between p-xs">
+      <View className="flex-row justify-end">
+        <Button
+          size="sm"
+          text="Save"
+          tooltipSide="right"
+          disabledReason="Nothing to save: no field has changed since the last save."
+        />
+      </View>
+      <View className="items-start">
+        <Tooltip
+          side="bottom"
+          content="Show only the projects you own"
+          render={(triggerProps) => (
+            <IconButton
+              {...triggerProps}
+              icon={<FunnelRegularIcon />}
+              aria-label="Filter"
+            />
+          )}
+        />
+      </View>
+      <View className="items-start">
+        <Tooltip
+          side="bottom"
+          content="Most recently deployed first"
+          render={(triggerProps) => (
+            <IconButton
+              {...triggerProps}
+              icon={<SortAscendingRegularIcon />}
+              aria-label="Sort"
+            />
+          )}
+        />
+      </View>
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const save = canvas.getByRole("button", { name: "Save" });
+    await userEvent.hover(save);
+    const reason = await screen.findByRole("tooltip", { hidden: true });
+    await expectOnTheLeft(reason, save);
+    await expectInViewport(reason);
+    await closeTooltip(save);
+
+    const filter = canvas.getByRole("button", { name: "Filter" });
+    await userEvent.hover(filter);
+    const below = await screen.findByRole("tooltip", { hidden: true });
+    await expect(below.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      filter.getBoundingClientRect().bottom,
+    );
+    await closeTooltip(filter);
+
+    const sort = canvas.getByRole("button", { name: "Sort" });
+    await userEvent.hover(sort);
+    const above = await screen.findByRole("tooltip", { hidden: true });
+    await expect(above.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      sort.getBoundingClientRect().top,
+    );
+    await expectInViewport(above);
+  },
+};
+
+/**
+ * `left` on a trigger in the middle of a 375px phone: neither side has room
+ * for a full panel, so it opens above.
+ */
+export const TooltipSidePhoneStory: ThisStory = {
+  name: "Tooltip Side Phone",
+  parameters: {
+    layout: "fullscreen",
+    viewport: {
+      options: {
+        phone: {
+          name: "Phone (375px)",
+          styles: { width: "375px", height: "667px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: () => (
+    <View className="h-screen items-center justify-end p-md">
+      <Tooltip
+        side="left"
+        content="Archiving moves the project out of the dashboard; it can be restored at any time."
+        render={(triggerProps) => (
+          <IconButton
+            {...triggerProps}
+            icon={<ArchiveRegularIcon />}
+            aria-label="Archive"
+          />
+        )}
+      />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.clientWidth).toBe(375);
+    const button = within(canvasElement).getByRole("button", {
+      name: "Archive",
+    });
+    await userEvent.hover(button);
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    await expect(tooltip.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      button.getBoundingClientRect().top,
+    );
+    await expectInViewport(tooltip);
   },
 };

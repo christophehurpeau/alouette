@@ -135,6 +135,17 @@ export const Variants: ThisStory = {
         />
       </Story.Section>
 
+      <Story.Section title="Disabled reason on the left">
+        <View className="flex-row justify-end">
+          <IconButton
+            icon={<ArrowLeftRegularIcon />}
+            aria-label="Go back"
+            tooltipSide="left"
+            disabledReason="Nothing to go back to"
+          />
+        </View>
+      </Story.Section>
+
       <Story.Section withSurface title="Variants">
         {neutralAndAccents.map((accent) => (
           <Story.SubSection key={accent} title={accent}>

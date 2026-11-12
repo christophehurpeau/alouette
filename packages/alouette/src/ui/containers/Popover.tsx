@@ -23,7 +23,9 @@ export interface PopoverProps {
    */
   anchorRef?: RefObject<ComponentRef<typeof RNView> | null>;
   /**
-   * Which edge of the anchor the panel lines up with. Anchored web only, like
+   * Which edge of the anchor the panel lines up with, across {@link side}: its
+   * left (`start`) or right (`end`) edge below or above it, its top (`start`)
+   * or bottom (`end`) edge beside it. Anchored web only, like
    * {@link anchorRef} — `end` is what a menu hanging off a small trigger near
    * the right edge needs.
    */
@@ -38,9 +40,14 @@ export interface PopoverProps {
   /**
    * Which side of the anchor the panel opens on: `top` for a trigger pinned at
    * the bottom of the viewport (a sidebar's account row), where a panel below
-   * would open off-screen. Anchored web only.
+   * would open off-screen; `left` or `right` beside it, for a trigger in a
+   * vertical strip pinned to an edge of the screen. Beside the anchor, the
+   * panel is never wider than the room left on that side and slides
+   * vertically back inside the viewport. The side is not flipped when it
+   * lacks room: the caller picks it. Anchored web only — native presents the
+   * same overlay whatever the side.
    */
-  side?: "bottom" | "top";
+  side?: "bottom" | "left" | "right" | "top";
   /**
    * Placement of the overlay presentation (native, and web without an anchor).
    * `top` keeps it pinned below the status bar so its first row stays put while

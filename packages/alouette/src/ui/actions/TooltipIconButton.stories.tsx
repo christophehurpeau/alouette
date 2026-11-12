@@ -4,6 +4,9 @@ import {
   ArchiveDuotoneIcon,
   ArchiveRegularIcon,
 } from "alouette-icons/phosphor-icons/Archive";
+import { BrowserRegularIcon } from "alouette-icons/phosphor-icons/Browser";
+import { GitDiffRegularIcon } from "alouette-icons/phosphor-icons/GitDiff";
+import { TerminalWindowRegularIcon } from "alouette-icons/phosphor-icons/TerminalWindow";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { TooltipIconButton } from "./TooltipIconButton";
@@ -21,6 +24,8 @@ export default {
         component: `Takes the props of \`IconButton\`. Its \`aria-label\` is shown in a \`Tooltip\` panel, so a sighted user learns what the button does without pressing it. The label already names the button, so it is not added as its description too: a screen reader reads it once.
 
 A non-empty \`disabledReason\` disables the button and shows the reason instead, as its description, exactly as on \`IconButton\`.
+
+\`tooltipSide\` picks the side the panel opens on, for the label and the reason alike: \`left\` for a strip of toggles pinned to the right edge of the screen, where a panel above would cover the neighbouring toggle. It falls back as \`Tooltip\`'s \`side\` does.
 
 Native has no hover: it renders as a plain \`IconButton\`.
 
@@ -71,8 +76,94 @@ export const TooltipIconButtonVariantsStory: ThisStory = {
           disabledReason="A deployment of this project is still running"
         />
       </Story.Section>
+      <Story.Section title="Tooltip on the left">
+        <View className="flex-row justify-end gap-xs">
+          <TooltipIconButton
+            tooltipSide="left"
+            icon={<ArchiveRegularIcon />}
+            aria-label="Archive the project"
+          />
+          <TooltipIconButton
+            tooltipSide="left"
+            icon={<ArchiveRegularIcon />}
+            aria-label="Archive the project"
+            disabledReason="A deployment of this project is still running"
+          />
+        </View>
+      </Story.Section>
     </Story>
   ),
+};
+
+/**
+ * A strip of toggles pinned to the right edge of the screen: the label, and a
+ * disabled toggle's reason, open on the left rather than over the
+ * neighbouring toggle. Ends with the reason open, so it is snapshotted.
+ */
+export const TooltipIconButtonSideStripStory: ThisStory = {
+  name: "TooltipIconButton Side Strip",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <View className="h-screen flex-row justify-end">
+      <View className="gap-xs border-l border-muted p-xs">
+        <TooltipIconButton
+          size="sm"
+          variant="soft"
+          tooltipSide="left"
+          icon={<BrowserRegularIcon />}
+          aria-label="Browser"
+        />
+        <TooltipIconButton
+          size="sm"
+          variant="soft"
+          tooltipSide="left"
+          icon={<TerminalWindowRegularIcon />}
+          aria-label="Terminal"
+        />
+        <TooltipIconButton
+          size="sm"
+          variant="soft"
+          tooltipSide="left"
+          icon={<GitDiffRegularIcon />}
+          aria-label="Diffs"
+          disabledReason="Nothing to compare: the branch has no commit yet."
+        />
+      </View>
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const terminal = canvas.getByRole("button", { name: "Terminal" });
+    const diffs = canvas.getByRole("button", { name: "Diffs" });
+
+    await userEvent.hover(terminal);
+    const label = await screen.findByRole("tooltip", { hidden: true });
+    await expect(label).toHaveTextContent("Terminal");
+    await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
+      terminal.getBoundingClientRect().left,
+    );
+    await expect(label.getBoundingClientRect().top).toBeCloseTo(
+      terminal.getBoundingClientRect().top,
+      0,
+    );
+    await userEvent.unhover(terminal);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("tooltip", { hidden: true }),
+      ).not.toBeInTheDocument(),
+    );
+
+    await userEvent.hover(diffs);
+    const reason = await screen.findByRole("tooltip", { hidden: true });
+    await expect(reason).toHaveTextContent(/^Nothing to compare/);
+    await expect(reason.getBoundingClientRect().right).toBeLessThanOrEqual(
+      diffs.getBoundingClientRect().left,
+    );
+    await expect(reason.getBoundingClientRect().top).toBeCloseTo(
+      diffs.getBoundingClientRect().top,
+      0,
+    );
+  },
 };
 
 /**

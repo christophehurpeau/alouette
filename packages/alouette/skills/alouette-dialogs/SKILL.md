@@ -294,8 +294,14 @@ The two platforms present it differently, and that is deliberate:
   the viewport, including when its content grows while open, it slides back
   inside with an 8px margin; it is capped at the viewport's width, though a
   `min-w-*` on the panel itself still wins. `side="top"` opens it above the
-  anchor, for a trigger pinned at the bottom of the viewport. All three are
-  anchored-web only, like `anchorRef` itself. It follows the anchor through page and nested
+  anchor, for a trigger pinned at the bottom of the viewport; `"left"` /
+  `"right"` beside it, for a trigger in a vertical strip pinned to an edge of
+  the screen. Beside the anchor, `align` picks its top (`"start"`) or bottom
+  (`"end"`) edge, the panel is never wider than the room left on that side, and
+  it slides vertically back inside the viewport. The side is never flipped for
+  lack of room: the caller picks it (`Tooltip` does). All three are
+  anchored-web only, like `anchorRef` itself — native presents its overlay
+  whatever the side. It follows the anchor through page and nested
   scrolling, sits above react-native-web's own `Modal` layer (so a popover inside
   a dialog is not hidden behind it), and closes on Escape or a press outside the
   content and the anchor.

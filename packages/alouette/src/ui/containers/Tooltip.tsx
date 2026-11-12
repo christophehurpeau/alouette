@@ -14,6 +14,17 @@ export interface TooltipProps {
    * which a screen reader would otherwise read twice. Default `true`.
    */
   describes?: boolean;
+  /**
+   * The side of the element the panel opens on, on web. Unset, it opens above
+   * the element, or below it when there is under 120px above and more below.
+   * `top` is that same choice and `bottom` its mirror. `left` and `right` open
+   * it beside the element, top edges lined up — for an element in a vertical
+   * strip pinned to an edge of the screen, where a panel above or below would
+   * cover its neighbour. When the asked side has less room than a full panel
+   * (280px), it opens on the opposite one, and above or below the element when
+   * neither has. Native shows no panel and ignores it.
+   */
+  side?: "bottom" | "left" | "right" | "top";
   render: (triggerProps: TooltipTriggerProps) => ReactNode;
 }
 
