@@ -15,6 +15,7 @@
       "packageNames": [
         "alouette-icons",
         "alouette",
+        "alouette-install-skills",
         "expo-demo-app",
         "storybook-native-app"
       ]

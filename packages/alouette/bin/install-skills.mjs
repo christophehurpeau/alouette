@@ -2,7 +2,11 @@
 // Symlinks alouette's packages/alouette/skills/* into the consuming
 // project's .claude/skills/ so AI coding agents pick them up.
 //
-// Usage: npx alouette-install-skills
+// Usage, from the project root, with the package manager's local runner (never
+// a bare `npx`, which downloads a package when none is installed):
+//   pnpm exec alouette-install-skills
+//   npx --no alouette-install-skills
+//   yarn alouette-install-skills
 
 import {
   existsSync,
@@ -13,7 +17,7 @@ import {
   rmSync,
   symlinkSync,
 } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Names of skills retired from packages/alouette/skills. Listed here so
@@ -25,6 +29,17 @@ const REMOVED_SKILLS = ["alouette-forms-composition"];
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceSkillsDir = join(packageRoot, "skills");
 const targetSkillsDir = join(process.cwd(), ".claude", "skills");
+
+// The links point into this package, so it has to be the project's own
+// install: one in the npx cache or a global prefix would leave links that
+// dangle once that copy is cleaned, and skills of another version.
+const packageRootFromCwd = relative(process.cwd(), packageRoot);
+if (packageRootFromCwd.startsWith("..") || isAbsolute(packageRootFromCwd)) {
+  console.error(
+    `alouette at ${packageRoot} is not installed in this project. Install it, then run this command from the project root.`,
+  );
+  process.exit(1);
+}
 
 if (!existsSync(sourceSkillsDir)) {
   console.error(`No skills directory found at ${sourceSkillsDir}`);

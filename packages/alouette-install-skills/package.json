@@ -1,0 +1,27 @@
+{
+  "name": "alouette-install-skills",
+  "version": "1.0.0",
+  "description": "Links the AI agent skills of the alouette installed in the current project into .claude/skills",
+  "keywords": [],
+  "homepage": "https://github.com/christophehurpeau/alouette",
+  "bugs": {
+    "url": "https://github.com/christophehurpeau/alouette/issues"
+  },
+  "license": "UNLICENSED",
+  "author": "Christophe Hurpeau <302891+christophehurpeau@users.noreply.github.com> (https://christophe.hurpeau.com)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/christophehurpeau/alouette.git",
+    "directory": "packages/alouette-install-skills"
+  },
+  "bin": {
+    "alouette-install-skills": "./bin/install-skills.mjs"
+  },
+  "files": [
+    "bin"
+  ],
+  "type": "module",
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
+  }
+}

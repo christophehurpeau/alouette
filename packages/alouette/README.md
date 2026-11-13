@@ -415,10 +415,13 @@ function MyComponent() {
 
 Alouette ships [skills](https://agentskills.io) that teach AI coding agents how
 to use the design system correctly. Link them into your project's
-`.claude/skills/`:
+`.claude/skills/` from your project root, with your package manager's local
+runner:
 
 ```bash
-npx alouette-install-skills
+pnpm exec alouette-install-skills
+npx --no alouette-install-skills   # npm: fails instead of downloading when alouette is not installed
+yarn alouette-install-skills
 ```
 
 ## 🏗️ Architecture

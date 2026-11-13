@@ -42,5 +42,5 @@ Deleting `packages/alouette/skills/<name>/` is not enough: consumers who ran `al
 ## Invariants
 
 - `"skills"` must stay in the `files` array of `packages/alouette/package.json`, else skills are not published.
-- Consumers install shipped skills via `npx alouette-install-skills` (`packages/alouette/bin/install-skills.mjs`), which symlinks `packages/alouette/skills/*` into their `.claude/skills/`.
+- Consumers install shipped skills via `pnpm exec alouette-install-skills` / `npx --no alouette-install-skills` (`packages/alouette/bin/install-skills.mjs`), which symlinks `packages/alouette/skills/*` into their `.claude/skills/`. Never document a bare `npx alouette-install-skills`: without a local install it downloads the package of that name. `packages/alouette-install-skills` holds that npm name and only delegates to the project's alouette.
 - These are distinct from this repo's Claude Code skills in `.claude/skills/` (e.g. [storybook](../storybook/SKILL.md)), which are not shipped.

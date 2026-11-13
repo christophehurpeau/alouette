@@ -6,23 +6,27 @@
 
 This repository is a monorepo using workspaces.
 
-| Package                                               | Version                                                                                                                              | Description                                                                                   |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [alouette](packages/alouette)                         | <a href="https://npmjs.org/package/alouette"><img src="https://img.shields.io/npm/v/alouette.svg?style=flat-square"></a>             | A modern, customizable design system built on top of NativeWind v5 with configurable defaults |
-| [alouette-icons](packages/alouette-icons)             | <a href="https://npmjs.org/package/alouette-icons"><img src="https://img.shields.io/npm/v/alouette-icons.svg?style=flat-square"></a> | icons for alouette                                                                            |
-| [expo-demo-app](packages/expo-demo-app)               |                                                                                                                                      |
-| [storybook-native-app](packages/storybook-native-app) |                                                                                                                                      |
+| Package                                                     | Version                                                                                                                                                | Description                                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| [alouette](packages/alouette)                               | <a href="https://npmjs.org/package/alouette"><img src="https://img.shields.io/npm/v/alouette.svg?style=flat-square"></a>                               | A modern, customizable design system built on top of NativeWind v5 with configurable defaults |
+| [alouette-icons](packages/alouette-icons)                   | <a href="https://npmjs.org/package/alouette-icons"><img src="https://img.shields.io/npm/v/alouette-icons.svg?style=flat-square"></a>                   | icons for alouette                                                                            |
+| [alouette-install-skills](packages/alouette-install-skills) | <a href="https://npmjs.org/package/alouette-install-skills"><img src="https://img.shields.io/npm/v/alouette-install-skills.svg?style=flat-square"></a> | Holds the `alouette-install-skills` name; the command ships with alouette                     |
+| [expo-demo-app](packages/expo-demo-app)                     |                                                                                                                                                        |
+| [storybook-native-app](packages/storybook-native-app)       |                                                                                                                                                        |
 
 ## 🤖 Using an AI agent?
 
 alouette ships skills that teach AI coding agents how to use the design
-system correctly. If you use an AI agent, run:
+system correctly. If you use an AI agent, run from your project root:
 
 ```bash
-npx alouette-install-skills
+pnpm exec alouette-install-skills
+npx --no alouette-install-skills   # npm: fails instead of downloading when alouette is not installed
+yarn alouette-install-skills
 ```
 
-This symlinks the skills into `.claude/skills/` in your project.
+This symlinks the skills of your installed alouette into `.claude/skills/` in
+your project.
 
 ## 🤝 Contributing
 
