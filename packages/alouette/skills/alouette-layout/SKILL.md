@@ -86,8 +86,9 @@ when it takes one. Every class written after `surface` overrides its own part
 - elevation: `shadow-s` · `shadow-m` · `shadow-l`
 - roles, used **instead of** `surface`: `surface-flat` — the card with no
   elevation, a `border-border-muted` hairline in place of the shadow (same
-  ground, clip, size and transition), for a card inside a card, where a second
-  shadow reads as a card stacked on a card, and for a dense grid of cards ·
+  ground, clip, size and transition), for a card standing on another card's
+  ground, where a second shadow reads as a card stacked on a card, and for a
+  dense grid of cards ·
   `surface-popover` — the panel a popover list opens in (overflow, ground,
   shadow, padding and radius together)
 
@@ -105,6 +106,23 @@ Never write `shadow-none border border-border-muted` after `surface` by hand:
 that is `surface-flat`. The hairline is 1px inside the box, so a flat card and a
 raised one of the same content differ by 2px.
 
+A card inside a card is flat only when it stands on the outer card's own
+ground. When a distinct background lies between them — rows with a ground of
+their own (a diff's lines tinted per state), media, a map, a tinted region —
+the inner card stands on that background, not on the outer card, and no double
+elevation appears: keep it raised, so it reads above that background rather
+than as part of it. Write it `surface bg-highlight` when that background may be
+accented: `bg-highlight` is grayscale-only, so it keeps the neutral ground
+inside an `AccentScope`, where `bg-surface` takes the accent's tint.
+
+```tsx
+<Box className="surface surface-xxs">
+  {codeRows}
+  <Box className="surface bg-highlight surface-sm">{commentThread}</Box>
+  {moreCodeRows}
+</Box>
+```
+
 Size a surface with a `surface-*` class, not a hand-picked `p-*` + `rounded-*`,
 so every surface of a size matches. Override one side after it when a layout
 needs it (`surface-sm py-0`). The `Surface` component was removed in 23.0.0: it
@@ -115,9 +133,10 @@ A read-only section behind one edit button is `EditableSection`
 
 ### Sections on the screen ground
 
-Never nest raised material: a `surface` card and a `PressableListItem` /
-`PressableBox` row each carry their own ground, shadow and radius, so one inside
-the other reads as a double elevation. A list of pressable rows therefore stands
+Never stand raised material on raised material: a `surface` card and a
+`PressableListItem` / `PressableBox` row each carry their own ground, shadow and
+radius, so one on the other's ground reads as a double elevation (a distinct
+background between them lifts this, see Surfaces above). A list of pressable rows therefore stands
 on the screen ground, headed by a `SectionTitle` — a heading (`level` 2 by
 default) with an optional `icon`, tinted by `accent`. Keep `surface` for static
 content.
