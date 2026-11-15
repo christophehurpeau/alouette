@@ -1,4 +1,4 @@
-import { expect } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { View } from "../primitives/View";
 import { IndeterminateToggleDemo } from "../story-components/IndeterminateToggleDemo";
@@ -101,53 +101,68 @@ export const CircularProgressVariantsStory: ThisStory = {
   ),
 };
 
-function findSpinningAncestor(element: Element, frame: Element): Element {
-  let current: Element | null = element;
-  while (current && current !== frame) {
-    if (getComputedStyle(current).animationName === "spin") return current;
-    current = current.parentElement;
-  }
-  throw new Error("Expected the arc to sit in a spinning wrapper");
+function fillRatioOf(fillSvg: Element): number {
+  const circle = fillSvg.querySelector("circle");
+  if (!circle) throw new Error("Expected the fill circle");
+  const dashArray = Number(circle.getAttribute("stroke-dasharray"));
+  const dashOffset = Number(circle.getAttribute("stroke-dashoffset"));
+  return 1 - dashOffset / dashArray;
 }
 
-export const IndeterminateCircularProgressArcStory: ThisStory = {
-  name: "IndeterminateCircularProgress Arc",
+function ancestorStyles(
+  element: Element,
+  root: Element,
+): CSSStyleDeclaration[] {
+  const styles: CSSStyleDeclaration[] = [];
+  let current: Element | null = element;
+  while (current && current !== root) {
+    styles.push(getComputedStyle(current));
+    current = current.parentElement;
+  }
+  return styles;
+}
+
+export const IndeterminateCircularProgressLifecycleStory: ThisStory = {
+  name: "IndeterminateCircularProgress Lifecycle",
   parameters: { layout: "padded" },
   render: () => (
-    <View className="flex-row items-center gap-m">
-      <IndeterminateCircularProgress loading />
-      <IndeterminateCircularProgress loading={false} />
-    </View>
+    <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
+      {(loading) => <IndeterminateCircularProgress loading={loading} />}
+    </IndeterminateToggleDemo>
   ),
   play: async ({ canvasElement }) => {
-    const [, loadingFillSvg, , idleFillSvg] =
-      canvasElement.querySelectorAll("svg");
-    if (!loadingFillSvg || !idleFillSvg) {
-      throw new Error("Expected a track and a fill svg per ring");
-    }
+    const canvas = within(canvasElement);
+    const [, fillSvg] = canvasElement.querySelectorAll("svg");
+    if (!fillSvg) throw new Error("Expected a track and a fill svg");
+    const opacities = (): string[] =>
+      ancestorStyles(fillSvg, canvasElement).map((style) => style.opacity);
+    const animationNames = (): string[] =>
+      ancestorStyles(fillSvg, canvasElement).map(
+        (style) => style.animationName,
+      );
 
-    // A quarter arc, never a ring that looks about to complete.
-    const circle = loadingFillSvg.querySelector("circle");
-    if (!circle) throw new Error("Expected the fill circle");
-    const dashArray = Number(circle.getAttribute("stroke-dasharray"));
-    const dashOffset = Number(circle.getAttribute("stroke-dashoffset"));
-    await expect(1 - dashOffset / dashArray).toBeCloseTo(0.25);
+    // Mounted at rest: invisible, no animation, nothing to complete.
+    await expect(opacities()).toContain("0");
+    await expect(animationNames().every((name) => name === "none")).toBe(true);
 
-    // It turns while loading.
-    const spinner = findSpinningAncestor(loadingFillSvg, canvasElement);
-    await expect(getComputedStyle(spinner).animationIterationCount).toBe(
-      "infinite",
+    // Loading: a quarter arc, turning — never a ring about to complete.
+    await userEvent.click(canvas.getByRole("button", { name: "Start" }));
+    await expect(fillRatioOf(fillSvg)).toBeCloseTo(0.25);
+    await expect(animationNames()).toContain("spin");
+    await waitFor(() => expect(opacities()).not.toContain("0"));
+
+    // Done: the operation is over, so the arc closes into a full ring…
+    await userEvent.click(canvas.getByRole("button", { name: "Stop" }));
+    await expect(fillRatioOf(fillSvg)).toBeCloseTo(1);
+    // …then fades out and stops turning.
+    await waitFor(
+      async () => {
+        await expect(opacities()).toContain("0");
+        await expect(animationNames().every((name) => name === "none")).toBe(
+          true,
+        );
+      },
+      { timeout: 3000 },
     );
-
-    // At rest it is invisible and runs no animation.
-    const idleOpacities: string[] = [];
-    let idleAncestor: Element | null = idleFillSvg;
-    while (idleAncestor && idleAncestor !== canvasElement) {
-      const style = getComputedStyle(idleAncestor);
-      await expect(style.animationName).toBe("none");
-      idleOpacities.push(style.opacity);
-      idleAncestor = idleAncestor.parentElement;
-    }
-    await expect(idleOpacities).toContain("0");
   },
 };

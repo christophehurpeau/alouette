@@ -31,12 +31,12 @@ const strokeWidthBySize: Record<CircularProgressSize, number> = {
 const indeterminateArcRatio = 0.25;
 
 /**
- * Time from `loading` going false until the indeterminate ring has faded out —
- * how long a consumer must keep it mounted to see the fade instead of cutting
- * it off.
+ * Time from `loading` going false until the indeterminate ring has closed into
+ * a full ring and faded out — how long a consumer must keep it mounted to see
+ * the finish instead of cutting it off.
  */
 export const indeterminateCircularProgressExitDurationMs =
-  animationDurationsMs.fade;
+  animationDurationsMs.progress + animationDurationsMs.fade;
 
 const ringVariants = tv({
   slots: {
@@ -151,40 +151,53 @@ export function CircularProgress({
 
 export interface IndeterminateCircularProgressProps {
   /** Whether an operation is in progress. A short arc turns around the track
-   * while `true`, then fades out once `false` — it never pretends to fill,
-   * since the remaining time is unknown. */
+   * while `true` — it never pretends to fill, since the remaining time is
+   * unknown. Once `false` the operation is over, so the arc closes into a full
+   * ring, then fades out. */
   loading: boolean;
   accent?: AccentScopeProps["accent"];
   size?: CircularProgressSize;
 }
+
+type IndeterminatePhase = "completing" | "fading" | "idle" | "loading";
 
 export function IndeterminateCircularProgress({
   loading,
   accent,
   size = "md",
 }: IndeterminateCircularProgressProps): ReactNode {
-  // Keep turning through the fade-out — stopping on `loading` would snap the
-  // arc back to 12 o'clock while it is still visible — then stop, so a ring
-  // left mounted at rest runs no infinite animation.
-  const [spinning, setSpinning] = useState(loading);
+  const [phase, setPhase] = useState<IndeterminatePhase>(
+    loading ? "loading" : "idle",
+  );
   useEffect(() => {
     if (loading) {
-      setSpinning(true);
+      setPhase("loading");
       return undefined;
     }
-    const timer = setTimeout(() => {
-      setSpinning(false);
+    // A ring mounted at rest has nothing to complete.
+    setPhase((current) => (current === "idle" ? "idle" : "completing"));
+    const fadeTimer = setTimeout(() => {
+      setPhase((current) => (current === "completing" ? "fading" : current));
+    }, animationDurationsMs.progress);
+    const idleTimer = setTimeout(() => {
+      setPhase((current) => (current === "fading" ? "idle" : current));
     }, indeterminateCircularProgressExitDurationMs);
     return () => {
-      clearTimeout(timer);
+      clearTimeout(fadeTimer);
+      clearTimeout(idleTimer);
     };
   }, [loading]);
 
   return (
     <Ring
-      fillRatio={indeterminateArcRatio}
-      hidden={!loading}
-      spinning={spinning}
+      fillRatio={
+        phase === "completing" || phase === "fading" ? 1 : indeterminateArcRatio
+      }
+      hidden={phase === "fading" || phase === "idle"}
+      // Keep turning until the ring has faded out — stopping earlier would
+      // snap the arc back to 12 o'clock while it is still visible — then stop,
+      // so a ring left mounted at rest runs no infinite animation.
+      spinning={phase !== "idle"}
       accent={accent}
       size={size}
     />

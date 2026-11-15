@@ -233,9 +233,9 @@ function ButtonPressable({
   const isLoading = state === "loading";
 
   // Keep the spinner (and the disabled look) mounted past `state` leaving
-  // "loading" so the ring's fade-out can finish, and the background
-  // transitions back in step with it, instead of both being cut off
-  // mid-animation.
+  // "loading" so the ring's complete-then-fade animation can finish, and the
+  // background transitions back in step with it, instead of both being cut
+  // off mid-animation.
   const [showSpinner, setShowSpinner] = useState(isLoading);
   useEffect(() => {
     if (isLoading) {

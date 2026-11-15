@@ -156,8 +156,8 @@ fetch), use `IndeterminateLinearProgress` / `IndeterminateCircularProgress`. The
 take `loading` instead of `progress` and `hidden`. While `true`, the bar's fill
 creeps toward 100% without reaching it, and the ring turns a quarter arc around
 its track (a static arc under reduced motion), never filling, since the
-remaining time is unknown. Once `false`, the bar completes then fades out, and
-the ring fades out. Keep them mounted and toggle `loading`: unmounting on
+remaining time is unknown. Once `false` the operation is over: the bar
+completes and the arc closes into a full ring, then both fade out. Keep them mounted and toggle `loading`: unmounting on
 completion cuts the exit animation off.
 
 ```tsx
