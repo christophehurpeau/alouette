@@ -192,7 +192,9 @@ export const VariantsInputCodeStory: ThisStory = {
 
 function cellsOf(input: HTMLElement): HTMLElement {
   const cells = input.parentElement?.querySelector('[aria-hidden="true"]');
-  if (!(cells instanceof HTMLElement)) throw new Error("cells row not found");
+  if (!(cells instanceof HTMLElement)) {
+    throw new TypeError("cells row not found");
+  }
   return cells;
 }
 

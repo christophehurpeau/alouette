@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { format } from "oxfmt";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { format } from "oxfmt";
 import type { ThemeVariablesMap } from "../core/NativeThemeVariablesContext.ts";
 import { generateTheme } from "./generateTheme.ts";
 import { writeTheme } from "./writeTheme.ts";

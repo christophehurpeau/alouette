@@ -1,5 +1,5 @@
-import Color from "colorjs.io";
 import { describe, expect, it, vi } from "vitest";
+import Color from "colorjs.io";
 import type { AlouetteTheme } from "../core/AlouetteConfig.ts";
 import { themeVariables as defaultThemeVariables } from "../defaultThemeVariablesSrgb.ts";
 import { generateTheme } from "./generateTheme.ts";

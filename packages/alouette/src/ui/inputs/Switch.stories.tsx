@@ -134,7 +134,7 @@ export const Tests: StoryObj<typeof Switch> = {
     // pressable that holds the focus. A programmatic focus() counts as
     // keyboard input for `:focus-visible`.
     const track = uncontrolledSwitch.firstElementChild;
-    if (!(track instanceof HTMLElement)) throw new Error("No switch track");
+    if (!(track instanceof HTMLElement)) throw new TypeError("No switch track");
     uncontrolledSwitch.focus();
     await expect(uncontrolledSwitch).toHaveFocus();
     await expect(getComputedStyle(uncontrolledSwitch).outlineWidth).toBe("0px");

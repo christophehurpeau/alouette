@@ -1,5 +1,5 @@
-import Color from "colorjs.io";
 import { describe, expect, it } from "vitest";
+import Color from "colorjs.io";
 import { createOklchScale, maxChroma } from "./createColorScale.ts";
 import { defaultPaletteSpecs } from "./paletteSpecs.ts";
 
