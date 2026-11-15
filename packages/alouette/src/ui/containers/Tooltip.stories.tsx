@@ -512,15 +512,15 @@ async function closeTooltip(trigger: HTMLElement): Promise<void> {
   );
 }
 
-// The panel's `mr-xxs` / `ml-xxs`.
-const lateralGapPx = 4;
-
+// Separated from the trigger by the panel's own margin (`mr-xxs` / `ml-xxs`).
 async function expectOnTheLeft(
   panel: HTMLElement,
   trigger: HTMLElement,
 ): Promise<void> {
+  const gap = Number.parseFloat(getComputedStyle(panel).marginRight);
+  await expect(gap).toBeGreaterThan(0);
   await expect(panel.getBoundingClientRect().right).toBeCloseTo(
-    trigger.getBoundingClientRect().left - lateralGapPx,
+    trigger.getBoundingClientRect().left - gap,
     0,
   );
 }
@@ -529,8 +529,10 @@ async function expectOnTheRight(
   panel: HTMLElement,
   trigger: HTMLElement,
 ): Promise<void> {
+  const gap = Number.parseFloat(getComputedStyle(panel).marginLeft);
+  await expect(gap).toBeGreaterThan(0);
   await expect(panel.getBoundingClientRect().left).toBeCloseTo(
-    trigger.getBoundingClientRect().right + lateralGapPx,
+    trigger.getBoundingClientRect().right + gap,
     0,
   );
 }
