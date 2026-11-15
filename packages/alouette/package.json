@@ -73,13 +73,6 @@
       "node": {
         "import": "./dist/theme-generator-node22.mjs",
         "require": "./dist/theme-generator-node22.cjs"
-      },
-      "react-native": {
-        "import": "./dist/theme-generator-react-native.es.js",
-        "require": "./dist/theme-generator-react-native.cjs.js"
-      },
-      "browser": {
-        "import": "./dist/theme-generator-browser.es.js"
       }
     },
     "./metro.cjs": "./metro.cjs",
@@ -128,7 +121,7 @@
     "type-fest": "^5.8.0"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "11.4.0",
+    "@pob/rollup-esbuild": "11.5.0",
     "@rollup/plugin-replace": "6.0.3",
     "@types/node": "24.10.1",
     "@types/react": "19.3.0",
@@ -146,7 +139,7 @@
     "react-native-svg": "15.16.0",
     "react-test-renderer": "19.3.0",
     "tailwindcss": "4.3.5",
-    "tsrs": "0.20.1-ts7.1.0-beta",
+    "tsrs": "0.25.0-ts7.1.0-beta",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "peerDependencies": {

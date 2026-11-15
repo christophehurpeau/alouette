@@ -1,5 +1,5 @@
-import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
 import { settledDisplayDurationMs, usePressAsync } from "./usePressAsync.ts";
 
 afterEach(() => {

@@ -1,5 +1,5 @@
-import type { FieldPath } from "react-hook-form";
 import { expectTypeOf, it } from "vitest";
+import type { FieldPath } from "react-hook-form";
 import type { FormFieldProps } from "./FormField";
 import type { FormArrayPath, FormFieldArrayProps } from "./FormFieldArray";
 

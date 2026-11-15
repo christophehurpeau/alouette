@@ -1,7 +1,6 @@
-/* eslint-disable import-x/no-extraneous-dependencies */
 /* oxlint-disable no-template-curly-in-string */
-import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import ts from "typescript";
 import { transformSurfaceAndStacks } from "./surface-and-stacks.mjs";
 
 function run(text, { filePath = "/app/src/Screen.tsx", groups } = {}) {

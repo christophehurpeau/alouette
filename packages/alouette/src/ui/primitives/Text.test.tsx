@@ -1,7 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode, Ref } from "react";
 import { createContext, createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Like React Native's own, the Text provides the ancestor context to its
 // children.
