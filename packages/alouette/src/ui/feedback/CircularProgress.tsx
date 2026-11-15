@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { animationDurationsMs } from "../../animationDurationsMs";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import { AccentScope, type AccentScopeProps } from "../containers/AccentScope";
 import { Icon } from "../primitives/Icon";
 import { View } from "../primitives/View";
 import { RingCircle } from "./RingCircle";
-import { useSimulatedProgress } from "./useSimulatedProgress";
 
 export type CircularProgressSize = "lg" | "md" | "sm" | "xs";
 
@@ -23,16 +23,103 @@ const strokeWidthBySize: Record<CircularProgressSize, number> = {
   lg: 16,
 };
 
-const ring = tv({
-  base: "relative transition-opacity duration-fade",
+/**
+ * Share of the circumference the indeterminate arc covers: short enough that
+ * it never reads as an operation about to complete, which is all a turning
+ * ring can honestly say when the remaining time is unknown.
+ */
+const indeterminateArcRatio = 0.25;
+
+/**
+ * Time from `loading` going false until the indeterminate ring has faded out —
+ * how long a consumer must keep it mounted to see the fade instead of cutting
+ * it off.
+ */
+export const indeterminateCircularProgressExitDurationMs =
+  animationDurationsMs.fade;
+
+const ringVariants = tv({
+  slots: {
+    frame: "relative transition-opacity duration-fade",
+    track: "absolute inset-0",
+    fill: "absolute inset-0",
+  },
   variants: {
     hidden: {
-      true: "opacity-0",
-      false: "opacity-100",
+      true: { frame: "opacity-0" },
+      false: { frame: "opacity-100" },
+    },
+    // On the fill's wrapper, never on `Icon`, which drops its className on
+    // native but for the `text-*` tint.
+    spinning: {
+      true: { fill: "animate-spin" },
     },
   },
-  defaultVariants: { hidden: false },
+  defaultVariants: { hidden: false, spinning: false },
 });
+
+interface RingProps {
+  /** Share of the circumference the fill covers, 0-1. */
+  fillRatio: number;
+  hidden: boolean;
+  spinning: boolean;
+  accent?: AccentScopeProps["accent"];
+  size: CircularProgressSize;
+}
+
+function Ring({
+  fillRatio,
+  hidden,
+  spinning,
+  accent: accentProp,
+  size,
+}: RingProps): ReactNode {
+  const accent = useAccentOrInheritedOrBrand(accentProp);
+  const diameter = diameterBySize[size];
+  const strokeWidth = strokeWidthBySize[size];
+  const radius = (diameter - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const center = diameter / 2;
+  const styles = ringVariants({ hidden, spinning });
+
+  return (
+    <AccentScope accent={accent}>
+      <View
+        className={styles.frame()}
+        style={{ width: diameter, height: diameter }}
+      >
+        <View className={styles.track()}>
+          <Icon
+            icon={
+              <RingCircle
+                center={center}
+                radius={radius}
+                strokeWidth={strokeWidth}
+              />
+            }
+            size={diameter}
+            className="text-border-muted"
+          />
+        </View>
+        <View className={styles.fill()}>
+          <Icon
+            icon={
+              <RingCircle
+                center={center}
+                radius={radius}
+                strokeWidth={strokeWidth}
+                strokeDasharray={circumference}
+                strokeDashoffset={circumference * (1 - fillRatio)}
+              />
+            }
+            size={diameter}
+            className="text-accent"
+          />
+        </View>
+      </View>
+    </AccentScope>
+  );
+}
 
 export interface CircularProgressProps {
   /** Known completion percentage, 0-100. For an unknown percentage (e.g.
@@ -46,56 +133,26 @@ export interface CircularProgressProps {
 export function CircularProgress({
   progress,
   hidden = false,
-  accent: accentProp,
+  accent,
   size = "md",
 }: CircularProgressProps): ReactNode {
-  const accent = useAccentOrInheritedOrBrand(accentProp);
-  const diameter = diameterBySize[size];
-  const strokeWidth = strokeWidthBySize[size];
-  const radius = (diameter - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
   const clampedProgress = Math.min(Math.max(progress, 0), 100);
-  const dashOffset = circumference * (1 - clampedProgress / 100);
-  const center = diameter / 2;
-
-  const trackRing = (
-    <RingCircle center={center} radius={radius} strokeWidth={strokeWidth} />
-  );
-
-  const fillRing = (
-    <RingCircle
-      center={center}
-      radius={radius}
-      strokeWidth={strokeWidth}
-      strokeDasharray={circumference}
-      strokeDashoffset={dashOffset}
-    />
-  );
 
   return (
-    <AccentScope accent={accent}>
-      <View
-        className={ring({ hidden })}
-        style={{ width: diameter, height: diameter }}
-      >
-        <View className="absolute inset-0">
-          <Icon
-            icon={trackRing}
-            size={diameter}
-            className="text-border-muted"
-          />
-        </View>
-        <View className="absolute inset-0">
-          <Icon icon={fillRing} size={diameter} className="text-accent" />
-        </View>
-      </View>
-    </AccentScope>
+    <Ring
+      fillRatio={clampedProgress / 100}
+      hidden={hidden}
+      spinning={false}
+      accent={accent}
+      size={size}
+    />
   );
 }
 
 export interface IndeterminateCircularProgressProps {
-  /** Whether an operation is in progress. The ring creeps toward 100% while
-   * `true`, then completes and fades out once `false`. */
+  /** Whether an operation is in progress. A short arc turns around the track
+   * while `true`, then fades out once `false` — it never pretends to fill,
+   * since the remaining time is unknown. */
   loading: boolean;
   accent?: AccentScopeProps["accent"];
   size?: CircularProgressSize;
@@ -104,14 +161,30 @@ export interface IndeterminateCircularProgressProps {
 export function IndeterminateCircularProgress({
   loading,
   accent,
-  size,
+  size = "md",
 }: IndeterminateCircularProgressProps): ReactNode {
-  const { progress, hidden } = useSimulatedProgress(loading);
+  // Keep turning through the fade-out — stopping on `loading` would snap the
+  // arc back to 12 o'clock while it is still visible — then stop, so a ring
+  // left mounted at rest runs no infinite animation.
+  const [spinning, setSpinning] = useState(loading);
+  useEffect(() => {
+    if (loading) {
+      setSpinning(true);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setSpinning(false);
+    }, indeterminateCircularProgressExitDurationMs);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [loading]);
 
   return (
-    <CircularProgress
-      progress={progress}
-      hidden={hidden}
+    <Ring
+      fillRatio={indeterminateArcRatio}
+      hidden={!loading}
+      spinning={spinning}
       accent={accent}
       size={size}
     />

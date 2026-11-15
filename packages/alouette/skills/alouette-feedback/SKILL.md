@@ -153,10 +153,12 @@ import { LinearProgress, CircularProgress } from "alouette";
 
 For an **unknown** percentage (reconnecting, a page transition, a background
 fetch), use `IndeterminateLinearProgress` / `IndeterminateCircularProgress`. They
-take `loading` instead of `progress` and `hidden`: while `true` the fill creeps
-toward 100% without reaching it; once `false` it completes, then fades out. Keep
-them mounted and toggle `loading` — unmounting on completion cuts the finish
-animation off.
+take `loading` instead of `progress` and `hidden`. While `true`, the bar's fill
+creeps toward 100% without reaching it, and the ring turns a quarter arc around
+its track (a static arc under reduced motion), never filling, since the
+remaining time is unknown. Once `false`, the bar completes then fades out, and
+the ring fades out. Keep them mounted and toggle `loading`: unmounting on
+completion cuts the exit animation off.
 
 ```tsx
 import { IndeterminateLinearProgress } from "alouette";
@@ -170,7 +172,7 @@ A pending **action** needs neither: a `Button` with `state="loading"` (or
 `ActionButton`, which derives it from the promise) already renders the
 indeterminate ring (see alouette-actions).
 
-Source: packages/alouette/src/ui/feedback/LinearProgress.tsx; ui/feedback/useSimulatedProgress.ts
+Source: packages/alouette/src/ui/feedback/LinearProgress.tsx; ui/feedback/CircularProgress.tsx; ui/feedback/useSimulatedProgress.ts
 
 ## Loading placeholders
 
@@ -352,8 +354,8 @@ Correct:
 ```
 
 `LinearProgress` / `CircularProgress` render the `progress` value you pass, so a
-fixed value reads as a stalled operation. The Indeterminate twin owns the creep,
-the completion and the fade-out from a single `loading` flag. When the wait
+fixed value reads as a stalled operation. The Indeterminate twin owns the
+motion and the fade-out from a single `loading` flag. When the wait
 belongs to a button press, use `Button` `state="loading"` / `ActionButton`
 instead.
 

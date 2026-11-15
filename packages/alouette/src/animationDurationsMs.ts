@@ -14,4 +14,5 @@ export const animationDurationsMs = {
   fast: 200,
   caret: 1000,
   pulse: 2000,
+  spin: 1000,
 } as const;

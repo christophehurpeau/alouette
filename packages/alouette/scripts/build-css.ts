@@ -43,6 +43,7 @@ const animationDurationsMs = {
   fast: 200,
   caret: 1000,
   pulse: 2000,
+  spin: 1000,
 } as const;
 
 const animateTokens = {
@@ -58,6 +59,9 @@ const animateTokens = {
   "caret-blink": `caret-blink ${animationDurationsMs.caret}ms step-end infinite`,
   // Tailwind's own pulse, redeclared so reduced motion zeroes it with the rest.
   pulse: `pulse ${animationDurationsMs.pulse}ms cubic-bezier(0.4, 0, 0.6, 1) infinite`,
+  // Tailwind's own spin, redeclared for the same reason: the indeterminate ring
+  // turns on it, and stands still (a static arc) under reduced motion.
+  spin: `spin ${animationDurationsMs.spin}ms linear infinite`,
 } as const;
 
 // What prefers-reduced-motion zeroes: one source for the web @media block and
@@ -380,6 +384,15 @@ ${Object.entries(variables)
 @keyframes pulse {
   50% {
     opacity: 0.5;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 

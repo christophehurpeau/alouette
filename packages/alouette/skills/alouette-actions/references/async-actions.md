@@ -41,8 +41,8 @@ Source: packages/alouette/src/ui/actions/ActionButton.tsx
 Reach for `Button`'s `state` prop directly only when `ActionButton` doesn't fit
 (state driven externally, e.g. by a form or store). `state` drives a transient
 overlay and disables the button: `"loading"` shows an indeterminate spinner,
-`"success"` a check, `"failed"` a warning icon (the spinner plays its finish
-animation before the terminal icon). Any non-`undefined` `state` disables presses.
+`"success"` a check, `"failed"` a warning icon (the spinner fades out before
+the terminal icon). Any non-`undefined` `state` disables presses.
 
 ```tsx
 import { Button, type ButtonState } from "alouette";

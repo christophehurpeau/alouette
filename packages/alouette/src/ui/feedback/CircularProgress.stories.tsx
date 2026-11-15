@@ -84,10 +84,70 @@ export const CircularProgressVariantsStory: ThisStory = {
       </Story.Section>
 
       <Story.Section title="Indeterminate">
+        <View className="flex-row items-center gap-m">
+          <IndeterminateCircularProgress loading size="xs" />
+          <IndeterminateCircularProgress loading size="sm" />
+          <IndeterminateCircularProgress loading size="md" />
+          <IndeterminateCircularProgress loading size="lg" />
+        </View>
+      </Story.Section>
+
+      <Story.Section title="Indeterminate, toggled">
         <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
           {(loading) => <IndeterminateCircularProgress loading={loading} />}
         </IndeterminateToggleDemo>
       </Story.Section>
     </Story>
   ),
+};
+
+function findSpinningAncestor(element: Element, frame: Element): Element {
+  let current: Element | null = element;
+  while (current && current !== frame) {
+    if (getComputedStyle(current).animationName === "spin") return current;
+    current = current.parentElement;
+  }
+  throw new Error("Expected the arc to sit in a spinning wrapper");
+}
+
+export const IndeterminateCircularProgressArcStory: ThisStory = {
+  name: "IndeterminateCircularProgress Arc",
+  parameters: { layout: "padded" },
+  render: () => (
+    <View className="flex-row items-center gap-m">
+      <IndeterminateCircularProgress loading />
+      <IndeterminateCircularProgress loading={false} />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const [, loadingFillSvg, , idleFillSvg] =
+      canvasElement.querySelectorAll("svg");
+    if (!loadingFillSvg || !idleFillSvg) {
+      throw new Error("Expected a track and a fill svg per ring");
+    }
+
+    // A quarter arc, never a ring that looks about to complete.
+    const circle = loadingFillSvg.querySelector("circle");
+    if (!circle) throw new Error("Expected the fill circle");
+    const dashArray = Number(circle.getAttribute("stroke-dasharray"));
+    const dashOffset = Number(circle.getAttribute("stroke-dashoffset"));
+    await expect(1 - dashOffset / dashArray).toBeCloseTo(0.25);
+
+    // It turns while loading.
+    const spinner = findSpinningAncestor(loadingFillSvg, canvasElement);
+    await expect(getComputedStyle(spinner).animationIterationCount).toBe(
+      "infinite",
+    );
+
+    // At rest it is invisible and runs no animation.
+    const idleOpacities: string[] = [];
+    let idleAncestor: Element | null = idleFillSvg;
+    while (idleAncestor && idleAncestor !== canvasElement) {
+      const style = getComputedStyle(idleAncestor);
+      await expect(style.animationName).toBe("none");
+      idleOpacities.push(style.opacity);
+      idleAncestor = idleAncestor.parentElement;
+    }
+    await expect(idleOpacities).toContain("0");
+  },
 };
