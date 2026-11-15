@@ -15,31 +15,67 @@ import {
 type ThisStory = StoryObj<typeof FilterableSelect>;
 
 // Long enough to scroll, and to be worth filtering.
-function AcmeRepositorySelect(
+function ChristophehurpeauRepositorySelect(
   props: Omit<FilterableSelectProps, "options">,
 ): ReactNode {
   return (
     <FilterableSelect
       options={[
-        { label: "acme/api-gateway", value: "acme/api-gateway" },
-        { label: "acme/billing", value: "acme/billing" },
         {
-          label: "acme/billing-legacy (archived)",
-          value: "acme/billing-legacy",
+          label: "christophehurpeau/api-gateway",
+          value: "christophehurpeau/api-gateway",
+        },
+        {
+          label: "christophehurpeau/billing",
+          value: "christophehurpeau/billing",
+        },
+        {
+          label: "christophehurpeau/billing-legacy (archived)",
+          value: "christophehurpeau/billing-legacy",
           disabled: true,
         },
-        { label: "acme/design-system", value: "acme/design-system" },
-        { label: "acme/docs", value: "acme/docs" },
-        { label: "acme/infra", value: "acme/infra" },
-        { label: "acme/ios-app", value: "acme/ios-app" },
-        { label: "acme/android-app", value: "acme/android-app" },
-        { label: "acme/marketing-site", value: "acme/marketing-site" },
-        { label: "acme/notifications", value: "acme/notifications" },
-        { label: "acme/payments", value: "acme/payments" },
-        { label: "acme/search", value: "acme/search" },
-        { label: "acme/terraform-modules", value: "acme/terraform-modules" },
-        { label: "acme/web-app", value: "acme/web-app" },
-        { label: "acme/web-components", value: "acme/web-components" },
+        {
+          label: "christophehurpeau/design-system",
+          value: "christophehurpeau/design-system",
+        },
+        { label: "christophehurpeau/docs", value: "christophehurpeau/docs" },
+        { label: "christophehurpeau/infra", value: "christophehurpeau/infra" },
+        {
+          label: "christophehurpeau/ios-app",
+          value: "christophehurpeau/ios-app",
+        },
+        {
+          label: "christophehurpeau/android-app",
+          value: "christophehurpeau/android-app",
+        },
+        {
+          label: "christophehurpeau/marketing-site",
+          value: "christophehurpeau/marketing-site",
+        },
+        {
+          label: "christophehurpeau/notifications",
+          value: "christophehurpeau/notifications",
+        },
+        {
+          label: "christophehurpeau/payments",
+          value: "christophehurpeau/payments",
+        },
+        {
+          label: "christophehurpeau/search",
+          value: "christophehurpeau/search",
+        },
+        {
+          label: "christophehurpeau/terraform-modules",
+          value: "christophehurpeau/terraform-modules",
+        },
+        {
+          label: "christophehurpeau/web-app",
+          value: "christophehurpeau/web-app",
+        },
+        {
+          label: "christophehurpeau/web-components",
+          value: "christophehurpeau/web-components",
+        },
       ]}
       {...props}
     />
@@ -55,7 +91,9 @@ function RepositorySelect({
   owner,
   ...props
 }: RepositorySelectProps): ReactNode {
-  if (owner === "acme") return <AcmeRepositorySelect {...props} />;
+  if (owner === "christophehurpeau") {
+    return <ChristophehurpeauRepositorySelect {...props} />;
+  }
   if (owner === "kestrel-labs") {
     return (
       <FilterableSelect
@@ -87,7 +125,7 @@ function OwnerRepositoryPicker(): ReactNode {
           placeholder="Owner"
           filterPlaceholder="Filter owners"
           options={[
-            { label: "acme", value: "acme" },
+            { label: "christophehurpeau", value: "christophehurpeau" },
             { label: "kestrel-labs", value: "kestrel-labs" },
           ]}
           value={owner}
@@ -143,7 +181,9 @@ export const FilterableSelectPreviewStory: ThisStory = {
     chromatic: { disableSnapshot: true },
   },
   args: { placeholder: "Pick a repository...", "aria-label": "Repository" },
-  render: (args) => <AcmeRepositorySelect onValueChange={fn()} {...args} />,
+  render: (args) => (
+    <ChristophehurpeauRepositorySelect onValueChange={fn()} {...args} />
+  ),
 };
 
 export const FilterableSelectVariantsStory: ThisStory = {
@@ -160,29 +200,29 @@ export const FilterableSelectVariantsStory: ThisStory = {
           >
             <StoryGrid.Row flexWrap>
               <StoryGrid.Col title="placeholder">
-                <AcmeRepositorySelect
+                <ChristophehurpeauRepositorySelect
                   accent={accent}
                   placeholder="Pick a repository..."
                   onValueChange={fn()}
                 />
               </StoryGrid.Col>
               <StoryGrid.Col title="value">
-                <AcmeRepositorySelect
+                <ChristophehurpeauRepositorySelect
                   accent={accent}
-                  defaultValue="acme/web-app"
+                  defaultValue="christophehurpeau/web-app"
                   onValueChange={fn()}
                 />
               </StoryGrid.Col>
               <StoryGrid.Col title="disabled">
-                <AcmeRepositorySelect
+                <ChristophehurpeauRepositorySelect
                   disabled
                   accent={accent}
-                  defaultValue="acme/web-app"
+                  defaultValue="christophehurpeau/web-app"
                   onValueChange={fn()}
                 />
               </StoryGrid.Col>
               <StoryGrid.Col title="invalid">
-                <AcmeRepositorySelect
+                <ChristophehurpeauRepositorySelect
                   invalid
                   accent={accent}
                   placeholder="Pick a repository..."
@@ -199,7 +239,7 @@ export const FilterableSelectVariantsStory: ThisStory = {
           <Story.SubSection key={accent} title={accent}>
             <StoryGrid.Row flexWrap>
               <StoryGrid.Col title="placeholder">
-                <AcmeRepositorySelect
+                <ChristophehurpeauRepositorySelect
                   accent={accent}
                   variant="tonal"
                   placeholder="Repository"
@@ -207,21 +247,21 @@ export const FilterableSelectVariantsStory: ThisStory = {
                 />
               </StoryGrid.Col>
               <StoryGrid.Col title="icon">
-                <AcmeRepositorySelect
+                <ChristophehurpeauRepositorySelect
                   accent={accent}
                   variant="tonal"
                   icon={<BookBookmarkRegularIcon />}
-                  defaultValue="acme/web-app"
+                  defaultValue="christophehurpeau/web-app"
                   onValueChange={fn()}
                 />
               </StoryGrid.Col>
               <StoryGrid.Col title="disabled">
-                <AcmeRepositorySelect
+                <ChristophehurpeauRepositorySelect
                   disabled
                   accent={accent}
                   variant="tonal"
                   icon={<BookBookmarkRegularIcon />}
-                  defaultValue="acme/web-app"
+                  defaultValue="christophehurpeau/web-app"
                   onValueChange={fn()}
                 />
               </StoryGrid.Col>
@@ -238,7 +278,7 @@ export const FilterableSelectVariantsStory: ThisStory = {
 
       <Story.Section title="Filtering">
         <Story.SubSection title="Custom filter (prefix of the repository name)">
-          <AcmeRepositorySelect
+          <ChristophehurpeauRepositorySelect
             placeholder="Type “web”..."
             filterOption={(option, filter) =>
               option.value
@@ -249,7 +289,7 @@ export const FilterableSelectVariantsStory: ThisStory = {
           />
         </Story.SubSection>
         <Story.SubSection title="Filter placeholder and empty label">
-          <AcmeRepositorySelect
+          <ChristophehurpeauRepositorySelect
             placeholder="Type “zzz”..."
             filterPlaceholder="Find a repository"
             emptyLabel="No repository matches"
@@ -261,8 +301,8 @@ export const FilterableSelectVariantsStory: ThisStory = {
       <Story.Section title="Edge Cases">
         <Story.SubSection title="Long label">
           <View className="w-[240px]">
-            <AcmeRepositorySelect
-              defaultValue="acme/terraform-modules"
+            <ChristophehurpeauRepositorySelect
+              defaultValue="christophehurpeau/terraform-modules"
               onValueChange={fn()}
             />
           </View>
@@ -278,18 +318,18 @@ export const FilterableSelectTestsStory: ThisStory = {
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Accessibility">
-        <AcmeRepositorySelect
-          aria-label="Acme repository"
-          defaultValue="acme/billing"
+        <ChristophehurpeauRepositorySelect
+          aria-label="christophehurpeau repository"
+          defaultValue="christophehurpeau/billing"
           emptyLabel="No repository matches"
           onValueChange={fn()}
         />
       </Story.Section>
       <Story.Section title="Disabled">
-        <AcmeRepositorySelect
+        <ChristophehurpeauRepositorySelect
           disabled
           aria-label="Disabled repository"
-          defaultValue="acme/billing"
+          defaultValue="christophehurpeau/billing"
           onValueChange={fn()}
         />
       </Story.Section>
@@ -304,8 +344,10 @@ export const FilterableSelectTestsStory: ThisStory = {
     // The panel is portaled out of the canvas.
     const body = within(canvasElement.ownerDocument.body);
 
-    const trigger = canvas.getByRole("combobox", { name: "Acme repository" });
-    await expect(trigger).toHaveTextContent("acme/billing");
+    const trigger = canvas.getByRole("combobox", {
+      name: "christophehurpeau repository",
+    });
+    await expect(trigger).toHaveTextContent("christophehurpeau/billing");
     await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
@@ -313,7 +355,7 @@ export const FilterableSelectTestsStory: ThisStory = {
     // takes the focus and whose cursor starts on the current value.
     await userEvent.click(trigger);
     const dialog = await body.findByRole("dialog", {
-      name: "Acme repository",
+      name: "christophehurpeau repository",
     });
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(trigger).toHaveAttribute("aria-controls", dialog.id);
@@ -326,13 +368,13 @@ export const FilterableSelectTestsStory: ThisStory = {
     await expect(filter).toHaveAttribute("placeholder", "Filter");
     const listbox = within(dialog).getByRole("listbox");
     const billing = within(listbox).getByRole("option", {
-      name: "acme/billing",
+      name: "christophehurpeau/billing",
     });
     await expect(billing).toHaveAttribute("aria-selected", "true");
     await expect(filter).toHaveAttribute("aria-activedescendant", billing.id);
     await expect(
       within(listbox).getByRole("option", {
-        name: "acme/billing-legacy (archived)",
+        name: "christophehurpeau/billing-legacy (archived)",
       }),
     ).toHaveAttribute("aria-disabled", "true");
 
@@ -342,13 +384,14 @@ export const FilterableSelectTestsStory: ThisStory = {
     await expect(within(listbox).getAllByRole("option")).toHaveLength(2);
     await expect(filter).toHaveAttribute(
       "aria-activedescendant",
-      within(listbox).getByRole("option", { name: "acme/web-app" }).id,
+      within(listbox).getByRole("option", { name: "christophehurpeau/web-app" })
+        .id,
     );
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await waitFor(async () => {
       await expect(body.queryByRole("dialog")).toBe(null);
     });
-    await expect(trigger).toHaveTextContent("acme/web-components");
+    await expect(trigger).toHaveTextContent("christophehurpeau/web-components");
     await expect(trigger).toHaveFocus();
 
     // The arrows open it from the keyboard, on an empty filter again; Escape
@@ -370,7 +413,7 @@ export const FilterableSelectTestsStory: ThisStory = {
     await waitFor(async () => {
       await expect(body.queryByRole("dialog")).toBe(null);
     });
-    await expect(trigger).toHaveTextContent("acme/web-components");
+    await expect(trigger).toHaveTextContent("christophehurpeau/web-components");
     await expect(trigger).toHaveFocus();
 
     // Space opens it too; Tab dismisses it rather than leaving the focus
@@ -386,15 +429,15 @@ export const FilterableSelectTestsStory: ThisStory = {
     // A pointer pick, including of the current value, closes the panel.
     await userEvent.click(trigger);
     await userEvent.click(
-      await body.findByRole("option", { name: "acme/docs" }),
+      await body.findByRole("option", { name: "christophehurpeau/docs" }),
     );
     await waitFor(async () => {
       await expect(body.queryByRole("dialog")).toBe(null);
     });
-    await expect(trigger).toHaveTextContent("acme/docs");
+    await expect(trigger).toHaveTextContent("christophehurpeau/docs");
     await userEvent.click(trigger);
     await userEvent.click(
-      await body.findByRole("option", { name: "acme/docs" }),
+      await body.findByRole("option", { name: "christophehurpeau/docs" }),
     );
     await waitFor(async () => {
       await expect(body.queryByRole("dialog")).toBe(null);
@@ -462,7 +505,9 @@ export const FilterableSelectOpenPanelStory: ThisStory = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(canvas.getByRole("combobox", { name: "Owner" }));
-    await userEvent.click(await body.findByRole("option", { name: "acme" }));
+    await userEvent.click(
+      await body.findByRole("option", { name: "christophehurpeau" }),
+    );
     await waitFor(async () => {
       await expect(body.queryByRole("dialog")).toBe(null);
     });
@@ -474,9 +519,9 @@ export const FilterableSelectOpenPanelStory: ThisStory = {
     await userEvent.type(filter, "app");
     const matches = within(dialog).getAllByRole("option");
     await expect(matches.map((option) => option.textContent)).toEqual([
-      "acme/ios-app",
-      "acme/android-app",
-      "acme/web-app",
+      "christophehurpeau/ios-app",
+      "christophehurpeau/android-app",
+      "christophehurpeau/web-app",
     ]);
     await expect(filter).toHaveAttribute(
       "aria-activedescendant",
