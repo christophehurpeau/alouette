@@ -33,6 +33,13 @@ material of a `tonal` button, ringed on keyboard focus only — for a select tha
 is app chrome rather than a form field (the team or site an `AppSidebar`
 applies to). `icon` adds a leading glyph to either.
 
+A label too long for its line is cut at its end by default, on the trigger and
+in the list. `labelTruncation` moves the cut: `middle` keeps both ends (an
+`owner/repository` whose repository name matters), `start` keeps the end, and
+`none` wraps the label over as many lines as it needs, the trigger and the row
+growing with it. On web, where react-native-web only cuts at the end, `start`
+lays the line out right to left and `middle` splits the label in two halves.
+
 Both platforms open the same `surface-popover` listbox of `ListboxOption` rows.
 Web anchors it under the trigger and drives it with downshift's `useSelect`
 (the ARIA select-only combobox: arrows, Home/End, type-ahead, Enter/Space,
@@ -48,7 +55,7 @@ label does not focus it.
 `Select`'s trigger, opening on a filter input above the list: for a list too
 long to scan (dozens of repositories), the filter narrows it, the current value
 is checked and the cursor starts on it. It takes all of `Select`'s props
-(`variant`, `icon`, `invalid`, …) plus `filterOption(option, filter)` (default:
+(`variant`, `icon`, `invalid`, `labelTruncation`, …) plus `filterOption(option, filter)` (default:
 case-insensitive substring of `label`), `filterPlaceholder` (default
 `"Filter"`) and `emptyLabel` (default `"No result"`).
 
@@ -76,13 +83,12 @@ content in the overlay, the keyboard up on the filter.
 
 **Two levels** (an owner, then one of its repositories) are two
 `FilterableSelect`s side by side: the second is `disabled` until the first has a
-value, takes the options of that value, and is reset when it changes. Give it a
-`key` of the first value so it never shows the previous owner's repository.
+value, takes the options of that value, and is reset when it changes.
 
 ```tsx
 <FilterableSelect aria-label="Owner" options={owners} value={owner}
   onValueChange={(next) => { setOwner(next); setRepository(""); }} />
-<FilterableSelect key={owner} aria-label="Repository" disabled={!owner}
+<FilterableSelect aria-label="Repository" disabled={!owner}
   options={owner ? repositoriesOf(owner) : []}
   value={repository} onValueChange={setRepository} />
 ```

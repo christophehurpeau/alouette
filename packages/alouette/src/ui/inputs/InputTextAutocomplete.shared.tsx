@@ -52,13 +52,6 @@ export interface InputTextAutocompleteProps {
   "aria-required"?: boolean;
 }
 
-export function defaultFilterOption(
-  option: AutocompleteOption,
-  inputValue: string,
-): boolean {
-  return option.label.toLowerCase().includes(inputValue.toLowerCase());
-}
-
 function optionToString(option: AutocompleteOption | null): string {
   return option ? option.label : "";
 }

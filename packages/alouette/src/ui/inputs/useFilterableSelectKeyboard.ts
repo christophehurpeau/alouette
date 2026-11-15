@@ -1,5 +1,5 @@
 import type { ComponentRef, RefObject } from "react";
-import type { View as RNView } from "react-native";
+import type { PressableProps, View as RNView } from "react-native";
 import { type ComboboxInputProps, noScrollIntoView } from "./ComboboxListbox";
 import type { InputTextProps } from "./InputText";
 
@@ -20,7 +20,7 @@ export interface FilterableSelectKeyboard {
   /** Spread onto `useCombobox`'s options. */
   comboboxOptions: { scrollIntoView?: () => void };
   /** Spread onto the trigger: the keys that open the panel. */
-  triggerProps: object;
+  triggerProps: Pick<PressableProps, "onKeyDown">;
 }
 
 /**

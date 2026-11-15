@@ -22,9 +22,9 @@ import {
   type ComboboxItemProps,
   ComboboxListbox,
   type ComboboxMenuProps,
+  defaultFilterOption,
 } from "./ComboboxListbox";
 import { InputText } from "./InputText";
-import { defaultFilterOption } from "./InputTextAutocomplete.shared";
 import {
   type SelectOption,
   type SelectProps,
@@ -58,6 +58,19 @@ function isOptionDisabled(option: SelectOption): boolean {
   return option.disabled === true;
 }
 
+function firstEnabledIndex(options: SelectOption[]): number {
+  return options.findIndex((option) => !isOptionDisabled(option));
+}
+
+function filterOptions(
+  options: SelectOption[],
+  filter: string,
+  filterOption: NonNullable<FilterableSelectProps["filterOption"]>,
+): SelectOption[] {
+  if (filter === "") return options;
+  return options.filter((option) => filterOption(option, filter));
+}
+
 const { stateChangeTypes } = useCombobox;
 
 // Escape closes the combobox too, with the current value still selected.
@@ -69,6 +82,7 @@ const pickTypes = new Set<string>([
 interface FilterableSelectPanelProps extends Required<
   Pick<FilterableSelectProps, "emptyLabel" | "filterOption" | "options">
 > {
+  labelTruncation: FilterableSelectProps["labelTruncation"];
   panelId: string;
   selectedOption: SelectOption | undefined;
   filterPlaceholder: string;
@@ -90,6 +104,7 @@ function FilterableSelectPanel({
   filterOption,
   filterPlaceholder,
   emptyLabel,
+  labelTruncation,
   triggerRef,
   comboboxOptions,
   "aria-label": ariaLabel,
@@ -100,10 +115,7 @@ function FilterableSelectPanel({
   const availableHeight = usePopoverAvailableHeight();
   const [filter, setFilter] = useState("");
   const visibleOptions = useMemo(
-    () =>
-      filter === ""
-        ? options
-        : options.filter((option) => filterOption(option, filter)),
+    () => filterOptions(options, filter, filterOption),
     [options, filter, filterOption],
   );
   const selectedIndex =
@@ -117,21 +129,29 @@ function FilterableSelectPanel({
       isOpen: true,
       inputValue: filter,
       selectedItem: selectedOption ?? null,
-      initialHighlightedIndex: selectedIndex === -1 ? 0 : selectedIndex,
-      // The first match, as the filter changes: Enter picks it.
-      defaultHighlightedIndex: 0,
+      initialHighlightedIndex:
+        selectedIndex === -1 ? firstEnabledIndex(options) : selectedIndex,
       stateReducer: (state, { type, changes }) => {
         // A blur is a press on the panel's own padding, or the panel closing:
         // it picks nothing. Outside presses and Escape close the panel
         // through `Popover`.
         if (type === stateChangeTypes.InputBlur) return state;
-        // Enter with no row under the cursor keeps the panel open. The
-        // cursor stays on index 0 when the filter empties the list.
-        if (
-          type === stateChangeTypes.InputKeyDownEnter &&
-          visibleOptions[state.highlightedIndex] === undefined
-        ) {
-          return state;
+        // downshift places the cursor against the list of the previous
+        // filter, the new one rendering only after this change: it goes on
+        // the first enabled match of the new filter, which Enter then picks.
+        if (type === stateChangeTypes.InputChange) {
+          return {
+            ...changes,
+            highlightedIndex: firstEnabledIndex(
+              filterOptions(options, changes.inputValue ?? "", filterOption),
+            ),
+          };
+        }
+        // downshift's Enter picks the row under the cursor even when it is
+        // disabled, or missing once the filter has emptied the list.
+        if (type === stateChangeTypes.InputKeyDownEnter) {
+          const option = visibleOptions[state.highlightedIndex];
+          if (option === undefined || isOptionDisabled(option)) return state;
         }
         return changes;
       },
@@ -179,11 +199,9 @@ function FilterableSelectPanel({
         aria-labelledby={ariaLabelledby}
         // A fixed width on web: sized to its rows, the panel would resize as
         // the filter narrows them. Native's overlay is already full width.
-        className="surface-popover web:w-[320px] shrink gap-xs"
+        className="surface-popover web:w-[320px] web:max-w-full shrink gap-xs"
       >
         <InputText
-          // The panel exists only to type in, and downshift's own focus
-          // effect is a no-op on native (it needs `environment.document`).
           autoFocus
           mode="search"
           placeholder={filterPlaceholder}
@@ -210,6 +228,7 @@ function FilterableSelectPanel({
             getItemProps(params) as unknown as ComboboxItemProps
           }
           emptyLabel={emptyLabel}
+          labelTruncation={labelTruncation}
           scrollClassName="max-h-[320px]"
         />
       </Box>
@@ -233,6 +252,7 @@ export function FilterableSelect({
   placeholder,
   icon,
   variant,
+  labelTruncation,
   disabled,
   invalid,
   accent,
@@ -257,6 +277,11 @@ export function FilterableSelect({
   }, []);
   const closePanel = useCallback(() => {
     setOpen(false);
+  }, []);
+  // Popover leaves a press on its anchor to the trigger: it toggles, as a
+  // Menu's does.
+  const togglePanel = useCallback(() => {
+    setOpen((wasOpen) => !wasOpen);
   }, []);
   const keyboard = useFilterableSelectKeyboard(openPanel);
 
@@ -295,13 +320,14 @@ export function FilterableSelect({
             variant,
             disabled: disabled === true,
           })}
-          onPress={openPanel}
+          onPress={togglePanel}
         >
           <SelectTriggerContent
             label={selectedOption?.label}
             placeholder={placeholder}
             icon={icon}
             variant={variant}
+            labelTruncation={labelTruncation}
             disabled={disabled}
           />
         </InteractiveBox>
@@ -321,6 +347,7 @@ export function FilterableSelect({
           filterOption={filterOption}
           filterPlaceholder={filterPlaceholder}
           emptyLabel={emptyLabel}
+          labelTruncation={labelTruncation}
           triggerRef={triggerRef}
           comboboxOptions={keyboard.comboboxOptions}
           aria-label={ariaLabel}

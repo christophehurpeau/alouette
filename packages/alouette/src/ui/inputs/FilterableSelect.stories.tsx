@@ -83,7 +83,7 @@ function ChristophehurpeauRepositorySelect(
 }
 
 interface RepositorySelectProps extends Omit<FilterableSelectProps, "options"> {
-  owner: string | undefined;
+  owner: string;
 }
 
 // The second level: its options only exist once the owner is picked.
@@ -113,7 +113,7 @@ function RepositorySelect({
 }
 
 function OwnerRepositoryPicker(): ReactNode {
-  const [owner, setOwner] = useState<string>();
+  const [owner, setOwner] = useState("");
   const [repository, setRepository] = useState("");
   return (
     <View className="gap-xs">
@@ -131,14 +131,11 @@ function OwnerRepositoryPicker(): ReactNode {
           value={owner}
           onValueChange={(next) => {
             setOwner(next);
-            // A repository belongs to its owner: picking another one drops it.
-            if (next !== owner) setRepository("");
+            // A repository belongs to its owner.
+            setRepository("");
           }}
         />
         <RepositorySelect
-          // Remounted per owner: the previous owner's repository has no
-          // option left to show.
-          key={owner}
           aria-label="Repository"
           variant="tonal"
           icon={<BookBookmarkRegularIcon />}
@@ -276,37 +273,44 @@ export const FilterableSelectVariantsStory: ThisStory = {
         </Story.SubSection>
       </Story.Section>
 
-      <Story.Section title="Filtering">
-        <Story.SubSection title="Custom filter (prefix of the repository name)">
-          <ChristophehurpeauRepositorySelect
-            placeholder="Type “web”..."
-            filterOption={(option, filter) =>
-              option.value
-                .slice(option.value.indexOf("/") + 1)
-                .startsWith(filter.toLowerCase())
-            }
-            onValueChange={fn()}
-          />
-        </Story.SubSection>
-        <Story.SubSection title="Filter placeholder and empty label">
-          <ChristophehurpeauRepositorySelect
-            placeholder="Type “zzz”..."
-            filterPlaceholder="Find a repository"
-            emptyLabel="No repository matches"
-            onValueChange={fn()}
-          />
-        </Story.SubSection>
-      </Story.Section>
-
-      <Story.Section title="Edge Cases">
-        <Story.SubSection title="Long label">
-          <View className="w-[240px]">
-            <ChristophehurpeauRepositorySelect
-              defaultValue="christophehurpeau/terraform-modules"
-              onValueChange={fn()}
-            />
-          </View>
-        </Story.SubSection>
+      <Story.Section title="Label truncation">
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="end (default)">
+            <View className="w-[240px]">
+              <ChristophehurpeauRepositorySelect
+                defaultValue="christophehurpeau/terraform-modules"
+                onValueChange={fn()}
+              />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="middle">
+            <View className="w-[240px]">
+              <ChristophehurpeauRepositorySelect
+                labelTruncation="middle"
+                defaultValue="christophehurpeau/terraform-modules"
+                onValueChange={fn()}
+              />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="start">
+            <View className="w-[240px]">
+              <ChristophehurpeauRepositorySelect
+                labelTruncation="start"
+                defaultValue="christophehurpeau/terraform-modules"
+                onValueChange={fn()}
+              />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="none">
+            <View className="w-[240px]">
+              <ChristophehurpeauRepositorySelect
+                labelTruncation="none"
+                defaultValue="christophehurpeau/terraform-modules"
+                onValueChange={fn()}
+              />
+            </View>
+          </StoryGrid.Col>
+        </StoryGrid.Row>
       </Story.Section>
     </Story>
   ),
@@ -378,6 +382,17 @@ export const FilterableSelectTestsStory: ThisStory = {
       }),
     ).toHaveAttribute("aria-disabled", "true");
 
+    // The cursor skips a disabled match: on "le" the archived repository
+    // comes first, and Enter would pick it.
+    await userEvent.type(filter, "le");
+    await expect(filter).toHaveAttribute(
+      "aria-activedescendant",
+      within(listbox).getByRole("option", {
+        name: "christophehurpeau/terraform-modules",
+      }).id,
+    );
+    await userEvent.clear(filter);
+
     // Typing narrows the list and moves the cursor to the first match, which
     // Enter picks: the panel closes and the trigger takes the focus back.
     await userEvent.type(filter, "web");
@@ -425,6 +440,14 @@ export const FilterableSelectTestsStory: ThisStory = {
       await expect(body.queryByRole("dialog")).toBe(null);
     });
     await expect(trigger).toHaveFocus();
+
+    // Pressing the trigger again closes the panel, as on a Menu.
+    await userEvent.click(trigger);
+    await body.findByRole("dialog");
+    await userEvent.click(trigger);
+    await waitFor(async () => {
+      await expect(body.queryByRole("dialog")).toBe(null);
+    });
 
     // A pointer pick, including of the current value, closes the panel.
     await userEvent.click(trigger);
@@ -527,5 +550,187 @@ export const FilterableSelectOpenPanelStory: ThisStory = {
       "aria-activedescendant",
       matches[0]?.id,
     );
+  },
+};
+
+export const FilterableSelectLabelTruncationStory: ThisStory = {
+  name: "FilterableSelect Label Truncation",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Cut in the middle, the panel open">
+        <View className="min-h-[480px] gap-xs">
+          <View className="w-[240px]">
+            <ChristophehurpeauRepositorySelect
+              aria-label="Middle"
+              labelTruncation="middle"
+              defaultValue="christophehurpeau/terraform-modules"
+              onValueChange={fn()}
+            />
+          </View>
+          <View className="w-[240px]">
+            <ChristophehurpeauRepositorySelect
+              aria-label="Start"
+              labelTruncation="start"
+              defaultValue="christophehurpeau/terraform-modules"
+              onValueChange={fn()}
+            />
+          </View>
+          <View className="w-[240px]">
+            <ChristophehurpeauRepositorySelect
+              aria-label="None"
+              labelTruncation="none"
+              defaultValue="christophehurpeau/terraform-modules"
+              onValueChange={fn()}
+            />
+          </View>
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  // Ends with the `middle` panel open: its rows keep the end of each name.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const label = "christophehurpeau/terraform-modules";
+
+    // Cut, the value is whole in the text content, so the trigger still
+    // reports it.
+    const middle = canvas.getByRole("combobox", { name: "Middle" });
+    const start = canvas.getByRole("combobox", { name: "Start" });
+    const none = canvas.getByRole("combobox", { name: "None" });
+    await expect(middle).toHaveTextContent(label);
+    await expect(start).toHaveTextContent(label);
+
+    // `start` cuts the left edge: its line runs right to left.
+    const startLine = within(start).getByText(label).parentElement;
+    await expect(startLine && getComputedStyle(startLine).direction).toBe(
+      "rtl",
+    );
+    await expect(
+      startLine && startLine.scrollWidth > startLine.clientWidth,
+    ).toBe(true);
+
+    // `none` wraps: the trigger grows past a control's height.
+    await expect(none.getBoundingClientRect().height).toBeGreaterThan(
+      middle.getBoundingClientRect().height,
+    );
+
+    // `middle` keeps both ends around a single ellipsis, on the trigger and
+    // on a row too long for the panel, and leaves a row that fits whole. The
+    // option is still named after the whole label (queried above).
+    const keepsBothEnds = (shown: string | null): boolean =>
+      shown !== null &&
+      shown.startsWith("christo") &&
+      shown.includes("…") &&
+      shown.endsWith("modules");
+    const shownOnTrigger = within(middle).getByText(/…/);
+    await expect(keepsBothEnds(shownOnTrigger.textContent)).toBe(true);
+    // Cut to fit: CSS has nothing left to cut with a second ellipsis.
+    const middleLine = shownOnTrigger.parentElement;
+    await expect(
+      middleLine && middleLine.scrollWidth <= middleLine.clientWidth,
+    ).toBe(true);
+    await userEvent.click(middle);
+    const dialog = await body.findByRole("dialog", { name: "Middle" });
+    const row = within(dialog).getByRole("option", { name: label });
+    await expect(keepsBothEnds(within(row).getByText(/…/).textContent)).toBe(
+      true,
+    );
+    await expect(
+      within(
+        within(dialog).getByRole("option", {
+          name: "christophehurpeau/search",
+        }),
+      ).queryByText(/…/),
+    ).toBe(null);
+  },
+};
+
+export const FilterableSelectOpenPanelValueStory: ThisStory = {
+  name: "FilterableSelect Open Panel Value",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Opened on its value">
+        <View className="min-h-[480px]">
+          <ChristophehurpeauRepositorySelect
+            aria-label="Repository"
+            defaultValue="christophehurpeau/billing"
+            onValueChange={fn()}
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  // Ends open: the current value checked and under the cursor, the archived
+  // repository below it disabled.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(canvas.getByRole("combobox", { name: "Repository" }));
+    const dialog = await body.findByRole("dialog", { name: "Repository" });
+    const value = within(dialog).getByRole("option", {
+      name: "christophehurpeau/billing",
+    });
+    await expect(value).toHaveAttribute("aria-selected", "true");
+    await expect(within(dialog).getByRole("combobox")).toHaveAttribute(
+      "aria-activedescendant",
+      value.id,
+    );
+    await expect(
+      within(dialog).getByRole("option", {
+        name: "christophehurpeau/billing-legacy (archived)",
+      }),
+    ).toHaveAttribute("aria-disabled", "true");
+  },
+};
+
+export const FilterableSelectOpenPanelEmptyStory: ThisStory = {
+  name: "FilterableSelect Open Panel Empty",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="A custom filter matching nothing">
+        <View className="min-h-[320px]">
+          <ChristophehurpeauRepositorySelect
+            aria-label="Repository"
+            filterPlaceholder="Repository name starts with…"
+            emptyLabel="No repository matches"
+            filterOption={(option, filter) =>
+              option.value
+                .slice(option.value.indexOf("/") + 1)
+                .startsWith(filter.toLowerCase())
+            }
+            onValueChange={fn()}
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  // Ends open on the empty state: "app" is in three names, but starts none.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(canvas.getByRole("combobox", { name: "Repository" }));
+    const dialog = await body.findByRole("dialog", { name: "Repository" });
+    const filter = within(dialog).getByRole("combobox");
+    await expect(filter).toHaveAttribute(
+      "placeholder",
+      "Repository name starts with…",
+    );
+    await userEvent.type(filter, "web");
+    await expect(within(dialog).getAllByRole("option")).toHaveLength(2);
+    await userEvent.clear(filter);
+    await userEvent.type(filter, "app");
+    await expect(within(dialog).getByRole("status")).toHaveTextContent(
+      "No repository matches",
+    );
+    await expect(within(dialog).queryAllByRole("option")).toHaveLength(0);
   },
 };

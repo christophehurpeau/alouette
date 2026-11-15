@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect } from "react";
+import { useEffect } from "react";
 import type {
   FilterInputProps,
   FilterableSelectKeyboard,
@@ -11,8 +11,8 @@ const openingKeys = new Set(["ArrowDown", "ArrowUp"]);
  * The filter owns the keyboard while the panel is open: downshift's arrows,
  * Home/End and Enter, plus Tab, which dismisses the panel rather than leaving
  * the focus in a page the panel still covers. The trigger takes the focus back
- * when the panel goes away, unless a press elsewhere already gave it to
- * another control.
+ * when the panel goes away, unless the focus has already moved to another
+ * control.
  */
 export function useFilterInputProps({
   inputProps,
@@ -58,8 +58,8 @@ export function useFilterableSelectKeyboard(
   return {
     comboboxOptions: {},
     triggerProps: {
-      onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-        if (!openingKeys.has(event.key)) return;
+      onKeyDown: (event) => {
+        if (!openingKeys.has(event.nativeEvent.key)) return;
         // The arrows scroll the page otherwise.
         event.preventDefault();
         openPanel();

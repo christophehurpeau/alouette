@@ -7,6 +7,7 @@ import type {
 import { twMerge } from "../../core/twMerge";
 import { ScrollView } from "../primitives/ScrollView";
 import { Text } from "../primitives/Text";
+import type { TextTruncation } from "../primitives/TruncatedText";
 import { View, type ViewProps } from "../primitives/View";
 import type { InputTextProps } from "./InputText";
 import { ListboxOption } from "./ListboxOption";
@@ -48,6 +49,13 @@ export interface ComboboxItemParams {
   index: number;
 }
 
+export function defaultFilterOption(
+  option: SelectOption,
+  inputValue: string,
+): boolean {
+  return option.label.toLowerCase().includes(inputValue.toLowerCase());
+}
+
 // The menu scrolls itself, and on native there is no DOM node to scroll into
 // view — downshift's default implementation is `compute-scroll-into-view`.
 export function noScrollIntoView(): void {
@@ -61,6 +69,7 @@ export interface ComboboxListboxProps {
   menuProps: ComboboxMenuProps;
   getItemProps: (params: ComboboxItemParams) => ComboboxItemProps;
   emptyLabel: string;
+  labelTruncation?: TextTruncation;
   /** On the scroller, merged over its `max-h-[240px]`. */
   scrollClassName?: string;
 }
@@ -77,6 +86,7 @@ export function ComboboxListbox({
   menuProps,
   getItemProps,
   emptyLabel,
+  labelTruncation,
   scrollClassName,
 }: ComboboxListboxProps): ReactNode {
   const { ref: menuRef, ...restMenuProps } = menuProps;
@@ -116,6 +126,7 @@ export function ComboboxListbox({
                 option={option}
                 selected={option.value === currentValue}
                 highlighted={index === highlightedIndex}
+                labelTruncation={labelTruncation}
                 // The web build returns `onClick`, the react-native one
                 // `onPress`; react-native-web's Pressable overwrites any
                 // `onClick` it is handed with its own press responder.

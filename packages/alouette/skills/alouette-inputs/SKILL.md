@@ -25,7 +25,12 @@ sources:
   - packages/alouette/src/ui/inputs/Select.tsx
   - packages/alouette/src/ui/inputs/Select.web.tsx
   - packages/alouette/src/ui/inputs/FilterableSelect.tsx
+  - packages/alouette/src/ui/inputs/useFilterableSelectKeyboard.ts
+  - packages/alouette/src/ui/inputs/useFilterableSelectKeyboard.web.ts
+  - packages/alouette/src/ui/inputs/ComboboxListbox.tsx
   - packages/alouette/src/ui/inputs/FilterableSelect.stories.tsx
+  - packages/alouette/src/ui/primitives/TruncatedText.tsx
+  - packages/alouette/src/ui/primitives/TruncatedText.web.tsx
   - packages/alouette/src/ui/inputs/InputTextAutocomplete.shared.tsx
   - packages/alouette/src/ui/inputs/InputTextAutocomplete.tsx
   - packages/alouette/src/ui/inputs/InputTextAutocomplete.web.tsx

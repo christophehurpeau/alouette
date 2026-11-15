@@ -122,8 +122,8 @@ it renders no scope at all and the ancestor's accent keeps cascading.
 </AccentScope>
 ```
 
-`InputTextAutocomplete` uses it for its menu: the field is accented, the listbox
-that opens next to it is not.
+`InputTextAutocomplete` and `FilterableSelect` use it for their panel: the field
+is accented, the listbox that opens next to it is not.
 
 The pressables take it too — `Button`, `IconButton`, `PressableBox`,
 `PressableListItem` — where it is more than an escape hatch: `accent="neutral"` is
