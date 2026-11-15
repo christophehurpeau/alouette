@@ -157,6 +157,12 @@
     "InputTextAutocomplete": {
       "skip": ["alouette-inputs-inputtextautocomplete--tests"]
     },
+    "FilterableSelect": {
+      "cardMode": "column",
+      "skip": [
+        "alouette-inputs-filterableselect--filterable-select-tests-story"
+      ]
+    },
     "RadioButtonGroup": {
       "skip": [
         "alouette-inputs-radiobuttongroup--tests-radio-button-group-story"

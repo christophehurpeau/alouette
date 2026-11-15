@@ -47,6 +47,7 @@ export function Select({
   placeholder,
   icon,
   variant,
+  labelTruncation,
   disabled,
   invalid,
   accent,
@@ -143,6 +144,7 @@ export function Select({
             placeholder={placeholder}
             icon={icon}
             variant={variant}
+            labelTruncation={labelTruncation}
             disabled={disabled}
           />
         </div>
@@ -180,6 +182,7 @@ export function Select({
                       {...itemProps}
                       option={option}
                       selected={option.value === current}
+                      labelTruncation={labelTruncation}
                       highlighted={index === highlightedIndex}
                       // react-native-web's Pressable overwrites any `onClick`
                       // with its own press responder, and drops the DOM

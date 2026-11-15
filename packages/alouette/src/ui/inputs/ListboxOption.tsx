@@ -7,7 +7,10 @@ import {
 } from "react-native";
 import { tv } from "../../core/tv";
 import { Icon } from "../primitives/Icon";
-import { Text } from "../primitives/Text";
+import {
+  type TextTruncation,
+  TruncatedText,
+} from "../primitives/TruncatedText";
 import type { SelectOption } from "./Select.shared";
 
 // The background carries the cursor only: a row has no ground at rest and takes
@@ -54,6 +57,7 @@ export interface ListboxOptionProps extends Omit<
    * replaces CSS hover. Left undefined, the row lights on hover.
    */
   highlighted?: boolean;
+  labelTruncation?: TextTruncation;
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
 
@@ -64,11 +68,12 @@ function cursorState(
   return highlighted ? "highlighted" : "rest";
 }
 
-/** One `role="option"` row of a listbox, shared by `Select` and `InputTextAutocomplete`. */
+/** One `role="option"` row of a listbox, shared by `Select`, `FilterableSelect` and `InputTextAutocomplete`. */
 export function ListboxOption({
   option,
   selected,
   highlighted,
+  labelTruncation = "end",
   ...props
 }: ListboxOptionProps): ReactNode {
   return (
@@ -90,9 +95,12 @@ export function ListboxOption({
         disabled: option.disabled,
       })}
     >
-      <Text numberOfLines={1} className="flex-1 text-base text-sharp">
+      <TruncatedText
+        truncation={labelTruncation}
+        className="flex-1 text-base text-sharp"
+      >
         {option.label}
-      </Text>
+      </TruncatedText>
       {selected ? (
         <Icon icon={<CheckRegularIcon />} size={18} className="text-accent" />
       ) : null}

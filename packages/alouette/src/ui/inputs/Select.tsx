@@ -20,6 +20,7 @@ function SelectInner({
   placeholder,
   icon,
   variant,
+  labelTruncation,
   disabled,
   invalid,
   testID,
@@ -76,6 +77,7 @@ function SelectInner({
           placeholder={placeholder}
           icon={icon}
           variant={variant}
+          labelTruncation={labelTruncation}
           disabled={disabled}
         />
       </InteractiveBox>
@@ -98,6 +100,7 @@ function SelectInner({
                 key={option.value}
                 option={option}
                 selected={option.value === current}
+                labelTruncation={labelTruncation}
                 onPress={() => {
                   onSelect(option.value);
                 }}

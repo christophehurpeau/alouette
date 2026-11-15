@@ -4,6 +4,10 @@ import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
+import {
+  type TextTruncation,
+  TruncatedText,
+} from "../primitives/TruncatedText";
 
 export interface SelectOption {
   label: string;
@@ -31,6 +35,13 @@ export interface SelectProps {
   icon?: SVGIconElement;
   /** Defaults to `outlined`. */
   variant?: SelectVariant;
+  /**
+   * Where a label too long for its line is cut, on the trigger and in the
+   * list: at its `end` (the default), `middle` or `start`. `none` wraps it
+   * over as many lines as it needs. The placeholder is always one line, cut
+   * at its end.
+   */
+  labelTruncation?: TextTruncation;
   disabled?: boolean;
   /**
    * The field is in error: the trigger takes the danger accent over `accent`
@@ -56,7 +67,7 @@ export interface SelectProps {
 // `flex` is for web, where the trigger is a plain element rather than a View.
 export const selectTriggerVariants = tv({
   base: [
-    "flex flex-row items-center justify-between gap-xs px-m min-h-control-md",
+    "flex flex-row items-center justify-between gap-xs px-m py-control-inset min-h-control-md",
     "transition-[border-color,outline-color,background-color,box-shadow] duration-fast ease-in",
   ].join(" "),
   variants: {
@@ -145,6 +156,7 @@ const triggerContentVariants = tv({
 
 export interface SelectTriggerContentProps {
   label?: string;
+  labelTruncation?: TextTruncation;
   placeholder?: string;
   icon?: SVGIconElement;
   variant?: SelectVariant;
@@ -153,6 +165,7 @@ export interface SelectTriggerContentProps {
 
 export function SelectTriggerContent({
   label,
+  labelTruncation = "end",
   placeholder,
   icon,
   variant,
@@ -177,9 +190,15 @@ export function SelectTriggerContent({
       {icon ? (
         <Icon icon={icon} size={20} className={glyphStyles.icon()} />
       ) : null}
-      <Text numberOfLines={1} className={styles.label()}>
-        {label ?? placeholder ?? ""}
-      </Text>
+      {label === undefined ? (
+        <Text numberOfLines={1} className={styles.label()}>
+          {placeholder ?? ""}
+        </Text>
+      ) : (
+        <TruncatedText truncation={labelTruncation} className={styles.label()}>
+          {label}
+        </TruncatedText>
+      )}
       <Icon
         icon={<CaretDownRegularIcon />}
         size={18}

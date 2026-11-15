@@ -3,11 +3,11 @@ import type { View as RNView } from "react-native";
 import { AccentScope } from "../containers/AccentScope";
 import { Popover } from "../containers/Popover";
 import { View } from "../primitives/View";
+import { defaultFilterOption } from "./ComboboxListbox";
 import { InputText } from "./InputText";
 import {
   AutocompleteMenu,
   type InputTextAutocompleteProps,
-  defaultFilterOption,
   useAutocomplete,
 } from "./InputTextAutocomplete.shared";
 

@@ -34,6 +34,7 @@ export type { ViewProps } from "./ui/primitives/View";
 export { View } from "./ui/primitives/View";
 export type { TextProps, ParagraphProps } from "./ui/primitives/Text";
 export { Text, Paragraph } from "./ui/primitives/Text";
+export type { TextTruncation } from "./ui/primitives/TruncatedText";
 export type { ScrollViewProps } from "./ui/primitives/ScrollView";
 export { ScrollView } from "./ui/primitives/ScrollView";
 export type { FlatListProps } from "./ui/primitives/FlatList";
@@ -160,6 +161,8 @@ export type {
   SelectVariant,
 } from "./ui/inputs/Select.shared";
 export { Select } from "./ui/inputs/Select";
+export type { FilterableSelectProps } from "./ui/inputs/FilterableSelect";
+export { FilterableSelect } from "./ui/inputs/FilterableSelect";
 export type { RadioGroupProps } from "./ui/inputs/RadioGroup";
 export { RadioGroup } from "./ui/inputs/RadioGroup";
 export type { RadioProps } from "./ui/inputs/Radio";

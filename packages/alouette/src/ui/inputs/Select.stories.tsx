@@ -2,6 +2,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MapPinRegularIcon } from "alouette-icons/phosphor-icons/MapPin";
 import type { ReactNode } from "react";
+import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
 import { Select } from "./Select";
@@ -169,6 +170,43 @@ export const Variants: ThisStory = {
               defaultValue="banana"
               onValueChange={fn()}
             />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
+
+      <Story.Section title="Label truncation">
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="end (default)">
+            <View className="w-[150px]">
+              <FruitSelect defaultValue="durian" onValueChange={fn()} />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="middle">
+            <View className="w-[150px]">
+              <FruitSelect
+                labelTruncation="middle"
+                defaultValue="durian"
+                onValueChange={fn()}
+              />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="start">
+            <View className="w-[150px]">
+              <FruitSelect
+                labelTruncation="start"
+                defaultValue="durian"
+                onValueChange={fn()}
+              />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="none">
+            <View className="w-[150px]">
+              <FruitSelect
+                labelTruncation="none"
+                defaultValue="durian"
+                onValueChange={fn()}
+              />
+            </View>
           </StoryGrid.Col>
         </StoryGrid.Row>
       </Story.Section>
