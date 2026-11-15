@@ -388,8 +388,6 @@ export const LeftEdgeMenuStory: ThisStory = {
   },
 };
 
-const longMenuItemCount = 40;
-
 function LongMenu(): ReactNode {
   return (
     <Menu
@@ -398,7 +396,7 @@ function LongMenu(): ReactNode {
       header={<Text className="text-sm text-muted">tasks.json</Text>}
       render={(trigger) => <Button size="sm" text="Scripts" {...trigger} />}
     >
-      {Array.from({ length: longMenuItemCount }, (_, index) => (
+      {Array.from({ length: 40 }, (_, index) => (
         <MenuItem
           key={index}
           label={`Script ${String(index + 1)}`}
@@ -451,9 +449,7 @@ export const LongMenuStory: ThisStory = {
     await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
 
     const first = within(menu).getByRole("menuitem", { name: "Script 1" });
-    const last = within(menu).getByRole("menuitem", {
-      name: `Script ${String(longMenuItemCount)}`,
-    });
+    const last = within(menu).getByRole("menuitem", { name: "Script 40" });
     await waitFor(() => expect(first).toHaveFocus());
 
     await userEvent.keyboard("{End}");
@@ -468,5 +464,36 @@ export const LongMenuStory: ThisStory = {
     await userEvent.keyboard("{Home}");
     await expect(first).toHaveFocus();
     await expect(scroller.scrollTop).toBe(0);
+  },
+};
+
+/**
+ * The same menu under a trigger at the bottom of the viewport: the panel
+ * keeps room for a few rows rather than shrinking to the sliver left below
+ * the trigger, and the page scrolls to them.
+ */
+export const LongMenuNearEdgeStory: ThisStory = {
+  name: "Menu Long Near Edge",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <View className="h-screen items-start justify-end p-xs">
+      <LongMenu />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Scripts" }),
+    );
+    const menu = await screen.findByRole("menu", { name: "Scripts" });
+    await waitFor(() =>
+      expect(
+        within(menu).getByRole("menuitem", { name: "Script 1" }),
+      ).toHaveFocus(),
+    );
+    const scrollerRect = scrollParentOf(menu).getBoundingClientRect();
+    const shownItems = within(menu)
+      .getAllByRole("menuitem")
+      .filter((item) => isWithin(item.getBoundingClientRect(), scrollerRect));
+    await expect(shownItems.length).toBeGreaterThanOrEqual(3);
   },
 };

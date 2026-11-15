@@ -104,6 +104,11 @@ function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
 }
 
 const viewportGutterPx = 8;
+// Room for a menu's header and a few rows: an anchor close to the viewport
+// edge it opens towards leaves less than that, and a panel capped to it would
+// shrink to a sliver, or to nothing. It runs past the edge instead, and the
+// page scrolls to it.
+const minAvailableHeightPx = 200;
 
 // Beside the anchor the panel slides vertically back inside the viewport, so
 // all of it is available; below or above, only the room left on that side is,
@@ -112,9 +117,14 @@ function availableHeightFor(
   side: PopoverSide,
   position: AnchorPosition,
 ): number {
-  if (isLateral(side)) return position.viewportHeight - 2 * viewportGutterPx;
+  if (isLateral(side)) {
+    return Math.max(
+      minAvailableHeightPx,
+      position.viewportHeight - 2 * viewportGutterPx,
+    );
+  }
   const space = side === "top" ? position.spaceTop : position.spaceBottom;
-  return Math.max(0, space - viewportGutterPx);
+  return Math.max(minAvailableHeightPx, space - viewportGutterPx);
 }
 
 function offsetIntoViewport(
@@ -224,13 +234,19 @@ export function Popover({
     const update = (): void => {
       setPosition(readAnchorPosition(anchor));
     };
+    // The popover's own scroll (a long menu's items) does not move the anchor:
+    // following it would re-measure and re-render on every frame.
+    const onScroll = (event: Event): void => {
+      if (contentRef.current?.contains(event.target as Node)) return;
+      update();
+    };
     update();
     // Capture phase, so the popover also follows a nested scroll container
     // between the anchor and the page — those events do not bubble to window.
-    window.addEventListener("scroll", update, true);
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", update);
     return () => {
-      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", update);
     };
   }, [anchorRef, open]);
