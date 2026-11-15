@@ -391,6 +391,12 @@ export const FilterableSelectTestsStory: ThisStory = {
         name: "christophehurpeau/terraform-modules",
       }).id,
     );
+    // Enter on a disabled match alone picks nothing.
+    await userEvent.clear(filter);
+    await userEvent.type(filter, "legacy");
+    await userEvent.keyboard("{Enter}");
+    await expect(body.getByRole("dialog")).toBeInTheDocument();
+    await expect(trigger).toHaveTextContent("christophehurpeau/billing");
     await userEvent.clear(filter);
 
     // Typing narrows the list and moves the cursor to the first match, which
@@ -558,7 +564,7 @@ export const FilterableSelectLabelTruncationStory: ThisStory = {
 
   render: () => (
     <Story noDarkMode>
-      <Story.Section title="Cut in the middle, the panel open">
+      <Story.Section title="Middle, start and none, the middle panel open">
         <View className="min-h-[480px] gap-xs">
           <View className="w-[240px]">
             <ChristophehurpeauRepositorySelect

@@ -1,9 +1,14 @@
 const ellipsis = "…";
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
-function cutMiddle(text: string, kept: number): string {
+// By grapheme, so an emoji (even a composed one, a flag or a family) is never
+// split.
+function cutMiddle(characters: string[], kept: number): string {
   const headLength = Math.ceil(kept / 2);
   const tailLength = kept - headLength;
-  return `${text.slice(0, headLength)}${ellipsis}${text.slice(text.length - tailLength)}`;
+  const head = characters.slice(0, headLength).join("");
+  const tail = characters.slice(characters.length - tailLength).join("");
+  return `${head}${ellipsis}${tail}`;
 }
 
 /**
@@ -16,12 +21,13 @@ export function truncateMiddle(
   measure: (candidate: string) => number,
 ): string {
   if (measure(text) <= width) return text;
+  const characters = [...graphemes.segment(text)].map(({ segment }) => segment);
   let low = 0;
-  let high = text.length - 1;
+  let high = characters.length - 1;
   while (low < high) {
     const kept = Math.ceil((low + high) / 2);
-    if (measure(cutMiddle(text, kept)) <= width) low = kept;
+    if (measure(cutMiddle(characters, kept)) <= width) low = kept;
     else high = kept - 1;
   }
-  return cutMiddle(text, low);
+  return cutMiddle(characters, low);
 }

@@ -441,8 +441,9 @@ padding.
 
 A label has to fit a compact control on one line: a fixed `py-xs` around a
 22.4px line already makes 38px. Pad it with `py-control-inset`, or not at all on
-a field that centers its single line (`InputText`, `Select`) — the `min-h` gives
-the height.
+a field that centers its single line (`InputText`) — the `min-h` gives the
+height. The `Select` trigger keeps `py-control-inset`, which a single line never
+reaches, so a label wrapped by `labelTruncation="none"` keeps its inset.
 
 The Storybook `density` toolbar global wraps every story in a `DensityScope`
 (`AlouetteDecorator`, declared in both previews), and `DensityScope.stories.tsx`'s

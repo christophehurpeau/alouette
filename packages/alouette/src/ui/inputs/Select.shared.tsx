@@ -38,7 +38,8 @@ export interface SelectProps {
   /**
    * Where a label too long for its line is cut, on the trigger and in the
    * list: at its `end` (the default), `middle` or `start`. `none` wraps it
-   * over as many lines as it needs.
+   * over as many lines as it needs. The placeholder is always one line, cut
+   * at its end.
    */
   labelTruncation?: TextTruncation;
   disabled?: boolean;

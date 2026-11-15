@@ -52,7 +52,15 @@ function MiddleTruncatedText({
     if (!element) return undefined;
     const measure = measureIn(element);
     const fit = (): void => {
-      setShown(truncateMiddle(children, element.clientWidth, measure));
+      // Not `clientWidth`, which is rounded: a text a fraction of a pixel
+      // wider than the box would pass, and CSS would cut it a second time.
+      setShown(
+        truncateMiddle(
+          children,
+          element.getBoundingClientRect().width,
+          measure,
+        ),
+      );
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -81,7 +89,8 @@ function MiddleTruncatedText({
 // react-native-web ignores `ellipsizeMode` and only cuts at the end. A line
 // laid out right to left is cut at its left edge, so `start` sets `rtl` on the
 // box and isolates the text inside it, which keeps its own direction (and a
-// trailing ")" in place).
+// trailing ")" in place). The line is then left-aligned and laid out left to
+// right: a right-to-left label is not supported.
 export function TruncatedText({
   truncation,
   children,
