@@ -8,7 +8,7 @@ overrides:
   '@expo/metro-config>lightningcss': 1.30.1
 
 patchedDependencies:
-  react-native-css@3.1.0-rc.0: 3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff
+  react-native-css@3.1.0-rc.1: 3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff
 
 importers:
 
@@ -127,8 +127,8 @@ importers:
         specifier: 58.0.7
         version: 58.0.7(expo@58.0.22)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
       nativewind:
-        specifier: 5.0.0-rc.0
-        version: 5.0.0-rc.0(react-native-css@3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5)
+        specifier: 5.0.0-rc.1
+        version: 5.0.0-rc.1(react-native-css@3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5)
       oxfmt:
         specifier: 0.78.0
         version: 0.78.0
@@ -235,8 +235,8 @@ importers:
         specifier: 1.30.1
         version: 1.30.1
       nativewind:
-        specifier: 5.0.0-rc.0
-        version: 5.0.0-rc.0(react-native-css@3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5)
+        specifier: 5.0.0-rc.1
+        version: 5.0.0-rc.1(react-native-css@3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -247,8 +247,8 @@ importers:
         specifier: 0.88.1
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       react-native-css:
-        specifier: 3.1.0-rc.0
-        version: 3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+        specifier: 3.1.0-rc.1
+        version: 3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       react-native-reanimated:
         specifier: 4.7.1
         version: 4.7.1(react-native-worklets@0.13.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -338,8 +338,8 @@ importers:
         specifier: 1.30.1
         version: 1.30.1
       nativewind:
-        specifier: 5.0.0-rc.0
-        version: 5.0.0-rc.0(react-native-css@3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5)
+        specifier: 5.0.0-rc.1
+        version: 5.0.0-rc.1(react-native-css@3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -350,8 +350,8 @@ importers:
         specifier: 0.88.1
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       react-native-css:
-        specifier: 3.1.0-rc.0
-        version: 3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+        specifier: 3.1.0-rc.1
+        version: 3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       react-native-gesture-handler:
         specifier: 3.3.0
         version: 3.3.0(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -5638,11 +5638,11 @@ packages:
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
     hasBin: true
 
-  nativewind@5.0.0-rc.0:
-    resolution: {integrity: sha512-CrESAPb428+EVNvGhUaMfbNllyk6lOnX1ZlVlNktCeae/4mIbb6x4SxN62Rg3cLHNRrRLYZEPYGmqkZ8fVIRZQ==}
+  nativewind@5.0.0-rc.1:
+    resolution: {integrity: sha512-mqFulM0aJajUwWPO1CXdTMHpOnxQGgCABFSbQ1GuxaOs0nk8GqmiQ2N1N5Lm7GbDvgBwVl7uzjCM6EyPzlNWKw==}
     engines: {node: '>=20'}
     peerDependencies:
-      react-native-css: 3.1.0-rc.0
+      react-native-css: 3.1.0-rc.1
       tailwindcss: '>4.1.11'
 
   natural-compare@1.4.0:
@@ -6010,8 +6010,8 @@ packages:
   react-is@19.3.1:
     resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
 
-  react-native-css@3.1.0-rc.0:
-    resolution: {integrity: sha512-/wfPJ8pXiPxvHUs0QcocN3ViV4QJdnXpKukNirZJcJ/MeZKrStSEHm2rBq+KuZm8/2XDl4GfeuaVvJctYGtdgA==}
+  react-native-css@3.1.0-rc.1:
+    resolution: {integrity: sha512-TT5NnkSK1TRlzbZWeJCyjYwEj7IWOZkGR+e42+PU5X6TQM/wW3CPplI44EbWyNz8QN0WeFzrkQTh3EvhO4cEWA==}
     peerDependencies:
       '@expo/metro-config': '>=54'
       lightningcss: '>=1.27.0'
@@ -12227,15 +12227,15 @@ snapshots:
 
   napi-postinstall@0.3.4: {}
 
-  nativewind@5.0.0-rc.0(react-native-css@3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5):
+  nativewind@5.0.0-rc.1(react-native-css@3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5):
     dependencies:
-      react-native-css: 3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+      react-native-css: 3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       tailwindcss: 4.3.5
       tailwindcss-safe-area: 1.3.0(tailwindcss@4.3.5)
 
-  nativewind@5.0.0-rc.0(react-native-css@3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5):
+  nativewind@5.0.0-rc.1(react-native-css@3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5):
     dependencies:
-      react-native-css: 3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+      react-native-css: 3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       tailwindcss: 4.3.5
       tailwindcss-safe-area: 1.3.0(tailwindcss@4.3.5)
 
@@ -12656,7 +12656,7 @@ snapshots:
 
   react-is@19.3.1: {}
 
-  react-native-css@3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1):
+  react-native-css@3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.30.1)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1):
     dependencies:
       '@expo/metro-config': 58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1)
       '@types/debug': 4.1.13
@@ -12670,7 +12670,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-native-css@3.1.0-rc.0(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1):
+  react-native-css@3.1.0-rc.1(patch_hash=3229553c6db29fa99eb5e09e26168906c27c138221361d32f8b14e084ae234ff)(@expo/metro-config@58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1))(lightningcss@1.33.0)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1):
     dependencies:
       '@expo/metro-config': 58.0.20(@typescript/typescript6@6.0.2)(expo@58.0.22)(supports-color@8.1.1)
       '@types/debug': 4.1.13
