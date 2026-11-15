@@ -64,6 +64,14 @@ full-width trigger takes `align="start"`, or `width="anchor"` to make the panel
 exactly as wide; a trigger pinned at the bottom of the viewport (a sidebar's
 account row) takes `side="top"`.
 
+A menu longer than the room on the side it opens stops 8px short of the
+viewport edge (of the safe area on native) and its items scroll, the `header`
+staying in place; the arrow keys, Home and End scroll the focused item into
+view without moving the page. The side is never flipped: closer to the edge
+than about 200px, the panel keeps that height and runs past it, so a trigger
+low on the screen takes `side="top"`. Don't cap the height or wrap the items in
+a `ScrollView` yourself.
+
 The account menu of an application header is already built on it:
 `AppHeaderAccount` and `AppSidebarAccount` take the `MenuItem`s as children
 (alouette-app-shell/SKILL.md).
