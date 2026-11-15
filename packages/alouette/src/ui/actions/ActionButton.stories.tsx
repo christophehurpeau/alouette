@@ -68,6 +68,7 @@ export const ActionButtonVariantsStory: ThisStory = {
     <Story documentation="Click a button below to see it in action: the spinner replaces the icon while pending, re-presses are ignored until it settles, and a rejection flips the accent to danger.">
       <Story.Section title="Resolves">
         <ActionButton
+          expectedDurationMs={1000}
           text="Save"
           errorToMessage={(error) =>
             error instanceof Error ? error.message : "Unknown error"
@@ -78,6 +79,7 @@ export const ActionButtonVariantsStory: ThisStory = {
 
       <Story.Section title="Rejects">
         <ActionButton
+          expectedDurationMs={1000}
           text="Save"
           errorToMessage={(error) =>
             error instanceof Error ? error.message : "Unknown error"
@@ -88,6 +90,7 @@ export const ActionButtonVariantsStory: ThisStory = {
 
       <Story.Section title="Sizes">
         <ActionButton
+          expectedDurationMs={1000}
           size="sm"
           text="Save"
           errorToMessage={(error) =>
@@ -96,6 +99,7 @@ export const ActionButtonVariantsStory: ThisStory = {
           onPress={() => delay(1500)}
         />
         <ActionButton
+          expectedDurationMs={1000}
           size="md"
           text="Save"
           errorToMessage={(error) =>
@@ -107,6 +111,7 @@ export const ActionButtonVariantsStory: ThisStory = {
 
       <Story.Section title="Variants">
         <ActionButton
+          expectedDurationMs={1000}
           variant="outlined"
           text="Save"
           errorToMessage={(error) =>
@@ -115,6 +120,7 @@ export const ActionButtonVariantsStory: ThisStory = {
           onPress={() => delay(1500)}
         />
         <ActionButton
+          expectedDurationMs={1000}
           variant="soft"
           text="Cancel"
           errorToMessage={(error) =>
@@ -126,6 +132,7 @@ export const ActionButtonVariantsStory: ThisStory = {
 
       <Story.Section withSurface title="Flat error message inside a surface">
         <ActionButton
+          expectedDurationMs={1000}
           text="Save"
           errorMessageVariant="flat"
           errorToMessage={(error) =>
@@ -137,6 +144,7 @@ export const ActionButtonVariantsStory: ThisStory = {
 
       <Story.Section title="Disabled with a reason">
         <ActionButton
+          expectedDurationMs={1000}
           text="Archive"
           disabledReason="A deployment of this project is still running"
           errorToMessage={(error) =>
@@ -148,6 +156,7 @@ export const ActionButtonVariantsStory: ThisStory = {
 
       <Story.Section title="Synchronous onPress">
         <ActionButton
+          expectedDurationMs={1000}
           text="Log"
           errorToMessage={(error) =>
             error instanceof Error ? error.message : "Unknown error"

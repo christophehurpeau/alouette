@@ -14,6 +14,7 @@ import { Form, FormSubmitButton } from "alouette";
     <>
       {/* fields */}
       <FormSubmitButton
+        expectedDurationMs={1_000}
         label="Save"
         errorToMessage={submitErrorToMessage}
         onPress={submit}

@@ -38,7 +38,6 @@ const maxCreepStepMs = 500;
 /** Share of the way to the plateau still left once `expectedDurationMs` has
  * elapsed, when the fill starts crawling. */
 const creepRemainingAtExpectedDuration = 0.05;
-const defaultExpectedDurationMs = 1000;
 
 /**
  * Time from `loading` going false until the indeterminate ring has closed into
@@ -167,12 +166,12 @@ export interface IndeterminateCircularProgressProps {
    * into a full ring, then fades out. */
   loading: boolean;
   /**
-   * The order of magnitude the operation is expected to take (`100`, `1000`,
-   * `10000`). The fill reaches its plateau around that time, so a quick
-   * operation answers at once and a long one does not stall early. Defaults
-   * to 1000.
+   * The order of magnitude, in ms, the operation is expected to take (`100`,
+   * `1_000`, `10_000`, `60_000`…). The fill reaches its plateau around that
+   * time, so a quick operation answers at once and a long one does not stall
+   * early. Required: only the caller knows what it is waiting for.
    */
-  expectedDurationMs?: number;
+  expectedDurationMs: number;
   accent?: AccentScopeProps["accent"];
   size?: CircularProgressSize;
 }
@@ -253,7 +252,7 @@ function useCreepingFill(
 
 export function IndeterminateCircularProgress({
   loading,
-  expectedDurationMs = defaultExpectedDurationMs,
+  expectedDurationMs,
   accent,
   size = "md",
 }: IndeterminateCircularProgressProps): ReactNode {

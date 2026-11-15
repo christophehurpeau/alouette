@@ -142,6 +142,7 @@ function SimpleVFormDemo(): ReactNode {
   return (
     <>
       <SimpleVForm<FormValues>
+        submitExpectedDurationMs={1000}
         defaultValues={{ name: "", email: "", age: "" }}
         submitLabel="Submit"
         submitErrorToMessage={submitErrorToMessage}

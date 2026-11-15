@@ -46,6 +46,10 @@ interface ButtonSizeMetrics {
   spinnerSize: CircularProgressSize;
 }
 
+// Pace of the spinner for a `loading` state whose caller gave no
+// `expectedDurationMs` — a `Button` driven by a store or a `SplitButton`.
+const unknownLoadingDurationMs = 1000;
+
 // The leading icon matches the label, whose size the density keeps; the
 // terminal icon and the spinner overlay the whole button, so they follow its
 // height.
@@ -182,8 +186,9 @@ export interface ButtonProps
   text: ReactNode;
   state?: ButtonState;
   /**
-   * The order of magnitude the `loading` state is expected to last (`100`,
-   * `1000`, `10000`), which paces the spinner's fill. Defaults to 1000.
+   * The order of magnitude, in ms, the `loading` state is expected to last
+   * (`100`, `1_000`, `10_000`, `60_000`…), which paces the spinner's fill.
+   * Pass it whenever `state` can be `"loading"`; `ActionButton` requires it.
    */
   expectedDurationMs?: number;
   /**
@@ -283,7 +288,9 @@ function ButtonPressable({
           {showSpinner || !terminalIcon ? (
             <IndeterminateCircularProgress
               loading={isLoading}
-              expectedDurationMs={expectedDurationMs}
+              expectedDurationMs={
+                expectedDurationMs ?? unknownLoadingDurationMs
+              }
               accent={accent}
               size={spinnerSize}
             />

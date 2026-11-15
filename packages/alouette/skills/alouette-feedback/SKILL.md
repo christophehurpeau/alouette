@@ -157,14 +157,16 @@ take `loading` instead of `progress` and `hidden`. While `true`, the bar's fill
 creeps toward 100% without reaching it; the ring's fill creeps toward two
 thirds, then the whole segment crawls around the track (it stands still under
 reduced motion): the work goes on, but how much is left is unknown, so the ring
-never looks about to close. The ring's `expectedDurationMs` (`100`, `1000`,
-`10000`, default 1000) paces its creep so it reaches that plateau around the
-expected time. Once `false` the operation is over: the bar completes and the
+never looks about to close. The ring requires `expectedDurationMs`, the order of
+magnitude in ms the operation should take (`100`, `1_000`, `10_000`,
+`60_000`…), and reaches that plateau around then. Once `false` the operation is over: the bar completes and the
 ring closes, then both fade out. Keep them mounted and toggle `loading`: unmounting on
 completion cuts the exit animation off.
 
 ```tsx
-import { IndeterminateLinearProgress } from "alouette";
+import { IndeterminateCircularProgress, IndeterminateLinearProgress } from "alouette";
+
+<IndeterminateCircularProgress loading={isSyncing} expectedDurationMs={10_000} />
 
 <Box className="relative overflow-hidden">
   <IndeterminateLinearProgress loading={isFetching} size="sm" />

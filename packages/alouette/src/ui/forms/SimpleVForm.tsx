@@ -10,6 +10,8 @@ export interface SimpleVFormProps<
   submitLabel: string;
   /** Forwarded to FormSubmitButton — see its errorToMessage doc. */
   submitErrorToMessage: (error: unknown) => string;
+  /** Forwarded to FormSubmitButton as its expectedDurationMs. */
+  submitExpectedDurationMs: number;
   className?: string;
   render: (params: {
     control: Control<TFieldValues>;
@@ -24,6 +26,7 @@ export interface SimpleVFormProps<
 export function SimpleVForm<TFieldValues extends FieldValues>({
   submitLabel,
   submitErrorToMessage,
+  submitExpectedDurationMs,
   className,
   render,
   ...formProps
@@ -37,6 +40,7 @@ export function SimpleVForm<TFieldValues extends FieldValues>({
           <FormSubmitButton
             label={submitLabel}
             errorToMessage={submitErrorToMessage}
+            expectedDurationMs={submitExpectedDurationMs}
             onPress={submit}
           />
         </View>

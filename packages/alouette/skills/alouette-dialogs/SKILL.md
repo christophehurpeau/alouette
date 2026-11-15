@@ -102,7 +102,12 @@ decision (a hint, a link beside the actions).
       dismissText="Discard"
       onDismiss={discard}
       primary={
-        <ActionButton text="Save" onPress={save} errorToMessage={toMessage} />
+        <ActionButton
+          expectedDurationMs={1_000}
+          text="Save"
+          onPress={save}
+          errorToMessage={toMessage}
+        />
       }
     />
   }
@@ -135,6 +140,7 @@ The `variant` selects the footer:
 import { QuestionAlertDialog, WarningAlertDialog } from "alouette";
 
 <QuestionAlertDialog
+  expectedDurationMs={1_000}
   visible={confirming}
   title="Delete project?"
   confirmText="Delete"
@@ -165,6 +171,7 @@ between dialogs.
 
 ```tsx
 <WarningAlertDialog
+  expectedDurationMs={1_000}
   primaryAction="cancel"
   visible={confirming}
   title="Delete account"
@@ -189,6 +196,7 @@ owns the field's state and reads it in `onConfirm`.
 
 ```tsx
 <QuestionAlertDialog
+  expectedDurationMs={1_000}
   visible={confirming}
   accent="success"
   title="Merge this pull request?"
@@ -225,7 +233,9 @@ read out as the description.
 runs the same state machine as `ActionButton`: the button shows a spinner, the
 dialog locks (Cancel disabled, backdrop/Escape/Android-back stop dismissing) and
 unlocks when the promise settles. Do **not** hand-roll this with
-`confirmDisabled` and local state.
+`confirmDisabled` and local state. Both variants require `expectedDurationMs`,
+the order of magnitude in ms the confirmation should take, which paces that
+spinner.
 
 Pass `errorToMessage` to turn a rejection into a message shown full width in the
 footer (a flat `ErrorMessage`, since the dialog panel is already raised), with
@@ -238,6 +248,7 @@ itself on success.
 
 ```tsx
 <WarningAlertDialog
+  expectedDurationMs={1_000}
   visible={confirming}
   title="Delete project"
   confirmText="Delete"
@@ -412,6 +423,7 @@ Correct:
 
 ```tsx
 <QuestionAlertDialog
+  expectedDurationMs={1_000}
   visible={open}
   title="Discard changes?"
   onConfirm={discard}

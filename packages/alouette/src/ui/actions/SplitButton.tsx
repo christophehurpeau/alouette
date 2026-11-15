@@ -106,6 +106,8 @@ interface SplitButtonBaseProps {
   disabled?: boolean;
   /** The main button's state; the caret is disabled while it is set. */
   state?: ButtonState;
+  /** Paces the main button's spinner — see Button's. */
+  expectedDurationMs?: number;
   /** `SplitButtonOption`s only: they also render as the main button's label. */
   children: ReactNode;
 }
@@ -141,6 +143,7 @@ export function SplitButton({
   accent: accentProp,
   disabled,
   state,
+  expectedDurationMs,
   children,
 }: SplitButtonProps): ReactNode {
   const accent = useAccentOrInheritedOrBrand(accentProp);
@@ -173,6 +176,7 @@ export function SplitButton({
         size={size}
         disabled={disabled}
         state={state}
+        expectedDurationMs={expectedDurationMs}
         raised={false}
         // An outer ring would pass under the adjoining segment.
         withFocusVisibleOutline="inset"

@@ -77,6 +77,7 @@ function submitErrorToMessage(error: unknown): string {
 }
 
 <SimpleVForm<Values>
+  submitExpectedDurationMs={1_000}
   defaultValues={{ name: "", email: "" }}
   submitLabel="Submit"
   submitErrorToMessage={submitErrorToMessage}
@@ -152,7 +153,10 @@ three are detailed in
 ### Submit lifecycle
 
 `FormSubmitButton` is built on `ActionButton`, so submitting shows the spinner /
-success / failed overlay and an inline error automatically. `submit()` rejects
+success / failed overlay and an inline error automatically. It requires
+`expectedDurationMs` (`SimpleVForm` and the `FormEditable*` components take it
+as `submitExpectedDurationMs`), the order of magnitude in ms the submission
+should take, which paces the spinner. `submit()` rejects
 with `FormValidationError` when fields are invalid (nothing was submitted), so
 `errorToMessage` can render "fix the errors above" distinctly from a real
 `onSubmit` failure.
@@ -167,6 +171,7 @@ same way:
   onDismiss={close}
   primary={
     <FormSubmitButton
+      expectedDurationMs={1_000}
       label="Save"
       errorToMessage={toMessage}
       onPress={submit}
@@ -254,13 +259,14 @@ Source: packages/alouette/src/ui/forms/FormField.tsx; ui/forms/FormItem.tsx
 Wrong:
 
 ```tsx
-<FormSubmitButton label="Save" onPress={submit} /> {/* errorToMessage missing */}
+<FormSubmitButton expectedDurationMs={1_000} label="Save" onPress={submit} /> {/* errorToMessage missing */}
 ```
 
 Correct:
 
 ```tsx
 <FormSubmitButton
+  expectedDurationMs={1_000}
   label="Save"
   onPress={submit}
   errorToMessage={submitErrorToMessage}

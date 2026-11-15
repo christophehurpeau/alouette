@@ -74,6 +74,7 @@ function ProfileItem({
 
   return (
     <FormEditableItem<ProfileFormValues>
+      submitExpectedDurationMs={1000}
       {...itemProps}
       label={label}
       editAriaLabel={editAriaLabel}

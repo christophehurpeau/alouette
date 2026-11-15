@@ -114,6 +114,7 @@ error to a string via the required `errorToMessage`.
 import { ActionButton } from "alouette";
 
 <ActionButton
+  expectedDurationMs={1_000}
   accent="danger"
   text="Delete"
   onPress={async () => deleteItem(id)}
@@ -122,6 +123,12 @@ import { ActionButton } from "alouette";
   }
 />;
 ```
+
+`expectedDurationMs` is required: the order of magnitude, in ms, the promise
+should take (`100` for a toggle, `1_000` for a save, `10_000` or more for an
+export or a clone). The spinner's fill reaches two thirds around that time,
+then crawls, so it never claims the action is about to finish
+([references/async-actions.md](references/async-actions.md)).
 
 `ActionButton` manages `onPress`/`state` itself — don't pass `state` to it. A
 promise settled within the press's tick (synchronous work wrapped in a
@@ -295,6 +302,7 @@ import { ActionButton, DecisionBar } from "alouette";
   onDismiss={close}
   alternative={
     <ActionButton
+      expectedDurationMs={1_000}
       accent="neutral"
       text="Save draft"
       onPress={saveDraft}
@@ -302,7 +310,12 @@ import { ActionButton, DecisionBar } from "alouette";
     />
   }
   primary={
-    <ActionButton text="Publish" onPress={publish} errorToMessage={toMessage} />
+    <ActionButton
+      expectedDurationMs={1_000}
+      text="Publish"
+      onPress={publish}
+      errorToMessage={toMessage}
+    />
   }
 />;
 ```
@@ -454,6 +467,7 @@ Correct:
 
 ```tsx
 <ActionButton
+  expectedDurationMs={1_000}
   accent="danger"
   text="Delete"
   icon={<TrashRegularIcon />}

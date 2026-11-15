@@ -138,6 +138,7 @@ export const DecisionBarVariantsStory: ThisStory = {
         <DecisionBar
           primary={
             <ActionButton
+              expectedDurationMs={1000}
               text="Save"
               errorToMessage={errorToMessage}
               onPress={() => rejectAfter(1000, "Simulated failure")}

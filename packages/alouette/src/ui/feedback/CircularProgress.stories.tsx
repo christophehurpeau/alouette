@@ -111,10 +111,26 @@ export const CircularProgressVariantsStory: ThisStory = {
 
       <Story.Section title="Indeterminate">
         <View className="flex-row items-center gap-m">
-          <IndeterminateCircularProgress loading size="xs" />
-          <IndeterminateCircularProgress loading size="sm" />
-          <IndeterminateCircularProgress loading size="md" />
-          <IndeterminateCircularProgress loading size="lg" />
+          <IndeterminateCircularProgress
+            loading
+            expectedDurationMs={1000}
+            size="xs"
+          />
+          <IndeterminateCircularProgress
+            loading
+            expectedDurationMs={1000}
+            size="sm"
+          />
+          <IndeterminateCircularProgress
+            loading
+            expectedDurationMs={1000}
+            size="md"
+          />
+          <IndeterminateCircularProgress
+            loading
+            expectedDurationMs={1000}
+            size="lg"
+          />
         </View>
       </Story.Section>
 
@@ -123,6 +139,7 @@ export const CircularProgressVariantsStory: ThisStory = {
           <ExpectedDurationDemo expectedDurationMs={100} />
           <ExpectedDurationDemo expectedDurationMs={1000} />
           <ExpectedDurationDemo expectedDurationMs={10_000} />
+          <ExpectedDurationDemo expectedDurationMs={60_000} />
         </View>
       </Story.Section>
     </Story>

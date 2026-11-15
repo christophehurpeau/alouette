@@ -124,6 +124,7 @@ function UsageDemo({
         }}
       />
       <Dialog
+        expectedDurationMs={1000}
         accent={accent}
         title={title}
         visible={visible}
@@ -187,6 +188,7 @@ function AsyncAlertDialogDemo({
         }}
       />
       <WarningAlertDialog
+        expectedDurationMs={1000}
         visible={visible}
         title={title}
         confirmText={confirmText}
@@ -226,6 +228,7 @@ function ContentAlertDialogDemo({
         }}
       />
       <QuestionAlertDialog
+        expectedDurationMs={1000}
         visible={visible}
         accent="success"
         title="Merge this pull request?"
