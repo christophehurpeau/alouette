@@ -1,5 +1,7 @@
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ReactNode } from "react";
+import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { IndeterminateToggleDemo } from "../story-components/IndeterminateToggleDemo";
 import { Story } from "../story-components/Story";
@@ -9,6 +11,30 @@ import {
 } from "./CircularProgress";
 
 type ThisStory = StoryObj<typeof CircularProgress>;
+
+interface ExpectedDurationDemoProps {
+  expectedDurationMs: number;
+}
+
+function ExpectedDurationDemo({
+  expectedDurationMs,
+}: ExpectedDurationDemoProps): ReactNode {
+  return (
+    <View className="gap-xs">
+      <Text className="font-mono text-xs text-muted">
+        {`expectedDurationMs={${expectedDurationMs}}`}
+      </Text>
+      <IndeterminateToggleDemo boxClassName="relative h-[96px] w-[96px] overflow-hidden rounded-sm bg-lowered flex-center">
+        {(loading) => (
+          <IndeterminateCircularProgress
+            loading={loading}
+            expectedDurationMs={expectedDurationMs}
+          />
+        )}
+      </IndeterminateToggleDemo>
+    </View>
+  );
+}
 
 export default {
   title: "alouette/Feedback/CircularProgress",
@@ -93,30 +119,11 @@ export const CircularProgressVariantsStory: ThisStory = {
       </Story.Section>
 
       <Story.Section title="Indeterminate, expected duration">
-        <View className="flex-row items-center gap-m">
-          <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
-            {(loading) => (
-              <IndeterminateCircularProgress
-                loading={loading}
-                expectedDurationMs={100}
-              />
-            )}
-          </IndeterminateToggleDemo>
-          <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
-            {(loading) => (
-              <IndeterminateCircularProgress
-                loading={loading}
-                expectedDurationMs={10_000}
-              />
-            )}
-          </IndeterminateToggleDemo>
+        <View className="flex-row flex-wrap gap-l">
+          <ExpectedDurationDemo expectedDurationMs={100} />
+          <ExpectedDurationDemo expectedDurationMs={1000} />
+          <ExpectedDurationDemo expectedDurationMs={10_000} />
         </View>
-      </Story.Section>
-
-      <Story.Section title="Indeterminate, toggled">
-        <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
-          {(loading) => <IndeterminateCircularProgress loading={loading} />}
-        </IndeterminateToggleDemo>
       </Story.Section>
     </Story>
   ),
@@ -146,16 +153,7 @@ function ancestorStyles(
 export const IndeterminateCircularProgressLifecycleStory: ThisStory = {
   name: "IndeterminateCircularProgress Lifecycle",
   parameters: { layout: "padded" },
-  render: () => (
-    <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
-      {(loading) => (
-        <IndeterminateCircularProgress
-          loading={loading}
-          expectedDurationMs={500}
-        />
-      )}
-    </IndeterminateToggleDemo>
-  ),
+  render: () => <ExpectedDurationDemo expectedDurationMs={500} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const [, fillSvg] = canvasElement.querySelectorAll("svg");
