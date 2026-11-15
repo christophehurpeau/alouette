@@ -50,6 +50,9 @@ jobs:
         if: startsWith(matrix.node-version, '24.')
         run: pnpm exec repository-check-dirty
 
+      - name: Install Playwright chromium
+        run: pnpm --dir 'packages/storybook-native-app' exec playwright install --with-deps chromium
+
       - name: Test
         run: pnpm run test
         env:

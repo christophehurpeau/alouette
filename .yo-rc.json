@@ -14,8 +14,8 @@
       "eslint": true,
       "packageNames": [
         "alouette-icons",
-        "alouette",
         "alouette-install-skills",
+        "alouette",
         "expo-demo-app",
         "storybook-native-app"
       ]
