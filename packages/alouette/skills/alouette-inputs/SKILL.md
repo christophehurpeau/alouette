@@ -6,8 +6,9 @@ description: >
   TextArea is its multiline twin, InputPassword adds the show/hide toggle, and
   InputCode is a one-time code (never a row of InputTexts). Switch applies a
   setting at once; a standalone Checkbox is a form opt-in. Select picks one
-  value from a known list and InputTextAutocomplete narrows that list by
-  typing. Single-select groups compose their children, never an options array:
+  value from a known list, FilterableSelect adds a filter to its panel for a
+  list too long to scan (an owner, then one of its repositories), and
+  InputTextAutocomplete narrows that list by typing in the field itself. Single-select groups compose their children, never an options array:
   RadioGroup (a list), RadioButtonGroup (a segmented pill, behind the
   light/dark ColorModePicker) and RadioCardGroup (cards); multi-select
   CheckboxGroup and CheckboxCardGroup. A choice that moves between routes is
@@ -23,6 +24,8 @@ sources:
   - packages/alouette/src/ui/inputs/Select.shared.tsx
   - packages/alouette/src/ui/inputs/Select.tsx
   - packages/alouette/src/ui/inputs/Select.web.tsx
+  - packages/alouette/src/ui/inputs/FilterableSelect.tsx
+  - packages/alouette/src/ui/inputs/FilterableSelect.stories.tsx
   - packages/alouette/src/ui/inputs/InputTextAutocomplete.shared.tsx
   - packages/alouette/src/ui/inputs/InputTextAutocomplete.tsx
   - packages/alouette/src/ui/inputs/InputTextAutocomplete.web.tsx
@@ -113,8 +116,10 @@ on the frame around the input, the box the parent lays out.
 
 ### Select, autocomplete and single-select groups
 
-`Select` picks one value from a list without typing; `InputTextAutocomplete` is a
-text field backed by a filtered listbox, for narrowing that list by typing. Three
+`Select` picks one value from a list without typing; `FilterableSelect` is the
+same trigger opening on a filter input, for a list too long to scan;
+`InputTextAutocomplete` is a text field backed by a filtered listbox, where the
+typed text is the field's own content. Three
 single-select families share one group-owns-the-value API and compose their
 children rather than take an options array: `RadioGroup` + `Radio` (circle-dot
 list), `RadioButtonGroup` + `RadioButton` (segmented pill bar) and
@@ -198,9 +203,10 @@ Source: packages/alouette/src/ui/inputs/Switch.tsx
 form fields). `RadioButtonGroup` + `RadioButton`: horizontal segmented pill bar
 (2–4 compact, equal-weight choices like view mode or time range).
 `RadioCardGroup` + `RadioCard`: cards, for a few options that each need an icon
-and a line of explanation. None of the three replaces the two components for long
-lists: `Select` when the value is picked from the list, `InputTextAutocomplete`
-when the user types to narrow it.
+and a line of explanation. None of the three replaces the components for long
+lists: `Select` when the value is picked from the list, `FilterableSelect` when
+the list is too long to scan, `InputTextAutocomplete` when the field itself is
+typed in.
 
 The three share one context, so a child must sit inside its own group: a
 `RadioCard` under a `RadioGroup` renders, but a `Radio` outside any of the three

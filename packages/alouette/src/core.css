@@ -513,9 +513,9 @@
   @apply p-xxl rounded-md;
 }
 
-/* surface-popover — the panel of Menu, Select and InputTextAutocomplete. Its
-   rows are rounded-xs, so p-xs + rounded-sm keeps their corners concentric
-   with the panel's. */
+/* surface-popover — the panel of Menu, Select, FilterableSelect and
+   InputTextAutocomplete. Its rows are rounded-xs, so p-xs + rounded-sm keeps
+   their corners concentric with the panel's. */
 @utility surface-popover {
   @apply overflow-hidden bg-highlight shadow-l rounded-sm p-xs;
 }

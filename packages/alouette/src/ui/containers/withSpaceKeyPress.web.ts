@@ -6,6 +6,7 @@ import type { GestureResponderEvent, PressableProps } from "react-native";
 // handles). `link` is left out: a link activates on Enter only.
 const spaceActivatedRoles = new Set<string>([
   "checkbox",
+  "combobox",
   "radio",
   "switch",
   "tab",

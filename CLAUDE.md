@@ -108,7 +108,7 @@ class, so surfaces of a size match), `surface-flat` (the same card with a
 `border-border-muted` hairline instead of the shadow, used instead of `surface`
 for a card inside a card or a dense grid — `Message`'s own `flat` variant is not
 a surface and stays separate) and `surface-popover` (the panel of `Menu`,
-`Select`, `InputTextAutocomplete`, used instead of `surface`). A pairing that
+`Select`, `FilterableSelect`, `InputTextAutocomplete`, used instead of `surface`). A pairing that
 must stay consistent is a utility, and a role repeated across components gets
 one utility for the role. Each new utility gets a class group in
 `core/twMerge.ts` listing what it replaces when written after — never listed as
@@ -684,7 +684,7 @@ input what mirrors them: `render({ labelId, describedBy, invalid, required })`
 (`FormField` adds `field`). The input wires all four — `aria-labelledby`,
 `aria-describedby`, `invalid`, `aria-required` — so a red label never sits over
 a neutral border and a screen reader reads the message with the field.
-`invalid` on `InputText` / `TextArea` / `Select` / `InputTextAutocomplete` is a
+`invalid` on `InputText` / `TextArea` / `Select` / `FilterableSelect` / `InputTextAutocomplete` is a
 danger `AccentScope` around the field (the `interactive-outlined-*` border
 tokens follow it) plus `aria-invalid`, never a hand-written `accent="danger"`
 or a `border-*` class. `aria-invalid`, `aria-describedby` and `aria-required`

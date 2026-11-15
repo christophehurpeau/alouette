@@ -160,6 +160,8 @@ export type {
   SelectVariant,
 } from "./ui/inputs/Select.shared";
 export { Select } from "./ui/inputs/Select";
+export type { FilterableSelectProps } from "./ui/inputs/FilterableSelect";
+export { FilterableSelect } from "./ui/inputs/FilterableSelect";
 export type { RadioGroupProps } from "./ui/inputs/RadioGroup";
 export { RadioGroup } from "./ui/inputs/RadioGroup";
 export type { RadioProps } from "./ui/inputs/Radio";

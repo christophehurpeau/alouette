@@ -256,7 +256,8 @@ itself on success.
 
 ### Popover — content above a clipping ancestor
 
-`Popover` is the low-level overlay behind `Select` and `InputTextAutocomplete`:
+`Popover` is the low-level overlay behind `Select`, `FilterableSelect` and
+`InputTextAutocomplete`:
 it renders `children` above everything, outside the clipping of any
 `overflow-hidden` ancestor (a `surface` is one by design). It brings **no** panel
 chrome — no title, no close button, no padding — so wrap the content in a

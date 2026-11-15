@@ -70,8 +70,8 @@ an alias: leave it out and let the caller write the class. A prop cannot take a
 breakpoint prefix, a class can (`surface-sm md:surface-lg`). A pairing that must
 never be split becomes a `@utility` in `build-css.ts` instead — `lowered` (the
 lowered ground + its inset shadow), `surface-{xxs…lg}` (padding + radius) — and
-so does a role several components share (`surface-popover` for the Menu, Select
-and InputTextAutocomplete panel, `surface-flat` for the card inside a card), so
+so does a role several components share (`surface-popover` for the Menu, Select,
+FilterableSelect and InputTextAutocomplete panel, `surface-flat` for the card inside a card), so
 they match by construction rather than by each call site repeating the same
 classes. Give each new utility a class group
 and its conflicts in `src/core/twMerge.ts`.
