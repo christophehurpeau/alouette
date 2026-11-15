@@ -27,6 +27,7 @@ sources:
   - packages/alouette/src/ui/layout/ScreenSectionList.tsx
   - packages/alouette/src/core/SafeAreaEdgesContext.tsx
   - packages/alouette/src/core/resolveScreenSafeAreaPadding.ts
+  - packages/alouette/src/core/useScreenSafeAreaPadding.ts
   - packages/alouette/src/ui/layout/useScreenContainerProps.ts
   - packages/alouette/src/config/tokens.stories.tsx
 ---

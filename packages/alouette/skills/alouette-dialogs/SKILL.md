@@ -263,9 +263,10 @@ chrome — no title, no close button, no padding — so wrap the content in a
 `surface-popover` `Box` yourself.
 
 ```tsx
-import { Box, IconButton, Popover } from "alouette";
+import type { ComponentRef } from "react";
+import { Box, IconButton, Popover, View } from "alouette";
 
-const anchorRef = useRef<View>(null);
+const anchorRef = useRef<ComponentRef<typeof View>>(null);
 const [open, setOpen] = useState(false);
 
 <View ref={anchorRef}>

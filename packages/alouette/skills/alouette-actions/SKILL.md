@@ -17,6 +17,7 @@ description: >
 sources:
   - packages/alouette/src/ui/actions/Button.tsx
   - packages/alouette/src/ui/actions/ActionButton.tsx
+  - packages/alouette/src/ui/actions/usePressAsync.ts
   - packages/alouette/src/ui/actions/DecisionBar.tsx
   - packages/alouette/src/ui/actions/IconButton.tsx
   - packages/alouette/src/ui/actions/TooltipIconButton.tsx
@@ -122,44 +123,16 @@ import { ActionButton } from "alouette";
 />;
 ```
 
-`ActionButton` omits `onPress`/`state` from `ButtonProps` and manages them
-itself — don't pass `state` to it.
+`ActionButton` manages `onPress`/`state` itself — don't pass `state` to it. A
+promise settled within the press's tick (synchronous work wrapped in a
+promise) shows no spinner. Inside a raised surface (a `surface` card, a modal
+panel), pass `errorMessageVariant="flat"` so the error does not read as a card
+on a card.
 
-The failure message is a raised `ErrorMessage`. When the button already sits
-inside a raised surface (a `surface` card, a modal panel), pass
-`errorMessageVariant="flat"` so the message doesn't read as a card on a card:
-
-```tsx
-<Box className="surface">
-  <ActionButton
-    text="Delete"
-    errorMessageVariant="flat"
-    onPress={remove}
-    errorToMessage={toMessage}
-  />
-</Box>
-```
-
-Leave it unset everywhere else — see alouette-feedback for when `flat` is
-warranted.
-
-### Manual loading state
-
-Reach for `Button`'s `state` prop directly only when `ActionButton` doesn't fit
-(state driven externally, e.g. by a form or store). `state` drives a transient
-overlay and disables the button: `"loading"` shows an indeterminate spinner,
-`"success"` a check, `"failed"` a warning icon (the spinner plays its finish
-animation before the terminal icon). Any non-`undefined` `state` disables presses.
-
-```tsx
-import { Button, type ButtonState } from "alouette";
-
-<Button text="Save" state={submitState} onPress={save} />;
-// submitState: ButtonState | undefined = "loading" | "success" | "failed"
-```
-
-Don't drive loading UI yourself (spinner + manual `disabled`) — use
-`ActionButton`, or set `state`.
+Don't drive loading UI yourself (spinner + manual `disabled`): when the state
+comes from elsewhere (a store, a form), set `Button`'s `state` instead. The
+flat error message and what each `state` shows:
+[references/async-actions.md](references/async-actions.md).
 
 ### Icon-only button
 
