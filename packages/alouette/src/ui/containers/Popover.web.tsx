@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type ReactNode,
   useEffect,
   useLayoutEffect,
@@ -6,7 +7,9 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { tv } from "../../core/tv";
 import type { PopoverProps } from "./Popover";
+import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
 
@@ -15,17 +18,72 @@ import { PortalClickBoundary } from "./PortalClickBoundary";
 // behind the dialog it belongs to.
 const aboveModalClassName = "z-[10000]";
 
+type PopoverSide = NonNullable<PopoverProps["side"]>;
+type PopoverAlign = NonNullable<PopoverProps["align"]>;
+type PopoverWidth = NonNullable<PopoverProps["width"]>;
+
+function isLateral(side: PopoverSide): side is "left" | "right" {
+  return side === "left" || side === "right";
+}
+
+// The box sits against the side of the anchor it opens on, as long as the
+// anchor across that side, and the panel is laid out inside it: a flex item
+// longer than its line overflows away from the edge it is justified against —
+// `justify-end` therefore pins the panel's far edge (right below or above the
+// anchor, bottom beside it) to the anchor's. A `content` panel is `shrink-0`,
+// or it would shrink to the line down to its min-content width and wrap a
+// tooltip after every word. Beside the anchor, the box itself takes the
+// panel's width, which the translate of a `left` box is a percentage of.
+const anchoredPopoverVariants = tv({
+  slots: {
+    box: `absolute flex ${aboveModalClassName}`,
+    panel: "",
+  },
+  variants: {
+    side: {
+      bottom: { box: "flex-row" },
+      top: { box: "flex-row -translate-y-full" },
+      left: { box: "flex-col -translate-x-full" },
+      right: { box: "flex-col" },
+    },
+    align: {
+      start: { box: "justify-start" },
+      end: { box: "justify-end" },
+    },
+    width: {
+      anchor: { panel: "w-full" },
+      content: { panel: "w-max shrink-0" },
+    },
+  },
+  compoundVariants: [
+    { side: ["left", "right"], width: "content", class: { box: "w-max" } },
+  ],
+});
+
 interface AnchorPosition {
   top: number;
   bottom: number;
   left: number;
+  right: number;
   width: number;
+  height: number;
+  /** Between the anchor and the left edge of the viewport. */
+  spaceLeft: number;
+  /** Between the anchor and the right edge of the viewport. */
+  spaceRight: number;
+  /** Between the anchor and the top edge of the viewport. */
+  spaceTop: number;
+  /** Between the anchor and the bottom edge of the viewport. */
+  spaceBottom: number;
   /** Without a classic scrollbar, unlike `100vw`. */
   viewportWidth: number;
+  viewportHeight: number;
 }
 
 function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
   const rect = anchor.getBoundingClientRect();
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = document.documentElement.clientHeight;
   // Page coordinates rather than viewport ones: the portal lands in `body`, so
   // an absolutely positioned popover then follows the page as it scrolls and
   // only needs recomputing when the anchor itself moves.
@@ -33,22 +91,124 @@ function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
     top: rect.top + window.scrollY,
     bottom: rect.bottom + window.scrollY,
     left: rect.left + window.scrollX,
+    right: rect.right + window.scrollX,
     width: rect.width,
-    viewportWidth: document.documentElement.clientWidth,
+    height: rect.height,
+    spaceLeft: rect.left,
+    spaceRight: viewportWidth - rect.right,
+    spaceTop: rect.top,
+    spaceBottom: viewportHeight - rect.bottom,
+    viewportWidth,
+    viewportHeight,
   };
 }
 
 const viewportGutterPx = 8;
+// Room for a menu's header and a few rows: an anchor close to the viewport
+// edge it opens towards leaves less than that, and a panel capped to it would
+// shrink to a sliver, or to nothing. It runs past the edge instead, and the
+// page scrolls to it.
+const minAvailableHeightPx = 200;
+
+// Beside the anchor the panel slides vertically back inside the viewport, so
+// all of it is available; below or above, only the room left on that side is,
+// since the side is never flipped.
+function availableHeightFor(
+  side: PopoverSide,
+  position: AnchorPosition,
+): number {
+  if (isLateral(side)) {
+    return Math.max(
+      minAvailableHeightPx,
+      position.viewportHeight - 2 * viewportGutterPx,
+    );
+  }
+  const space = side === "top" ? position.spaceTop : position.spaceBottom;
+  return Math.max(minAvailableHeightPx, space - viewportGutterPx);
+}
 
 function offsetIntoViewport(
-  naturalLeft: number,
-  panelWidth: number,
-  viewportWidth: number,
+  naturalStart: number,
+  panelSize: number,
+  viewportSize: number,
 ): number {
-  const maxLeft = viewportWidth - viewportGutterPx - panelWidth;
+  const maxStart = viewportSize - viewportGutterPx - panelSize;
   return (
-    Math.max(viewportGutterPx, Math.min(naturalLeft, maxLeft)) - naturalLeft
+    Math.max(viewportGutterPx, Math.min(naturalStart, maxStart)) - naturalStart
   );
+}
+
+interface CrossAxisOffsetParams {
+  side: PopoverSide;
+  align: PopoverAlign;
+  box: DOMRect;
+  panel: DOMRect;
+  position: AnchorPosition;
+}
+
+/**
+ * How far to slide the panel across its side (vertically beside the anchor,
+ * horizontally below or above it) to keep it inside the viewport. Where it
+ * would sit untranslated follows from the box and the alignment, never from
+ * the offset already applied, so a measure is right whatever was rendered.
+ */
+function crossAxisOffset({
+  side,
+  align,
+  box,
+  panel,
+  position,
+}: CrossAxisOffsetParams): number {
+  if (isLateral(side)) {
+    const naturalTop = align === "end" ? box.bottom - panel.height : box.top;
+    return offsetIntoViewport(
+      naturalTop,
+      panel.height,
+      position.viewportHeight,
+    );
+  }
+  const naturalLeft = align === "end" ? box.right - panel.width : box.left;
+  return offsetIntoViewport(naturalLeft, panel.width, position.viewportWidth);
+}
+
+function boxStyleFor(
+  side: PopoverSide,
+  width: PopoverWidth,
+  position: AnchorPosition,
+): CSSProperties {
+  if (isLateral(side)) {
+    return {
+      top: position.top,
+      left: side === "left" ? position.left : position.right,
+      height: position.height,
+      width: width === "anchor" ? position.width : undefined,
+    };
+  }
+  return {
+    top: side === "top" ? position.top : position.bottom,
+    left: position.left,
+    width: position.width,
+  };
+}
+
+// Never wider than the viewport, nor, beside the anchor, than the room left
+// on that side.
+function panelStyleFor(
+  side: PopoverSide,
+  position: AnchorPosition,
+  offset: number,
+): CSSProperties {
+  if (isLateral(side)) {
+    const space = side === "left" ? position.spaceLeft : position.spaceRight;
+    return {
+      maxWidth: Math.max(0, space - viewportGutterPx),
+      translate: `0 ${offset}px`,
+    };
+  }
+  return {
+    maxWidth: position.viewportWidth - 2 * viewportGutterPx,
+    translate: `${offset}px 0`,
+  };
 }
 
 export function Popover({
@@ -66,7 +226,7 @@ export function Popover({
   const contentRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<AnchorPosition>();
-  const [offsetX, setOffsetX] = useState(0);
+  const [offset, setOffset] = useState(0);
 
   useLayoutEffect(() => {
     const anchor = anchorRef?.current as HTMLElement | null | undefined;
@@ -74,32 +234,38 @@ export function Popover({
     const update = (): void => {
       setPosition(readAnchorPosition(anchor));
     };
+    // The popover's own scroll (a long menu's items) does not move the anchor:
+    // following it would re-measure and re-render on every frame.
+    const onScroll = (event: Event): void => {
+      if (contentRef.current?.contains(event.target as Node)) return;
+      update();
+    };
     update();
     // Capture phase, so the popover also follows a nested scroll container
     // between the anchor and the page — those events do not bubble to window.
-    window.addEventListener("scroll", update, true);
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", update);
     return () => {
-      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", update);
     };
   }, [anchorRef, open]);
 
   // Measured once laid out, before paint, and again whenever the content
-  // resizes it: the panel's width is its content's. Where the panel would sit
-  // untranslated follows from the box and the alignment, never from the
-  // offset already applied, so a measure is right whatever was rendered.
+  // resizes it: the panel's size across its side is its content's.
   useLayoutEffect(() => {
     const box = contentRef.current;
     const panel = panelRef.current;
     if (!position || !box || !panel) return undefined;
     const slideIntoViewport = (): void => {
-      const boxRect = box.getBoundingClientRect();
-      const panelWidth = panel.getBoundingClientRect().width;
-      const naturalLeft =
-        align === "end" ? boxRect.right - panelWidth : boxRect.left;
-      setOffsetX(
-        offsetIntoViewport(naturalLeft, panelWidth, position.viewportWidth),
+      setOffset(
+        crossAxisOffset({
+          side,
+          align,
+          box: box.getBoundingClientRect(),
+          panel: panel.getBoundingClientRect(),
+          position,
+        }),
       );
     };
     slideIntoViewport();
@@ -108,7 +274,7 @@ export function Popover({
     return () => {
       observer.disconnect();
     };
-  }, [position, align, width]);
+  }, [position, side, align, width]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -161,39 +327,33 @@ export function Popover({
 
   if (!position) return null;
 
+  const styles = anchoredPopoverVariants({ side, align, width });
+  const anchoredContent = (
+    <PopoverAvailableHeightContext value={availableHeightFor(side, position)}>
+      {content}
+    </PopoverAvailableHeightContext>
+  );
+
+  // Where the panel's overflow crosses an edge of the viewport, `offset`
+  // slides it back in. Below or above the anchor, an `anchor` panel is the
+  // anchor's width and has nothing to slide.
   return createPortal(
-    // The box keeps the anchor's own width and the panel is laid out inside it:
-    // a flex item wider than its row overflows away from the edge it is
-    // justified against — `justify-end` therefore pins the panel's right edge
-    // to the anchor's. A `content` panel is `shrink-0`, or it would shrink to
-    // the row down to its min-content width and wrap a tooltip after every
-    // word; where that overflow crosses an edge of the viewport, `offsetX`
-    // slides it back in, and it is never wider than the viewport.
     <div
       ref={contentRef}
       aria-label={ariaLabel}
-      className={`absolute flex flex-row ${
-        align === "end" ? "justify-end" : "justify-start"
-      } ${side === "top" ? "-translate-y-full" : ""} ${aboveModalClassName}`}
-      style={{
-        top: side === "top" ? position.top : position.bottom,
-        left: position.left,
-        width: position.width,
-      }}
+      className={styles.box()}
+      style={boxStyleFor(side, width, position)}
     >
-      {width === "content" ? (
+      {isLateral(side) || width === "content" ? (
         <div
           ref={panelRef}
-          className="w-max shrink-0"
-          style={{
-            maxWidth: position.viewportWidth - 2 * viewportGutterPx,
-            translate: `${offsetX}px 0`,
-          }}
+          className={styles.panel()}
+          style={panelStyleFor(side, position, offset)}
         >
-          {content}
+          {anchoredContent}
         </div>
       ) : (
-        <div className="w-full">{content}</div>
+        <div className={styles.panel()}>{anchoredContent}</div>
       )}
     </div>,
     document.body,

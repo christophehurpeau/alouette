@@ -212,14 +212,13 @@ description.
 />
 ```
 
-Don't wrap a disabled button in a DOM element carrying `title`:
-react-native-web forwards no `title`, the wrapper is web-only, and the reason
-then has to be repeated in `aria-label`. An icon-only button's label is shown
-by `TooltipIconButton`; any other element (a truncated value, a detail the
-label does not carry) is described by a `Tooltip`, whose `render`
-hands the props to spread on it; native shows no panel and announces the
-content as the accessibility hint. The trigger props, `mergeTooltipTriggerProps`
-and placement: [references/tooltip.md](references/tooltip.md).
+Don't wrap a disabled button in a DOM element carrying `title`: react-native-web
+forwards no `title`, the wrapper is web-only, and the reason then has to be
+repeated in `aria-label`. Nor in a `Tooltip` to move the panel: `tooltipSide`
+does (`"left"` in a strip pinned to the right edge). An icon-only button's label
+is shown by `TooltipIconButton`, any other element is described by a `Tooltip`
+(native shows no panel, only the accessibility hint). Trigger props,
+`mergeTooltipTriggerProps`, `side`: [references/tooltip.md](references/tooltip.md).
 
 ### Icon weight on interaction
 

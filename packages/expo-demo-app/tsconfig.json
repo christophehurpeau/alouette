@@ -4,7 +4,7 @@
     "@pob/root/tsconfigs/strict.json",
     "@pob/root/tsconfigs/targets/expo.json"
   ],
-  "include": ["src/**/*.ts", "src/**/*.tsx", "./*.ts", "nativewind-env.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "./*.ts"],
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true,

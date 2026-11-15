@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TooltipProps } from "../containers/Tooltip";
 import { Tooltip } from "../containers/Tooltip";
 import type { TooltipTriggerProps } from "../containers/mergeTooltipTriggerProps";
 
@@ -13,6 +14,7 @@ export interface DisabledReasonTooltipProps {
    * the pressable's own accessible name, such as an icon-only button's label.
    */
   label?: string;
+  side?: TooltipProps["side"];
   render: (triggerProps: DisabledReasonTriggerProps) => ReactNode;
 }
 
@@ -33,6 +35,7 @@ export function hasDisabledReason(
 export function DisabledReasonTooltip({
   disabledReason,
   label,
+  side,
   render,
 }: DisabledReasonTooltipProps): ReactNode {
   const disabled = hasDisabledReason(disabledReason);
@@ -40,6 +43,7 @@ export function DisabledReasonTooltip({
     <Tooltip
       content={disabled ? disabledReason : label}
       describes={disabled}
+      side={side}
       render={(triggerProps) =>
         render(disabled ? { ...triggerProps, disabled: true } : triggerProps)
       }

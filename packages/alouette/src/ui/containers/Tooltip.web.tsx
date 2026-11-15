@@ -23,10 +23,12 @@ import type { TooltipTriggerProps } from "./mergeTooltipTriggerProps";
 // Long enough to cross the gap between the trigger and the panel, so the
 // pointer can move onto the panel without closing it (WCAG 1.4.13).
 const hoverEndDelayMs = 100;
-// Matches the panel's `max-w-[280px]`.
+// Matches the panel's `max-w-[280px]`, and is the room a side beside the
+// trigger needs for the panel to open there.
 const panelMaxWidth = 280;
-// Below this much room above the trigger, the panel opens under it instead.
-const minSpaceAbove = 120;
+// Below this much room above or below the trigger, the panel opens on the
+// other one when it has more.
+const minVerticalSpace = 120;
 
 const tooltipPanelVariants = tv({
   base: "surface-popover max-w-[280px]",
@@ -34,20 +36,57 @@ const tooltipPanelVariants = tv({
     side: {
       top: "mb-xxs",
       bottom: "mt-xxs",
+      left: "mr-xxs",
+      right: "ml-xxs",
     },
   },
 });
 
+type TooltipSide = NonNullable<TooltipProps["side"]>;
+
 interface Placement {
-  side: "bottom" | "top";
+  side: TooltipSide;
   align: "end" | "start";
 }
 
-function placementFor(trigger: HTMLElement): Placement {
-  const rect = trigger.getBoundingClientRect();
+function verticalSideFor(
+  rect: DOMRect,
+  asked: "bottom" | "top",
+): "bottom" | "top" {
+  const spaceAbove = rect.top;
   const spaceBelow = window.innerHeight - rect.bottom;
+  if (asked === "top") {
+    return spaceAbove < minVerticalSpace && spaceBelow > spaceAbove
+      ? "bottom"
+      : "top";
+  }
+  return spaceBelow < minVerticalSpace && spaceAbove > spaceBelow
+    ? "top"
+    : "bottom";
+}
+
+function lateralSideFor(
+  rect: DOMRect,
+  asked: "left" | "right",
+): "left" | "right" | undefined {
+  const spaceLeft = rect.left;
+  const spaceRight = window.innerWidth - rect.right;
+  if (asked === "left") {
+    if (spaceLeft >= panelMaxWidth) return "left";
+    return spaceRight >= panelMaxWidth ? "right" : undefined;
+  }
+  if (spaceRight >= panelMaxWidth) return "right";
+  return spaceLeft >= panelMaxWidth ? "left" : undefined;
+}
+
+function placementFor(trigger: HTMLElement, asked: TooltipSide): Placement {
+  const rect = trigger.getBoundingClientRect();
+  if (asked === "left" || asked === "right") {
+    const lateralSide = lateralSideFor(rect, asked);
+    if (lateralSide) return { side: lateralSide, align: "start" };
+  }
   return {
-    side: rect.top < minSpaceAbove && spaceBelow > rect.top ? "bottom" : "top",
+    side: verticalSideFor(rect, asked === "bottom" ? "bottom" : "top"),
     align: rect.left + panelMaxWidth > window.innerWidth ? "end" : "start",
   };
 }
@@ -69,6 +108,7 @@ function useIsClient(): boolean {
 export function Tooltip({
   content,
   describes = true,
+  side = "top",
   render,
 }: TooltipProps): ReactNode {
   const descriptionId = useId();
@@ -108,7 +148,7 @@ export function Tooltip({
   function anchorTo(trigger: HTMLElement): void {
     cancelHoverEnd();
     anchorRef.current = trigger;
-    setPlacement(placementFor(trigger));
+    setPlacement(placementFor(trigger, side));
   }
 
   // The handlers sit on the trigger itself rather than on a wrapper: no box

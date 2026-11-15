@@ -453,8 +453,15 @@ export const TestsAppSidebarStory: ThisStory = {
     await expect(accountMenu.getBoundingClientRect().bottom).toBeLessThan(
       account.getBoundingClientRect().top,
     );
-    // …and as wide as the row it hangs from.
-    const accountPanel = accountMenu.parentElement;
+    // …and as wide as the row it hangs from. The panel is the surface that
+    // clips the items' scroll container.
+    let accountPanel = accountMenu.parentElement;
+    while (
+      accountPanel &&
+      getComputedStyle(accountPanel).overflowY !== "hidden"
+    ) {
+      accountPanel = accountPanel.parentElement;
+    }
     if (!accountPanel) throw new Error("expected the menu in a panel");
     await expect(accountPanel.getBoundingClientRect().left).toBeCloseTo(
       account.getBoundingClientRect().left,

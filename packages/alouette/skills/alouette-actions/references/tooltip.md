@@ -36,6 +36,50 @@ viewport, and slides back inside the viewport where neither fits (a centered
 element on a phone).
 Don't nest two tooltips around one element.
 
+## Choosing the side
+
+`side` asks for one. An element in a vertical strip pinned to an edge of the
+screen (a toolbar of toggles down the right edge) takes `side="left"` (or
+`"right"` on a left rail): above or below, the panel would cover the
+neighbouring toggle. Beside the element, the panel's top edge lines up with
+the element's and it slides vertically back inside the viewport. A disabled
+`Button`, `IconButton` or `ActionButton`, and `TooltipIconButton` (label and
+reason alike), take the same value as `tooltipSide`:
+
+```tsx
+<Tooltip
+  side="left"
+  content="The changes not yet committed"
+  render={(triggerProps) => (
+    <IconButton {...triggerProps} icon={<GitDiffRegularIcon />} aria-label="Diffs" />
+  )}
+/>
+
+<TooltipIconButton
+  tooltipSide="left"
+  icon={<TerminalWindowRegularIcon />}
+  aria-label="Terminal"
+  disabledReason={terminalUnavailableReason}
+  onPress={toggleTerminal}
+/>
+```
+
+Unset, the panel opens above (below with under 120px above and more below);
+`top` is that same choice and `bottom` its mirror. A `left` or `right` without
+room for a full 280px panel opens on the opposite side, and above or below the
+element when neither has (a centered element on a phone). Native ignores it.
+
+Wrong — a `Tooltip` around a disabled button to move its reason, which nests
+a second tooltip around the one the button already renders:
+
+```tsx
+<Tooltip side="left" content={reason} render={(triggerProps) => (
+  <IconButton {...triggerProps} disabledReason={reason} … />
+)} />
+```
+
+Correct: `<IconButton tooltipSide="left" disabledReason={reason} … />`.
+
 `describes={false}` shows the panel without describing the element, for
 content its accessible name already carries: no `aria-describedby`, no
 accessibility hint. `TooltipIconButton` is built on it.
@@ -44,4 +88,4 @@ Native has no hover: `Tooltip` shows no panel there and only announces the
 content as the element's accessibility hint.
 
 Source: packages/alouette/src/ui/containers/Tooltip.tsx; ui/containers/Tooltip.web.tsx;
-ui/containers/mergeTooltipTriggerProps.ts
+ui/containers/mergeTooltipTriggerProps.ts; ui/actions/DisabledReasonTooltip.tsx

@@ -16,12 +16,14 @@ export type TooltipIconButtonProps = IconButtonProps;
  */
 export function TooltipIconButton({
   disabledReason,
+  tooltipSide,
   ...iconButtonProps
 }: TooltipIconButtonProps): ReactNode {
   return (
     <DisabledReasonTooltip
       disabledReason={disabledReason}
       label={iconButtonProps["aria-label"]}
+      side={tooltipSide}
       render={(triggerProps) => (
         <IconButtonPressable
           {...mergeTooltipTriggerProps(iconButtonProps, triggerProps)}
