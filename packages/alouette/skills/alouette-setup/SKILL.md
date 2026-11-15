@@ -33,7 +33,7 @@ Everything targets ios/android/web from the same code.
 
 ```js
 const { withAlouetteConfig } = require("alouette/metro.cjs");
-const { getDefaultConfig } = require("expo/metro-config.js");
+const { getDefaultConfig } = require("expo/metro-config");
 
 const config = getDefaultConfig(__dirname);
 
@@ -320,7 +320,7 @@ Source: packages/storybook-native-app/src/global.css
 Wrong:
 
 ```js
-const { getDefaultConfig } = require("expo/metro-config.js");
+const { getDefaultConfig } = require("expo/metro-config");
 module.exports = getDefaultConfig(__dirname);
 ```
 
@@ -328,7 +328,7 @@ Correct:
 
 ```js
 const { withAlouetteConfig } = require("alouette/metro.cjs");
-const { getDefaultConfig } = require("expo/metro-config.js");
+const { getDefaultConfig } = require("expo/metro-config");
 module.exports = withAlouetteConfig(getDefaultConfig(__dirname));
 ```
 
