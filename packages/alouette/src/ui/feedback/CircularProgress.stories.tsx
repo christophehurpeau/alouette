@@ -92,6 +92,27 @@ export const CircularProgressVariantsStory: ThisStory = {
         </View>
       </Story.Section>
 
+      <Story.Section title="Indeterminate, expected duration">
+        <View className="flex-row items-center gap-m">
+          <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
+            {(loading) => (
+              <IndeterminateCircularProgress
+                loading={loading}
+                expectedDurationMs={100}
+              />
+            )}
+          </IndeterminateToggleDemo>
+          <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
+            {(loading) => (
+              <IndeterminateCircularProgress
+                loading={loading}
+                expectedDurationMs={10_000}
+              />
+            )}
+          </IndeterminateToggleDemo>
+        </View>
+      </Story.Section>
+
       <Story.Section title="Indeterminate, toggled">
         <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
           {(loading) => <IndeterminateCircularProgress loading={loading} />}
@@ -127,7 +148,12 @@ export const IndeterminateCircularProgressLifecycleStory: ThisStory = {
   parameters: { layout: "padded" },
   render: () => (
     <IndeterminateToggleDemo boxClassName="relative h-80 w-80 overflow-hidden rounded-sm bg-lowered flex-center">
-      {(loading) => <IndeterminateCircularProgress loading={loading} />}
+      {(loading) => (
+        <IndeterminateCircularProgress
+          loading={loading}
+          expectedDurationMs={500}
+        />
+      )}
     </IndeterminateToggleDemo>
   ),
   play: async ({ canvasElement }) => {
@@ -145,22 +171,61 @@ export const IndeterminateCircularProgressLifecycleStory: ThisStory = {
     await expect(opacities()).toContain("0");
     await expect(animationNames().every((name) => name === "none")).toBe(true);
 
-    // Loading: a quarter arc, turning — never a ring about to complete.
+    // Loading: the fill creeps, then the segment crawls around the track once
+    // it reaches its plateau, two thirds of the ring — never about to close.
     await userEvent.click(canvas.getByRole("button", { name: "Start" }));
-    await expect(fillRatioOf(fillSvg)).toBeCloseTo(0.25);
-    await expect(animationNames()).toContain("spin");
-    await waitFor(() => expect(opacities()).not.toContain("0"));
+    await waitFor(
+      async () => {
+        await expect(animationNames()).toContain("crawl");
+      },
+      { timeout: 3000 },
+    );
+    await expect(fillRatioOf(fillSvg)).toBeGreaterThan(0.6);
+    await expect(fillRatioOf(fillSvg)).toBeLessThanOrEqual(2 / 3);
 
-    // Done: the operation is over, so the arc closes into a full ring…
+    // Done: the operation is over, so the fill closes into a full ring…
     await userEvent.click(canvas.getByRole("button", { name: "Stop" }));
     await expect(fillRatioOf(fillSvg)).toBeCloseTo(1);
-    // …then fades out and stops turning.
+    // …then fades out and stops crawling.
     await waitFor(
       async () => {
         await expect(opacities()).toContain("0");
         await expect(animationNames().every((name) => name === "none")).toBe(
           true,
         );
+      },
+      { timeout: 3000 },
+    );
+  },
+};
+
+export const IndeterminateCircularProgressCrawlStory: ThisStory = {
+  name: "IndeterminateCircularProgress Crawl",
+  parameters: { layout: "padded" },
+  render: () => (
+    <View className="flex-row items-center gap-m">
+      <IndeterminateCircularProgress loading expectedDurationMs={100} />
+      <IndeterminateCircularProgress
+        loading
+        expectedDurationMs={100}
+        size="lg"
+      />
+    </View>
+  ),
+  // Ends once both rings crawl at their plateau, for the snapshot.
+  play: async ({ canvasElement }) => {
+    const fillSvgs = [...canvasElement.querySelectorAll("svg")].filter(
+      (_, index) => index % 2 === 1,
+    );
+    await waitFor(
+      async () => {
+        for (const fillSvg of fillSvgs) {
+          await expect(
+            ancestorStyles(fillSvg, canvasElement).map(
+              (style) => style.animationName,
+            ),
+          ).toContain("crawl");
+        }
       },
       { timeout: 3000 },
     );

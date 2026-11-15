@@ -16,7 +16,7 @@ export const reducedMotionVariables = {
   "--motion-duration-fast": 0,
   "--motion-duration-caret": 0,
   "--motion-duration-pulse": 0,
-  "--motion-duration-spin": 0,
+  "--motion-duration-crawl": 0,
   "--animate-slide-in": "none",
   "--animate-slide-out": "none",
   "--animate-collapse-in": "none",
@@ -25,5 +25,5 @@ export const reducedMotionVariables = {
   "--animate-disclose-out": "none",
   "--animate-caret-blink": "none",
   "--animate-pulse": "none",
-  "--animate-spin": "none",
+  "--animate-crawl": "none",
 } as const;

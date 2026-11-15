@@ -154,10 +154,13 @@ import { LinearProgress, CircularProgress } from "alouette";
 For an **unknown** percentage (reconnecting, a page transition, a background
 fetch), use `IndeterminateLinearProgress` / `IndeterminateCircularProgress`. They
 take `loading` instead of `progress` and `hidden`. While `true`, the bar's fill
-creeps toward 100% without reaching it, and the ring turns a quarter arc around
-its track (a static arc under reduced motion), never filling, since the
-remaining time is unknown. Once `false` the operation is over: the bar
-completes and the arc closes into a full ring, then both fade out. Keep them mounted and toggle `loading`: unmounting on
+creeps toward 100% without reaching it; the ring's fill creeps toward two
+thirds, then the whole segment crawls around the track (it stands still under
+reduced motion): the work goes on, but how much is left is unknown, so the ring
+never looks about to close. The ring's `expectedDurationMs` (`100`, `1000`,
+`10000`, default 1000) paces its creep so it reaches that plateau around the
+expected time. Once `false` the operation is over: the bar completes and the
+ring closes, then both fade out. Keep them mounted and toggle `loading`: unmounting on
 completion cuts the exit animation off.
 
 ```tsx

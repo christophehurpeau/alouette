@@ -43,6 +43,9 @@ Reach for `Button`'s `state` prop directly only when `ActionButton` doesn't fit
 overlay and disables the button: `"loading"` shows an indeterminate spinner,
 `"success"` a check, `"failed"` a warning icon (the spinner closes into a full
 ring and fades out before the terminal icon). Any non-`undefined` `state` disables presses.
+`expectedDurationMs` (`100`, `1000`, `10000`, default 1000) paces the spinner's
+creep to the order of magnitude the operation should take; `ActionButton`
+forwards it.
 
 ```tsx
 import { Button, type ButtonState } from "alouette";

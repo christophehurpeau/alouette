@@ -107,7 +107,7 @@
   --animate-disclose-out: collapse-out 250ms cubic-bezier(0.2, 0, 0, 1);
   --animate-caret-blink: caret-blink 1000ms step-end infinite;
   --animate-pulse: pulse 2000ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-spin: spin 1000ms linear infinite;
+  --animate-crawl: crawl 6000ms linear infinite;
 }
 
 @layer theme {
@@ -161,7 +161,7 @@
     --motion-duration-fast: 200ms;
     --motion-duration-caret: 1000ms;
     --motion-duration-pulse: 2000ms;
-    --motion-duration-spin: 1000ms;
+    --motion-duration-crawl: 6000ms;
   }
 }
 
@@ -180,7 +180,7 @@
     --motion-duration-fast: 0ms;
     --motion-duration-caret: 0ms;
     --motion-duration-pulse: 0ms;
-    --motion-duration-spin: 0ms;
+    --motion-duration-crawl: 0ms;
     --animate-slide-in: none;
     --animate-slide-out: none;
     --animate-collapse-in: none;
@@ -189,7 +189,7 @@
     --animate-disclose-out: none;
     --animate-caret-blink: none;
     --animate-pulse: none;
-    --animate-spin: none;
+    --animate-crawl: none;
   }
 }
 
@@ -325,7 +325,7 @@
   }
 }
 
-@keyframes spin {
+@keyframes crawl {
   from {
     transform: rotate(0deg);
   }
@@ -359,8 +359,8 @@
 @utility duration-pulse {
   transition-duration: var(--motion-duration-pulse);
 }
-@utility duration-spin {
-  transition-duration: var(--motion-duration-spin);
+@utility duration-crawl {
+  transition-duration: var(--motion-duration-crawl);
 }
 
 /* font-family + weight utilities.

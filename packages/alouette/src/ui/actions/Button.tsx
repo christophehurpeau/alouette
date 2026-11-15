@@ -182,6 +182,11 @@ export interface ButtonProps
   text: ReactNode;
   state?: ButtonState;
   /**
+   * The order of magnitude the `loading` state is expected to last (`100`,
+   * `1000`, `10000`), which paces the spinner's fill. Defaults to 1000.
+   */
+  expectedDurationMs?: number;
+  /**
    * Why the button is disabled. A non-empty reason disables it, describes it
    * with the reason and, on web, shows the reason on hover.
    */
@@ -221,6 +226,7 @@ function ButtonPressable({
   text,
   disabled,
   state,
+  expectedDurationMs,
   accent: accentProp,
   variant,
   size = "md",
@@ -277,6 +283,7 @@ function ButtonPressable({
           {showSpinner || !terminalIcon ? (
             <IndeterminateCircularProgress
               loading={isLoading}
+              expectedDurationMs={expectedDurationMs}
               accent={accent}
               size={spinnerSize}
             />
