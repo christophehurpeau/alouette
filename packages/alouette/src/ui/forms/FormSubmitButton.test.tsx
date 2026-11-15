@@ -83,6 +83,7 @@ function Demo({
             )}
           />
           <FormSubmitButton
+            expectedDurationMs={1000}
             label="Submit"
             errorToMessage={(error) =>
               error instanceof FormValidationError

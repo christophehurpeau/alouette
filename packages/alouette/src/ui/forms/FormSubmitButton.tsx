@@ -12,6 +12,8 @@ export interface FormSubmitButtonProps {
    * above" case distinctly from a genuine onSubmit failure.
    */
   errorToMessage: (error: unknown) => string;
+  /** How long the submission is expected to take — see ActionButton's. */
+  expectedDurationMs: number;
 }
 
 /**
@@ -23,11 +25,13 @@ export function FormSubmitButton({
   label,
   onPress,
   errorToMessage,
+  expectedDurationMs,
 }: FormSubmitButtonProps): ReactNode {
   return (
     <ActionButton
       text={label}
       errorToMessage={errorToMessage}
+      expectedDurationMs={expectedDurationMs}
       onPress={onPress}
     />
   );

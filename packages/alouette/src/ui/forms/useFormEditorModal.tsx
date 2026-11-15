@@ -22,6 +22,8 @@ export interface FormEditorProps<TFieldValues extends FieldValues> extends Omit<
   submitLabel: string;
   /** Forwarded to FormSubmitButton — see its errorToMessage doc. */
   submitErrorToMessage: (error: unknown) => string;
+  /** Forwarded to FormSubmitButton as its expectedDurationMs. */
+  submitExpectedDurationMs: number;
   /** The fields, rendered as the modal body, bound to the modal Form's own control. */
   render: (params: { control: Control<TFieldValues> }) => ReactNode;
 }
@@ -55,6 +57,7 @@ export function useFormEditorModal<TFieldValues extends FieldValues>({
   cancelLabel,
   submitLabel,
   submitErrorToMessage,
+  submitExpectedDurationMs,
   defaultValues,
   mode,
   onSubmit,
@@ -101,6 +104,7 @@ export function useFormEditorModal<TFieldValues extends FieldValues>({
                   <FormSubmitButton
                     label={submitLabel}
                     errorToMessage={submitErrorToMessage}
+                    expectedDurationMs={submitExpectedDurationMs}
                     onPress={submit}
                   />
                 }

@@ -56,6 +56,7 @@ plain unmount — the screen's state is never touched by an abandoned edit.
 
 ```tsx
 <FormEditableItem<Values>
+  submitExpectedDurationMs={1_000}
   label="Display name"
   summary={<Badge accent="brand">{displayName}</Badge>}
   editAriaLabel="Edit display name"
@@ -95,6 +96,7 @@ lines rather than a summary that fits beside a label. The read-only body stays
 
 ```tsx
 <FormEditableSection<Values>
+  submitExpectedDurationMs={1_000}
   className="surface"
   title="Event details"
   titleBadge={<Badge accent="brand">{date}</Badge>}

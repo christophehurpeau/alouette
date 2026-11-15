@@ -74,6 +74,7 @@ function GuestListForm({
               )}
             />
             <FormSubmitButton
+              expectedDurationMs={1000}
               label="Save"
               errorToMessage={() => "Please fix the errors above."}
               onPress={submit}

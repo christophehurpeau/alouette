@@ -23,6 +23,7 @@ inside a raised surface (a `surface` card, a modal panel), pass
 ```tsx
 <Box className="surface">
   <ActionButton
+    expectedDurationMs={1_000}
     text="Delete"
     errorMessageVariant="flat"
     onPress={remove}
@@ -41,8 +42,55 @@ Source: packages/alouette/src/ui/actions/ActionButton.tsx
 Reach for `Button`'s `state` prop directly only when `ActionButton` doesn't fit
 (state driven externally, e.g. by a form or store). `state` drives a transient
 overlay and disables the button: `"loading"` shows an indeterminate spinner,
-`"success"` a check, `"failed"` a warning icon (the spinner plays its finish
-animation before the terminal icon). Any non-`undefined` `state` disables presses.
+`"success"` a check, `"failed"` a warning icon (the spinner closes into a full
+ring and fades out before the terminal icon). Any non-`undefined` `state` disables presses.
+Pass `expectedDurationMs` with it whenever `state` can be `"loading"`: optional
+on `Button` and `SplitButton` (the spinner is otherwise paced for 100 ms, the
+lowest order of magnitude), required on `ActionButton`, `FormSubmitButton` and an `AlertDialog`
+confirm.
+
+## Choosing `expectedDurationMs`
+
+It is the order of magnitude, in ms, of what the button waits for — `100`,
+`1_000`, `10_000`, `60_000`, any value. It comes from what the backend does for
+that call (a row update, a recomputation, a third-party API, a job), never from
+the action's name: one "Save" writes a row in 100 ms, another recomputes a
+portfolio for 10 s. In doubt, choose the lowest.
+
+The value assumes a fast network: a slower connection only makes the ring
+crawl longer. Adapt it only from a measurement taken at run time (the duration
+of the previous calls on this client, a connection-quality signal), never by
+padding the constant for slow networks.
+
+The spinner's fill creeps toward two thirds of the ring and gets there around
+that time, then the segment crawls around the track until the promise settles,
+and only then closes. Too low a value makes a slow action crawl early, which
+still reads as work going on; too high a value makes a quick action creep so
+slowly the button looks unresponsive. Neither misleads about completion, but
+the first one is the cheaper mistake, hence the lowest when unsure.
+
+### MEDIUM A value picked from the action's name
+
+Wrong:
+
+```tsx
+// "a save takes about a second"
+<ActionButton expectedDurationMs={1_000} text="Save" onPress={saveName} errorToMessage={toMessage} />
+<ActionButton expectedDurationMs={1_000} text="Save" onPress={saveAndRecompute} errorToMessage={toMessage} />
+```
+
+Correct:
+
+```tsx
+<ActionButton expectedDurationMs={100} text="Save" onPress={saveName} errorToMessage={toMessage} />
+<ActionButton expectedDurationMs={10_000} text="Save" onPress={saveAndRecompute} errorToMessage={toMessage} />
+```
+
+The same label covers operations orders of magnitude apart. Read the duration
+from the backend call on a fast network (its usual response time, its logs),
+and take the lower order of magnitude when it is unknown.
+
+Source: packages/alouette/src/ui/feedback/CircularProgress.tsx; ui/actions/ActionButton.tsx
 
 ```tsx
 import { Button, type ButtonState } from "alouette";

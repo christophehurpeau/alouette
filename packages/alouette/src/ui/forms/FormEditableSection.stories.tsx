@@ -66,6 +66,7 @@ function EventSection({
 
   return (
     <FormEditableSection<EventFormValues>
+      submitExpectedDurationMs={1000}
       {...surfaceProps}
       className={className}
       title={title}

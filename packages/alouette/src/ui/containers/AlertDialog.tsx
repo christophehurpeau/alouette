@@ -32,6 +32,12 @@ interface AsyncActionProps {
    * the library can't provide a default without hardcoding an English string.
    */
   errorToMessage?: (error: unknown) => string;
+  /**
+   * The order of magnitude, in ms, {@link onConfirm}'s promise is expected to
+   * take (`100`, `1_000`, `10_000`, `60_000`…), which paces the button's
+   * spinner.
+   */
+  expectedDurationMs: number;
 }
 
 interface AlertDialogBaseProps extends Pick<ModalProps, "size" | "testID"> {
@@ -198,7 +204,12 @@ function resolveVariant(
       };
     }
     case "required": {
-      const { confirmText, confirmDisabled, errorToMessage } = props;
+      const {
+        confirmText,
+        confirmDisabled,
+        errorToMessage,
+        expectedDurationMs,
+      } = props;
       return {
         onDismiss: noop,
         footer: (
@@ -209,6 +220,7 @@ function resolveVariant(
                   accent={accent}
                   text={confirmText ?? "OK"}
                   state={buttonState}
+                  expectedDurationMs={expectedDurationMs}
                   disabled={confirmDisabled}
                   onPress={handleConfirm}
                 />
@@ -227,6 +239,7 @@ function resolveVariant(
         cancelText,
         confirmDisabled,
         errorToMessage,
+        expectedDurationMs,
         primaryAction = "confirm",
       } = props;
       const isCancelPrimary = primaryAction === "cancel";
@@ -244,6 +257,7 @@ function resolveVariant(
                   variant={isCancelPrimary ? "soft" : "tonal"}
                   text={confirmText ?? "Confirm"}
                   state={buttonState}
+                  expectedDurationMs={expectedDurationMs}
                   disabled={confirmDisabled}
                   onPress={handleConfirm}
                 />

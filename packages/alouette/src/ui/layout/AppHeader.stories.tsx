@@ -552,6 +552,7 @@ function SessionHeader(): ReactNode {
         }
       />
       <QuestionAlertDialog
+        expectedDurationMs={1000}
         visible={confirmingLogOut}
         title="Log out?"
         confirmText="Log out"

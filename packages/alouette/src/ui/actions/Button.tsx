@@ -25,8 +25,8 @@ import { mergeTooltipTriggerProps } from "../containers/mergeTooltipTriggerProps
 import {
   type CircularProgressSize,
   IndeterminateCircularProgress,
+  indeterminateCircularProgressExitDurationMs,
 } from "../feedback/CircularProgress";
-import { indeterminateExitDurationMs } from "../feedback/useSimulatedProgress";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
@@ -45,6 +45,11 @@ interface ButtonSizeMetrics {
   terminalIconSize: number;
   spinnerSize: CircularProgressSize;
 }
+
+// Pace of the spinner for a `loading` state whose caller gave no
+// `expectedDurationMs` — a `Button` driven by a store or a `SplitButton`. The
+// lowest order of magnitude, as for any unknown duration.
+const unknownLoadingDurationMs = 100;
 
 // The leading icon matches the label, whose size the density keeps; the
 // terminal icon and the spinner overlay the whole button, so they follow its
@@ -182,6 +187,13 @@ export interface ButtonProps
   text: ReactNode;
   state?: ButtonState;
   /**
+   * The order of magnitude, in ms, the `loading` state is expected to last
+   * on a fast network (`100`, `1_000`, `10_000`, `60_000`…; the lowest in
+   * doubt), which paces the spinner's fill. Pass it whenever `state` can be
+   * `"loading"`; `ActionButton` requires it. Defaults to 100.
+   */
+  expectedDurationMs?: number;
+  /**
    * Why the button is disabled. A non-empty reason disables it, describes it
    * with the reason and, on web, shows the reason on hover.
    */
@@ -221,6 +233,7 @@ function ButtonPressable({
   text,
   disabled,
   state,
+  expectedDurationMs,
   accent: accentProp,
   variant,
   size = "md",
@@ -244,7 +257,7 @@ function ButtonPressable({
     }
     const timer = setTimeout(() => {
       setShowSpinner(false);
-    }, indeterminateExitDurationMs);
+    }, indeterminateCircularProgressExitDurationMs);
     return () => {
       clearTimeout(timer);
     };
@@ -277,6 +290,9 @@ function ButtonPressable({
           {showSpinner || !terminalIcon ? (
             <IndeterminateCircularProgress
               loading={isLoading}
+              expectedDurationMs={
+                expectedDurationMs ?? unknownLoadingDurationMs
+              }
               accent={accent}
               size={spinnerSize}
             />

@@ -43,6 +43,7 @@ const animationDurationsMs = {
   fast: 200,
   caret: 1000,
   pulse: 2000,
+  crawl: 6000,
 } as const;
 
 const animateTokens = {
@@ -58,6 +59,10 @@ const animateTokens = {
   "caret-blink": `caret-blink ${animationDurationsMs.caret}ms step-end infinite`,
   // Tailwind's own pulse, redeclared so reduced motion zeroes it with the rest.
   pulse: `pulse ${animationDurationsMs.pulse}ms cubic-bezier(0.4, 0, 0.6, 1) infinite`,
+  // The indeterminate ring's fill once it has crept to its plateau: the whole
+  // segment keeps advancing around the track, slowly, so the work reads as
+  // ongoing without the ring ever closing before it is done.
+  crawl: `crawl ${animationDurationsMs.crawl}ms linear infinite`,
 } as const;
 
 // What prefers-reduced-motion zeroes: one source for the web @media block and
@@ -380,6 +385,15 @@ ${Object.entries(variables)
 @keyframes pulse {
   50% {
     opacity: 0.5;
+  }
+}
+
+@keyframes crawl {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 

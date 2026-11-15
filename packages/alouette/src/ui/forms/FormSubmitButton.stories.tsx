@@ -55,6 +55,7 @@ function FormSubmitButtonDemo(): ReactNode {
               )}
             />
             <FormSubmitButton
+              expectedDurationMs={1000}
               label="Subscribe"
               errorToMessage={errorToMessage}
               onPress={submit}

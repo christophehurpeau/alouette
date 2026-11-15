@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { animationDurationsMs } from "../../animationDurationsMs";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import { AccentScope, type AccentScopeProps } from "../containers/AccentScope";
 import { Icon } from "../primitives/Icon";
 import { View } from "../primitives/View";
 import { RingCircle } from "./RingCircle";
-import { useSimulatedProgress } from "./useSimulatedProgress";
 
 export type CircularProgressSize = "lg" | "md" | "sm" | "xs";
 
@@ -23,16 +23,112 @@ const strokeWidthBySize: Record<CircularProgressSize, number> = {
   lg: 16,
 };
 
-const ring = tv({
-  base: "relative transition-opacity duration-fade",
+/**
+ * Where the indeterminate fill stops creeping: far enough from a full ring
+ * that it never reads as an operation about to complete, since how much is
+ * left is unknown. From there the segment crawls around the track instead.
+ */
+const creepPlateauRatio = 2 / 3;
+/** The first jump, so the press is answered at once. */
+const creepStartRatio = 0.2 * creepPlateauRatio;
+const creepStartDelayMs = 100;
+/** Longest pause between two creep steps; each step's fill animates over
+ * `duration-progress`, longer than this, so the steps blend into one motion. */
+const maxCreepStepMs = 500;
+/** Share of the way to the plateau still left once `expectedDurationMs` has
+ * elapsed, when the fill starts crawling. */
+const creepRemainingAtExpectedDuration = 0.05;
+
+/**
+ * Time from `loading` going false until the indeterminate ring has closed into
+ * a full ring and faded out — how long a consumer must keep it mounted to see
+ * the finish instead of cutting it off.
+ */
+export const indeterminateCircularProgressExitDurationMs =
+  animationDurationsMs.progress + animationDurationsMs.fade;
+
+const ringVariants = tv({
+  slots: {
+    frame: "relative transition-opacity duration-fade",
+    track: "absolute inset-0",
+    fill: "absolute inset-0",
+  },
   variants: {
     hidden: {
-      true: "opacity-0",
-      false: "opacity-100",
+      true: { frame: "opacity-0" },
+      false: { frame: "opacity-100" },
+    },
+    // On the fill's wrapper, never on `Icon`, which drops its className on
+    // native but for the `text-*` tint.
+    crawling: {
+      true: { fill: "animate-crawl" },
     },
   },
-  defaultVariants: { hidden: false },
+  defaultVariants: { hidden: false, crawling: false },
 });
+
+interface RingProps {
+  /** Share of the circumference the fill covers, 0-1. */
+  fillRatio: number;
+  hidden: boolean;
+  crawling: boolean;
+  accent?: AccentScopeProps["accent"];
+  size: CircularProgressSize;
+}
+
+function Ring({
+  fillRatio,
+  hidden,
+  crawling,
+  accent: accentProp,
+  size,
+}: RingProps): ReactNode {
+  const accent = useAccentOrInheritedOrBrand(accentProp);
+  const diameter = diameterBySize[size];
+  const strokeWidth = strokeWidthBySize[size];
+  const radius = (diameter - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const center = diameter / 2;
+  const styles = ringVariants({ hidden, crawling });
+
+  return (
+    <AccentScope accent={accent}>
+      <View
+        className={styles.frame()}
+        style={{ width: diameter, height: diameter }}
+      >
+        <View className={styles.track()}>
+          <Icon
+            icon={
+              <RingCircle
+                center={center}
+                radius={radius}
+                strokeWidth={strokeWidth}
+              />
+            }
+            size={diameter}
+            className="text-border-muted"
+          />
+        </View>
+        <View className={styles.fill()}>
+          <Icon
+            icon={
+              <RingCircle
+                center={center}
+                radius={radius}
+                strokeWidth={strokeWidth}
+                strokeDasharray={circumference}
+                strokeDashoffset={circumference * (1 - fillRatio)}
+              />
+            }
+            size={diameter}
+            className="text-accent"
+          />
+        </View>
+      </View>
+    </AccentScope>
+  );
+}
 
 export interface CircularProgressProps {
   /** Known completion percentage, 0-100. For an unknown percentage (e.g.
@@ -46,72 +142,131 @@ export interface CircularProgressProps {
 export function CircularProgress({
   progress,
   hidden = false,
-  accent: accentProp,
+  accent,
   size = "md",
 }: CircularProgressProps): ReactNode {
-  const accent = useAccentOrInheritedOrBrand(accentProp);
-  const diameter = diameterBySize[size];
-  const strokeWidth = strokeWidthBySize[size];
-  const radius = (diameter - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
   const clampedProgress = Math.min(Math.max(progress, 0), 100);
-  const dashOffset = circumference * (1 - clampedProgress / 100);
-  const center = diameter / 2;
-
-  const trackRing = (
-    <RingCircle center={center} radius={radius} strokeWidth={strokeWidth} />
-  );
-
-  const fillRing = (
-    <RingCircle
-      center={center}
-      radius={radius}
-      strokeWidth={strokeWidth}
-      strokeDasharray={circumference}
-      strokeDashoffset={dashOffset}
-    />
-  );
 
   return (
-    <AccentScope accent={accent}>
-      <View
-        className={ring({ hidden })}
-        style={{ width: diameter, height: diameter }}
-      >
-        <View className="absolute inset-0">
-          <Icon
-            icon={trackRing}
-            size={diameter}
-            className="text-border-muted"
-          />
-        </View>
-        <View className="absolute inset-0">
-          <Icon icon={fillRing} size={diameter} className="text-accent" />
-        </View>
-      </View>
-    </AccentScope>
+    <Ring
+      fillRatio={clampedProgress / 100}
+      hidden={hidden}
+      crawling={false}
+      accent={accent}
+      size={size}
+    />
   );
 }
 
 export interface IndeterminateCircularProgressProps {
-  /** Whether an operation is in progress. The ring creeps toward 100% while
-   * `true`, then completes and fades out once `false`. */
+  /** Whether an operation is in progress. While `true` the fill creeps toward
+   * two thirds of the ring, then the whole segment crawls around the track:
+   * the work goes on, but how much is left is unknown, so the ring never
+   * closes on its own. Once `false` the operation is over: the fill closes
+   * into a full ring, then fades out. */
   loading: boolean;
+  /**
+   * The order of magnitude, in ms, the operation is expected to take (`100`,
+   * `1_000`, `10_000`, `60_000`…). The fill reaches its plateau around that
+   * time, so a quick operation answers at once and a long one does not stall
+   * early. Required: only the caller knows what it is waiting for. Assume a
+   * fast network unless a live measurement adapts it; in doubt, the lowest.
+   */
+  expectedDurationMs: number;
   accent?: AccentScopeProps["accent"];
   size?: CircularProgressSize;
 }
 
+interface CreepingFill {
+  fillRatio: number;
+  crawling: boolean;
+  hidden: boolean;
+}
+
+function useCreepingFill(
+  loading: boolean,
+  expectedDurationMs: number,
+): CreepingFill {
+  const [fillRatio, setFillRatio] = useState(0);
+  const [crawling, setCrawling] = useState(false);
+  const [hidden, setHidden] = useState(!loading);
+
+  useEffect(() => {
+    if (!loading) return undefined;
+
+    setHidden(false);
+    setCrawling(false);
+    setFillRatio(0);
+    const stepMs = Math.min(maxCreepStepMs, Math.max(expectedDurationMs, 1));
+    const stepCount = Math.max(1, Math.round(expectedDurationMs / stepMs));
+    // Each step covers the same share of what is left, so the fill slows
+    // down as it nears the plateau and is there after `stepCount` steps.
+    const stepShare = 1 - creepRemainingAtExpectedDuration ** (1 / stepCount);
+    let steps = 0;
+
+    const startTimer = setTimeout(
+      () => {
+        setFillRatio(creepStartRatio);
+      },
+      Math.min(creepStartDelayMs, stepMs),
+    );
+    const stepTimer = setInterval(() => {
+      steps += 1;
+      setFillRatio(
+        (current) => current + (creepPlateauRatio - current) * stepShare,
+      );
+      if (steps >= stepCount) {
+        clearInterval(stepTimer);
+        setCrawling(true);
+      }
+    }, stepMs);
+
+    return () => {
+      clearTimeout(startTimer);
+      clearInterval(stepTimer);
+    };
+  }, [loading, expectedDurationMs]);
+
+  useEffect(() => {
+    if (loading) return undefined;
+
+    // A ring mounted at rest has nothing to complete. Otherwise the operation
+    // is over: close the ring, still crawling — stopping would snap the
+    // segment back to 12 o'clock while it is visible — then fade it out.
+    setFillRatio((current) => (current === 0 ? 0 : 1));
+    const fadeTimer = setTimeout(() => {
+      setHidden(true);
+    }, animationDurationsMs.progress);
+    const resetTimer = setTimeout(() => {
+      setCrawling(false);
+      setFillRatio(0);
+    }, indeterminateCircularProgressExitDurationMs);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(resetTimer);
+    };
+  }, [loading]);
+
+  return { fillRatio, crawling, hidden };
+}
+
 export function IndeterminateCircularProgress({
   loading,
+  expectedDurationMs,
   accent,
-  size,
+  size = "md",
 }: IndeterminateCircularProgressProps): ReactNode {
-  const { progress, hidden } = useSimulatedProgress(loading);
+  const { fillRatio, crawling, hidden } = useCreepingFill(
+    loading,
+    expectedDurationMs,
+  );
 
   return (
-    <CircularProgress
-      progress={progress}
+    <Ring
+      fillRatio={fillRatio}
       hidden={hidden}
+      crawling={crawling}
       accent={accent}
       size={size}
     />
