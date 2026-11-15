@@ -125,8 +125,9 @@ import { ActionButton } from "alouette";
 ```
 
 `expectedDurationMs` is required: the order of magnitude, in ms, the promise
-should take (`100` for a toggle, `1_000` for a save, `10_000` or more for an
-export or a clone). The spinner's fill reaches two thirds around that time,
+should take (`100`, `1_000`, `10_000`, any value), read from what the backend
+does for that call on a fast network, never from the action's name — a save can
+take 100 ms. In doubt, the lowest. The spinner's fill reaches two thirds around that time,
 then crawls, so it never claims the action is about to finish
 ([references/async-actions.md](references/async-actions.md)).
 

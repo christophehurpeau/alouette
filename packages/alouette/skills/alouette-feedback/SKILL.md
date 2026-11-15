@@ -159,7 +159,8 @@ thirds, then the whole segment crawls around the track (it stands still under
 reduced motion): the work goes on, but how much is left is unknown, so the ring
 never looks about to close. The ring requires `expectedDurationMs`, the order of
 magnitude in ms the operation should take (`100`, `1_000`, `10_000`,
-`60_000`…), and reaches that plateau around then. Once `false` the operation is over: the bar completes and the
+`60_000`…; on a fast network unless a live measurement adapts it; the lowest
+in doubt), and reaches that plateau around then. Once `false` the operation is over: the bar completes and the
 ring closes, then both fade out. Keep them mounted and toggle `loading`: unmounting on
 completion cuts the exit animation off.
 

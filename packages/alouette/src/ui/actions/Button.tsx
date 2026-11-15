@@ -47,8 +47,9 @@ interface ButtonSizeMetrics {
 }
 
 // Pace of the spinner for a `loading` state whose caller gave no
-// `expectedDurationMs` — a `Button` driven by a store or a `SplitButton`.
-const unknownLoadingDurationMs = 1000;
+// `expectedDurationMs` — a `Button` driven by a store or a `SplitButton`. The
+// lowest order of magnitude, as for any unknown duration.
+const unknownLoadingDurationMs = 100;
 
 // The leading icon matches the label, whose size the density keeps; the
 // terminal icon and the spinner overlay the whole button, so they follow its
@@ -187,8 +188,9 @@ export interface ButtonProps
   state?: ButtonState;
   /**
    * The order of magnitude, in ms, the `loading` state is expected to last
-   * (`100`, `1_000`, `10_000`, `60_000`…), which paces the spinner's fill.
-   * Pass it whenever `state` can be `"loading"`; `ActionButton` requires it.
+   * on a fast network (`100`, `1_000`, `10_000`, `60_000`…; the lowest in
+   * doubt), which paces the spinner's fill. Pass it whenever `state` can be
+   * `"loading"`; `ActionButton` requires it. Defaults to 100.
    */
   expectedDurationMs?: number;
   /**

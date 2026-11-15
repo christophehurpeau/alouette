@@ -169,7 +169,8 @@ export interface IndeterminateCircularProgressProps {
    * The order of magnitude, in ms, the operation is expected to take (`100`,
    * `1_000`, `10_000`, `60_000`…). The fill reaches its plateau around that
    * time, so a quick operation answers at once and a long one does not stall
-   * early. Required: only the caller knows what it is waiting for.
+   * early. Required: only the caller knows what it is waiting for. Assume a
+   * fast network unless a live measurement adapts it; in doubt, the lowest.
    */
   expectedDurationMs: number;
   accent?: AccentScopeProps["accent"];
