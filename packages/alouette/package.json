@@ -105,7 +105,6 @@
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/alouette'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/alouette'",
-    "test": "yarn '../..' run test -- packages/alouette",
     "tsc": "tsrs",
     "tsc:go": "tsc"
   },
@@ -121,7 +120,7 @@
     "type-fest": "^5.8.0"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "11.5.0",
+    "@pob/rollup-esbuild": "11.5.1",
     "@rollup/plugin-replace": "6.0.3",
     "@types/node": "24.10.1",
     "@types/react": "19.3.0",

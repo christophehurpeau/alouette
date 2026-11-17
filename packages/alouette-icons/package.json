@@ -50,7 +50,6 @@
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/alouette-icons'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/alouette-icons'",
-    "test": "yarn '../..' run test -- packages/alouette-icons",
     "tsc": "tsrs",
     "tsc:go": "tsc"
   },
