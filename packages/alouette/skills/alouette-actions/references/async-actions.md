@@ -46,8 +46,8 @@ overlay and disables the button: `"loading"` shows an indeterminate spinner,
 ring and fades out before the terminal icon). Any non-`undefined` `state` disables presses.
 Pass `expectedDurationMs` with it whenever `state` can be `"loading"`: optional
 on `Button` and `SplitButton` (the spinner is otherwise paced for 100 ms, the
-lowest order of magnitude), required on `ActionButton`, `FormSubmitButton` and an `AlertDialog`
-confirm.
+lowest order of magnitude), required on `ActionButton`, `ActionSplitButton`,
+`FormSubmitButton` and an `AlertDialog` confirm.
 
 ## Choosing `expectedDurationMs`
 

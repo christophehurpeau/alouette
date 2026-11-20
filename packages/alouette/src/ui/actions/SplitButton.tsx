@@ -4,7 +4,7 @@ import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import { useControllableValue } from "../../core/useControllableValue";
-import { Icon } from "../primitives/Icon";
+import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { View } from "../primitives/View";
 import {
   Button,
@@ -98,6 +98,8 @@ interface SplitButtonBaseProps {
   onValueChange?: (value: string) => void;
   /** Runs the selected option, from the main button. */
   onPress: (value: string) => void;
+  /** The main button's leading icon, whichever option is selected. */
+  icon?: SVGIconElement;
   /** Defaults to `tonal`. No `soft`: a text button has no ground to split. */
   variant?: SplitButtonVariant;
   size?: ButtonSize;
@@ -138,6 +140,7 @@ export function SplitButton({
   defaultValue,
   onValueChange,
   onPress,
+  icon,
   variant = "tonal",
   size = "md",
   accent: accentProp,
@@ -174,6 +177,7 @@ export function SplitButton({
         accent={accent}
         variant={variant}
         size={size}
+        icon={icon}
         disabled={disabled}
         state={state}
         expectedDurationMs={expectedDurationMs}

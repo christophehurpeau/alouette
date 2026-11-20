@@ -140,6 +140,12 @@ export type {
 export { SplitButton } from "./ui/actions/SplitButton";
 export type { SplitButtonOptionProps } from "./ui/actions/SplitButtonOption";
 export { SplitButtonOption } from "./ui/actions/SplitButtonOption";
+export type {
+  ActionSplitButtonControlledProps,
+  ActionSplitButtonProps,
+  ActionSplitButtonUncontrolledProps,
+} from "./ui/actions/ActionSplitButton";
+export { ActionSplitButton } from "./ui/actions/ActionSplitButton";
 export type { InputTextMode, InputTextProps } from "./ui/inputs/InputText";
 export { InputText } from "./ui/inputs/InputText";
 export type { InputPasswordProps } from "./ui/inputs/InputPassword";
