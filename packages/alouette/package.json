@@ -129,7 +129,7 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "color-convert": "3.1.3",
     "expo-web-browser": "58.0.7",
-    "nativewind": "5.0.0-rc.1",
+    "nativewind": "5.0.0-rc.2",
     "oxfmt": "0.78.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -144,7 +144,7 @@
   "peerDependencies": {
     "alouette-icons": "workspace:*",
     "expo-web-browser": "*",
-    "nativewind": "5.0.0-rc.1",
+    "nativewind": "5.0.0-rc.2",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-native": "*",

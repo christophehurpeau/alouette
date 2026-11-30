@@ -16,7 +16,6 @@ sources:
   - packages/alouette/src/animationDurationsMs.ts
   - packages/alouette/src/ui/containers/Presence.stories.tsx
   - packages/alouette/src/core/ReducedMotionContext.ts
-  - packages/alouette/src/reducedMotionVariables.ts
   - packages/alouette/src/core/AlouetteProvider.tsx
 ---
 
@@ -128,10 +127,9 @@ import { PresenceList, InfoMessage, animationDurationsMs } from "alouette";
 
 When the user asks the OS to reduce motion, every alouette motion token goes to
 zero: the `duration-*` utilities, the default `transition-*` duration and the
-`animate-*` keyframes. On web a `@media (prefers-reduced-motion: reduce)` block
-in `core.css` does it. Native cannot evaluate that query, so `AlouetteProvider`
-reads `AccessibilityInfo` and pushes the same values through NativeWind's
-variable context. Nothing to wire beyond rendering inside `AlouetteProvider`.
+`animate-*` keyframes. A `@media (prefers-reduced-motion: reduce)` block in
+`core.css` does it, on web and on native, where react-native-css reads the OS
+setting. Nothing to wire beyond rendering inside `AlouetteProvider`.
 `PresenceOne` / `PresenceList` then drop their animation classes and swap or
 remove at once, `Modal` / `Popover` open without the fade.
 
@@ -150,7 +148,7 @@ offset.value = withTiming(target, {
 Pass it explicitly rather than relying on Reanimated's `ReduceMotion.System`,
 which is read once at launch.
 
-Source: packages/alouette/src/core/ReducedMotionContext.ts; src/core/AlouetteProvider.tsx; src/reducedMotionVariables.ts; ui/containers/Presence.tsx
+Source: packages/alouette/src/core/ReducedMotionContext.ts; src/core/AlouetteProvider.tsx; src/core.css; ui/containers/Presence.tsx
 
 ## Common Mistakes
 
@@ -216,13 +214,12 @@ Correct:
 <Box className="transition-transform duration-fast" />
 ```
 
-react-native-css never matches `prefers-reduced-motion`, so on native
-`motion-reduce:` never applies and `motion-safe:` switches the animation off for
-everyone. An arbitrary `duration-[…]` is not a token and keeps playing under
-reduced motion; the named `duration-*` and `animate-*` tokens collapse on both
-platforms.
+The named `duration-*` and `animate-*` tokens already collapse under reduced
+motion, on web and native, so a `motion-reduce:` / `motion-safe:` pair only
+repeats them on each element. An arbitrary `duration-[…]` is not a token and
+keeps playing under reduced motion.
 
-Source: packages/alouette/src/reducedMotionVariables.ts; node_modules/react-native-css/src/native/conditions/media-query.ts
+Source: packages/alouette/scripts/build-css.ts; node_modules/react-native-css/src/native/conditions/media-query.ts
 
 ### HIGH PresenceList children without stable keys
 

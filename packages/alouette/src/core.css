@@ -166,9 +166,8 @@
 }
 
 /* prefers-reduced-motion: every alouette transition and animation token
-   collapses to nothing. Unlayered so it wins over an app's @layer theme
-   overrides. Native never matches this query: AlouetteProvider pushes the
-   same values (reducedMotionVariables.ts) from AccessibilityInfo instead. */
+   collapses to nothing, on web and native alike. Unlayered so it wins over
+   an app's @layer theme overrides. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --default-transition-duration: 0ms;

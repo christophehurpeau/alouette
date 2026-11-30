@@ -1,6 +1,4 @@
-import { VariableContextProvider } from "nativewind";
 import type { ReactNode } from "react";
-import { reducedMotionVariables } from "../reducedMotionVariables";
 import { ScopedTheme } from "../ui/containers/ScopedTheme";
 import type { ThemeVariablesMap } from "./NativeThemeVariablesContext";
 import { NativeThemeVariablesContext } from "./NativeThemeVariablesContext";
@@ -18,8 +16,6 @@ export interface AlouetteProviderProps {
   themeVariables: ThemeVariablesMap;
 }
 
-const noVariables = {};
-
 export function AlouetteProvider({
   children,
   themeVariables,
@@ -28,13 +24,7 @@ export function AlouetteProvider({
   return (
     <NativeThemeVariablesContext value={themeVariables}>
       <ReducedMotionContext value={reducedMotion}>
-        {/* react-native-css never matches `prefers-reduced-motion`, so the
-            values core.css sets under that query are pushed from JS. */}
-        <VariableContextProvider
-          value={reducedMotion ? reducedMotionVariables : noVariables}
-        >
-          <ScopedTheme theme="system">{children}</ScopedTheme>
-        </VariableContextProvider>
+        <ScopedTheme theme="system">{children}</ScopedTheme>
       </ReducedMotionContext>
     </NativeThemeVariablesContext>
   );
