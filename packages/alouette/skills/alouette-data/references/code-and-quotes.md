@@ -35,6 +35,21 @@ source code and program output, whose columns wrapping would misalign.
 </CodeBlock>
 ```
 
+`variant` sets the frame: `"lowered"` (default) is an inset track, for a block
+standing on the screen; `"flat"` is for a block inside a raised surface (a
+`surface` card, a `Modal`, a rendered markdown document), where the inset track
+reads as a hollow dug into the card. It drops the inset shadow for the card's
+own ground under a `border-muted` hairline (`surface-flat`), same padding and
+radius. Pick it by the ground, never with a `className` override of the frame.
+
+```tsx
+<Box className="surface">
+  <CodeBlock variant="flat" title="theme.ts">
+    {snippet}
+  </CodeBlock>
+</Box>
+```
+
 Both are display-only. To offer copying, put an `IconButton` beside the block —
 never wrap it in a pressable.
 

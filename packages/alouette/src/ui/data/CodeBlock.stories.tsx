@@ -19,6 +19,13 @@ export default {
       description: "Label above the code — a file name or a language",
       control: "text",
     },
+    variant: {
+      description:
+        "lowered: an inset track, for a block on the screen. flat: flush with a raised surface it sits in",
+      control: "inline-radio",
+      options: ["lowered", "flat"],
+      table: { defaultValue: { summary: "lowered" } },
+    },
     size: {
       description: "The size of the code text",
       control: "inline-radio",
@@ -51,13 +58,15 @@ export const CodeBlockPreviewStory: ThisStory = {
 };
 
 interface ThemeSnippetProps {
+  variant?: "lowered" | "flat";
   size?: "md" | "sm";
   title?: ReactNode;
 }
 
-function ThemeSnippet({ size, title }: ThemeSnippetProps): ReactNode {
+function ThemeSnippet({ variant, size, title }: ThemeSnippetProps): ReactNode {
   return (
     <CodeBlock
+      variant={variant}
       size={size}
       title={title}
     >{`import { writeTheme } from "alouette/theme-generator";
@@ -93,7 +102,7 @@ export const CodeBlockVariantsStory: ThisStory = {
 
       <Story.Section title="Long line — wraps">
         <Box className="surface">
-          <CodeBlock wrap title="install.sh">
+          <CodeBlock wrap variant="flat" title="install.sh">
             curl -fsSL
             https://raw.githubusercontent.com/christophehurpeau/alouette/main/scripts/install.sh
             | bash -s -- --prefix=/usr/local/share/alouette
@@ -101,9 +110,15 @@ export const CodeBlockVariantsStory: ThisStory = {
         </Box>
       </Story.Section>
 
-      <Story.Section title="On a raised surface">
+      <Story.Section title="On a raised surface — lowered">
         <Box className="surface">
           <ThemeSnippet title="build-css.ts" />
+        </Box>
+      </Story.Section>
+
+      <Story.Section title="On a raised surface — flat">
+        <Box className="surface">
+          <ThemeSnippet variant="flat" title="build-css.ts" />
         </Box>
       </Story.Section>
     </Story>
@@ -128,6 +143,12 @@ export const CodeBlockTestsStory: ThisStory = {
           </CodeBlock>
         </Box>
       </Story.Section>
+      <Story.Section title="Variant">
+        <Box className="surface">
+          <CodeBlock>lowered</CodeBlock>
+          <CodeBlock variant="flat">flat</CodeBlock>
+        </Box>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -150,5 +171,18 @@ export const CodeBlockTestsStory: ThisStory = {
     await expect(wrapping.getBoundingClientRect().right).toBeLessThanOrEqual(
       frame.getBoundingClientRect().right,
     );
+
+    // The code sits in the horizontal ScrollView, inside the frame.
+    const frameOf = (text: string): HTMLElement => {
+      const element = canvas.getByText(text).closest<HTMLElement>(".gap-xs");
+      if (!element) throw new Error(`CodeBlock frame of "${text}" not found`);
+      return element;
+    };
+    const lowered = getComputedStyle(frameOf("lowered"));
+    await expect(lowered.boxShadow).toContain("inset");
+    await expect(lowered.borderTopWidth).toBe("0px");
+    const flat = getComputedStyle(frameOf("flat"));
+    await expect(flat.boxShadow).toBe("none");
+    await expect(flat.borderTopWidth).toBe("1px");
   },
 };

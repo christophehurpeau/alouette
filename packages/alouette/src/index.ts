@@ -253,7 +253,7 @@ export type { BulletProps } from "./ui/data/Bullet";
 export { Bullet } from "./ui/data/Bullet";
 export type { CodeProps } from "./ui/data/Code";
 export { Code } from "./ui/data/Code";
-export type { CodeBlockProps } from "./ui/data/CodeBlock";
+export type { CodeBlockProps, CodeBlockVariant } from "./ui/data/CodeBlock";
 export { CodeBlock } from "./ui/data/CodeBlock";
 export type {
   BlockquoteFrameProps,

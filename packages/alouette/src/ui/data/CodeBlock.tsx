@@ -8,11 +8,18 @@ import { webTextRole } from "../primitives/webTextRole";
 
 const codeBlockVariants = tv({
   slots: {
-    frame: "surface lowered surface-sm gap-xs",
+    frame: "gap-xs",
     title: "font-mono text-xs text-muted",
     code: "font-mono text-sharp select-auto",
   },
   variants: {
+    variant: {
+      // An inset track sunk below the ground: for a block on the screen.
+      lowered: { frame: "surface lowered surface-sm" },
+      // Flush with the ground under a hairline: for a block inside a raised
+      // surface, where an inset track reads as a hollow dug into the card.
+      flat: { frame: "surface-flat surface-sm" },
+    },
     size: {
       sm: { code: "text-xs" },
       md: { code: "text-sm" },
@@ -27,12 +34,19 @@ const codeBlockVariants = tv({
       true: { code: "web:whitespace-pre-wrap web:wrap-anywhere" },
     },
   },
-  defaultVariants: { size: "md", wrap: false },
+  defaultVariants: { variant: "lowered", size: "md", wrap: false },
 });
 
 type CodeBlockVariantProps = VariantProps<typeof codeBlockVariants>;
+export type CodeBlockVariant = NonNullable<CodeBlockVariantProps["variant"]>;
 
 export interface CodeBlockProps extends CodeBlockVariantProps {
+  /**
+   * "lowered" (default) is an inset track, for a block on the screen. Use
+   * "flat" when the block sits inside a raised surface (a `surface` card, a
+   * Modal): no inset shadow, the card's own ground under a hairline.
+   */
+  variant?: CodeBlockVariant;
   /** Label above the code — typically a file name or a language. */
   title?: ReactNode;
   className?: string;
@@ -41,7 +55,8 @@ export interface CodeBlockProps extends CodeBlockVariantProps {
 
 /**
  * A block of code on the lowered layer: an inset track holding mono text that
- * scrolls horizontally rather than wrapping. Display-only — never wrap it in a
+ * scrolls horizontally rather than wrapping. `variant="flat"` lays it flush
+ * inside a raised surface instead. Display-only — never wrap it in a
  * pressable to make it copyable, put an IconButton beside it instead.
  *
  * `wrap` wraps long lines instead, for content read end to end rather than
@@ -51,12 +66,13 @@ export interface CodeBlockProps extends CodeBlockVariantProps {
  */
 export function CodeBlock({
   title,
+  variant,
   size,
   wrap = false,
   className,
   children,
 }: CodeBlockProps): ReactNode {
-  const styles = codeBlockVariants({ size, wrap });
+  const styles = codeBlockVariants({ variant, size, wrap });
   const code = (
     <Text role={webTextRole("code")} className={styles.code()}>
       {children}
