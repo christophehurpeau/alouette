@@ -3,6 +3,57 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [26.0.0](https://github.com/christophehurpeau/alouette/compare/alouette%4025.0.1...alouette%4026.0.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+* **alouette:** creep the indeterminate ring to a two-thirds plateau, paced by a required expectedDurationMs ([#483](https://github.com/christophehurpeau/alouette/issues/483))
+* **deps:** the nativewind peer is 5.0.0-rc.2, which requires
+  react-native-css 4.0.0-rc.1; apps bump both. Native rendering follows the
+  browser for --tw-* variable inheritance, transform order, py-*/px-* on
+  Android TextInput and placeholder:/selection: ordering (see 26.md).
+* **deps:** upgrade expo apps to SDK-58 ([#439](https://github.com/christophehurpeau/alouette/issues/439))
+
+### Features
+
+* **alouette:** add ActionSplitButton and an icon on SplitButton's main button ([#489](https://github.com/christophehurpeau/alouette/issues/489))
+* **alouette:** add CodeBlock flat variant for a block inside a raised surface ([#496](https://github.com/christophehurpeau/alouette/issues/496))
+* **alouette:** add FilterableSelect and labelTruncation ([#482](https://github.com/christophehurpeau/alouette/issues/482))
+* **alouette:** add TooltipIconButton ([#448](https://github.com/christophehurpeau/alouette/issues/448))
+* **alouette:** creep the indeterminate ring to a two-thirds plateau, paced by a required expectedDurationMs ([#483](https://github.com/christophehurpeau/alouette/issues/483))
+* **alouette:** export CheckboxIndicator and RadioIndicator ([#451](https://github.com/christophehurpeau/alouette/issues/451))
+* **alouette:** open popovers and tooltips beside their trigger
+* **deps:** update dependency colorjs.io to v0.7.1 ([#431](https://github.com/christophehurpeau/alouette/issues/431))
+* **deps:** update dependency downshift to v9.5.0 ([#471](https://github.com/christophehurpeau/alouette/issues/471))
+* **deps:** update dependency react-hook-form to v7.91.0 ([#432](https://github.com/christophehurpeau/alouette/issues/432))
+* **deps:** update dependency react-hook-form to v7.92.0 ([#484](https://github.com/christophehurpeau/alouette/issues/484))
+* **deps:** update dependency tailwind-merge to v3.7.0 ([#433](https://github.com/christophehurpeau/alouette/issues/433))
+* **deps:** update dependency tailwind-variants to v3.3.1 ([#434](https://github.com/christophehurpeau/alouette/issues/434))
+* **deps:** upgrade expo apps to SDK-58 ([#439](https://github.com/christophehurpeau/alouette/issues/439))
+
+### Bug Fixes
+
+* **alouette:** drop the lint directive from the generated theme variables
+* **alouette:** keep a click inside a Modal or Popover from pressing the pressable rendering it
+* **alouette:** keep a long Menu inside the viewport
+* **alouette:** keep a menu near the viewport edge a few rows tall
+* **alouette:** keep npx from running an unrelated alouette-install-skills
+* **alouette:** size content-width popovers to their content and keep them in the viewport ([#450](https://github.com/christophehurpeau/alouette/issues/450)), closes [#386](https://github.com/christophehurpeau/alouette/issues/386) [#453](https://github.com/christophehurpeau/alouette/issues/453) [#454](https://github.com/christophehurpeau/alouette/issues/454)
+* **alouette:** toggle checkbox, radio, switch, tab and menu items with Space on web ([#452](https://github.com/christophehurpeau/alouette/issues/452))
+* avoid loading state for immediately settled actions ([#444](https://github.com/christophehurpeau/alouette/issues/444))
+* **deps:** update dependency tailwind-merge to v3.7.1 ([#494](https://github.com/christophehurpeau/alouette/issues/494))
+* **deps:** update nativewind ([#445](https://github.com/christophehurpeau/alouette/issues/445))
+* **deps:** update tailwindcss monorepo to v4.3.4 ([#422](https://github.com/christophehurpeau/alouette/issues/422))
+* **deps:** update tailwindcss monorepo to v4.3.5 ([#472](https://github.com/christophehurpeau/alouette/issues/472))
+
+### Build System
+
+* **deps:** update nativewind to 5.0.0-rc.2 and react-native-css to 4.0.0-rc.1
+
+Version bump for dependency: alouette-icons
+Version bump for dependency: alouette-icons
+
+
 ## [25.0.1](https://github.com/christophehurpeau/alouette/compare/alouette%4025.0.0...alouette%4025.0.1) (2026-11-03)
 
 ### Bug Fixes

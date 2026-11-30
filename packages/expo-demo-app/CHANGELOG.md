@@ -3,6 +3,35 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.0.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%404.0.1...expo-demo-app%405.0.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** the nativewind peer is 5.0.0-rc.2, which requires
+  react-native-css 4.0.0-rc.1; apps bump both. Native rendering follows the
+  browser for --tw-* variable inheritance, transform order, py-*/px-* on
+  Android TextInput and placeholder:/selection: ordering (see 26.md).
+* **deps:** upgrade expo apps to SDK-58 ([#439](https://github.com/christophehurpeau/alouette/issues/439))
+
+### Features
+
+* **deps:** upgrade expo apps to SDK-58 ([#439](https://github.com/christophehurpeau/alouette/issues/439))
+
+### Bug Fixes
+
+* **deps:** update dependency @babel/core to v7.29.13 ([#457](https://github.com/christophehurpeau/alouette/issues/457))
+* **deps:** update nativewind ([#445](https://github.com/christophehurpeau/alouette/issues/445))
+* **deps:** update tailwindcss monorepo to v4.3.4 ([#422](https://github.com/christophehurpeau/alouette/issues/422))
+* **deps:** update tailwindcss monorepo to v4.3.5 ([#472](https://github.com/christophehurpeau/alouette/issues/472))
+
+### Build System
+
+* **deps:** update nativewind to 5.0.0-rc.2 and react-native-css to 4.0.0-rc.1
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-icons
+
+
 ## [4.0.1](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%404.0.0...expo-demo-app%404.0.1) (2026-11-03)
 
 Version bump for dependency: alouette

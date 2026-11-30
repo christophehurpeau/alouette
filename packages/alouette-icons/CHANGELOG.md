@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.0.0](https://github.com/christophehurpeau/alouette/compare/alouette-icons%4012.0.0...alouette-icons%4013.0.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** upgrade expo apps to SDK-58 ([#439](https://github.com/christophehurpeau/alouette/issues/439))
+
+### Features
+
+* **deps:** upgrade expo apps to SDK-58 ([#439](https://github.com/christophehurpeau/alouette/issues/439))
+
 ## [12.0.0](https://github.com/christophehurpeau/alouette/compare/alouette-icons@11.1.0...alouette-icons@12.0.0) (2026-10-03)
 
 ### ⚠ BREAKING CHANGES
