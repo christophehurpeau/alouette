@@ -6,8 +6,9 @@ description: >
   on native): the home of secondary, rare or destructive actions, and of a set
   of checked choices. SplitButton is one button joined to a caret, whose menu
   picks which of several alternative actions the button runs without running
-  it (a merge method); options that run as soon as they are picked are a Menu
-  instead. Load when adding an overflow or "more" menu, a dropdown of actions,
+  it (a merge method), and ActionSplitButton the same button running an async
+  action, with its pending, success and failure states; options that run as
+  soon as they are picked are a Menu instead. Load when adding an overflow or "more" menu, a dropdown of actions,
   a kebab button, a context menu of a row, or a button with a choice of
   methods.
 sources:
@@ -15,6 +16,7 @@ sources:
   - packages/alouette/src/ui/actions/MenuItem.tsx
   - packages/alouette/src/ui/actions/SplitButton.tsx
   - packages/alouette/src/ui/actions/SplitButtonOption.tsx
+  - packages/alouette/src/ui/actions/ActionSplitButton.tsx
 ---
 
 This skill builds on alouette-actions (the buttons a menu opens from). Read it
@@ -109,12 +111,42 @@ import { SplitButton, SplitButtonOption } from "alouette";
   button's text and accessible name.
 - `menuLabel` names the group, the caret and the menu.
 - `variant` is `tonal`, `filled` or `outlined` — no `soft`, a text button has no
-  ground to split. `size`, `accent`, `disabled` and `state` are `Button`'s; the
+  ground to split. `size`, `accent`, `icon`, `disabled` and `state` are
+  `Button`'s (`icon` leads the main button whichever option is selected); the
   caret is disabled while `state` is set, so a running action cannot be swapped.
 - The rows are `MenuItem`s with `checked`, so the menu opens on the checked one
   and the arrows move between the enabled ones.
 
-Source: packages/alouette/src/ui/actions/SplitButton.tsx
+When the action returns a promise, use `ActionSplitButton`, the `SplitButton`
+counterpart of `ActionButton`: the main button runs the promise with the
+selected `value` and shows its pending, success and failure states, the caret
+stays disabled until the result has shown, and a rejection is rendered under the
+group through the required `errorToMessage` (`errorMessageVariant="flat"` inside
+a raised surface). `expectedDurationMs` is required, chosen as for
+`ActionButton` (alouette-actions/references/async-actions.md). It owns `state`:
+don't pass one.
+
+```tsx
+import { ActionSplitButton, SplitButtonOption } from "alouette";
+import { PlayRegularIcon } from "alouette-icons/phosphor-icons/Play";
+
+<ActionSplitButton
+  expectedDurationMs={1_000}
+  menuLabel="Resume options"
+  defaultValue="terminal"
+  icon={<PlayRegularIcon />}
+  onPress={(target) => resume(target)}
+  errorToMessage={(error) =>
+    error instanceof Error ? error.message : "Failed"
+  }
+>
+  <SplitButtonOption value="terminal" label="Resume" />
+  <SplitButtonOption value="browser" label="Resume in a browser" />
+</ActionSplitButton>;
+```
+
+Source: packages/alouette/src/ui/actions/SplitButton.tsx,
+ui/actions/ActionSplitButton.tsx
 
 ## Common Mistakes
 

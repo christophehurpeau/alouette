@@ -1,5 +1,4 @@
 import { useEffect, useReducer, useRef } from "react";
-import type { GestureResponderEvent } from "react-native";
 import type { ButtonState } from "./Button";
 
 export const settledDisplayDurationMs = 4000;
@@ -38,13 +37,18 @@ function pressAsyncReducer(
   }
 }
 
-export interface UsePressAsyncResult extends PressAsyncState {
-  handlePress: (event: GestureResponderEvent) => void;
+export interface UsePressAsyncResult<T> extends PressAsyncState {
+  handlePress: (arg: T) => void;
 }
 
-export function usePressAsync(
-  onPress: (event: GestureResponderEvent) => unknown,
-): UsePressAsyncResult {
+/**
+ * Runs `onPress` with the argument `handlePress` receives — a `Button`'s press
+ * event, a `SplitButton`'s selected value — and derives the button state from
+ * the promise it returns.
+ */
+export function usePressAsync<T>(
+  onPress: (arg: T) => unknown,
+): UsePressAsyncResult<T> {
   const [pressAsyncState, dispatch] = useReducer(pressAsyncReducer, idleState);
   const settledTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const loadingTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -60,10 +64,10 @@ export function usePressAsync(
     };
   }, []);
 
-  function handlePress(event: GestureResponderEvent): void {
+  function handlePress(arg: T): void {
     if (pendingRef.current) return;
     clearTimeout(settledTimerRef.current);
-    const result = onPress(event);
+    const result = onPress(arg);
     if (!(result instanceof Promise)) return;
     pendingRef.current = true;
     dispatch({ type: "pending" });

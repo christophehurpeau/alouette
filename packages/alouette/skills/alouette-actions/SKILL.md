@@ -108,7 +108,9 @@ For a direct action whose `onPress` is async (delete, retry, publish — not a
 form submit, which uses `FormSubmitButton`), use `ActionButton`. It runs the
 promise, derives the button `state` for you (spinner while pending, terminal
 icon on settle), and renders an inline `ErrorMessage` on rejection. Map the
-error to a string via the required `errorToMessage`.
+error to a string via the required `errorToMessage`. A `SplitButton` whose
+action is async is `ActionSplitButton`, which does the same
+(alouette-menus/SKILL.md).
 
 ```tsx
 import { ActionButton } from "alouette";

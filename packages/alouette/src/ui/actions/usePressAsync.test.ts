@@ -25,7 +25,7 @@ it("does not load for synchronous handlers or promises settled within the microt
       return action;
     });
     await act(async () => {
-      result.current.handlePress({} as never);
+      result.current.handlePress({});
       await Promise.resolve();
     });
     await act(() => vi.advanceTimersByTime(0));
@@ -45,7 +45,7 @@ it("reports an immediate rejection without loading", async () => {
     return action;
   });
   await act(async () => {
-    result.current.handlePress({} as never);
+    result.current.handlePress({});
     await Promise.resolve();
   });
   await act(() => vi.advanceTimersByTime(0));
@@ -64,8 +64,8 @@ it("blocks duplicate presses before loading, loads pending work, and clears its 
   const { result } = renderHook(() => usePressAsync(onPress));
 
   await act(async () => {
-    result.current.handlePress({} as never);
-    result.current.handlePress({} as never);
+    result.current.handlePress({});
+    result.current.handlePress({});
     await Promise.resolve();
   });
   expect(onPress).toHaveBeenCalledTimes(1);
@@ -73,7 +73,7 @@ it("blocks duplicate presses before loading, loads pending work, and clears its 
   await act(() => vi.advanceTimersByTime(0));
   expect(result.current.buttonState).toBe("loading");
   await act(async () => {
-    result.current.handlePress({} as never);
+    result.current.handlePress({});
     await Promise.resolve();
   });
   expect(onPress).toHaveBeenCalledTimes(1);
@@ -95,7 +95,7 @@ it("cleans up the loading timer and does not schedule more timers after unmount"
   });
   const { result, unmount } = renderHook(() => usePressAsync(() => pending));
   await act(async () => {
-    result.current.handlePress({} as never);
+    result.current.handlePress({});
     await Promise.resolve();
   });
   unmount();
@@ -105,4 +105,15 @@ it("cleans up the loading timer and does not schedule more timers after unmount"
     await Promise.resolve();
   });
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it("passes the argument handlePress receives to onPress", async () => {
+  vi.useFakeTimers();
+  const onPress = vi.fn((value: string) => Promise.resolve(value));
+  const { result } = renderHook(() => usePressAsync(onPress));
+  await act(async () => {
+    result.current.handlePress("rebase");
+    await Promise.resolve();
+  });
+  expect(onPress).toHaveBeenCalledWith("rebase");
 });

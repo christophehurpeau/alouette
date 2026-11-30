@@ -1,5 +1,6 @@
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { GitMergeRegularIcon } from "alouette-icons/phosphor-icons/GitMerge";
 import { type ReactNode, useState } from "react";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
@@ -38,7 +39,8 @@ export default {
 - The caret opens a menu of checkable rows (\`MenuItem\` with \`checked\`); picking one selects it (\`onValueChange\`) and closes the menu, without running it. The menu opens on the checked row
 - \`value\` (controlled) or \`defaultValue\` is required and must name one of the options: it is the main button's label
 - \`variant\`: tonal | filled | outlined — no \`soft\`, a text button has no ground to split
-- \`size\`, \`accent\`, \`disabled\` and \`state\` are the \`Button\` ones; the caret is disabled while \`state\` is set
+- \`size\`, \`accent\`, \`icon\`, \`disabled\` and \`state\` are the \`Button\` ones; the caret is disabled while \`state\` is set. \`icon\` leads the main button whichever option is selected
+- An async \`onPress\` is \`ActionSplitButton\`, which derives \`state\` from its promise and renders its rejection
 - Children are \`SplitButtonOption\`s only: they also render as the main button's label`,
       },
     },
@@ -214,6 +216,23 @@ export const SplitButtonVariantsStory: ThisStory = {
           </StoryGrid.Col>
           <StoryGrid.Col title="neutral tonal">
             <MergeSplitButton accent="neutral" />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
+
+      <Story.Section withSurface title="With an icon">
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="tonal">
+            <MergeSplitButton icon={<GitMergeRegularIcon />} />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="filled">
+            <MergeSplitButton variant="filled" icon={<GitMergeRegularIcon />} />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="outlined">
+            <MergeSplitButton
+              variant="outlined"
+              icon={<GitMergeRegularIcon />}
+            />
           </StoryGrid.Col>
         </StoryGrid.Row>
       </Story.Section>
