@@ -12,7 +12,9 @@ description: >
   it, fixing type errors or console warnings after an upgrade, running
   alouette-codemod, or replacing a removed component, prop, variant or token
   (Surface, HStack, VStack, EditableSurface, a contained, ghost or list
-  variant).
+  variant), or swapping an app-built tooltip label, async split button,
+  filterable picker, checkbox or flattened code block for the component
+  that now ships.
 sources:
   - packages/alouette/bin/alouette-codemod.mjs
   - packages/alouette/bin/codemods/surface-and-stacks.mjs
@@ -37,14 +39,14 @@ sources:
    type error; a changed appearance is not, so review the screens each
    "Changed appearance" list names.
 
-| Upgrading to | Reference                 | In short                                                                                                                            |
-| ------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 19.0.0       | [19.md](references/19.md) | the `$` spacing and text-size tokens become classes                                                                                 |
-| 22.x         | [22.md](references/22.md) | NativeWind rc; `Surface`, the stacks and `EditableSurface` deprecated (codemod)                                                     |
-| 23.0.0       | [23.md](references/23.md) | `tonal` button material, variants renamed, deprecated aliases removed, tokens renamed, palette regen                                |
-| 24.0.0, 24.x | [24.md](references/24.md) | `FormItem` render params, one `alouette-icons` module per glyph; `DecisionBar` recommended                                          |
-| 25.0.0       | [25.md](references/25.md) | `system` theme resolved in CSS: palette regen, preference as is                                                                     |
-| 26.0.0       | [26.md](references/26.md) | Expo SDK 58: NativeWind rc.2, iOS screen insets, refs typed from the component, required `expectedDurationMs` on loading components |
+| Upgrading to | Reference                 | In short                                                                                                                                                                                                                                                                            |
+| ------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 19.0.0       | [19.md](references/19.md) | the `$` spacing and text-size tokens become classes                                                                                                                                                                                                                                 |
+| 22.x         | [22.md](references/22.md) | NativeWind rc; `Surface`, the stacks and `EditableSurface` deprecated (codemod)                                                                                                                                                                                                     |
+| 23.0.0       | [23.md](references/23.md) | `tonal` button material, variants renamed, deprecated aliases removed, tokens renamed, palette regen                                                                                                                                                                                |
+| 24.0.0, 24.x | [24.md](references/24.md) | `FormItem` render params, one `alouette-icons` module per glyph; `DecisionBar` recommended                                                                                                                                                                                          |
+| 25.0.0       | [25.md](references/25.md) | `system` theme resolved in CSS: palette regen, preference as is                                                                                                                                                                                                                     |
+| 26.0.0, 26.x | [26.md](references/26.md) | Expo SDK 58: NativeWind rc.2, iOS screen insets, refs typed from the component, required `expectedDurationMs` on loading components; `TooltipIconButton`, `ActionSplitButton`, `FilterableSelect`, `labelTruncation`, the selection indicators and the flat `CodeBlock` recommended |
 
 ## Codemod
 

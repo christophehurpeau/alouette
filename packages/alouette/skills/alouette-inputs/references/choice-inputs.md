@@ -34,7 +34,7 @@ is app chrome rather than a form field (the team or site an `AppSidebar`
 applies to). `icon` adds a leading glyph to either.
 
 A label too long for its line is cut at its end by default, on the trigger and
-in the list. `labelTruncation` moves the cut: `middle` keeps both ends (an
+in the list. `labelTruncation` (typed `TextTruncation`) moves the cut: `middle` keeps both ends (an
 `owner/repository` whose repository name matters), `start` keeps the end, and
 `none` wraps the label over as many lines as it needs, the trigger and the row
 growing with it. On web, where react-native-web only cuts at the end, `start`
