@@ -152,7 +152,8 @@ shrinks, so long content wraps under itself rather than pushing the icon down.
 
 `Code` is an inline fragment that sets **no** size, so it inherits the text it
 sits in; `CodeBlock` is the block form, scrolling long lines (or wrapping them
-with `wrap`, for a command read end to end). `Blockquote` is a quoted excerpt
+with `wrap`, for a command read end to end) on an inset track, or flush with
+`variant="flat"` inside a raised surface. `Blockquote` is a quoted excerpt
 whose children are inline text; `BlockquoteFrame` holds block content laid out
 by the caller, where a bare string throws on native. `Citation` is the
 attribution — a link (an `ExternalLinkText`) when given `href` — passed as a
@@ -171,7 +172,7 @@ import { Blockquote, Citation, Code, CodeBlock, Paragraph } from "alouette";
 </Blockquote>;
 ```
 
-Sizes, `wrap`, `BlockquoteFrame` and `Citation`'s link:
+Sizes, `wrap`, `variant`, `BlockquoteFrame` and `Citation`'s link:
 [references/code-and-quotes.md](references/code-and-quotes.md).
 
 ## Disclosure
