@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [16.0.1](compare/storybook-native-app%4016.0.0...storybook-native-app%4016.0.1) (2026-12-01)
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-icons
+
+
 ## [16.0.0](compare/storybook-native-app%4015.1.0...storybook-native-app%4016.0.0) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES

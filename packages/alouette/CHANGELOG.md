@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [26.0.1](https://github.com/christophehurpeau/alouette/compare/alouette%4026.0.0...alouette%4026.0.1) (2026-12-01)
+
+Version bump for dependency: alouette-icons
+Version bump for dependency: alouette-icons
+
+
 ## [26.0.0](https://github.com/christophehurpeau/alouette/compare/alouette%4025.0.1...alouette%4026.0.0) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES

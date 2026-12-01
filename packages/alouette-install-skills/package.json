@@ -1,6 +1,6 @@
 {
   "name": "alouette-install-skills",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Links the AI agent skills of the alouette installed in the current project into .claude/skills",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/alouette",

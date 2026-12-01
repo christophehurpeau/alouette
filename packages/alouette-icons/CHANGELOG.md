@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.0.1](https://github.com/christophehurpeau/alouette/compare/alouette-icons%4013.0.0...alouette-icons%4013.0.1) (2026-12-01)
+
+Note: no notable changes
+
+
 ## [13.0.0](https://github.com/christophehurpeau/alouette/compare/alouette-icons%4012.0.0...alouette-icons%4013.0.0) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES
