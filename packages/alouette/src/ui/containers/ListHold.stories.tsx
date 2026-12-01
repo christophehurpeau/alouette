@@ -414,6 +414,31 @@ export const HoverHoldsStory: ThisStory = {
   },
 };
 
+export const HeldWithPendingStory: ThisStory = {
+  name: "ListHold Held With Pending",
+  parameters: { layout: "padded" },
+  render: (args) => <LiveListDemo onOpen={args.onOpen} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.hover(canvas.getByRole("button", { name: "Open Row 2" }));
+    feed(canvas, "Update first row");
+    feed(canvas, "Insert urgent row");
+    feed(canvas, "Remove last row");
+    // Ends held: the urgent notice over the rows, Row 3 a ghost, Row 1 edited.
+    await expectNotice(canvas, "2 updates · 1 urgent");
+    const notice = canvas.getByRole("button", { name: "2 updates · 1 urgent" });
+    await waitFor(async () => {
+      await expect(getComputedStyle(notice).opacity).toBe("1");
+    });
+    await expect(
+      canvas.getByRole("button", { name: "Open Row 1 (edited)" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Open Row 3" }).closest("[inert]"),
+    ).not.toBeNull();
+  },
+};
+
 export const ReleaseAppliesStory: ThisStory = {
   name: "ListHold Release Applies",
   parameters: { layout: "padded", chromatic: { disableSnapshot: true } },
