@@ -6,6 +6,7 @@ import type {
 import type { PressableProps as WebPressableProps } from "react-native-web";
 import type { VariantProps } from "tailwind-variants";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
+import { reportListGesture } from "../../core/listGesture";
 import { tv } from "../../core/tv";
 import { AccentScope } from "../containers/AccentScope";
 import {
@@ -250,8 +251,14 @@ export function PressableBox({
   withFocusVisibleOutline = variant === "tonal" || variant === "soft"
     ? "inset"
     : true,
+  onPress,
   ...props
 }: PressableBoxProps): ReactNode {
+  // Opening a popup is not a gesture: applying a held list then would move
+  // the menu's anchor under it.
+  const isPopupTrigger =
+    props["aria-expanded"] !== undefined ||
+    (props as { "aria-haspopup"?: unknown })["aria-haspopup"] !== undefined;
   const warningRef = useTonalGroundWarningRef(ref, {
     variant,
     disabled: props.disabled === true,
@@ -276,6 +283,14 @@ export function PressableBox({
         })}
         {...linkProps}
         {...props}
+        onPress={
+          onPress === undefined
+            ? undefined
+            : (event) => {
+                if (!isPopupTrigger) reportListGesture();
+                onPress(event);
+              }
+        }
       />
     </AccentScope>
   );

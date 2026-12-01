@@ -29,7 +29,8 @@ mechanisms:
   change driven by state (`active:`, `hover:`, `focus:`, theme/accent change).
 - **Presence (keyframes)** — `PresenceOne` / `PresenceList` play enter/exit
   keyframe animations on mount/unmount (`animate-slide-in/out`,
-  `animate-collapse-in/out`), with durations from `animationDurationsMs`.
+  `animate-collapse-in/out`, `animate-fade-in/out`), with durations from
+  `animationDurationsMs`.
 
 ## Transitions (state changes)
 
@@ -285,3 +286,6 @@ NativeWind v5 drives native animations through reanimated; without it, animation
 silently no-op on iOS/Android while still working on web.
 
 Source: packages/storybook-native-app/babel.config.js; packages/alouette/package.json (peerDependencies)
+
+See also: alouette-live-lists/SKILL.md for a list fed in real time whose rows
+must not move under a click (held order, arrival highlight, move animation).

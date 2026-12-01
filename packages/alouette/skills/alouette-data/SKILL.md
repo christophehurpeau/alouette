@@ -453,7 +453,8 @@ react-native's `Role` type refuses on a caller's `Text`.
 
 Source: packages/alouette/src/ui/data/CodeBlock.tsx
 
-See also: alouette-icons/SKILL.md for importing icon elements;
+See also: alouette-live-lists/SKILL.md for a list of rows that updates in
+real time; alouette-icons/SKILL.md for importing icon elements;
 alouette-theming/SKILL.md for what each accent resolves to;
 alouette-external-links/SKILL.md and alouette-actions/SKILL.md for the link and
 pressable components these display-only ones must never stand in for.
