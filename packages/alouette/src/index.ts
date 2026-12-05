@@ -74,6 +74,28 @@ export type {
   PresenceOneProps,
 } from "./ui/containers/Presence";
 export { PresenceList, PresenceOne } from "./ui/containers/Presence";
+export type {
+  HeldEntry,
+  HoldListParams,
+  PendingChanges,
+} from "./ui/containers/holdList";
+export { applyList, holdList } from "./ui/containers/holdList";
+export type { ListHoldScopeProps } from "./ui/containers/ListHoldScope";
+export { ListHoldScope } from "./ui/containers/ListHoldScope";
+export type { UseHeldListParams } from "./ui/containers/useHeldList";
+export { useHeldList } from "./ui/containers/useHeldList";
+export type { HeldListItemProps } from "./ui/containers/HeldListItem";
+export { HeldListItem } from "./ui/containers/HeldListItem";
+export type { ListHold } from "./ui/containers/ListHoldContext";
+export {
+  useHoldWhile,
+  useListHold,
+  useReportGesture,
+} from "./ui/containers/ListHoldContext";
+export type { PendingSummary } from "./ui/containers/listHoldStore";
+export { listHoldTimingsMs } from "./ui/containers/listHoldStore";
+export type { PendingUpdatesNoticeProps } from "./ui/containers/PendingUpdatesNotice";
+export { PendingUpdatesNotice } from "./ui/containers/PendingUpdatesNotice";
 export { animationDurationsMs } from "./animationDurationsMs";
 export type { PopoverProps } from "./ui/containers/Popover";
 export { Popover } from "./ui/containers/Popover";

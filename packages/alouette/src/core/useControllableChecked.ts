@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { reportListGesture } from "./listGesture";
 
 export interface UseControllableCheckedParams {
   checked: boolean | undefined;
@@ -21,6 +22,8 @@ export function useControllableChecked({
         setInternal(next);
       }
       if (next !== value) {
+        // The setter is the user's: a value set by the user is a gesture.
+        reportListGesture();
         onValueChange?.(next);
       }
     },

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { reportListGesture } from "./listGesture";
 
 export interface UseControllableValueParams<TValue extends string> {
   value: TValue | undefined;
@@ -22,6 +23,8 @@ export function useControllableValue<TValue extends string = string>({
         setInternalValue(next);
       }
       if (next !== value) {
+        // The setter is the user's: a value set by the user is a gesture.
+        reportListGesture();
         onValueChange?.(next);
       }
     },

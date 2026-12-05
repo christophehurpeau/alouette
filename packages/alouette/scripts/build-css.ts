@@ -44,6 +44,7 @@ const animationDurationsMs = {
   caret: 1000,
   pulse: 2000,
   crawl: 6000,
+  highlight: 1200,
 } as const;
 
 const animateTokens = {
@@ -63,6 +64,13 @@ const animateTokens = {
   // segment keeps advancing around the track, slowly, so the work reads as
   // ongoing without the ring ever closing before it is done.
   crawl: `crawl ${animationDurationsMs.crawl}ms linear infinite`,
+  // An element entering or leaving in place. The exit holds its last frame,
+  // so nothing flashes back between its end and the unmount.
+  "fade-in": `fade-in ${animationDurationsMs.fade}ms ease-out`,
+  "fade-out": `fade-out ${animationDurationsMs.fade}ms ease-in forwards`,
+  // A row that just arrived (HeldListItem): a ring fading from full to its
+  // resting opacity-0, which changes no layout and leaves the text alone.
+  highlight: `fade-out ${animationDurationsMs.highlight}ms ease-in`,
 } as const;
 
 const reducedMotionVariables = {
@@ -377,6 +385,24 @@ ${Object.entries(variables)
 @keyframes pulse {
   50% {
     opacity: 0.5;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 

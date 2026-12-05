@@ -8,6 +8,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { tv } from "../../core/tv";
+import { useHoldWhile } from "./ListHoldContext";
 import type { PopoverProps } from "./Popover";
 import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import { PortalAccentScope } from "./PortalAccentScope";
@@ -227,6 +228,9 @@ export function Popover({
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<AnchorPosition>();
   const [offset, setOffset] = useState(0);
+  // Portaled outside the scope's node: the pointer "leaves" the list while
+  // it is on the popover, so the popover holds it through context.
+  useHoldWhile(open);
 
   useLayoutEffect(() => {
     const anchor = anchorRef?.current as HTMLElement | null | undefined;
