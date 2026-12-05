@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.1.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%405.0.2...expo-demo-app%405.1.0) (2026-12-05)
+
+### Bug Fixes
+
+* **deps:** update dependency @babel/core to v7.29.16 ([#499](https://github.com/christophehurpeau/alouette/issues/499))
+
+Version bump for dependency: alouette
+
+
 ## [5.0.2](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%405.0.1...expo-demo-app%405.0.2) (2026-12-01)
 
 Version bump for dependency: alouette

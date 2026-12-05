@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [16.1.0](compare/storybook-native-app%4016.0.2...storybook-native-app%4016.1.0) (2026-12-05)
+
+### Bug Fixes
+
+* **deps:** update dependency @babel/core to v7.29.16 ([#499](issues/499))
+
+Version bump for dependency: alouette
+
+
 ## [16.0.2](compare/storybook-native-app%4016.0.1...storybook-native-app%4016.0.2) (2026-12-01)
 
 Version bump for dependency: alouette
