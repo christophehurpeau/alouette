@@ -6,6 +6,7 @@ import {
 } from "react-native";
 import type { TextInputProps as WebTextInputProps } from "react-native-web";
 import type { VariantProps } from "tailwind-variants";
+import { reportListGesture } from "../../core/listGesture";
 import { tv } from "../../core/tv";
 import { useColorVariable } from "../../core/useColorToken";
 import { StableAccentScope } from "../containers/StableAccentScope";
@@ -207,6 +208,7 @@ export function InputText({
   forceStyle,
   startSlot,
   endSlot,
+  onChangeText,
   ...props
 }: InputTextProps): ReactNode {
   const placeholderColor =
@@ -239,6 +241,10 @@ export function InputText({
       {...ariaInvalidProps}
       {...modeProps}
       {...props}
+      onChangeText={(text) => {
+        reportListGesture();
+        onChangeText?.(text);
+      }}
     />
   );
   // Stable: `invalid` toggles while the field is being edited, and a plain

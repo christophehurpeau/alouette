@@ -9,6 +9,7 @@ import { useReducedMotion } from "../../core/ReducedMotionContext";
 import { SafeAreaProvider } from "../../core/SafeAreaProvider";
 import { useSafeAreaInsets } from "../../core/useSafeAreaInsets";
 import { View } from "../primitives/View";
+import { useHoldWhile } from "./ListHoldContext";
 import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import type { PortalAccentScopeProps } from "./PortalAccentScope";
 import { PortalAccentScope } from "./PortalAccentScope";
@@ -136,6 +137,7 @@ export function Popover({
   children,
 }: PopoverProps): ReactNode {
   const reducedMotion = useReducedMotion();
+  useHoldWhile(open);
   return (
     <Modal
       transparent
