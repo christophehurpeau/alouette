@@ -120,7 +120,7 @@
     "type-fest": "^5.8.0"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "11.5.1",
+    "@pob/rollup-esbuild": "11.6.0",
     "@rollup/plugin-replace": "6.0.3",
     "@types/node": "24.10.1",
     "@types/react": "19.3.0",
