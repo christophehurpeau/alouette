@@ -139,6 +139,14 @@ promise) shows no spinner. Inside a raised surface (a `surface` card, a modal
 panel), pass `errorMessageVariant="flat"` so the error does not read as a card
 on a card.
 
+A keyboard shortcut running the same action (⌘↵ in the form's text field) goes
+through the button: pass `pressRef` (an `ActionButtonHandle` ref) and call its
+`press()` from the field's `onKeyPress`, never the action itself, which would
+show no spinner, no failure and allow a second launch. `press()` does nothing
+while the button is disabled or pending. With `pressRef`, `onPress` takes no
+event. On web react-native-web's `TextInput` stops a keydown from bubbling, so
+the shortcut is the field's, not a wrapper's.
+
 Don't drive loading UI yourself (spinner + manual `disabled`): when the state
 comes from elsewhere (a store, a form), set `Button`'s `state` instead. The
 flat error message and what each `state` shows:
