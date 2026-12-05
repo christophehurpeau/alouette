@@ -1,7 +1,12 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckRegularIcon } from "alouette-icons/phosphor-icons/Check";
+import { type ReactNode, useRef, useState } from "react";
+import type { TextInputKeyPressEvent } from "react-native";
+import { TextArea } from "../inputs/TextArea";
+import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
-import { ActionButton } from "./ActionButton";
+import { ActionButton, type ActionButtonHandle } from "./ActionButton";
 
 type ThisStory = StoryObj<typeof ActionButton>;
 
@@ -169,4 +174,75 @@ export const ActionButtonVariantsStory: ThisStory = {
       </Story.Section>
     </Story>
   ),
+};
+
+// On web the event is react-native-web's, whose `nativeEvent` is the DOM
+// keyboard event; react-native's type only declares `key`.
+const isModEnter = ({ nativeEvent }: TextInputKeyPressEvent): boolean =>
+  nativeEvent.key === "Enter" &&
+  (("metaKey" in nativeEvent && nativeEvent.metaKey === true) ||
+    ("ctrlKey" in nativeEvent && nativeEvent.ctrlKey === true));
+
+function PressFromShortcut(): ReactNode {
+  const sendRef = useRef<ActionButtonHandle>(null);
+  const [message, setMessage] = useState("");
+  return (
+    <View className="gap-sm">
+      <TextArea
+        aria-label="Message"
+        value={message}
+        placeholder="⌘↵ sends"
+        onChangeText={setMessage}
+        onKeyPress={(event) => {
+          if (!isModEnter(event)) return;
+          event.preventDefault();
+          sendRef.current?.press();
+        }}
+      />
+      <View className="flex-row justify-end">
+        <ActionButton
+          pressRef={sendRef}
+          expectedDurationMs={1000}
+          text="Send"
+          disabled={message.trim() === ""}
+          errorToMessage={(error) =>
+            error instanceof Error ? error.message : "Unknown error"
+          }
+          onPress={() => delay(1500)}
+        />
+      </View>
+    </View>
+  );
+}
+
+export const ActionButtonPressRefStory: ThisStory = {
+  name: "ActionButton pressed from a shortcut",
+  render: () => (
+    <Story
+      noDarkMode
+      documentation="`pressRef` runs the action through the button, so a keyboard shortcut shows the same spinner and failure message as a press, and is ignored while the button is disabled or pending. Type a message, then ⌘↵."
+    >
+      <PressFromShortcut />
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByLabelText("Message");
+    const send = canvas.getByRole("button", { name: "Send" });
+
+    await userEvent.click(field);
+    await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+    await expect(send).toHaveAttribute("aria-disabled", "true");
+    await expect(field).toHaveValue("");
+
+    await userEvent.type(field, "hello");
+    await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+    await expect(field).toHaveValue("hello");
+    await waitFor(async () => {
+      await expect(canvas.getByText("Send")).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+    });
+  },
 };

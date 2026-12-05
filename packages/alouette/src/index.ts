@@ -119,7 +119,11 @@ export type { LinkTextProps } from "./ui/actions/LinkText";
 export { LinkText } from "./ui/actions/LinkText";
 export type { ExternalLinkTextProps } from "./ui/actions/ExternalLinkText";
 export { ExternalLinkText } from "./ui/actions/ExternalLinkText";
-export type { ActionButtonProps } from "./ui/actions/ActionButton";
+export type {
+  ActionButtonHandle,
+  ActionButtonProps,
+  PressableActionButtonProps,
+} from "./ui/actions/ActionButton";
 export { ActionButton } from "./ui/actions/ActionButton";
 export type { DecisionBarProps } from "./ui/actions/DecisionBar";
 export { DecisionBar } from "./ui/actions/DecisionBar";
