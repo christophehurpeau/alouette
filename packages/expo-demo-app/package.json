@@ -28,7 +28,7 @@
     "upgrade-expo": "expo install expo@57 --fix"
   },
   "dependencies": {
-    "@babel/core": "7.29.13",
+    "@babel/core": "7.29.16",
     "@expo-google-fonts/chivo-mono": "0.4.2",
     "@expo-google-fonts/sora": "0.4.2",
     "@expo/log-box": "58.0.14",
