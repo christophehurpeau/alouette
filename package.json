@@ -35,9 +35,9 @@
   },
   "devDependencies": {
     "@pob/eslint-config": "68.7.0",
-    "@pob/eslint-config-typescript-react": "68.8.0",
-    "@pob/rollup-esbuild": "11.6.0",
-    "@pob/root": "28.10.0",
+    "@pob/eslint-config-typescript-react": "69.0.0",
+    "@pob/rollup-esbuild": "12.0.0",
+    "@pob/root": "29.0.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@typescript/native": "npm:typescript@7.0.2",
@@ -48,7 +48,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "storybook": "10.6.10",
-    "tsrs": "7.1.0-beta.tsrs8",
+    "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"
