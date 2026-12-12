@@ -39,10 +39,14 @@ export function navItemAccessibleName(
 // a dark selected chip. A disabled item's count turns gray with its label.
 // Both are hidden from assistive tech: the item's accessible name already
 // carries the count, so it would be announced twice.
+// The digits' box is trimmed to their cap height on web, so the pill centers
+// the glyphs themselves rather than a line box whose room for descenders
+// pushes lining figures up. react-native-css drops the property on native.
 const navItemCountVariants = tv({
   slots: {
     pill: "shrink-0 self-center flex-center h-[22px] min-w-[22px] px-[6px] rounded-full",
-    digits: "font-body-bold text-xs text-screen",
+    digits:
+      "font-body-bold text-xs text-screen [text-box:trim-both_cap_alphabetic]",
     dot: "size-[8px] rounded-full",
   },
   variants: {
