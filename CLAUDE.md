@@ -501,7 +501,9 @@ top-right. It **adds** to `icon` and never replaces it, and only
 ~4px wide, so the badge has to overlap the glyph, and the halo takes the chip's
 own fill (`bg-emphasis` selected, `bg-lowered`
 unselected — the chip is transparent there and the lowered bar shows through) so
-it punches out of what it covers.
+it punches out of what it covers. Its `dot` prop fills the same halo with a dot
+instead of a glyph: the icon-only form of `NavBarItem`'s `count`, whose labeled
+form is the `badge` slot after the label.
 
 The focus ring belongs on the **visible chip**, not on the oversized pressable:
 the pressable fills the bar's content box and `surface` is `overflow-hidden`, so

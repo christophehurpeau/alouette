@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   BackpackDuotoneIcon,
@@ -20,8 +20,9 @@ import {
   UsersDuotoneIcon,
   UsersRegularIcon,
 } from "alouette-icons/phosphor-icons/Users";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { Button } from "../actions/Button";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { SidebarNav } from "./SidebarNav";
@@ -141,6 +142,58 @@ function DemoSidebarNav({
   );
 }
 
+interface CountSidebarNavProps {
+  label: string;
+  defaultValue?: string;
+}
+
+/** Counts on the current, an idle, a long-labeled and a disabled row. */
+function CountSidebarNav({
+  label,
+  defaultValue = "/",
+}: CountSidebarNavProps): ReactNode {
+  return (
+    <SidebarNav aria-label={label} defaultValue={defaultValue}>
+      <SidebarNavSection>
+        <SidebarNavItem
+          href="/"
+          label="Dashboard"
+          count={3}
+          countLabel={(count) => `${count} pending`}
+          icon={<SquaresFourRegularIcon />}
+          activeIcon={<SquaresFourDuotoneIcon />}
+        />
+        <SidebarNavItem
+          href="/sightings"
+          label="Sightings"
+          count={128}
+          countAccent="danger"
+          countLabel={(count) => `${count} pending`}
+          icon={<BinocularsRegularIcon />}
+          activeIcon={<BinocularsDuotoneIcon />}
+        />
+        <SidebarNavItem
+          href="/species"
+          label="A destination whose label is too long for the rail"
+          count={7}
+          countLabel={(count) => `${count} pending`}
+          icon={<UsersRegularIcon />}
+          activeIcon={<UsersDuotoneIcon />}
+        />
+        <SidebarNavItem
+          disabled
+          href="/preferences"
+          label="Preferences"
+          count={2}
+          countLabel={(count) => `${count} pending`}
+          icon={<GearRegularIcon />}
+          activeIcon={<GearDuotoneIcon />}
+        />
+      </SidebarNavSection>
+    </SidebarNav>
+  );
+}
+
 export const PreviewSidebarNavStory: ThisStory = {
   name: "SidebarNav Preview",
   parameters: {
@@ -234,6 +287,12 @@ export const VariantsSidebarNavStory: ThisStory = {
           <DemoSidebarNav disabled label="Disabled" />
         </SidebarFrame>
       </Story.Section>
+
+      <Story.Section title="Count">
+        <SidebarFrame>
+          <CountSidebarNav label="Counts" />
+        </SidebarFrame>
+      </Story.Section>
     </Story>
   ),
 };
@@ -295,5 +354,133 @@ export const TestsSidebarNavStory: ThisStory = {
     await userEvent.click(preferences, { pointerEventsCheck: 0 });
     await expect(preferences).not.toHaveAttribute("aria-current");
     await expect(observers).toHaveAttribute("aria-current", "page");
+  },
+};
+
+function LiveCountSidebarNav(): ReactNode {
+  const [count, setCount] = useState(0);
+
+  return (
+    <View className="gap-m items-start">
+      <SidebarFrame>
+        <SidebarNav aria-label="Live count" defaultValue="/">
+          <SidebarNavSection>
+            <SidebarNavItem
+              href="/"
+              label="Dashboard"
+              icon={<SquaresFourRegularIcon />}
+            />
+            <SidebarNavItem
+              href="/proposals"
+              label="Proposals"
+              count={count}
+              countLabel={(value) => `${value} pending`}
+              icon={<BinocularsRegularIcon />}
+            />
+          </SidebarNavSection>
+        </SidebarNav>
+      </SidebarFrame>
+      <View className="flex-row gap-s">
+        <Button
+          text="Receive 3"
+          onPress={() => {
+            setCount(3);
+          }}
+        />
+        <Button
+          text="Answer all"
+          onPress={() => {
+            setCount(0);
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
+export const CountTestsSidebarNavStory: ThisStory = {
+  name: "SidebarNav Count Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Live count">
+        <LiveCountSidebarNav />
+      </Story.Section>
+      <Story.Section title="Count">
+        <SidebarFrame>
+          <CountSidebarNav label="Counts" />
+        </SidebarFrame>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const live = within(canvas.getByRole("navigation", { name: "Live count" }));
+    const proposals = live.getByRole("link", { name: "Proposals" });
+    await expect(live.queryByText("3")).toBeNull();
+    await expect(proposals).toHaveAttribute("href", "/proposals");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Receive 3" }));
+
+    // The same link, renamed once, with the pill hidden from assistive tech so
+    // the count is not announced a second time from the content.
+    await waitFor(() =>
+      expect(live.getByRole("link", { name: "Proposals, 3 pending" })).toBe(
+        proposals,
+      ),
+    );
+    const pill = live.getByText("3");
+    await expect(proposals).toContainElement(pill);
+    await expect(pill.closest('[aria-hidden="true"]')).not.toBeNull();
+    await expect(live.getByText("Proposals")).toBeVisible();
+    await expect(proposals).toHaveAttribute("href", "/proposals");
+    await expect(
+      proposals.querySelectorAll("a, button, input, [tabindex]"),
+    ).toHaveLength(0);
+    await expect(proposals.getBoundingClientRect().height).toBe(44);
+
+    // Pressing the row still selects it, and the anchor does not navigate.
+    const { href } = window.location;
+    await userEvent.click(proposals);
+    await expect(proposals).toHaveAttribute("aria-current", "page");
+    await expect(window.location.href).toBe(href);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Answer all" }));
+    await waitFor(() =>
+      expect(live.getByRole("link", { name: "Proposals" })).toBe(proposals),
+    );
+    await expect(live.queryByText("3")).toBeNull();
+    await expect(proposals).toHaveAttribute("aria-current", "page");
+
+    const nav = within(canvas.getByRole("navigation", { name: "Counts" }));
+    const dashboard = nav.getByRole("link", { name: "Dashboard, 3 pending" });
+    await expect(dashboard).toHaveAttribute("aria-current", "page");
+    await expect(dashboard).toHaveAttribute("href", "/");
+
+    // A long label truncates; the pill keeps its digits and stays in the row.
+    const long = nav.getByRole("link", {
+      name: "A destination whose label is too long for the rail, 7 pending",
+    });
+    const longBox = long.getBoundingClientRect();
+    const longPill = within(long).getByText("7").getBoundingClientRect();
+    await expect(longBox.height).toBe(44);
+    await expect(longPill.right).toBeLessThanOrEqual(longBox.right);
+    await expect(longPill.width).toBeGreaterThan(0);
+    const longLabel = within(long).getByText(
+      "A destination whose label is too long for the rail",
+    );
+    await expect(longLabel.getBoundingClientRect().right).toBeLessThanOrEqual(
+      longPill.left,
+    );
+
+    // A disabled row keeps its count and still drops its href.
+    const preferences = nav.getByRole("link", {
+      name: "Preferences, 2 pending",
+    });
+    await expect(preferences).toHaveAttribute("aria-disabled", "true");
+    await expect(preferences).not.toHaveAttribute("href");
+    await userEvent.click(preferences, { pointerEventsCheck: 0 });
+    await expect(preferences).not.toHaveAttribute("aria-current");
+    await expect(dashboard).toHaveAttribute("aria-current", "page");
   },
 };

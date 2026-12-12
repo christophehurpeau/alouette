@@ -6,8 +6,15 @@ import {
   type SegmentedItemProps,
 } from "../selection/SegmentedItem";
 import { useNavBarContext } from "./NavBarContext";
+import {
+  NavItemCountBadge,
+  NavItemCountDot,
+  type NavItemCountProps,
+  isVisibleCount,
+  navItemAccessibleName,
+} from "./NavItemCount";
 
-export interface NavBarItemProps {
+export interface NavBarItemProps extends NavItemCountProps {
   /**
    * Destination, matched against the NavBar's value to mark the item current.
    * Renders a real `<a href>` on web (native ignores it); expo Router's
@@ -39,6 +46,9 @@ export function NavBarItem({
   icon,
   activeIcon,
   activeAccent,
+  count,
+  countAccent,
+  countLabel,
   disabled,
   onPress,
 }: NavBarItemProps): ReactNode {
@@ -71,10 +81,19 @@ export function NavBarItem({
       href={isDisabled ? undefined : href}
       aria-current={selected ? "page" : undefined}
       aria-disabled={isDisabled}
+      aria-label={navItemAccessibleName(label, count, countLabel)}
       label={label}
       icon={icon}
       activeIcon={activeIcon}
       activeAccent={activeAccent}
+      badge={
+        isVisibleCount(count) ? (
+          <NavItemCountBadge count={count} accent={countAccent} />
+        ) : null
+      }
+      dot={
+        isVisibleCount(count) ? <NavItemCountDot accent={countAccent} /> : null
+      }
       selected={selected}
       disabled={isDisabled}
       orientation={orientation}

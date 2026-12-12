@@ -14,9 +14,14 @@ import {
 } from "alouette-icons/phosphor-icons/House";
 import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { Button } from "../actions/Button";
+import { DensityScope } from "../containers/DensityScope";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
-import type { SegmentedOrientation } from "../selection/SelectionContext";
+import type {
+  SegmentedOrientation,
+  SegmentedVariant,
+} from "../selection/SelectionContext";
 import { Story } from "../story-components/Story";
 import { NavBar } from "./NavBar";
 import { NavBarItem, type NavBarItemProps } from "./NavBarItem";
@@ -216,6 +221,55 @@ function IconNavBar({
   );
 }
 
+interface CountNavBarProps {
+  label: string;
+  variant?: SegmentedVariant;
+  orientation?: SegmentedOrientation;
+}
+
+/** Counts on the current, an idle and a disabled destination. */
+function CountNavBar({
+  label,
+  variant,
+  orientation,
+}: CountNavBarProps): ReactNode {
+  return (
+    <NavBar
+      aria-label={label}
+      defaultValue="/home"
+      variant={variant}
+      orientation={orientation}
+    >
+      <NavBarItem
+        href="/home"
+        label="Home"
+        count={3}
+        countLabel={(count) => `${count} unread`}
+        icon={<HouseRegularIcon />}
+        activeIcon={<HouseDuotoneIcon />}
+      />
+      <NavBarItem
+        href="/reports"
+        label="Business Reports"
+        count={12}
+        countAccent="danger"
+        countLabel={(count) => `${count} unread`}
+        icon={<ChartBarRegularIcon />}
+        activeIcon={<ChartBarDuotoneIcon />}
+      />
+      <NavBarItem
+        disabled
+        href="/settings"
+        label="Settings"
+        count={1}
+        countLabel={(count) => `${count} unread`}
+        icon={<GearRegularIcon />}
+        activeIcon={<GearDuotoneIcon />}
+      />
+    </NavBar>
+  );
+}
+
 export const VariantsNavBarStory: ThisStory = {
   name: "NavBar Variants",
   render: () => (
@@ -278,6 +332,25 @@ export const VariantsNavBarStory: ThisStory = {
           one weight throughout, the chip carrying the whole affordance.
         </Text>
         <DestinationsNavBar withoutActiveIcon label="Single weight" />
+      </Story.Section>
+
+      <Story.Section withSurface title="Count">
+        <Text className="text-sm text-muted">
+          A pill after the label, a dot on an icon-only chip. The count is
+          spoken in the item's name and hidden at 0.
+        </Text>
+        <CountNavBar label="Counts" />
+        <CountNavBar label="Count rail" orientation="vertical" />
+        <CountNavBar label="Count icons" variant="icon" />
+        <CountNavBar
+          label="Count icon rail"
+          variant="icon"
+          orientation="vertical"
+        />
+        <DensityScope density="compact">
+          <CountNavBar label="Compact counts" />
+          <CountNavBar label="Compact count icons" variant="icon" />
+        </DensityScope>
       </Story.Section>
     </Story>
   ),
@@ -646,5 +719,149 @@ export const TestsNavBarStory: ThisStory = {
     await expect(chipBox.bottom + ring).toBeLessThanOrEqual(navBox.bottom);
     await expect(chipBox.left - ring).toBeGreaterThanOrEqual(navBox.left);
     await expect(chipBox.right + ring).toBeLessThanOrEqual(navBox.right);
+  },
+};
+
+function LiveCountNavBar(): ReactNode {
+  const [count, setCount] = useState(0);
+
+  return (
+    <View className="gap-m items-start">
+      <NavBar aria-label="Live count" defaultValue="/inbox">
+        <NavBarItem
+          href="/inbox"
+          label="Inbox"
+          count={count}
+          countLabel={(value) => `${value} unread`}
+        />
+        <NavBarItem href="/archive" label="Archive" />
+      </NavBar>
+      <View className="flex-row gap-s">
+        <Button
+          text="Receive 3"
+          onPress={() => {
+            setCount(3);
+          }}
+        />
+        <Button
+          text="Read all"
+          onPress={() => {
+            setCount(0);
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
+function countDot(item: Element): HTMLElement {
+  const dot = item.querySelector<HTMLElement>('div[aria-hidden="true"]');
+  if (!dot) throw new Error("expected a count dot on the item");
+  return dot;
+}
+
+export const CountTestsNavBarStory: ThisStory = {
+  name: "NavBar Count Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Live count">
+        <LiveCountNavBar />
+      </Story.Section>
+      <Story.Section title="Labeled">
+        <CountNavBar label="Counts" />
+      </Story.Section>
+      <Story.Section title="Compact icons">
+        <DensityScope density="compact">
+          <CountNavBar label="Compact count icons" variant="icon" />
+        </DensityScope>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const live = canvas.getByRole("navigation", { name: "Live count" });
+    const liveCanvas = within(live);
+    const inbox = liveCanvas.getByRole("link", { name: "Inbox" });
+
+    // 0 renders nothing and leaves the name alone.
+    await expect(liveCanvas.queryByText("3")).toBeNull();
+    await expect(inbox).toHaveAttribute("aria-current", "page");
+    await expect(inbox).toHaveAttribute("href", "/inbox");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Receive 3" }));
+
+    // The same link, renamed once, with the pill hidden from assistive tech so
+    // the count is not announced a second time from the content.
+    await waitFor(() =>
+      expect(liveCanvas.getByRole("link", { name: "Inbox, 3 unread" })).toBe(
+        inbox,
+      ),
+    );
+    const pill = liveCanvas.getByText("3");
+    await expect(inbox).toContainElement(pill);
+    await expect(pill.closest('[aria-hidden="true"]')).not.toBeNull();
+    await expect(liveCanvas.getByText("Inbox")).toBeVisible();
+    await expect(inbox).toHaveAttribute("aria-current", "page");
+    await expect(inbox).toHaveAttribute("href", "/inbox");
+    // No focus target of its own: the link stays the only one.
+    await expect(
+      inbox.querySelectorAll("a, button, input, [tabindex]"),
+    ).toHaveLength(0);
+    await expect(live.getBoundingClientRect().height).toBe(44);
+    const pillBox = pill.getBoundingClientRect();
+    const inboxBox = inbox.getBoundingClientRect();
+    await expect(pillBox.right).toBeLessThanOrEqual(inboxBox.right);
+    await expect(pillBox.top).toBeGreaterThanOrEqual(inboxBox.top);
+    await expect(pillBox.bottom).toBeLessThanOrEqual(inboxBox.bottom);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Read all" }));
+
+    await waitFor(() =>
+      expect(liveCanvas.getByRole("link", { name: "Inbox" })).toBe(inbox),
+    );
+    await expect(liveCanvas.queryByText("3")).toBeNull();
+
+    // Labeled bar: each count joins its item's name, a disabled item keeps
+    // its count while dropping its href.
+    const labeled = within(canvas.getByRole("navigation", { name: "Counts" }));
+    const home = labeled.getByRole("link", { name: "Home, 3 unread" });
+    const reports = labeled.getByRole("link", {
+      name: "Business Reports, 12 unread",
+    });
+    const settings = labeled.getByRole("link", { name: "Settings, 1 unread" });
+    await expect(home).toHaveAttribute("aria-current", "page");
+    await expect(home).toHaveAttribute("href", "/home");
+    await expect(settings).toHaveAttribute("aria-disabled", "true");
+    await expect(settings).not.toHaveAttribute("href");
+    await userEvent.click(reports);
+    await waitFor(() =>
+      expect(reports).toHaveAttribute("aria-current", "page"),
+    );
+    await expect(home).not.toHaveAttribute("aria-current");
+
+    // Compact icon chips: no digits, a dot in the chip's corner, fully inside
+    // the bar, which clips.
+    const compactIcons = canvas.getByRole("navigation", {
+      name: "Compact count icons",
+    });
+    const compactCanvas = within(compactIcons);
+    await expect(compactCanvas.queryByText("3")).toBeNull();
+    await expect(compactIcons.getBoundingClientRect().height).toBe(36);
+    const barBox = compactIcons.getBoundingClientRect();
+    for (const name of [
+      "Home, 3 unread",
+      "Business Reports, 12 unread",
+      "Settings, 1 unread",
+    ]) {
+      const item = compactCanvas.getByRole("link", { name });
+      const dotBox = countDot(item).getBoundingClientRect();
+      await expect(dotBox.width).toBe(8);
+      await expect(dotBox.height).toBe(8);
+      await expect(dotBox.top).toBeGreaterThanOrEqual(barBox.top);
+      await expect(dotBox.right).toBeLessThanOrEqual(barBox.right);
+      await expect(dotBox.left).toBeGreaterThanOrEqual(barBox.left);
+      await expect(dotBox.bottom).toBeLessThanOrEqual(barBox.bottom);
+    }
   },
 };
