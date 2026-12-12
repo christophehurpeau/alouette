@@ -87,6 +87,19 @@ height over baseline, from the font's own metrics — web only, a no-op on nativ
 and in browsers without `text-box`. `Avatar`'s initials and the `NavBarItem` /
 `SidebarNavItem` count use it.
 
+Use it only when both hold:
+
+- **Every glyph reaches cap height**: capitals or lining figures. Lowercase
+  letters stop at x-height, so once the box is trimmed to the caps they sit
+  low; a label with no capital (`"sm"`, `"new"`) ends up ~1px under the middle.
+  Mixed or arbitrary text keeps its line box.
+- **The box has a fixed height**: `h-[…]` or `size-[…]` with `flex-center`.
+  The trimmed box is shorter than the line box, so a box that takes its height
+  from padding around the text shrinks.
+
+This is why `Badge` does not trim its label: it holds arbitrary text, often
+lowercase, and sizes itself from its padding.
+
 Source: packages/alouette/scripts/build-css.ts, ui/data/Avatar.tsx
 
 ### Color (semantic tokens)

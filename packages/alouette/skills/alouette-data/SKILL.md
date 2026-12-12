@@ -93,6 +93,15 @@ import { StarRegularIcon } from "alouette-icons/phosphor-icons/Star";
 </Badge>;
 ```
 
+### Label alignment
+
+The label is centered on its line box, not trimmed with `text-trim-cap`
+(alouette-typography/SKILL.md): a badge holds arbitrary text, and trimming to
+cap height would push a lowercase label below the middle. Digits and capitals
+therefore sit about 1px high, which is accepted. A count that is only ever a
+number belongs on the component that owns it: `NavBarItem` / `SidebarNavItem`
+take a `count` whose pill does trim.
+
 ### Placement
 
 The badge is `self-start`, so it never stretches to fill a stack. Position it
