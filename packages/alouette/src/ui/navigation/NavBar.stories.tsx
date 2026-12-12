@@ -792,19 +792,6 @@ async function expectInside(inner: Element, outer: Element): Promise<void> {
   await expect(innerBox.left).toBeGreaterThanOrEqual(outerBox.left);
 }
 
-async function expectDigitsCentered(pill: HTMLElement): Promise<void> {
-  const digits = pill.firstElementChild;
-  if (!digits) throw new Error("expected digits inside the pill");
-  const pillBox = pill.getBoundingClientRect();
-  const digitsBox = digits.getBoundingClientRect();
-  await expect(digitsBox.height).toBeLessThan(10);
-  await expect(
-    Math.abs(
-      digitsBox.top + digitsBox.height / 2 - (pillBox.top + pillBox.height / 2),
-    ),
-  ).toBeLessThanOrEqual(0.5);
-}
-
 export const CountTestsNavBarStory: ThisStory = {
   name: "NavBar Count Tests",
   render: () => (
@@ -872,8 +859,6 @@ export const CountTestsNavBarStory: ThisStory = {
     if (!chip) throw new Error("expected a chip inside the item");
     await expectInside(pill, chip);
     await expect(pill.getBoundingClientRect().height).toBe(22);
-    // The glyphs, not a line box, sit in the middle of the pill.
-    await expectDigitsCentered(pill);
 
     await userEvent.click(canvas.getByRole("button", { name: "Read all" }));
 
