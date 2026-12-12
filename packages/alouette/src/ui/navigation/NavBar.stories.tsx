@@ -14,9 +14,14 @@ import {
 } from "alouette-icons/phosphor-icons/House";
 import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { Button } from "../actions/Button";
+import { DensityScope } from "../containers/DensityScope";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
-import type { SegmentedOrientation } from "../selection/SelectionContext";
+import type {
+  SegmentedOrientation,
+  SegmentedVariant,
+} from "../selection/SelectionContext";
 import { Story } from "../story-components/Story";
 import { NavBar } from "./NavBar";
 import { NavBarItem, type NavBarItemProps } from "./NavBarItem";
@@ -216,6 +221,55 @@ function IconNavBar({
   );
 }
 
+interface CountNavBarProps {
+  label: string;
+  variant?: SegmentedVariant;
+  orientation?: SegmentedOrientation;
+}
+
+/** Counts on the current, an idle and a disabled destination. */
+function CountNavBar({
+  label,
+  variant,
+  orientation,
+}: CountNavBarProps): ReactNode {
+  return (
+    <NavBar
+      aria-label={label}
+      defaultValue="/home"
+      variant={variant}
+      orientation={orientation}
+    >
+      <NavBarItem
+        href="/home"
+        label="Home"
+        count={3}
+        countLabel={(count) => `${count} unread`}
+        icon={<HouseRegularIcon />}
+        activeIcon={<HouseDuotoneIcon />}
+      />
+      <NavBarItem
+        href="/reports"
+        label="Business Reports"
+        count={12}
+        countAccent="danger"
+        countLabel={(count) => `${count} unread`}
+        icon={<ChartBarRegularIcon />}
+        activeIcon={<ChartBarDuotoneIcon />}
+      />
+      <NavBarItem
+        disabled
+        href="/settings"
+        label="Settings"
+        count={1}
+        countLabel={(count) => `${count} unread`}
+        icon={<GearRegularIcon />}
+        activeIcon={<GearDuotoneIcon />}
+      />
+    </NavBar>
+  );
+}
+
 export const VariantsNavBarStory: ThisStory = {
   name: "NavBar Variants",
   render: () => (
@@ -278,6 +332,25 @@ export const VariantsNavBarStory: ThisStory = {
           one weight throughout, the chip carrying the whole affordance.
         </Text>
         <DestinationsNavBar withoutActiveIcon label="Single weight" />
+      </Story.Section>
+
+      <Story.Section withSurface title="Count">
+        <Text className="text-sm text-muted">
+          A pill after the label, a dot on an icon-only chip. The count is
+          spoken in the item's name and hidden at 0.
+        </Text>
+        <CountNavBar label="Counts" />
+        <CountNavBar label="Count rail" orientation="vertical" />
+        <CountNavBar label="Count icons" variant="icon" />
+        <CountNavBar
+          label="Count icon rail"
+          variant="icon"
+          orientation="vertical"
+        />
+        <DensityScope density="compact">
+          <CountNavBar label="Compact counts" />
+          <CountNavBar label="Compact count icons" variant="icon" />
+        </DensityScope>
       </Story.Section>
     </Story>
   ),
@@ -646,5 +719,233 @@ export const TestsNavBarStory: ThisStory = {
     await expect(chipBox.bottom + ring).toBeLessThanOrEqual(navBox.bottom);
     await expect(chipBox.left - ring).toBeGreaterThanOrEqual(navBox.left);
     await expect(chipBox.right + ring).toBeLessThanOrEqual(navBox.right);
+  },
+};
+
+function LiveCountNavBar(): ReactNode {
+  const [count, setCount] = useState(0);
+
+  return (
+    <View className="gap-m items-start">
+      <NavBar aria-label="Live count" defaultValue="/inbox">
+        <NavBarItem
+          href="/inbox"
+          label="Inbox"
+          count={count}
+          countLabel={(value) => `${value} unread`}
+        />
+        <NavBarItem href="/archive" label="Archive" count={count} />
+      </NavBar>
+      <NavBar
+        aria-label="Live count icons"
+        variant="icon"
+        defaultValue="/inbox"
+      >
+        <NavBarItem
+          href="/inbox"
+          label="Inbox"
+          count={count}
+          icon={<HouseRegularIcon />}
+        />
+      </NavBar>
+      <NavBar disabled aria-label="Disabled counts" defaultValue="/inbox">
+        <NavBarItem href="/inbox" label="Inbox" count={2} />
+      </NavBar>
+      <View className="flex-row gap-s">
+        <Button
+          text="Receive 3"
+          onPress={() => {
+            setCount(3);
+          }}
+        />
+        <Button
+          text="Read all"
+          onPress={() => {
+            setCount(0);
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** The hidden decorations of an item; exactly one when it shows a count. */
+function hiddenDecorations(item: Element): HTMLElement[] {
+  return [...item.querySelectorAll<HTMLElement>('div[aria-hidden="true"]')];
+}
+
+/** The pill around a count's digits: the hidden element, not the text. */
+function countPill(item: HTMLElement, digits: string): HTMLElement {
+  const pill = within(item)
+    .getByText(digits)
+    .closest<HTMLElement>('[aria-hidden="true"]');
+  if (!pill) throw new Error("expected the count pill to be hidden");
+  return pill;
+}
+
+async function expectInside(inner: Element, outer: Element): Promise<void> {
+  const innerBox = inner.getBoundingClientRect();
+  const outerBox = outer.getBoundingClientRect();
+  await expect(innerBox.top).toBeGreaterThanOrEqual(outerBox.top);
+  await expect(innerBox.right).toBeLessThanOrEqual(outerBox.right);
+  await expect(innerBox.bottom).toBeLessThanOrEqual(outerBox.bottom);
+  await expect(innerBox.left).toBeGreaterThanOrEqual(outerBox.left);
+}
+
+async function expectDigitsCentered(pill: HTMLElement): Promise<void> {
+  const digits = pill.firstElementChild;
+  if (!digits) throw new Error("expected digits inside the pill");
+  const pillBox = pill.getBoundingClientRect();
+  const digitsBox = digits.getBoundingClientRect();
+  await expect(digitsBox.height).toBeLessThan(10);
+  await expect(
+    Math.abs(
+      digitsBox.top + digitsBox.height / 2 - (pillBox.top + pillBox.height / 2),
+    ),
+  ).toBeLessThanOrEqual(0.5);
+}
+
+export const CountTestsNavBarStory: ThisStory = {
+  name: "NavBar Count Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Live count">
+        <LiveCountNavBar />
+      </Story.Section>
+      <Story.Section title="Labeled">
+        <CountNavBar label="Counts" />
+      </Story.Section>
+      <Story.Section title="Compact">
+        <DensityScope density="compact">
+          <CountNavBar label="Compact counts" />
+          <CountNavBar label="Compact count icons" variant="icon" />
+        </DensityScope>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const live = canvas.getByRole("navigation", { name: "Live count" });
+    const liveCanvas = within(live);
+    const inbox = liveCanvas.getByRole("link", { name: "Inbox" });
+    const archive = liveCanvas.getByRole("link", { name: "Archive" });
+    const liveIcons = within(
+      canvas.getByRole("navigation", { name: "Live count icons" }),
+    );
+    const iconInbox = liveIcons.getByRole("link", { name: "Inbox" });
+
+    // 0 renders nothing and leaves the name alone.
+    await expect(liveCanvas.queryByText("3")).toBeNull();
+    await expect(hiddenDecorations(iconInbox)).toHaveLength(0);
+    await expect(inbox).toHaveAttribute("aria-current", "page");
+    await expect(inbox).toHaveAttribute("href", "/inbox");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Receive 3" }));
+
+    // The same link, renamed once, with the pill hidden from assistive tech so
+    // the count is not announced a second time from the content.
+    await waitFor(() =>
+      expect(liveCanvas.getByRole("link", { name: "Inbox, 3 unread" })).toBe(
+        inbox,
+      ),
+    );
+    // Without `countLabel`, the bare number.
+    await expect(liveCanvas.getByRole("link", { name: "Archive, 3" })).toBe(
+      archive,
+    );
+    await expect(liveIcons.getByRole("link", { name: "Inbox, 3" })).toBe(
+      iconInbox,
+    );
+    await expect(hiddenDecorations(iconInbox)).toHaveLength(1);
+
+    const pill = countPill(inbox, "3");
+    await expect(within(inbox).getByText("Inbox")).toBeVisible();
+    await expect(inbox).toHaveAttribute("aria-current", "page");
+    await expect(inbox).toHaveAttribute("href", "/inbox");
+    // No focus target of its own: the link stays the only one.
+    await expect(
+      inbox.querySelectorAll("a, button, input, [tabindex]"),
+    ).toHaveLength(0);
+    await expect(live.getBoundingClientRect().height).toBe(44);
+    const chip = inbox.firstElementChild;
+    if (!chip) throw new Error("expected a chip inside the item");
+    await expectInside(pill, chip);
+    await expect(pill.getBoundingClientRect().height).toBe(22);
+    // The glyphs, not a line box, sit in the middle of the pill.
+    await expectDigitsCentered(pill);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Read all" }));
+
+    await waitFor(() =>
+      expect(liveCanvas.getByRole("link", { name: "Inbox" })).toBe(inbox),
+    );
+    await expect(liveCanvas.queryByText("3")).toBeNull();
+    await expect(hiddenDecorations(iconInbox)).toHaveLength(0);
+
+    // A disabled group keeps the count in the name and drops the href.
+    const groupDisabled = within(
+      canvas.getByRole("navigation", { name: "Disabled counts" }),
+    ).getByRole("link", { name: "Inbox, 2" });
+    await expect(groupDisabled).toHaveAttribute("aria-disabled", "true");
+    await expect(groupDisabled).not.toHaveAttribute("href");
+
+    // Labeled bar: each count joins its item's name, a disabled item keeps
+    // its count while dropping its href, and turns it gray.
+    const labeled = within(canvas.getByRole("navigation", { name: "Counts" }));
+    const home = labeled.getByRole("link", { name: "Home, 3 unread" });
+    const reports = labeled.getByRole("link", {
+      name: "Business Reports, 12 unread",
+    });
+    const settings = labeled.getByRole("link", { name: "Settings, 1 unread" });
+    await expect(home).toHaveAttribute("aria-current", "page");
+    await expect(home).toHaveAttribute("href", "/home");
+    await expect(settings).toHaveAttribute("aria-disabled", "true");
+    await expect(settings).not.toHaveAttribute("href");
+    await expect(
+      getComputedStyle(countPill(settings, "1")).backgroundColor,
+    ).not.toBe(getComputedStyle(countPill(home, "3")).backgroundColor);
+    await userEvent.click(reports);
+    await waitFor(() =>
+      expect(reports).toHaveAttribute("aria-current", "page"),
+    );
+    await expect(home).not.toHaveAttribute("aria-current");
+
+    // Compact: the pill still fits the shorter chip.
+    const compactLabeled = within(
+      canvas.getByRole("navigation", { name: "Compact counts" }),
+    );
+    for (const [name, digits] of [
+      ["Home, 3 unread", "3"],
+      ["Business Reports, 12 unread", "12"],
+    ] as const) {
+      const item = compactLabeled.getByRole("link", { name });
+      const compactChip = item.firstElementChild;
+      if (!compactChip) throw new Error("expected a chip inside the item");
+      await expectInside(countPill(item, digits), compactChip);
+    }
+
+    // Compact icon chips: no digits, a dot in the chip's corner, fully inside
+    // the bar, which clips.
+    const compactIcons = canvas.getByRole("navigation", {
+      name: "Compact count icons",
+    });
+    const compactCanvas = within(compactIcons);
+    await expect(compactCanvas.queryByText("3")).toBeNull();
+    await expect(compactIcons.getBoundingClientRect().height).toBe(36);
+    for (const name of [
+      "Home, 3 unread",
+      "Business Reports, 12 unread",
+      "Settings, 1 unread",
+    ]) {
+      const item = compactCanvas.getByRole("link", { name });
+      const decorations = hiddenDecorations(item);
+      await expect(decorations).toHaveLength(1);
+      const [dot] = decorations;
+      if (!dot) throw new Error("expected a count dot on the item");
+      await expect(dot.getBoundingClientRect().width).toBe(8);
+      await expect(dot.getBoundingClientRect().height).toBe(8);
+      await expectInside(dot, compactIcons);
+    }
   },
 };

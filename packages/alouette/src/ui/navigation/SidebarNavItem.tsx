@@ -7,6 +7,12 @@ import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
+import {
+  NavItemCountBadge,
+  type NavItemCountProps,
+  isVisibleCount,
+  navItemAccessibleName,
+} from "./NavItemCount";
 import { useSidebarNavContext } from "./SidebarNavContext";
 
 // The selected chip is raised out of the sidebar's lowered ground — the same
@@ -57,7 +63,7 @@ const sidebarNavItemVariants = tv({
   defaultVariants: { selected: false, disabled: false },
 });
 
-export interface SidebarNavItemProps {
+export interface SidebarNavItemProps extends NavItemCountProps {
   /**
    * Destination, matched against the SidebarNav's value to mark the item
    * current. Renders a real `<a href>` on web (native ignores it); expo
@@ -90,6 +96,9 @@ export function SidebarNavItem({
   icon,
   activeIcon,
   activeAccent,
+  count,
+  countAccent,
+  countLabel,
   disabled,
   onPress,
 }: SidebarNavItemProps): ReactNode {
@@ -125,6 +134,7 @@ export function SidebarNavItem({
         // the only thing that stops the browser from following the link anyway.
         href: isDisabled ? undefined : href,
         "aria-current": selected ? "page" : undefined,
+        "aria-label": navItemAccessibleName(label, count, countLabel),
         "aria-disabled": isDisabled,
         onPress: onPress ?? selectHref,
       }}
@@ -147,6 +157,13 @@ export function SidebarNavItem({
       >
         {label}
       </Text>
+      {isVisibleCount(count) ? (
+        <NavItemCountBadge
+          count={count}
+          accent={countAccent}
+          disabled={isDisabled}
+        />
+      ) : null}
     </InteractiveBox>
   );
 }
