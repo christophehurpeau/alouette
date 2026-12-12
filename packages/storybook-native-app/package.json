@@ -1,6 +1,6 @@
 {
   "name": "storybook-native-app",
-  "version": "16.0.2",
+  "version": "16.1.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -22,7 +22,7 @@
     "test:prepare": "playwright install chromium"
   },
   "dependencies": {
-    "@babel/core": "7.29.16",
+    "@babel/core": "7.29.17",
     "@expo-google-fonts/chivo-mono": "0.4.2",
     "@expo-google-fonts/sora": "0.4.2",
     "@expo/metro-config": "58.0.20",
@@ -51,7 +51,7 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
-    "@babel/preset-env": "7.29.14",
+    "@babel/preset-env": "7.29.17",
     "@playwright/test": "1.65.2",
     "@storybook/addon-docs": "11.0.0",
     "@storybook/addon-ondevice-actions": "11.0.0",
@@ -65,14 +65,14 @@
     "@tailwindcss/postcss": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "5.1.2",
-    "chromatic": "18.15.5",
+    "chromatic": "18.17.0",
     "expo-svg-transformer": "3.2.0",
     "playwright": "1.65.2",
     "storybook": "11.0.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vite-plugin-rnw": "0.0.13",
     "vite-plugin-svgr": "5.2.0",
     "vitest": "5.1.2"

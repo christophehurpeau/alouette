@@ -16,6 +16,7 @@ import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { ScrollView } from "../primitives/ScrollView";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
+import { useHoldWhile } from "./ListHoldContext";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
 
@@ -236,6 +237,7 @@ export function Modal({
   ...panelProps
 }: ModalProps): ReactNode {
   const reducedMotion = useReducedMotion();
+  useHoldWhile(visible);
   return (
     <RNModal
       transparent

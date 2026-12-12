@@ -171,9 +171,11 @@ const segmentedItemVariants = tv({
 
 export interface SegmentedItemProps extends Omit<
   InteractiveBoxProps,
-  "aria-label" | "children" | "className" | "withFocusVisibleOutline"
+  "children" | "className" | "withFocusVisibleOutline"
 > {
   label: string;
+  /** Accessible name, when it says more than `label`. Defaults to `label`. */
+  "aria-label"?: string;
   icon?: SVGIconElement;
   /**
    * Replaces `icon` while the item is hovered, focused or pressed, and for as
@@ -189,6 +191,13 @@ export interface SegmentedItemProps extends Omit<
    * renders in `variant="icon"` only — a text chip has no room for it.
    */
   indicator?: SVGIconElement;
+  /** Trailing element after the label, a count `Badge`; not rendered in `variant="icon"`. */
+  badge?: ReactNode;
+  /**
+   * Rendered in `indicator`'s place, in `variant="icon"` only: the compact
+   * form of `badge`, a dot. `indicator` wins when both are set.
+   */
+  dot?: ReactNode;
   selected: boolean;
   /** Tighter horizontal padding, set by a compact group. */
   compact?: boolean;
@@ -217,6 +226,9 @@ export function SegmentedItem({
   activeIcon,
   activeAccent,
   indicator,
+  badge,
+  dot,
+  "aria-label": ariaLabel,
   selected,
   disabled,
   compact,
@@ -238,7 +250,7 @@ export function SegmentedItem({
 
   return (
     <InteractiveBox
-      aria-label={label}
+      aria-label={ariaLabel ?? label}
       // The chip below draws the ring (`group-focus-visible:focus-ring`), so the
       // pressable carries none — a zero-width one, because react-native-css
       // drops `outline-style: none` and the browser's own ring would stay.
@@ -268,9 +280,18 @@ export function SegmentedItem({
             {label}
           </Text>
         )}
-        {variant === "icon" && indicator ? (
+        {variant === "icon" ? null : badge}
+        {variant === "icon" && (indicator || dot) ? (
           <View className={styles.indicator()}>
-            <Icon icon={indicator} size={10} className={styles.foreground()} />
+            {indicator ? (
+              <Icon
+                icon={indicator}
+                size={10}
+                className={styles.foreground()}
+              />
+            ) : (
+              dot
+            )}
           </View>
         ) : null}
       </View>

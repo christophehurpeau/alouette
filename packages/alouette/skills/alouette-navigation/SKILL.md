@@ -177,8 +177,8 @@ A header that has to fit brand, navigation and session on one line takes
 `navigation` / `link` / `aria-current="page"` semantics and the same
 `href`-as-identity, over a lighter material — text destinations on the bar
 itself, the current one underlined in the group's accent, no track and no chip.
-It also takes a `badge` after the label, which the segmented item has no room
-for. Reach for `NavBar` when the navigation is the screen's main control (the
+It also takes a free-form `badge` after the label, where `NavBarItem` and
+`SidebarNavItem` take only a `count` (below). Reach for `NavBar` when the navigation is the screen's main control (the
 stacked line of a header, a sidebar rail), and for `HeaderNav` when it shares
 the bar with everything else.
 
@@ -193,6 +193,30 @@ the bar with everything else.
   />
 </HeaderNav>
 ```
+
+### Count
+
+`NavBarItem` and `SidebarNavItem` take a `count` of what waits at the
+destination (unread, pending). Below 1 nothing renders. Otherwise it is a
+22px pill after the label, or a dot in the chip's corner on an icon-only
+`NavBar`, in `countAccent`'s ink (the inherited accent by default), gray on a
+disabled item. The count is added
+to the item's accessible name, never to its focus order: `countLabel` words it,
+so localize it there (the bare number by default). The pill itself is hidden
+from assistive tech, so the count is announced once.
+
+```tsx
+<SidebarNavItem
+  href="/proposals"
+  label="Proposals"
+  icon={<TrayRegularIcon />}
+  count={pending}
+  countLabel={(count) => t("nav.pending", { count })} // "Proposals, 3 pending"
+/>
+```
+
+Keep `label` the bare destination: `label="Proposals (3)"` styles the count as
+the label and cannot take an accent.
 
 ### Icon-only pill
 

@@ -15,4 +15,5 @@ export const animationDurationsMs = {
   caret: 1000,
   pulse: 2000,
   crawl: 6000,
+  highlight: 1200,
 } as const;

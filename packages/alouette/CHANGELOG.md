@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [26.1.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.0.2...alouette%4026.1.0) (2026-12-05)
+
+### Features
+
+* **alouette:** hold live lists still while the user is about to press a row ([#498](https://github.com/christophehurpeau/alouette/issues/498))
+
+### Bug Fixes
+
+* **deps:** update dependency tailwind-merge to v3.7.2 ([#503](https://github.com/christophehurpeau/alouette/issues/503))
+
 ## [26.0.2](https://github.com/christophehurpeau/alouette/compare/alouette%4026.0.1...alouette%4026.0.2) (2026-12-01)
 
 Version bump for dependency: alouette-icons

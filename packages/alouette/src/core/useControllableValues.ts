@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { reportListGesture } from "./listGesture";
 
 export interface UseControllableValuesParams {
   values: readonly string[] | undefined;
@@ -28,6 +29,8 @@ export function useControllableValues({
       if (controlledValues === undefined) {
         setInternalValues(next);
       }
+      // The toggle is the user's: a value set by the user is a gesture.
+      reportListGesture();
       onValuesChange?.(next);
     },
     [controlledValues, onValuesChange, values],

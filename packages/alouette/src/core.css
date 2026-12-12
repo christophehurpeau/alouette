@@ -108,6 +108,9 @@
   --animate-caret-blink: caret-blink 1000ms step-end infinite;
   --animate-pulse: pulse 2000ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-crawl: crawl 6000ms linear infinite;
+  --animate-fade-in: fade-in 300ms ease-out;
+  --animate-fade-out: fade-out 300ms ease-in forwards;
+  --animate-highlight: fade-out 1200ms ease-in;
 }
 
 @layer theme {
@@ -162,6 +165,7 @@
     --motion-duration-caret: 1000ms;
     --motion-duration-pulse: 2000ms;
     --motion-duration-crawl: 6000ms;
+    --motion-duration-highlight: 1200ms;
   }
 }
 
@@ -180,6 +184,7 @@
     --motion-duration-caret: 0ms;
     --motion-duration-pulse: 0ms;
     --motion-duration-crawl: 0ms;
+    --motion-duration-highlight: 0ms;
     --animate-slide-in: none;
     --animate-slide-out: none;
     --animate-collapse-in: none;
@@ -189,6 +194,9 @@
     --animate-caret-blink: none;
     --animate-pulse: none;
     --animate-crawl: none;
+    --animate-fade-in: none;
+    --animate-fade-out: none;
+    --animate-highlight: none;
   }
 }
 
@@ -324,6 +332,24 @@
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes crawl {
   from {
     transform: rotate(0deg);
@@ -360,6 +386,9 @@
 }
 @utility duration-crawl {
   transition-duration: var(--motion-duration-crawl);
+}
+@utility duration-highlight {
+  transition-duration: var(--motion-duration-highlight);
 }
 
 /* font-family + weight utilities.
