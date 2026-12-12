@@ -13,8 +13,12 @@ import type {
 // `stretch` opts into the opposite, for a container that is meant to be filled
 // (the stacked line of an AppHeader). Where the container is content-sized
 // anyway — the `md` line of that same header — stretching changes nothing.
+// Nor does it shrink: Box is `shrink` and the bar overflow-hidden, so a long
+// sibling in the same row (a path, a title) would squeeze it under the width
+// of its chips and clip the last ones. A `flex-1` passed in `className` still
+// wins the merge.
 const segmentedBarVariants = tv({
-  base: "surface lowered items-stretch px-xs py-0",
+  base: "surface lowered shrink-0 items-stretch px-xs py-0",
   variants: {
     orientation: {
       horizontal: "flex-row min-h-control-md rounded-full",
