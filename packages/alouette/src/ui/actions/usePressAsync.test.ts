@@ -117,3 +117,53 @@ it("passes the argument handlePress receives to onPress", async () => {
   });
   expect(onPress).toHaveBeenCalledWith("rebase");
 });
+
+it("follows a tracked promise it did not start, without calling onPress", async () => {
+  vi.useFakeTimers();
+  const onPress = vi.fn();
+  let resolve!: () => void;
+  const pending = new Promise<void>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  const { result } = renderHook(() => usePressAsync(onPress));
+  act(() => {
+    result.current.track(pending);
+  });
+  await act(() => vi.advanceTimersByTime(0));
+  expect(result.current.buttonState).toBe("loading");
+  await act(async () => {
+    result.current.handlePress({});
+    await Promise.resolve();
+  });
+  expect(onPress).not.toHaveBeenCalled();
+
+  await act(async () => {
+    resolve();
+    await Promise.resolve();
+  });
+  expect(result.current.buttonState).toBe("success");
+});
+
+it("ignores what onPress tracks while it runs, following what it returns", async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  let rejectPressed!: (error: Error) => void;
+  const pressed = new Promise<void>((_resolve, reject) => {
+    rejectPressed = reject;
+  });
+  const tracked = new Promise<void>(() => {});
+  const { result } = renderHook(() =>
+    usePressAsync(() => {
+      result.current.track(tracked);
+      return pressed;
+    }),
+  );
+  act(() => {
+    result.current.handlePress({});
+  });
+  await act(async () => {
+    rejectPressed(new Error("Rejected"));
+    await Promise.resolve();
+  });
+  expect(result.current.buttonState).toBe("failed");
+});
