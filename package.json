@@ -48,7 +48,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "storybook": "10.6.10",
-    "tsrs": "7.1.0-beta.tsrs9",
+    "tsrs": "7.1.0-rc.1",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"

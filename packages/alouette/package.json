@@ -139,7 +139,7 @@
     "react-native-svg": "15.16.0",
     "react-test-renderer": "19.3.0",
     "tailwindcss": "4.3.5",
-    "tsrs": "7.1.0-beta.tsrs9",
+    "tsrs": "7.1.0-rc.1",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "peerDependencies": {
