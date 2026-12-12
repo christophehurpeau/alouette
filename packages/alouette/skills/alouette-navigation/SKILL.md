@@ -198,8 +198,9 @@ the bar with everything else.
 
 `NavBarItem` and `SidebarNavItem` take a `count` of what waits at the
 destination (unread, pending). Below 1 nothing renders. Otherwise it is a
-`Badge` pill after the label, or a dot in the chip's corner on an icon-only
-`NavBar`, in `countAccent` (the inherited accent by default). The count is added
+22px pill after the label, or a dot in the chip's corner on an icon-only
+`NavBar`, in `countAccent`'s ink (the inherited accent by default), gray on a
+disabled item. The count is added
 to the item's accessible name, never to its focus order: `countLabel` words it,
 so localize it there (the bare number by default). The pill itself is hidden
 from assistive tech, so the count is announced once.

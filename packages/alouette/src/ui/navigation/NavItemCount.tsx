@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
+import { tv } from "../../core/tv";
 import { Box } from "../containers/Box";
-import { Badge } from "../data/Badge";
-import { View } from "../primitives/View";
+import { Text } from "../primitives/Text";
 
 export interface NavItemCountProps {
   /**
@@ -34,39 +34,67 @@ export function navItemAccessibleName(
   return isVisibleCount(count) ? `${label}, ${countLabel(count)}` : label;
 }
 
+// The ground is the accent's ink rather than its fill: `accent` clears 3:1
+// against every chip and bar in both modes, where the filled ground sinks into
+// a dark selected chip. A disabled item's count turns gray with its label.
+// Both are hidden from assistive tech: the item's accessible name already
+// carries the count, so it would be announced twice.
+const navItemCountVariants = tv({
+  slots: {
+    pill: "shrink-0 self-center flex-center h-[22px] min-w-[22px] px-[6px] rounded-full",
+    digits: "font-body-bold text-xs text-screen",
+    dot: "size-[8px] rounded-full",
+  },
+  variants: {
+    disabled: {
+      true: { pill: "bg-disabled-sharp", dot: "bg-disabled-sharp" },
+      false: { pill: "bg-accent", dot: "bg-accent" },
+    },
+  },
+});
+
 interface NavItemCountBadgeProps {
   count: number;
   accent?: AccentOrNeutral;
+  disabled: boolean;
+  className?: string;
 }
 
-// Hidden from assistive tech: the item's accessible name already carries the
-// count, so the pill would be announced twice. `Badge` pins itself with
-// `self-start`, so the wrapper is what the row centers.
 export function NavItemCountBadge({
   count,
   accent,
+  disabled,
+  className,
 }: NavItemCountBadgeProps): ReactNode {
+  const resolvedAccent = useAccentOrInheritedOrBrand(accent);
+  const styles = navItemCountVariants({ disabled });
   return (
-    <View aria-hidden className="shrink-0 self-center">
-      <Badge accent={accent} size="sm" variant="solid.enabled">
-        {count}
-      </Badge>
-    </View>
+    <Box
+      aria-hidden
+      accent={resolvedAccent}
+      className={styles.pill({ class: className })}
+    >
+      <Text className={styles.digits()}>{count}</Text>
+    </Box>
   );
 }
 
 interface NavItemCountDotProps {
   accent?: AccentOrNeutral;
+  disabled: boolean;
 }
 
-/** The pill's color as a dot, for an icon-only item with no room for digits. */
-export function NavItemCountDot({ accent }: NavItemCountDotProps): ReactNode {
+/** The pill as a dot, for an icon-only item with no room for digits. */
+export function NavItemCountDot({
+  accent,
+  disabled,
+}: NavItemCountDotProps): ReactNode {
   const resolvedAccent = useAccentOrInheritedOrBrand(accent);
   return (
     <Box
       aria-hidden
       accent={resolvedAccent}
-      className="size-[8px] rounded-full bg-enabled"
+      className={navItemCountVariants({ disabled }).dot()}
     />
   );
 }

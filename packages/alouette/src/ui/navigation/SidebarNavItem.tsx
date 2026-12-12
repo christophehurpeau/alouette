@@ -158,7 +158,11 @@ export function SidebarNavItem({
         {label}
       </Text>
       {isVisibleCount(count) ? (
-        <NavItemCountBadge count={count} accent={countAccent} />
+        <NavItemCountBadge
+          count={count}
+          accent={countAccent}
+          disabled={isDisabled}
+        />
       ) : null}
     </InteractiveBox>
   );

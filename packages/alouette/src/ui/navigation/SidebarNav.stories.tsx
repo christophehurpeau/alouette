@@ -368,6 +368,7 @@ function LiveCountSidebarNav(): ReactNode {
             <SidebarNavItem
               href="/"
               label="Dashboard"
+              count={count}
               icon={<SquaresFourRegularIcon />}
             />
             <SidebarNavItem
@@ -398,6 +399,15 @@ function LiveCountSidebarNav(): ReactNode {
   );
 }
 
+/** The pill around a count's digits: the hidden element, not the text. */
+function countPill(item: HTMLElement, digits: string): HTMLElement {
+  const pill = within(item)
+    .getByText(digits)
+    .closest<HTMLElement>('[aria-hidden="true"]');
+  if (!pill) throw new Error("expected the count pill to be hidden");
+  return pill;
+}
+
 export const CountTestsSidebarNavStory: ThisStory = {
   name: "SidebarNav Count Tests",
   render: () => (
@@ -419,6 +429,7 @@ export const CountTestsSidebarNavStory: ThisStory = {
     const proposals = live.getByRole("link", { name: "Proposals" });
     await expect(live.queryByText("3")).toBeNull();
     await expect(proposals).toHaveAttribute("href", "/proposals");
+    const dashboardLive = live.getByRole("link", { name: "Dashboard" });
 
     await userEvent.click(canvas.getByRole("button", { name: "Receive 3" }));
 
@@ -429,9 +440,15 @@ export const CountTestsSidebarNavStory: ThisStory = {
         proposals,
       ),
     );
-    const pill = live.getByText("3");
-    await expect(proposals).toContainElement(pill);
-    await expect(pill.closest('[aria-hidden="true"]')).not.toBeNull();
+    // Without `countLabel`, the bare number.
+    await expect(live.getByRole("link", { name: "Dashboard, 3" })).toBe(
+      dashboardLive,
+    );
+    const pill = countPill(proposals, "3");
+    await expect(pill.getBoundingClientRect().height).toBe(22);
+    await expect(pill.getBoundingClientRect().right).toBeLessThanOrEqual(
+      proposals.getBoundingClientRect().right,
+    );
     await expect(live.getByText("Proposals")).toBeVisible();
     await expect(proposals).toHaveAttribute("href", "/proposals");
     await expect(
@@ -462,7 +479,7 @@ export const CountTestsSidebarNavStory: ThisStory = {
       name: "A destination whose label is too long for the rail, 7 pending",
     });
     const longBox = long.getBoundingClientRect();
-    const longPill = within(long).getByText("7").getBoundingClientRect();
+    const longPill = countPill(long, "7").getBoundingClientRect();
     await expect(longBox.height).toBe(44);
     await expect(longPill.right).toBeLessThanOrEqual(longBox.right);
     await expect(longPill.width).toBeGreaterThan(0);

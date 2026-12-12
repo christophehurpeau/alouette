@@ -88,11 +88,19 @@ export function NavBarItem({
       activeAccent={activeAccent}
       badge={
         isVisibleCount(count) ? (
-          <NavItemCountBadge count={count} accent={countAccent} />
+          <NavItemCountBadge
+            count={count}
+            accent={countAccent}
+            disabled={isDisabled}
+            // The chip's `gap-xxs` suits an icon; a count needs more air.
+            className="ml-xxs"
+          />
         ) : null
       }
       dot={
-        isVisibleCount(count) ? <NavItemCountDot accent={countAccent} /> : null
+        isVisibleCount(count) ? (
+          <NavItemCountDot accent={countAccent} disabled={isDisabled} />
+        ) : null
       }
       selected={selected}
       disabled={isDisabled}

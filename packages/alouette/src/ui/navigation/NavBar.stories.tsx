@@ -734,7 +734,22 @@ function LiveCountNavBar(): ReactNode {
           count={count}
           countLabel={(value) => `${value} unread`}
         />
-        <NavBarItem href="/archive" label="Archive" />
+        <NavBarItem href="/archive" label="Archive" count={count} />
+      </NavBar>
+      <NavBar
+        aria-label="Live count icons"
+        variant="icon"
+        defaultValue="/inbox"
+      >
+        <NavBarItem
+          href="/inbox"
+          label="Inbox"
+          count={count}
+          icon={<HouseRegularIcon />}
+        />
+      </NavBar>
+      <NavBar disabled aria-label="Disabled counts" defaultValue="/inbox">
+        <NavBarItem href="/inbox" label="Inbox" count={2} />
       </NavBar>
       <View className="flex-row gap-s">
         <Button
@@ -754,10 +769,27 @@ function LiveCountNavBar(): ReactNode {
   );
 }
 
-function countDot(item: Element): HTMLElement {
-  const dot = item.querySelector<HTMLElement>('div[aria-hidden="true"]');
-  if (!dot) throw new Error("expected a count dot on the item");
-  return dot;
+/** The hidden decorations of an item; exactly one when it shows a count. */
+function hiddenDecorations(item: Element): HTMLElement[] {
+  return [...item.querySelectorAll<HTMLElement>('div[aria-hidden="true"]')];
+}
+
+/** The pill around a count's digits: the hidden element, not the text. */
+function countPill(item: HTMLElement, digits: string): HTMLElement {
+  const pill = within(item)
+    .getByText(digits)
+    .closest<HTMLElement>('[aria-hidden="true"]');
+  if (!pill) throw new Error("expected the count pill to be hidden");
+  return pill;
+}
+
+async function expectInside(inner: Element, outer: Element): Promise<void> {
+  const innerBox = inner.getBoundingClientRect();
+  const outerBox = outer.getBoundingClientRect();
+  await expect(innerBox.top).toBeGreaterThanOrEqual(outerBox.top);
+  await expect(innerBox.right).toBeLessThanOrEqual(outerBox.right);
+  await expect(innerBox.bottom).toBeLessThanOrEqual(outerBox.bottom);
+  await expect(innerBox.left).toBeGreaterThanOrEqual(outerBox.left);
 }
 
 export const CountTestsNavBarStory: ThisStory = {
@@ -770,8 +802,9 @@ export const CountTestsNavBarStory: ThisStory = {
       <Story.Section title="Labeled">
         <CountNavBar label="Counts" />
       </Story.Section>
-      <Story.Section title="Compact icons">
+      <Story.Section title="Compact">
         <DensityScope density="compact">
+          <CountNavBar label="Compact counts" />
           <CountNavBar label="Compact count icons" variant="icon" />
         </DensityScope>
       </Story.Section>
@@ -783,9 +816,15 @@ export const CountTestsNavBarStory: ThisStory = {
     const live = canvas.getByRole("navigation", { name: "Live count" });
     const liveCanvas = within(live);
     const inbox = liveCanvas.getByRole("link", { name: "Inbox" });
+    const archive = liveCanvas.getByRole("link", { name: "Archive" });
+    const liveIcons = within(
+      canvas.getByRole("navigation", { name: "Live count icons" }),
+    );
+    const iconInbox = liveIcons.getByRole("link", { name: "Inbox" });
 
     // 0 renders nothing and leaves the name alone.
     await expect(liveCanvas.queryByText("3")).toBeNull();
+    await expect(hiddenDecorations(iconInbox)).toHaveLength(0);
     await expect(inbox).toHaveAttribute("aria-current", "page");
     await expect(inbox).toHaveAttribute("href", "/inbox");
 
@@ -798,10 +837,17 @@ export const CountTestsNavBarStory: ThisStory = {
         inbox,
       ),
     );
-    const pill = liveCanvas.getByText("3");
-    await expect(inbox).toContainElement(pill);
-    await expect(pill.closest('[aria-hidden="true"]')).not.toBeNull();
-    await expect(liveCanvas.getByText("Inbox")).toBeVisible();
+    // Without `countLabel`, the bare number.
+    await expect(liveCanvas.getByRole("link", { name: "Archive, 3" })).toBe(
+      archive,
+    );
+    await expect(liveIcons.getByRole("link", { name: "Inbox, 3" })).toBe(
+      iconInbox,
+    );
+    await expect(hiddenDecorations(iconInbox)).toHaveLength(1);
+
+    const pill = countPill(inbox, "3");
+    await expect(within(inbox).getByText("Inbox")).toBeVisible();
     await expect(inbox).toHaveAttribute("aria-current", "page");
     await expect(inbox).toHaveAttribute("href", "/inbox");
     // No focus target of its own: the link stays the only one.
@@ -809,11 +855,10 @@ export const CountTestsNavBarStory: ThisStory = {
       inbox.querySelectorAll("a, button, input, [tabindex]"),
     ).toHaveLength(0);
     await expect(live.getBoundingClientRect().height).toBe(44);
-    const pillBox = pill.getBoundingClientRect();
-    const inboxBox = inbox.getBoundingClientRect();
-    await expect(pillBox.right).toBeLessThanOrEqual(inboxBox.right);
-    await expect(pillBox.top).toBeGreaterThanOrEqual(inboxBox.top);
-    await expect(pillBox.bottom).toBeLessThanOrEqual(inboxBox.bottom);
+    const chip = inbox.firstElementChild;
+    if (!chip) throw new Error("expected a chip inside the item");
+    await expectInside(pill, chip);
+    await expect(pill.getBoundingClientRect().height).toBe(22);
 
     await userEvent.click(canvas.getByRole("button", { name: "Read all" }));
 
@@ -821,9 +866,17 @@ export const CountTestsNavBarStory: ThisStory = {
       expect(liveCanvas.getByRole("link", { name: "Inbox" })).toBe(inbox),
     );
     await expect(liveCanvas.queryByText("3")).toBeNull();
+    await expect(hiddenDecorations(iconInbox)).toHaveLength(0);
+
+    // A disabled group keeps the count in the name and drops the href.
+    const groupDisabled = within(
+      canvas.getByRole("navigation", { name: "Disabled counts" }),
+    ).getByRole("link", { name: "Inbox, 2" });
+    await expect(groupDisabled).toHaveAttribute("aria-disabled", "true");
+    await expect(groupDisabled).not.toHaveAttribute("href");
 
     // Labeled bar: each count joins its item's name, a disabled item keeps
-    // its count while dropping its href.
+    // its count while dropping its href, and turns it gray.
     const labeled = within(canvas.getByRole("navigation", { name: "Counts" }));
     const home = labeled.getByRole("link", { name: "Home, 3 unread" });
     const reports = labeled.getByRole("link", {
@@ -834,11 +887,28 @@ export const CountTestsNavBarStory: ThisStory = {
     await expect(home).toHaveAttribute("href", "/home");
     await expect(settings).toHaveAttribute("aria-disabled", "true");
     await expect(settings).not.toHaveAttribute("href");
+    await expect(
+      getComputedStyle(countPill(settings, "1")).backgroundColor,
+    ).not.toBe(getComputedStyle(countPill(home, "3")).backgroundColor);
     await userEvent.click(reports);
     await waitFor(() =>
       expect(reports).toHaveAttribute("aria-current", "page"),
     );
     await expect(home).not.toHaveAttribute("aria-current");
+
+    // Compact: the pill still fits the shorter chip.
+    const compactLabeled = within(
+      canvas.getByRole("navigation", { name: "Compact counts" }),
+    );
+    for (const [name, digits] of [
+      ["Home, 3 unread", "3"],
+      ["Business Reports, 12 unread", "12"],
+    ] as const) {
+      const item = compactLabeled.getByRole("link", { name });
+      const compactChip = item.firstElementChild;
+      if (!compactChip) throw new Error("expected a chip inside the item");
+      await expectInside(countPill(item, digits), compactChip);
+    }
 
     // Compact icon chips: no digits, a dot in the chip's corner, fully inside
     // the bar, which clips.
@@ -848,20 +918,19 @@ export const CountTestsNavBarStory: ThisStory = {
     const compactCanvas = within(compactIcons);
     await expect(compactCanvas.queryByText("3")).toBeNull();
     await expect(compactIcons.getBoundingClientRect().height).toBe(36);
-    const barBox = compactIcons.getBoundingClientRect();
     for (const name of [
       "Home, 3 unread",
       "Business Reports, 12 unread",
       "Settings, 1 unread",
     ]) {
       const item = compactCanvas.getByRole("link", { name });
-      const dotBox = countDot(item).getBoundingClientRect();
-      await expect(dotBox.width).toBe(8);
-      await expect(dotBox.height).toBe(8);
-      await expect(dotBox.top).toBeGreaterThanOrEqual(barBox.top);
-      await expect(dotBox.right).toBeLessThanOrEqual(barBox.right);
-      await expect(dotBox.left).toBeGreaterThanOrEqual(barBox.left);
-      await expect(dotBox.bottom).toBeLessThanOrEqual(barBox.bottom);
+      const decorations = hiddenDecorations(item);
+      await expect(decorations).toHaveLength(1);
+      const [dot] = decorations;
+      if (!dot) throw new Error("expected a count dot on the item");
+      await expect(dot.getBoundingClientRect().width).toBe(8);
+      await expect(dot.getBoundingClientRect().height).toBe(8);
+      await expectInside(dot, compactIcons);
     }
   },
 };
