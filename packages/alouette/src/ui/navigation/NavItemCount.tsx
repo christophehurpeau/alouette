@@ -42,7 +42,7 @@ export function navItemAccessibleName(
 const navItemCountVariants = tv({
   slots: {
     pill: "shrink-0 self-center flex-center h-[22px] min-w-[22px] px-[6px] rounded-full",
-    digits: "font-body-bold text-xs text-screen",
+    digits: "font-body-bold text-xs text-screen text-trim-cap",
     dot: "size-[8px] rounded-full",
   },
   variants: {

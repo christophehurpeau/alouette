@@ -408,6 +408,19 @@ function countPill(item: HTMLElement, digits: string): HTMLElement {
   return pill;
 }
 
+async function expectDigitsCentered(pill: HTMLElement): Promise<void> {
+  const digits = pill.firstElementChild;
+  if (!digits) throw new Error("expected digits inside the pill");
+  const pillBox = pill.getBoundingClientRect();
+  const digitsBox = digits.getBoundingClientRect();
+  await expect(digitsBox.height).toBeLessThan(10);
+  await expect(
+    Math.abs(
+      digitsBox.top + digitsBox.height / 2 - (pillBox.top + pillBox.height / 2),
+    ),
+  ).toBeLessThanOrEqual(0.5);
+}
+
 export const CountTestsSidebarNavStory: ThisStory = {
   name: "SidebarNav Count Tests",
   render: () => (
@@ -446,6 +459,8 @@ export const CountTestsSidebarNavStory: ThisStory = {
     );
     const pill = countPill(proposals, "3");
     await expect(pill.getBoundingClientRect().height).toBe(22);
+    // The glyphs, not a line box, sit in the middle of the pill.
+    await expectDigitsCentered(pill);
     await expect(pill.getBoundingClientRect().right).toBeLessThanOrEqual(
       proposals.getBoundingClientRect().right,
     );
