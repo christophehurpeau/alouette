@@ -10,13 +10,16 @@ import { Text } from "../primitives/Text";
 const badgeVariants = tv({
   slots: {
     frame: "border flex-row items-center self-start rounded-full",
-    text: "font-body-bold",
+    // Trimmed to cap height, so the frame centers the ink rather than a line
+    // box that keeps room for descenders below it; the frame's height is set
+    // rather than grown from padding, since the trimmed box is shorter.
+    text: "font-body-bold text-trim-cap",
     icon: "",
   },
   variants: {
     size: {
-      sm: { frame: "gap-xxs px-xs py-xxs", text: "text-xs", icon: "" },
-      md: { frame: "gap-xs px-sm py-xxs", text: "text-sm", icon: "" },
+      sm: { frame: "gap-xxs px-xs h-[27px]", text: "text-xs", icon: "" },
+      md: { frame: "gap-xs px-sm h-[30px]", text: "text-sm", icon: "" },
     },
     variant: {
       solid: {
