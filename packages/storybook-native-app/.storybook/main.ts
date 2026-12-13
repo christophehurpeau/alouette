@@ -9,7 +9,6 @@ const config: StorybookConfig = {
   },
   typescript: {
     check: false,
-    reactDocgen: "react-docgen",
   },
   docs: {
     defaultName: "Documentation",
