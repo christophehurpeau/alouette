@@ -1,5 +1,8 @@
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircle";
+import { CircleHalfRegularIcon } from "alouette-icons/phosphor-icons/CircleHalf";
+import { FileTextRegularIcon } from "alouette-icons/phosphor-icons/FileText";
 import { MapPinRegularIcon } from "alouette-icons/phosphor-icons/MapPin";
 import type { ReactNode } from "react";
 import { View } from "../primitives/View";
@@ -21,6 +24,54 @@ function FruitSelect(props: Omit<SelectProps, "options">): ReactNode {
         { label: "Cherry", value: "cherry" },
         { label: "Durian (sold out)", value: "durian", disabled: true },
         { label: "Elderberry", value: "elderberry" },
+      ]}
+      {...props}
+    />
+  );
+}
+
+// A project per status: groups with and without an icon or an accent, between
+// two ungrouped options.
+function ProjectSelect(props: Omit<SelectProps, "options">): ReactNode {
+  return (
+    <Select
+      options={[
+        { label: "No project", value: "none" },
+        {
+          label: "In Progress",
+          icon: <CircleHalfRegularIcon />,
+          accent: "info",
+          options: [
+            { label: "Checkout redesign", value: "checkout" },
+            { label: "Search v2", value: "search" },
+          ],
+        },
+        {
+          label: "Ready for Dev",
+          icon: <CheckCircleRegularIcon />,
+          accent: "success",
+          options: [{ label: "Invoices export", value: "invoices" }],
+        },
+        {
+          label: "Spec",
+          icon: <FileTextRegularIcon />,
+          options: [
+            { label: "Dark mode", value: "dark-mode" },
+            {
+              label: "Offline sync (on hold)",
+              value: "offline",
+              disabled: true,
+            },
+          ],
+        },
+        {
+          label: "Backlog",
+          options: [
+            { label: "Audit log", value: "audit-log" },
+            { label: "SSO", value: "sso" },
+          ],
+        },
+        { label: "Other", value: "other" },
       ]}
       {...props}
     />
@@ -222,6 +273,85 @@ export const Variants: ThisStory = {
       </Story.Section>
     </Story>
   ),
+};
+
+export const GroupsStory: ThisStory = {
+  name: "Select Groups",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Titled sections, with an optional icon and accent">
+        <View className="min-h-[520px]">
+          <ProjectSelect
+            aria-label="Project"
+            defaultValue="search"
+            onValueChange={fn()}
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const select = canvas.getByRole("combobox", { name: "Project" });
+    await userEvent.click(select);
+    const listbox = await body.findByRole("listbox");
+
+    // Each group is named by its header, which is not an option.
+    const groups = within(listbox).getAllByRole("group");
+    await expect(groups).toHaveLength(4);
+    const inProgress = within(listbox).getByRole("group", {
+      name: "In Progress",
+    });
+    await expect(
+      within(inProgress)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Checkout redesign", "Search v2"]);
+    await expect(within(listbox).getAllByRole("option")).toHaveLength(9);
+    await expect(
+      within(listbox).queryByRole("option", { name: "In Progress" }),
+    ).toBe(null);
+
+    // An accented header takes its accent's ink, a plain one stays muted.
+    const accentedHeader = within(inProgress).getByText("In Progress");
+    const plainHeader = within(
+      within(listbox).getByRole("group", { name: "Backlog" }),
+    ).getByText("Backlog");
+    await expect(getComputedStyle(accentedHeader).color).not.toBe(
+      getComputedStyle(plainHeader).color,
+    );
+
+    // A header sits further from the row above than from its first
+    // option, text to text.
+    const above = within(listbox)
+      .getByText("Search v2")
+      .getBoundingClientRect();
+    const header = within(listbox)
+      .getByText("Ready for Dev")
+      .getBoundingClientRect();
+    const below = within(listbox)
+      .getByText("Invoices export")
+      .getBoundingClientRect();
+    await expect(header.top - above.bottom).toBeGreaterThanOrEqual(
+      1.5 * (below.top - header.bottom),
+    );
+
+    // The keyboard walks the options across groups, never a header.
+    await userEvent.keyboard("{Home}");
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(async () => {
+      await expect(body.queryByRole("listbox")).toBe(null);
+    });
+    await expect(select).toHaveTextContent("Checkout redesign");
+
+    // Ends open, for the capture.
+    await userEvent.click(select);
+    await body.findByRole("listbox");
+  },
 };
 
 export const Tests: StoryObj<typeof Select> = {

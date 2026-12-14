@@ -26,6 +26,8 @@ sources:
   - packages/alouette/src/ui/inputs/useFilterableSelectKeyboard.ts
   - packages/alouette/src/ui/inputs/useFilterableSelectKeyboard.web.ts
   - packages/alouette/src/ui/inputs/ComboboxListbox.tsx
+  - packages/alouette/src/ui/inputs/ListboxSections.tsx
+  - packages/alouette/src/ui/inputs/selectItems.ts
   - packages/alouette/src/ui/inputs/FilterableSelect.stories.tsx
   - packages/alouette/src/ui/primitives/TruncatedText.tsx
   - packages/alouette/src/ui/primitives/TruncatedText.web.tsx
@@ -120,7 +122,10 @@ on the frame around the input, the box the parent lays out.
 ### Select, autocomplete and single-select groups
 
 `Select` picks one value from a list without typing; `FilterableSelect` is the
-same trigger opening on a filter input, for a list too long to scan;
+same trigger opening on a filter input, for a list too long to scan, with an
+optional `filterAction` icon button beside the filter (create what it did not
+find). Both take titled groups in `options` (`{ label, options, icon?, accent?
+}`), like an `<optgroup>`;
 `InputTextAutocomplete` is a text field backed by a filtered listbox, where the
 typed text is the field's own content. Three
 single-select families share one group-owns-the-value API and compose their

@@ -40,6 +40,33 @@ in the list. `labelTruncation` (typed `TextTruncation`) moves the cut: `middle` 
 growing with it. On web, where react-native-web only cuts at the end, `start`
 lays the line out right to left and `middle` splits the label in two halves.
 
+**Groups** title sections of the list, like an `<optgroup>`: an entry of
+`options` may be a `SelectOptionGroup` — `{ label, options, icon?, accent? }`
+— whose header is a `role="group"` name, never an option, so the keyboard and
+type-ahead skip it. `icon` and `accent` are optional and style the header only
+(its label and glyph take the accent's ink, muted without one); the options
+keep the listbox's look. A header sits further from the rows above
+it than from its own options. An ungrouped option before, between or after
+groups stays in place, under no header; a run of them after a group stands
+further apart, so it does not read as the end of that group. Order the groups yourself: they render as
+given.
+
+```tsx
+<Select
+  aria-label="Project"
+  options={[
+    { label: "No project", value: "none" },
+    {
+      label: "In Progress",
+      icon: <CircleHalfRegularIcon />,
+      accent: "info",
+      options: [{ label: "Search v2", value: "search" }],
+    },
+    { label: "Backlog", options: [{ label: "SSO", value: "sso" }] },
+  ]}
+/>
+```
+
 Both platforms open the same `surface-popover` listbox of `ListboxOption` rows.
 Web anchors it under the trigger and drives it with downshift's `useSelect`
 (the ARIA select-only combobox: arrows, Home/End, type-ahead, Enter/Space,
@@ -57,7 +84,30 @@ long to scan (dozens of repositories), the filter narrows it, the current value
 is checked and the cursor starts on it. It takes all of `Select`'s props
 (`variant`, `icon`, `invalid`, `labelTruncation`, …) plus `filterOption(option, filter)` (default:
 case-insensitive substring of `label`), `filterPlaceholder` (default
-`"Filter"`) and `emptyLabel` (default `"No result"`).
+`"Filter"`) and `emptyLabel` (default `"No result"`). Groups filter by their
+options: a group keeps its header while one of its options matches and goes
+with its last match.
+
+`filterAction` — `{ icon, activeIcon?, label, onPress(filter) }` — puts a soft
+icon button beside the filter, named `label` and showing it in a tooltip on
+web: typically creating the option the filter did not find. Pressing it closes
+the panel, then calls `onPress` with what the filter held; selecting what it
+created is the caller's (`setValue` in the same handler).
+
+```tsx
+<FilterableSelect
+  aria-label="Project"
+  options={projectsByStatus}
+  filterAction={{
+    icon: <PlusRegularIcon />,
+    activeIcon: <PlusDuotoneIcon />,
+    label: "New project",
+    onPress: (name) => openNewProjectModal(name),
+  }}
+  value={project}
+  onValueChange={setProject}
+/>
+```
 
 ```tsx
 import { FilterableSelect } from "alouette";
@@ -77,7 +127,8 @@ import { FilterableSelect } from "alouette";
 The panel is a `role="dialog"` named like the trigger, a fixed 320px wide on
 web, holding the filter (a combobox) and the listbox. On web the filter owns the
 keyboard: the arrows, Home/End and Enter (which picks the first match while
-typing), Escape and Tab dismiss, and the trigger takes the focus back. The
+typing), Escape and Tab dismiss, and the trigger takes the focus back. With a
+`filterAction`, Tab moves on to it first, and Tab past it dismisses. The
 trigger opens on press, Enter, Space or the arrows. Native presents the same
 content in the overlay, the keyboard up on the filter.
 

@@ -184,12 +184,17 @@ export { TextArea } from "./ui/inputs/TextArea";
 export type { SwitchProps } from "./ui/inputs/Switch";
 export { Switch } from "./ui/inputs/Switch";
 export type {
+  SelectItem,
   SelectOption,
+  SelectOptionGroup,
   SelectProps,
   SelectVariant,
 } from "./ui/inputs/Select.shared";
 export { Select } from "./ui/inputs/Select";
-export type { FilterableSelectProps } from "./ui/inputs/FilterableSelect";
+export type {
+  FilterableSelectAction,
+  FilterableSelectProps,
+} from "./ui/inputs/FilterableSelect";
 export { FilterableSelect } from "./ui/inputs/FilterableSelect";
 export type { RadioGroupProps } from "./ui/inputs/RadioGroup";
 export { RadioGroup } from "./ui/inputs/RadioGroup";

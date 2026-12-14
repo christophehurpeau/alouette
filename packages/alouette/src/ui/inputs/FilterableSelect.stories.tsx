@@ -2,6 +2,13 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BookBookmarkRegularIcon } from "alouette-icons/phosphor-icons/BookBookmark";
 import { BuildingsRegularIcon } from "alouette-icons/phosphor-icons/Buildings";
+import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircle";
+import { CircleHalfRegularIcon } from "alouette-icons/phosphor-icons/CircleHalf";
+import { FileTextRegularIcon } from "alouette-icons/phosphor-icons/FileText";
+import {
+  PlusDuotoneIcon,
+  PlusRegularIcon,
+} from "alouette-icons/phosphor-icons/Plus";
 import { type ReactNode, useState } from "react";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
@@ -150,6 +157,65 @@ function OwnerRepositoryPicker(): ReactNode {
       <Text className="font-mono text-xs text-muted">
         repository: {repository === "" ? "none" : repository}
       </Text>
+    </View>
+  );
+}
+
+// Projects grouped by status, and a filter action creating the project the
+// filter did not find, in the backlog.
+function ProjectPicker(): ReactNode {
+  const [created, setCreated] = useState<string[]>([]);
+  const [project, setProject] = useState("search");
+  return (
+    <View className="gap-xs">
+      <FilterableSelect
+        aria-label="Project"
+        filterPlaceholder="Filter projects"
+        emptyLabel="No project matches"
+        options={[
+          { label: "No project", value: "none" },
+          {
+            label: "In Progress",
+            icon: <CircleHalfRegularIcon />,
+            accent: "info",
+            options: [
+              { label: "Checkout redesign", value: "checkout" },
+              { label: "Search v2", value: "search" },
+            ],
+          },
+          {
+            label: "Ready for Dev",
+            icon: <CheckCircleRegularIcon />,
+            accent: "success",
+            options: [{ label: "Invoices export", value: "invoices" }],
+          },
+          {
+            label: "Spec",
+            icon: <FileTextRegularIcon />,
+            options: [{ label: "Dark mode", value: "dark-mode" }],
+          },
+          {
+            label: "Backlog",
+            options: [
+              { label: "Audit log", value: "audit-log" },
+              ...created.map((name) => ({ label: name, value: name })),
+            ],
+          },
+        ]}
+        filterAction={{
+          icon: <PlusRegularIcon />,
+          activeIcon: <PlusDuotoneIcon />,
+          label: "New project",
+          onPress: (filter) => {
+            if (filter === "") return;
+            setCreated((previous) => [...previous, filter]);
+            setProject(filter);
+          },
+        }}
+        value={project}
+        onValueChange={setProject}
+      />
+      <Text className="font-mono text-xs text-muted">project: {project}</Text>
     </View>
   );
 }
@@ -511,6 +577,104 @@ export const FilterableSelectTestsStory: ThisStory = {
     );
     await expect(
       canvas.getByText("repository: kestrel-labs/telemetry"),
+    ).toBeInTheDocument();
+  },
+};
+
+export const FilterableSelectGroupsStory: ThisStory = {
+  name: "FilterableSelect Groups and Filter Action",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Grouped by status, with a New project action">
+        <View className="min-h-[480px]">
+          <ProjectPicker />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const trigger = canvas.getByRole("combobox", { name: "Project" });
+    await userEvent.click(trigger);
+    const dialog = await body.findByRole("dialog", { name: "Project" });
+    const filter = within(dialog).getByRole("combobox");
+    const listbox = within(dialog).getByRole("listbox");
+    await expect(within(listbox).getAllByRole("group")).toHaveLength(4);
+    await expect(
+      within(listbox).getByRole("option", { name: "Search v2" }),
+    ).toHaveAttribute("aria-selected", "true");
+
+    // A group stays titled while one of its options matches, and goes with
+    // its last match; the cursor lands on the first match.
+    await userEvent.type(filter, "dark");
+    const spec = within(listbox).getByRole("group", { name: "Spec" });
+    await expect(within(listbox).getAllByRole("group")).toEqual([spec]);
+    await expect(filter).toHaveAttribute(
+      "aria-activedescendant",
+      within(spec).getByRole("option", { name: "Dark mode" }).id,
+    );
+
+    // With an action, Tab moves on to it rather than dismissing the panel,
+    // Shift+Tab comes back, and Tab past the action dismisses the panel.
+    const action = within(dialog).getByRole("button", { name: "New project" });
+    await userEvent.tab();
+    await expect(action).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(filter).toHaveFocus();
+    await userEvent.tab();
+    await userEvent.tab();
+    await waitFor(async () => {
+      await expect(body.queryByRole("dialog")).toBe(null);
+    });
+    await expect(trigger).toHaveFocus();
+
+    // Pressing it closes the panel and hands it the filter: here, a new
+    // project in the backlog, picked at once.
+    await userEvent.click(trigger);
+    const reopened = await body.findByRole("dialog", { name: "Project" });
+    await userEvent.type(within(reopened).getByRole("combobox"), "Billing");
+    await expect(within(reopened).getByRole("status")).toHaveTextContent(
+      "No project matches",
+    );
+    await userEvent.click(
+      within(reopened).getByRole("button", { name: "New project" }),
+    );
+    await waitFor(async () => {
+      await expect(body.queryByRole("dialog")).toBe(null);
+    });
+    await expect(trigger).toHaveTextContent("Billing");
+    await expect(canvas.getByText("project: Billing")).toBeInTheDocument();
+  },
+};
+
+export const FilterableSelectOpenPanelGroupsStory: ThisStory = {
+  name: "FilterableSelect Open Panel Groups",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Grouped by status, with a New project action">
+        <View className="min-h-[480px]">
+          <ProjectPicker />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  // Ends with the panel open on every group, the filter action beside the
+  // filter.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(canvas.getByRole("combobox", { name: "Project" }));
+    const dialog = await body.findByRole("dialog", { name: "Project" });
+    await expect(within(dialog).getAllByRole("group")).toHaveLength(4);
+    await expect(
+      within(dialog).getByRole("button", { name: "New project" }),
     ).toBeInTheDocument();
   },
 };
