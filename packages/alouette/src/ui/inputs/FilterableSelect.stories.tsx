@@ -651,6 +651,34 @@ export const FilterableSelectGroupsStory: ThisStory = {
   },
 };
 
+export const FilterableSelectOpenPanelGroupsStory: ThisStory = {
+  name: "FilterableSelect Open Panel Groups",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Grouped by status, with a New project action">
+        <View className="min-h-[480px]">
+          <ProjectPicker />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  // Ends with the panel open on every group, the filter action beside the
+  // filter.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(canvas.getByRole("combobox", { name: "Project" }));
+    const dialog = await body.findByRole("dialog", { name: "Project" });
+    await expect(within(dialog).getAllByRole("group")).toHaveLength(4);
+    await expect(
+      within(dialog).getByRole("button", { name: "New project" }),
+    ).toBeInTheDocument();
+  },
+};
+
 export const FilterableSelectOpenPanelStory: ThisStory = {
   name: "FilterableSelect Open Panel",
 

@@ -280,11 +280,13 @@ export const GroupsStory: ThisStory = {
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Titled sections, with an optional icon and accent">
-        <ProjectSelect
-          aria-label="Project"
-          defaultValue="search"
-          onValueChange={fn()}
-        />
+        <View className="min-h-[520px]">
+          <ProjectSelect
+            aria-label="Project"
+            defaultValue="search"
+            onValueChange={fn()}
+          />
+        </View>
       </Story.Section>
     </Story>
   ),
@@ -329,6 +331,10 @@ export const GroupsStory: ThisStory = {
       await expect(body.queryByRole("listbox")).toBe(null);
     });
     await expect(select).toHaveTextContent("Checkout redesign");
+
+    // Ends open, for the capture.
+    await userEvent.click(select);
+    await body.findByRole("listbox");
   },
 };
 
