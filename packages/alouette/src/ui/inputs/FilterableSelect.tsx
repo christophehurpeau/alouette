@@ -11,11 +11,12 @@ import {
 } from "react";
 import type { View as RNView } from "react-native";
 import { useControllableValue } from "../../core/useControllableValue";
+import { TooltipIconButton } from "../actions/TooltipIconButton";
 import { Box, InteractiveBox } from "../containers/Box";
 import { Popover } from "../containers/Popover";
 import { usePopoverAvailableHeight } from "../containers/PopoverAvailableHeight";
 import { StableAccentScope } from "../containers/StableAccentScope";
-import { Icon } from "../primitives/Icon";
+import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { View } from "../primitives/View";
 import {
   type ComboboxInputProps,
@@ -31,12 +32,29 @@ import {
   SelectTriggerContent,
   selectTriggerVariants,
 } from "./Select.shared";
+import {
+  type ListboxSection,
+  filterListboxSections,
+  listboxSectionsOptions,
+  toListboxSections,
+} from "./selectItems";
 import { useCombobox } from "./useCombobox";
 import {
   type FilterableSelectKeyboard,
+  filterActionKeyProps,
   useFilterInputProps,
   useFilterableSelectKeyboard,
 } from "./useFilterableSelectKeyboard";
+
+/** An icon button beside the filter: to create the option not found, say. */
+export interface FilterableSelectAction {
+  icon: SVGIconElement;
+  activeIcon?: SVGIconElement;
+  /** Its accessible name, shown in a tooltip on web. */
+  label: string;
+  /** Called with what the filter holds, once the panel has closed. */
+  onPress: (filter: string) => void;
+}
 
 export interface FilterableSelectProps extends SelectProps {
   /**
@@ -48,6 +66,7 @@ export interface FilterableSelectProps extends SelectProps {
   filterPlaceholder?: string;
   /** Shown in place of the list when nothing matches. Defaults to "No result". */
   emptyLabel?: string;
+  filterAction?: FilterableSelectAction;
 }
 
 function optionToString(option: SelectOption | null): string {
@@ -62,13 +81,15 @@ function firstEnabledIndex(options: SelectOption[]): number {
   return options.findIndex((option) => !isOptionDisabled(option));
 }
 
-function filterOptions(
-  options: SelectOption[],
+function filterSections(
+  sections: ListboxSection[],
   filter: string,
   filterOption: NonNullable<FilterableSelectProps["filterOption"]>,
-): SelectOption[] {
-  if (filter === "") return options;
-  return options.filter((option) => filterOption(option, filter));
+): ListboxSection[] {
+  if (filter === "") return sections;
+  return filterListboxSections(sections, (option) =>
+    filterOption(option, filter),
+  );
 }
 
 const { stateChangeTypes } = useCombobox;
@@ -80,9 +101,12 @@ const pickTypes = new Set<string>([
 ]);
 
 interface FilterableSelectPanelProps extends Required<
-  Pick<FilterableSelectProps, "emptyLabel" | "filterOption" | "options">
+  Pick<FilterableSelectProps, "emptyLabel" | "filterOption">
 > {
+  sections: ListboxSection[];
+  options: SelectOption[];
   labelTruncation: FilterableSelectProps["labelTruncation"];
+  filterAction: FilterableSelectAction | undefined;
   panelId: string;
   selectedOption: SelectOption | undefined;
   filterPlaceholder: string;
@@ -99,12 +123,14 @@ interface FilterableSelectPanelProps extends Required<
 // long as it is mounted: the panel, not downshift, decides when it closes.
 function FilterableSelectPanel({
   panelId,
+  sections,
   options,
   selectedOption,
   filterOption,
   filterPlaceholder,
   emptyLabel,
   labelTruncation,
+  filterAction,
   triggerRef,
   comboboxOptions,
   "aria-label": ariaLabel,
@@ -114,9 +140,13 @@ function FilterableSelectPanel({
 }: FilterableSelectPanelProps): ReactNode {
   const availableHeight = usePopoverAvailableHeight();
   const [filter, setFilter] = useState("");
+  const visibleSections = useMemo(
+    () => filterSections(sections, filter, filterOption),
+    [sections, filter, filterOption],
+  );
   const visibleOptions = useMemo(
-    () => filterOptions(options, filter, filterOption),
-    [options, filter, filterOption],
+    () => listboxSectionsOptions(visibleSections),
+    [visibleSections],
   );
   const selectedIndex =
     selectedOption === undefined ? -1 : options.indexOf(selectedOption);
@@ -143,7 +173,13 @@ function FilterableSelectPanel({
           return {
             ...changes,
             highlightedIndex: firstEnabledIndex(
-              filterOptions(options, changes.inputValue ?? "", filterOption),
+              listboxSectionsOptions(
+                filterSections(
+                  sections,
+                  changes.inputValue ?? "",
+                  filterOption,
+                ),
+              ),
             ),
           };
         }
@@ -178,6 +214,7 @@ function FilterableSelectPanel({
       "aria-labelledby": ariaLabelledby,
     }) as unknown as ComboboxInputProps,
     triggerRef,
+    tabsToAction: filterAction !== undefined,
     onDismiss: onClose,
   });
 
@@ -201,21 +238,38 @@ function FilterableSelectPanel({
         // the filter narrows them. Native's overlay is already full width.
         className="surface-popover web:w-[320px] web:max-w-full shrink gap-xs"
       >
-        <InputText
-          autoFocus
-          mode="search"
-          placeholder={filterPlaceholder}
-          startSlot={
-            <Icon
-              icon={<MagnifyingGlassRegularIcon />}
-              size={20}
-              className="text-muted"
+        <View className="flex-row items-center gap-xs">
+          <InputText
+            autoFocus
+            mode="search"
+            placeholder={filterPlaceholder}
+            className="flex-1"
+            startSlot={
+              <Icon
+                icon={<MagnifyingGlassRegularIcon />}
+                size={20}
+                className="text-muted"
+              />
+            }
+            {...filterInputProps}
+          />
+          {filterAction ? (
+            // `soft`: an icon-only control inside the panel's own frame.
+            <TooltipIconButton
+              variant="soft"
+              icon={filterAction.icon}
+              activeIcon={filterAction.activeIcon}
+              aria-label={filterAction.label}
+              {...filterActionKeyProps(onClose)}
+              onPress={() => {
+                onClose();
+                filterAction.onPress(filter);
+              }}
             />
-          }
-          {...filterInputProps}
-        />
+          ) : null}
+        </View>
         <ComboboxListbox
-          visibleOptions={visibleOptions}
+          visibleSections={visibleSections}
           currentValue={selectedOption?.value}
           highlightedIndex={highlightedIndex}
           menuProps={
@@ -249,6 +303,7 @@ export function FilterableSelect({
   filterOption = defaultFilterOption,
   filterPlaceholder = "Filter",
   emptyLabel = "No result",
+  filterAction,
   placeholder,
   icon,
   variant,
@@ -267,7 +322,12 @@ export function FilterableSelect({
     defaultValue,
     onValueChange,
   });
-  const selectedOption = options.find((option) => option.value === current);
+  const sections = useMemo(() => toListboxSections(options), [options]);
+  const allOptions = useMemo(
+    () => listboxSectionsOptions(sections),
+    [sections],
+  );
+  const selectedOption = allOptions.find((option) => option.value === current);
   const triggerRef = useRef<ComponentRef<typeof RNView>>(null);
   const panelId = useId();
   const [open, setOpen] = useState(false);
@@ -342,12 +402,14 @@ export function FilterableSelect({
       >
         <FilterableSelectPanel
           panelId={panelId}
-          options={options}
+          sections={sections}
+          options={allOptions}
           selectedOption={selectedOption}
           filterOption={filterOption}
           filterPlaceholder={filterPlaceholder}
           emptyLabel={emptyLabel}
           labelTruncation={labelTruncation}
+          filterAction={filterAction}
           triggerRef={triggerRef}
           comboboxOptions={keyboard.comboboxOptions}
           aria-label={ariaLabel}

@@ -4,6 +4,7 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
+  useMemo,
   useRef,
 } from "react";
 import type { View as RNView } from "react-native";
@@ -14,12 +15,14 @@ import { StableAccentScope } from "../containers/StableAccentScope";
 import { ScrollView } from "../primitives/ScrollView";
 import { View, type ViewProps } from "../primitives/View";
 import { ListboxOption, type ListboxOptionProps } from "./ListboxOption";
+import { ListboxSections } from "./ListboxSections";
 import {
   type SelectOption,
   type SelectProps,
   SelectTriggerContent,
   selectTriggerVariants,
 } from "./Select.shared";
+import { listboxSectionsOptions, toListboxSections } from "./selectItems";
 
 // downshift's prop getters are typed against the DOM; they are re-typed here,
 // where they meet the react-native-web components they are attached to.
@@ -62,7 +65,9 @@ export function Select({
     defaultValue,
     onValueChange,
   });
-  const selected = options.find((option) => option.value === current) ?? null;
+  const sections = useMemo(() => toListboxSections(options), [options]);
+  const items = useMemo(() => listboxSectionsOptions(sections), [sections]);
+  const selected = items.find((option) => option.value === current) ?? null;
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuNodeRef = useRef<HTMLElement | null>(null);
 
@@ -74,7 +79,7 @@ export function Select({
     getItemProps,
     closeMenu,
   } = useSelect<SelectOption>({
-    items: options,
+    items,
     itemToString: optionToString,
     selectedItem: selected,
     isItemDisabled: (option) => option.disabled === true,
@@ -166,36 +171,39 @@ export function Select({
                 className="max-h-[320px]"
                 contentContainerClassName="gap-1"
               >
-                {options.map((option, index) => {
-                  const {
-                    ref: itemRef,
-                    onClick: onItemClick,
-                    onMouseMove: onItemMouseMove,
-                    onMouseDown: _onItemMouseDown,
-                    onPress: _onItemPress,
-                    ...itemProps
-                  } = getItemProps({ item: option, index });
-                  return (
-                    <ListboxOption
-                      key={option.value}
-                      ref={itemRef}
-                      {...itemProps}
-                      option={option}
-                      selected={option.value === current}
-                      labelTruncation={labelTruncation}
-                      highlighted={index === highlightedIndex}
-                      // react-native-web's Pressable overwrites any `onClick`
-                      // with its own press responder, and drops the DOM
-                      // `onMouseMove` that moves downshift's cursor.
-                      onPress={
-                        onItemClick as unknown as ListboxOptionPressHandler
-                      }
-                      onHoverIn={
-                        onItemMouseMove as unknown as ListboxOptionHoverHandler
-                      }
-                    />
-                  );
-                })}
+                <ListboxSections
+                  sections={sections}
+                  renderOption={(option, index) => {
+                    const {
+                      ref: itemRef,
+                      onClick: onItemClick,
+                      onMouseMove: onItemMouseMove,
+                      onMouseDown: _onItemMouseDown,
+                      onPress: _onItemPress,
+                      ...itemProps
+                    } = getItemProps({ item: option, index });
+                    return (
+                      <ListboxOption
+                        key={option.value}
+                        ref={itemRef}
+                        {...itemProps}
+                        option={option}
+                        selected={option.value === current}
+                        labelTruncation={labelTruncation}
+                        highlighted={index === highlightedIndex}
+                        // react-native-web's Pressable overwrites any `onClick`
+                        // with its own press responder, and drops the DOM
+                        // `onMouseMove` that moves downshift's cursor.
+                        onPress={
+                          onItemClick as unknown as ListboxOptionPressHandler
+                        }
+                        onHoverIn={
+                          onItemMouseMove as unknown as ListboxOptionHoverHandler
+                        }
+                      />
+                    );
+                  }}
+                />
               </ScrollView>
             </View>
           </Box>

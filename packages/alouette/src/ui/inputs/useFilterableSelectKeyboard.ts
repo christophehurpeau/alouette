@@ -13,6 +13,8 @@ export interface FilterInputProps extends Omit<
 export interface UseFilterInputPropsParams {
   inputProps: ComboboxInputProps;
   triggerRef: RefObject<ComponentRef<typeof RNView> | null>;
+  /** Tab moves on to the filter's action rather than dismissing the panel. */
+  tabsToAction: boolean;
   onDismiss: () => void;
 }
 
@@ -33,6 +35,13 @@ export function useFilterInputProps({
 }: UseFilterInputPropsParams): FilterInputProps {
   const { onKeyDown: _onKeyDown, onClick: _onClick, ...rest } = inputProps;
   return rest;
+}
+
+/** Spread onto the filter's action button. */
+export function filterActionKeyProps(
+  _onDismiss: () => void,
+): Pick<PressableProps, "onKeyDown"> {
+  return {};
 }
 
 export function useFilterableSelectKeyboard(
