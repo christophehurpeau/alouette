@@ -45,8 +45,10 @@ lays the line out right to left and `middle` splits the label in two halves.
 — whose header is a `role="group"` name, never an option, so the keyboard and
 type-ahead skip it. `icon` and `accent` are optional and style the header only
 (its label and glyph take the accent's ink, muted without one); the options
-keep the listbox's look. An ungrouped option before, between or after groups
-stays in place, under no header. Order the groups yourself: they render as
+keep the listbox's look. A header sits about twice as far from the rows above
+it as from its own options. An ungrouped option before, between or after
+groups stays in place, under no header; a run of them after a group stands
+further apart, so it does not read as the end of that group. Order the groups yourself: they render as
 given.
 
 ```tsx

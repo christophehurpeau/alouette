@@ -30,8 +30,8 @@ function FruitSelect(props: Omit<SelectProps, "options">): ReactNode {
   );
 }
 
-// A project per status: one ungrouped option, then groups with and without
-// an icon or an accent.
+// A project per status: groups with and without an icon or an accent, between
+// two ungrouped options.
 function ProjectSelect(props: Omit<SelectProps, "options">): ReactNode {
   return (
     <Select
@@ -71,6 +71,7 @@ function ProjectSelect(props: Omit<SelectProps, "options">): ReactNode {
             { label: "SSO", value: "sso" },
           ],
         },
+        { label: "Other", value: "other" },
       ]}
       {...props}
     />
@@ -310,7 +311,7 @@ export const GroupsStory: ThisStory = {
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual(["Checkout redesign", "Search v2"]);
-    await expect(within(listbox).getAllByRole("option")).toHaveLength(8);
+    await expect(within(listbox).getAllByRole("option")).toHaveLength(9);
     await expect(
       within(listbox).queryByRole("option", { name: "In Progress" }),
     ).toBe(null);
@@ -322,6 +323,21 @@ export const GroupsStory: ThisStory = {
     ).getByText("Backlog");
     await expect(getComputedStyle(accentedHeader).color).not.toBe(
       getComputedStyle(plainHeader).color,
+    );
+
+    // A header sits about twice as far from the row above as from its first
+    // option, text to text.
+    const above = within(listbox)
+      .getByText("Search v2")
+      .getBoundingClientRect();
+    const header = within(listbox)
+      .getByText("Ready for Dev")
+      .getBoundingClientRect();
+    const below = within(listbox)
+      .getByText("Invoices export")
+      .getBoundingClientRect();
+    await expect(header.top - above.bottom).toBeGreaterThanOrEqual(
+      2 * (below.top - header.bottom),
     );
 
     // The keyboard walks the options across groups, never a header.

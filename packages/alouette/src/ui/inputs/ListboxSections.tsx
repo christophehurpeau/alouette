@@ -7,31 +7,47 @@ import { View } from "../primitives/View";
 import type { SelectOption, SelectOptionGroup } from "./Select.shared";
 import type { ListboxSection } from "./selectItems";
 
-// Muted like a `SidebarNavSection` title, unless the group carries an accent.
-const groupHeaderVariants = tv({
+// A header sits about twice as far from the rows above it as from its own
+// options. The first section has nothing above it to stand apart from. Muted
+// like a `SidebarNavSection` title, unless the group carries an accent.
+const listboxGroupVariants = tv({
   slots: {
+    section: "gap-1",
     header: "flex-row items-center gap-xs px-m pt-xs",
     icon: "",
     label: "shrink select-none font-body-bold text-sm",
   },
   variants: {
+    first: {
+      true: {},
+      false: { section: "pt-xs" },
+    },
     accented: {
       true: { icon: "text-accent", label: "text-accent" },
       false: { icon: "text-muted", label: "text-muted" },
     },
   },
+  defaultVariants: { accented: false },
 });
 
 interface ListboxGroupProps {
   group: SelectOptionGroup;
+  first: boolean;
   children: ReactNode;
 }
 
-function ListboxGroup({ group, children }: ListboxGroupProps): ReactNode {
+function ListboxGroup({
+  group,
+  first,
+  children,
+}: ListboxGroupProps): ReactNode {
   const headerId = useId();
-  const styles = groupHeaderVariants({ accented: group.accent !== undefined });
+  const styles = listboxGroupVariants({
+    first,
+    accented: group.accent !== undefined,
+  });
   return (
-    <View role="group" aria-labelledby={headerId} className="gap-1">
+    <View role="group" aria-labelledby={headerId} className={styles.section()}>
       <AccentScope accent={group.accent}>
         <View className={styles.header()}>
           {group.icon ? (
@@ -63,19 +79,27 @@ export function ListboxSections({
   renderOption,
 }: ListboxSectionsProps): ReactNode {
   let start = 0;
-  return sections.map((section) => {
+  return sections.map((section, position) => {
     const offset = start;
     start += section.options.length;
+    const first = position === 0;
     const rows = section.options.map((option, index) =>
       renderOption(option, offset + index),
     );
-    if (section.group === undefined) {
-      return <Fragment key={section.index}>{rows}</Fragment>;
+    if (section.group !== undefined) {
+      return (
+        <ListboxGroup key={section.index} group={section.group} first={first}>
+          {rows}
+        </ListboxGroup>
+      );
     }
+    if (first) return <Fragment key={section.index}>{rows}</Fragment>;
+    // With no header to mark where it starts, an ungrouped run after a group
+    // stands further apart, or it would read as the end of that group.
     return (
-      <ListboxGroup key={section.index} group={section.group}>
+      <View key={section.index} className="gap-1 pt-m">
         {rows}
-      </ListboxGroup>
+      </View>
     );
   });
 }
