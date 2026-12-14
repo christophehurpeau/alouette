@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [26.2.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.1.0...alouette%4026.2.0) (2026-12-14)
+
+### Features
+
+* **alouette:** add option groups to Select and FilterableSelect, and a filter action ([#539](https://github.com/christophehurpeau/alouette/issues/539))
+* **alouette:** show a count on NavBarItem and SidebarNavItem ([#525](https://github.com/christophehurpeau/alouette/issues/525))
+* **deps:** update dependency react-hook-form to v7.93.0 ([#522](https://github.com/christophehurpeau/alouette/issues/522))
+
+### Bug Fixes
+
+* **deps:** update dependency downshift to v9.5.1 ([#532](https://github.com/christophehurpeau/alouette/issues/532))
+* **deps:** update dependency downshift to v9.5.2 ([#533](https://github.com/christophehurpeau/alouette/issues/533))
+* **deps:** update dependency downshift to v9.5.3 ([#537](https://github.com/christophehurpeau/alouette/issues/537))
+* **deps:** update dependency tailwind-merge to v3.7.3 ([#514](https://github.com/christophehurpeau/alouette/issues/514))
+
 ## [26.1.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.0.2...alouette%4026.1.0) (2026-12-05)
 
 ### Features
