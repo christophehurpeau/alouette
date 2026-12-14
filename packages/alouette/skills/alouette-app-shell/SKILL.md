@@ -366,6 +366,37 @@ import {
 
 Source: packages/alouette/src/ui/layout/AppSidebarLayout.tsx
 
+## A screen that scrolls its own parts — `fill`
+
+An editor, a terminal or a map scrolls inside itself and needs a definite
+height, which a scroll container's content never has. `fill` on `AppShell`,
+`AppLayout` or `AppSidebarLayout` gives the screen exactly the room the chrome
+leaves and stops the shell from scrolling; the screen fills it with `flex-1`.
+Never size such a screen from the viewport (`h-dvh`, a `calc()` of the
+chrome's height): under a header the page then scrolls by the header's height.
+
+```tsx
+// app/_layout.tsx — the shell once; only the editor route fills it
+<AppShell fill={route === "editor"} header={<AppHeader … />}>
+  <AppShellMain>
+    <Slot />
+  </AppShellMain>
+</AppShell>
+
+// the editor route
+<View className="flex-1 flex-row">
+  <FileTree className="w-[260px]" />
+  <ScrollView className="flex-1">{lines}</ScrollView>
+</View>
+```
+
+Only classes change with `fill`, so a root layout switches it per route without
+remounting the screen. The header and the footer stay in view, since nothing
+scrolls them away.
+
+Source: packages/alouette/src/ui/layout/AppShell.tsx;
+ui/layout/AppSidebarLayout.tsx
+
 ## Common Mistakes
 
 ### HIGH Signed-out header hidden behind a "Guest" account menu

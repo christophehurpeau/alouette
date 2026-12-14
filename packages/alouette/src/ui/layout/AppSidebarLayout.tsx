@@ -32,11 +32,17 @@ const appSidebarLayoutVariants = tv({
     sidebar: "hidden shrink-0",
     panel: "flex-1 shrink bg-screen",
     scroll: "flex-1",
-    content: "grow bg-screen",
+    content: "bg-screen",
     header: "",
-    main: "grow",
+    main: "",
   },
   variants: {
+    // As `AppShell`'s: a zero basis makes the content exactly the panel's
+    // height and the main what the header leaves, a definite height.
+    fill: {
+      true: { content: "flex-1 overflow-hidden", main: "flex-1" },
+      false: { content: "grow", main: "grow" },
+    },
     sidebarBreakpoint: {
       md: {
         frame: "md:flex-row md:bg-lowered",
@@ -112,6 +118,13 @@ export interface AppSidebarLayoutProps {
    * own.
    */
   sidebarBreakpoint?: AppSidebarLayoutBreakpoint;
+  /**
+   * The screen gets exactly the room the chrome leaves and the panel does not
+   * scroll: for a screen that scrolls its own parts (an editor, a terminal, a
+   * map), which fills it with `flex-1`. Only classes change, so a root layout
+   * can set it per route without remounting the screen.
+   */
+  fill?: boolean;
   /** The screen itself, in a `main` landmark. */
   children?: ReactNode;
   "aria-label"?: string;
@@ -129,11 +142,13 @@ export function AppSidebarLayout({
   sidebar,
   header,
   sidebarBreakpoint = "lg",
+  fill = false,
   children,
   className,
   "aria-label": ariaLabel,
 }: AppSidebarLayoutProps): ReactNode {
   const styles = appSidebarLayoutVariants({
+    fill,
     sidebarBreakpoint,
     withHeader: header !== undefined,
   });
@@ -167,6 +182,7 @@ export function AppSidebarLayout({
         <View className={styles.sidebar()}>{sidebar}</View>
         <View className={styles.panel()}>
           <ScrollView
+            scrollEnabled={!fill}
             className={styles.scroll()}
             contentContainerClassName={styles.content()}
             contentContainerStyle={contentPadding}
