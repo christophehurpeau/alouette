@@ -39,6 +39,13 @@ function pressAsyncReducer(
 
 export interface UsePressAsyncResult<T> extends PressAsyncState {
   handlePress: (arg: T) => void;
+  /**
+   * Derives the button state from work the press did not start (a form
+   * submitted by a call of its `submit`), as if `onPress` had returned it. Ignored
+   * while a promise is pending, and while `onPress` runs: what a press starts
+   * is followed through what `onPress` returns.
+   */
+  track: (result: unknown) => void;
 }
 
 /**
@@ -53,6 +60,7 @@ export function usePressAsync<T>(
   const settledTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const loadingTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pendingRef = useRef(false);
+  const pressingRef = useRef(false);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -64,10 +72,8 @@ export function usePressAsync<T>(
     };
   }, []);
 
-  function handlePress(arg: T): void {
-    if (pendingRef.current) return;
+  function follow(result: unknown): void {
     clearTimeout(settledTimerRef.current);
-    const result = onPress(arg);
     if (!(result instanceof Promise)) return;
     pendingRef.current = true;
     dispatch({ type: "pending" });
@@ -111,5 +117,22 @@ export function usePressAsync<T>(
       });
   }
 
-  return { ...pressAsyncState, handlePress };
+  function handlePress(arg: T): void {
+    if (pendingRef.current) return;
+    pressingRef.current = true;
+    let result: unknown;
+    try {
+      result = onPress(arg);
+    } finally {
+      pressingRef.current = false;
+    }
+    follow(result);
+  }
+
+  function track(result: unknown): void {
+    if (pendingRef.current || pressingRef.current) return;
+    follow(result);
+  }
+
+  return { ...pressAsyncState, handlePress, track };
 }

@@ -5,15 +5,17 @@ description: >
   control down, so the form type is written once and every field's value type
   is inferred; FormField labels one field, renders any input through render and
   reports its error; FormFieldArray repeats a group of fields with its own add
-  and remove; FormSubmitButton drives the submit lifecycle (spinner, success,
-  inline error) and sits in a DecisionBar beside Cancel; SimpleVForm is the
+  and remove; FormSubmitButton shows every submission of its Form (spinner,
+  success, inline error), whether its press or a call of submit by the app
+  started it, and sits in a DecisionBar beside Cancel; SimpleVForm is the
   vertical-stack shortcut. FormEditableItem and FormEditableSection edit a row
   or a section in a modal owning its own Form, so cancelling is an unmount,
   never a restore. The controls themselves are alouette-inputs. Load when
-  building a form with validation or a submit button, a repeatable list of
-  fields, or an edit-in-a-modal row.
+  building a form with validation or a submit button, submitting it from
+  another gesture, a repeatable list of fields, or an edit-in-a-modal row.
 sources:
   - packages/alouette/src/ui/forms/Form.tsx
+  - packages/alouette/src/ui/forms/FormSubmissionContext.ts
   - packages/alouette/src/ui/forms/FormField.tsx
   - packages/alouette/src/ui/forms/FormItem.tsx
   - packages/alouette/src/ui/forms/FormFieldArray.tsx
@@ -23,6 +25,7 @@ sources:
   - packages/alouette/src/ui/forms/FormEditableSection.tsx
   - packages/alouette/src/ui/forms/useFormEditorModal.tsx
   - packages/alouette/src/ui/forms/FormField.stories.tsx
+  - packages/alouette/src/ui/forms/FormSubmitButton.stories.tsx
   - packages/alouette/src/ui/forms/SimpleVForm.stories.tsx
   - packages/alouette/src/ui/forms/FormFieldArray.stories.tsx
   - packages/alouette/src/ui/forms/FormEditableItem.stories.tsx
@@ -51,6 +54,126 @@ union of every field, and never a per-field type argument.
 <Form<Values> … render={({ control }) => <FormField control={control} name="age" … />} />
 //                                       field.value is Values["age"], inferred
 ```
+
+## What Form owns
+
+A form whose values are submitted together is a `Form`, never a set of
+`useState`s and a `Button`: it owns the three things such a form needs, and
+each component below reads them from it.
+
+- **The values.** `defaultValues` seeds the react-hook-form instance **once, at
+  mount**: changing the prop later changes nothing. To start again from other
+  values (another record, a reset draft), remount the `Form` with a `key`.
+  The fields write the values through `control`, and `onSubmit` receives them,
+  typed as `Values`.
+- **The validation.** `required` / `validate` on each `FormField`, run on
+  blur then on change (`mode`, `"onTouched"` by default) and on submit.
+- **The submission.** `submit()` is the one way a submission starts. It
+  validates, calls `onSubmit` with the values, and returns a promise rejecting
+  with `FormValidationError` when a field is invalid (`onSubmit` not called)
+  or with what `onSubmit` threw. While one is pending, `submit()` returns it
+  rather than submitting again, so a second press or call never runs
+  `onSubmit` twice.
+
+`render` receives `{ control, submit }`:
+
+| Param     | Goes to                                                            |
+| --------- | ------------------------------------------------------------------ |
+| `control` | every `FormField` / `FormFieldArray`, and a field component's prop |
+| `submit`  | the `FormSubmitButton`'s `onPress`, or a gesture of the app's own  |
+
+### Starting a submission
+
+Two kinds of gesture submit a form, and the `FormSubmitButton` shows both the
+same way (spinner, then success, or the failure under it):
+
+- **Pressing the button**: its `onPress` (normally `submit`) is called. It is
+  called for a press **only**.
+- **A call of `submit`** by the app, from any other gesture: a key in a
+  field, a menu item, a second control. The `FormSubmitButton` follows it;
+  its `onPress` is not called.
+
+alouette binds no gesture to `submit` besides the button's press: any other is
+the app's, and it calls `submit` — never `onSubmit`'s work, nor the button.
+The return key of a single-line field, for example:
+
+```tsx
+// The FormSubmitButton shows the failure.
+const ignoreShownRejection = (): void => {};
+
+<Form<Values>
+  defaultValues={{ code: "" }}
+  onSubmit={async (values) => redeem(values)}
+  render={({ control, submit }) => (
+    <>
+      <FormField
+        control={control}
+        name="code"
+        label="Code"
+        required="Enter the code."
+        render={({ field, labelId, describedBy, invalid, required }) => (
+          <InputText
+            ref={field.ref}
+            value={field.value}
+            aria-labelledby={labelId}
+            aria-describedby={describedBy}
+            aria-required={required}
+            invalid={invalid}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            onSubmitEditing={() => {
+              submit().catch(ignoreShownRejection);
+            }}
+          />
+        )}
+      />
+      <FormSubmitButton
+        expectedDurationMs={1_000}
+        label="Redeem"
+        errorToMessage={submitErrorToMessage}
+        onPress={submit}
+      />
+    </>
+  )}
+/>;
+```
+
+- **`submit` comes from `render`**: a component split out of it takes `submit`
+  as a prop beside `control`, which does not carry it. The `submit` in scope
+  is that `Form`'s, so in a `FormEditableItem` modal over a screen's `Form`,
+  a gesture in the modal submits the modal.
+- **A key is read on the field itself** (`onKeyPress`, `onSubmitEditing`),
+  not on a wrapper: on web react-native-web's `TextInput` stops its `keydown`
+  from bubbling, so a `View` around the fields never sees it. There,
+  `onKeyPress` receives the DOM keyboard event, whose modifiers react-native's
+  type does not declare; native key events carry none. Call
+  `event.preventDefault()` when the key must not also type (a newline in a
+  `TextArea`).
+- **The promise is the button's**: catch it at the call (the button renders the
+  failure, a field error shows under its field), or await it to act once the
+  submission is done.
+- **Nothing to guard**: while a submission is pending, `submit()` returns it
+  instead of calling `onSubmit` again, so a repeated gesture submits nothing.
+
+### Reading the values while editing
+
+A part of the form that depends on what is typed (a field shown for one choice
+only, a summary line, a submit disabled until something is written) reads the
+value with react-hook-form's `useWatch({ control, name })` in a component that
+takes `control`, never by mirroring the field into a `useState`:
+
+```tsx
+import { type Control, useWatch } from "react-hook-form";
+
+function ShippingSummary({ control }: { control: Control<Values> }) {
+  const country = useWatch({ control, name: "country" });
+  return <Text>{`Ships to ${country}`}</Text>;
+}
+```
+
+`Control`, `useWatch` and the other hooks come from `react-hook-form` itself:
+list it at the version alouette depends on, so one copy is installed and its
+hooks read alouette's instance.
 
 ## Validated forms
 
@@ -133,7 +256,8 @@ validate={(v) => (/^[^@]+@[^@]+$/.test(v) ? undefined : "Enter a valid email.")}
 ### Custom layout with Form
 
 When the layout isn't a plain vertical stack, use `Form` directly: `render`
-receives `{ control, submit }`, and a `FormSubmitButton` takes `submit`. Fields
+receives `{ control, submit }`, lays the fields out as it needs, and a
+`FormSubmitButton` takes `submit`. Fields
 split into their own component take a `control: Control<Values>` prop, not
 `useFormContext`. Example in
 [references/custom-form-layout.md](references/custom-form-layout.md).
@@ -152,8 +276,10 @@ three are detailed in
 
 ### Submit lifecycle
 
-`FormSubmitButton` is built on `ActionButton`, so submitting shows the spinner /
-success / failed overlay and an inline error automatically. It requires
+`FormSubmitButton` has `ActionButton`'s lifecycle: the spinner / success /
+failed overlay and an inline error, for its own presses and for every other
+submission of its `Form` (see Starting a submission). Outside a `Form` it
+follows its presses only. It requires
 `expectedDurationMs` (`SimpleVForm` and the `FormEditable*` components take it
 as `submitExpectedDurationMs`), the order of magnitude in ms the submission
 should take, which paces the spinner. `submit()` rejects
@@ -284,9 +410,40 @@ Source: packages/alouette/src/ui/forms/FormSubmitButton.tsx; ui/forms/Form.tsx
 Wrong: a raw `Button` with manual `isSubmitting` + `disabled` around `submit`.
 
 Correct: `FormSubmitButton` (or `SimpleVForm`, which adds it for you) — it derives
-loading/success/failed from the submit promise like any `ActionButton`.
+loading/success/failed from every submission of its `Form`.
 
 Source: packages/alouette/src/ui/forms/FormSubmitButton.tsx
+
+### HIGH Another gesture that runs the action itself
+
+Wrong:
+
+```tsx
+<InputText onSubmitEditing={() => void redeem(values)} … />
+```
+
+Correct: the gesture calls `submit` (see Starting a submission).
+
+Calling the work directly skips validation, shows nothing on the button
+(no spinner, a failure rendered nowhere) and runs again on a repeated gesture.
+Through `submit`, the submission is validated, guarded against a second one
+and shown on the `FormSubmitButton`.
+
+Source: packages/alouette/src/ui/forms/Form.tsx; ui/forms/FormSubmitButton.tsx
+
+### MEDIUM Form values held in useState beside the Form
+
+Wrong: `const [name, setName] = useState("")` next to a `Form`, fed from a
+field's `onChangeText` to show or hide another field.
+
+Correct: `useWatch({ control, name: "name" })` in a component taking
+`control` (see Reading the values while editing).
+
+A mirror lags the form (a `reset`, a remount with new `defaultValues`) and
+re-renders the whole `render` on every keystroke, where `useWatch` re-renders
+only its own component.
+
+Source: packages/alouette/src/ui/forms/Form.tsx
 
 ### MEDIUM Mapping a data array of fields instead of FormFieldArray
 

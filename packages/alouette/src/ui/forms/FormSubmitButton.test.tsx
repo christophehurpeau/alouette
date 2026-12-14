@@ -193,3 +193,94 @@ it("still displays submission failures after loading", async () => {
     "Server unavailable.",
   );
 });
+
+const ignoreRejection = (): void => {};
+
+function ExternallySubmitted({
+  onSubmit,
+  onPress,
+}: {
+  onSubmit: () => Promise<void>;
+  onPress: (submit: () => Promise<void>) => Promise<void>;
+}): ReactNode {
+  return (
+    <Form
+      defaultValues={{ email: "ada@example.com" }}
+      render={({ submit }) => (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              submit().catch(ignoreRejection);
+            }}
+          >
+            Submit from elsewhere
+          </button>
+          <FormSubmitButton
+            expectedDurationMs={1000}
+            label="Submit"
+            errorToMessage={String}
+            onPress={() => onPress(submit)}
+          />
+        </>
+      )}
+      onSubmit={onSubmit}
+    />
+  );
+}
+
+it("follows a submission it did not start, without calling onPress", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const submission = deferred<undefined>();
+  const onSubmit = vi.fn(() => submission.promise);
+  const onPress = vi.fn((submit: () => Promise<void>) => submit());
+  render(<ExternallySubmitted onSubmit={onSubmit} onPress={onPress} />);
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "Submit from elsewhere" }),
+  );
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Submit" }).dataset.state).toBe(
+      "loading",
+    );
+  });
+  expect(onPress).not.toHaveBeenCalled();
+
+  await act(async () => {
+    submission.reject(new Error("Server unavailable."));
+    await Promise.resolve();
+  });
+  expect(screen.getByRole("button", { name: "Submit" }).dataset.state).toBe(
+    "failed",
+  );
+  expect(screen.getByRole("alert").textContent).toContain(
+    "Server unavailable.",
+  );
+});
+
+it("submits once while a submission is pending, whatever starts the second", async () => {
+  const submission = deferred<undefined>();
+  const onSubmit = vi.fn(() => submission.promise);
+  render(
+    <ExternallySubmitted onSubmit={onSubmit} onPress={(submit) => submit()} />,
+  );
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "Submit from elsewhere" }),
+  );
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Submit from elsewhere" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  await act(async () => {
+    submission.resolve(undefined);
+    await Promise.resolve();
+  });
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "Submit" }).dataset.state).toBe(
+    "success",
+  );
+});
