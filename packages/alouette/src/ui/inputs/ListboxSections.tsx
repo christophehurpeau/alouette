@@ -7,7 +7,7 @@ import { View } from "../primitives/View";
 import type { SelectOption, SelectOptionGroup } from "./Select.shared";
 import type { ListboxSection } from "./selectItems";
 
-// A header sits about twice as far from the rows above it as from its own
+// A header sits further from the rows above it than from its own
 // options. The first section has nothing above it to stand apart from. Muted
 // like a `SidebarNavSection` title, unless the group carries an accent.
 const listboxGroupVariants = tv({
@@ -20,7 +20,7 @@ const listboxGroupVariants = tv({
   variants: {
     first: {
       true: {},
-      false: { section: "pt-xs" },
+      false: { section: "pt-xxs" },
     },
     accented: {
       true: { icon: "text-accent", label: "text-accent" },
@@ -97,7 +97,7 @@ export function ListboxSections({
     // With no header to mark where it starts, an ungrouped run after a group
     // stands further apart, or it would read as the end of that group.
     return (
-      <View key={section.index} className="gap-1 pt-m">
+      <View key={section.index} className="gap-1 pt-xs">
         {rows}
       </View>
     );

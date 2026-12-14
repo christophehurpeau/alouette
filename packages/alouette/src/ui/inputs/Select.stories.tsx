@@ -325,7 +325,7 @@ export const GroupsStory: ThisStory = {
       getComputedStyle(plainHeader).color,
     );
 
-    // A header sits about twice as far from the row above as from its first
+    // A header sits further from the row above than from its first
     // option, text to text.
     const above = within(listbox)
       .getByText("Search v2")
@@ -337,7 +337,7 @@ export const GroupsStory: ThisStory = {
       .getByText("Invoices export")
       .getBoundingClientRect();
     await expect(header.top - above.bottom).toBeGreaterThanOrEqual(
-      2 * (below.top - header.bottom),
+      1.5 * (below.top - header.bottom),
     );
 
     // The keyboard walks the options across groups, never a header.
