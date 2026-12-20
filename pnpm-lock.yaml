@@ -380,15 +380,6 @@ importers:
       '@storybook/addon-docs':
         specifier: 11.0.0
         version: 11.0.0(@types/react@19.3.0)(storybook@11.0.0(@types/react@19.3.0)(react@19.3.0))
-      '@storybook/addon-ondevice-actions':
-        specifier: 11.0.0
-        version: 11.0.0
-      '@storybook/addon-ondevice-backgrounds':
-        specifier: 11.0.0
-        version: 11.0.0(storybook@11.0.0(@types/react@19.3.0)(react@19.3.0))
-      '@storybook/addon-ondevice-controls':
-        specifier: 11.0.0
-        version: 11.0.0
       '@storybook/addon-ondevice-notes':
         specifier: 11.0.0
         version: 11.0.0(@storybook/react@11.0.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(storybook@11.0.0(@types/react@19.3.0)(react@19.3.0)))(react-native@0.88.1(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(storybook@11.0.0(@types/react@19.3.0)(react@19.3.0))
@@ -2919,17 +2910,6 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
-
-  '@storybook/addon-ondevice-actions@11.0.0':
-    resolution: {integrity: sha512-L2z1YY9eoXRxrHHPT2RpwL+OzfjtkP3g6SX/F/1sBQ1CfCCfDSjbt1jycl7hgaS1/98D0R7G/P4S8cfNnV9LWg==}
-
-  '@storybook/addon-ondevice-backgrounds@11.0.0':
-    resolution: {integrity: sha512-KAE/Od6ATzIqipOsFwaOQZBNcGMq+Vgffq2IHQu8SaYkVBn5sAUxgpyluhQ8SHfoAAYLeZ+7fy/9Ee+/ldVS5w==}
-    peerDependencies:
-      storybook: ^11.0.0-beta.1
-
-  '@storybook/addon-ondevice-controls@11.0.0':
-    resolution: {integrity: sha512-ql8B561jCYuiyvgxwx8jcwoRnBHMyFdC+8En3MsSW/EWdjLY6ZCyQgV4QyPr5B2FDTj9bdSf3iDoUdhbWIYtGQ==}
 
   '@storybook/addon-ondevice-notes@11.0.0':
     resolution: {integrity: sha512-LHH2ntPmuIj1oYOgcKAYqGvc1mtO6rqDtZJX6Jk/XwoathzjZ6wUOfogC8aqspYjfEk5TlVSfVCNWiFWiVZdCQ==}
@@ -9095,14 +9075,6 @@ snapshots:
       unplugin: 2.3.11
     optionalDependencies:
       '@types/react': 19.3.0
-
-  '@storybook/addon-ondevice-actions@11.0.0': {}
-
-  '@storybook/addon-ondevice-backgrounds@11.0.0(storybook@11.0.0(@types/react@19.3.0)(react@19.3.0))':
-    dependencies:
-      storybook: 11.0.0(@types/react@19.3.0)(react@19.3.0)
-
-  '@storybook/addon-ondevice-controls@11.0.0': {}
 
   '@storybook/addon-ondevice-notes@11.0.0(@storybook/react@11.0.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(storybook@11.0.0(@types/react@19.3.0)(react@19.3.0)))(react-native@0.88.1(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(storybook@11.0.0(@types/react@19.3.0)(react@19.3.0))':
     dependencies:
