@@ -121,7 +121,7 @@
     "type-fest": "^5.8.0"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "12.3.0",
+    "@pob/rollup-esbuild": "12.4.0",
     "@rollup/plugin-replace": "6.1.0",
     "@types/node": "24.10.1",
     "@types/react": "19.3.0",
@@ -139,7 +139,7 @@
     "react-native-svg": "15.16.0",
     "react-test-renderer": "19.3.0",
     "tailwindcss": "4.3.5",
-    "tsrs": "7.1.0-rc.3",
+    "tsrs": "7.1.0-rc.5",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "peerDependencies": {

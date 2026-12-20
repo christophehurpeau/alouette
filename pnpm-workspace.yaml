@@ -24,29 +24,29 @@ packages:
 permissions:
   alouette:
     skills:
-      [
-        alouette-actions,
-        alouette-animation,
-        alouette-app-shell,
-        alouette-data,
-        alouette-dialogs,
-        alouette-external-links,
-        alouette-feedback,
-        alouette-forms,
-        alouette-icons,
-        alouette-inputs,
-        alouette-layout,
-        alouette-live-lists,
-        alouette-menus,
-        alouette-migration,
-        alouette-navigation,
-        alouette-responsive,
-        alouette-setup,
-        alouette-styling,
-        alouette-theming,
-        alouette-typography,
-      ]
+      - alouette-actions
+      - alouette-animation
+      - alouette-app-shell
+      - alouette-data
+      - alouette-dialogs
+      - alouette-external-links
+      - alouette-feedback
+      - alouette-forms
+      - alouette-icons
+      - alouette-inputs
+      - alouette-layout
+      - alouette-live-lists
+      - alouette-menus
+      - alouette-migration
+      - alouette-navigation
+      - alouette-responsive
+      - alouette-setup
+      - alouette-styling
+      - alouette-theming
+      - alouette-typography
 savePrefix: ^
 skills:
   dirs:
     - .claude/skills
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true

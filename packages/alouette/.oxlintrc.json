@@ -1,0 +1,16 @@
+{
+  "extends": [
+    "../../.oxlintrc.json",
+    "../../node_modules/@pob/eslint-config-typescript-react/oxlint/react.json"
+  ],
+  "ignorePatterns": [
+    ".yarn",
+    "**/dist/",
+    "**/build/",
+    "**/coverage/",
+    "**/.next/",
+    "**/.tamagui/",
+    "**/.expo/",
+    "**/*.d.ts"
+  ]
+}
