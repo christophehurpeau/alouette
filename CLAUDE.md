@@ -10,7 +10,7 @@ pnpm build              # Build all packages (rollup + type definitions)
 pnpm watch              # Rebuild on changes
 pnpm lint               # Prettier + ESLint
 pnpm test               # Run unit tests (vitest, from the repo root)
-pnpm -C ./packages/storybook-native-app test # Run storybook stories tests
+pnpm -C ./packages/storybook-native-app test:e2e # Run storybook stories tests
 pnpm tsc                # TypeScript check
 ```
 
@@ -19,8 +19,8 @@ pnpm tsc                # TypeScript check
 The play-function suite lives in the Storybook app, not the root `pnpm test` (root runs the vitest unit tests under `packages/alouette`). Run it from that package in browser mode:
 
 ```bash
-pnpm -C ./packages/storybook-native-app test   # all stories
-pnpm -C ./packages/storybook-native-app test Radio   # filter by file
+pnpm -C ./packages/storybook-native-app test:e2e   # all stories
+pnpm -C ./packages/storybook-native-app test:e2e Radio   # filter by file
 ```
 
 You can't visually validate rendering — only behavior via `play`. Styling/material looks are the user's to confirm.
@@ -61,12 +61,12 @@ pnpm workspaces monorepo with 3 packages:
 `storybook-native-app` runs **two** Storybooks over the same
 `packages/alouette/src/**/*.stories.tsx`, from separate config directories:
 
-|            | `.storybook/` (Vite)                                              | `.rnstorybook/` (React Native)                                     |
-| ---------- | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
-| framework  | `@storybook/react-vite`                                           | `@storybook/react-native` (on-device UI, via `src/App.tsx` → Expo) |
-| run        | `storybook dev` / `pnpm storybook`                                | `expo start` — iOS, Android **and Expo web**                       |
-| play tests | `pnpm -C ./packages/storybook-native-app test` (headless browser) | none                                                               |
-| addons     | `addon-docs`, autodocs, `DocTemplate`                             | the `ondevice-*` addons                                            |
+|            | `.storybook/` (Vite)                                                  | `.rnstorybook/` (React Native)                                     |
+| ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| framework  | `@storybook/react-vite`                                               | `@storybook/react-native` (on-device UI, via `src/App.tsx` → Expo) |
+| run        | `storybook dev` / `pnpm storybook`                                    | `expo start` — iOS, Android **and Expo web**                       |
+| play tests | `pnpm -C ./packages/storybook-native-app test:e2e` (headless browser) | none                                                               |
+| addons     | `addon-docs`, autodocs, `DocTemplate`                                 | the `ondevice-*` addons                                            |
 
 The React Native one is not native-only — Expo web runs it through
 react-native-web — so **the two previews must stay in sync**. Both declare the
