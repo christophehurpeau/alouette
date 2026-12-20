@@ -1,9 +1,7 @@
-// @ts-expect-error missing css types
 import "../src/global.css";
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { AlouetteDecorator } from "alouette";
 import { themeVariables } from "alouette/defaultThemeVariables";
-// @ts-expect-error missing css types for vite inline import
 import oklchPaletteCss from "alouette/default-palette-oklch.css?inline";
 import type { ReactNode } from "react";
 import { useLayoutEffect } from "react";
