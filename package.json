@@ -34,15 +34,15 @@
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
-    "@pob/eslint-config": "68.7.0",
-    "@pob/eslint-config-typescript-react": "69.0.0",
+    "@pob/eslint-config": "68.9.1",
+    "@pob/eslint-config-typescript-react": "69.2.1",
     "@pob/rollup-esbuild": "12.3.0",
     "@pob/root": "29.4.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@typescript/native": "npm:typescript@7.0.2",
     "@vitest/coverage-v8": "5.1.2",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-plugin-storybook": "10.6.10",
     "happy-dom": "21.0.4",
     "react": "19.3.0",
@@ -50,7 +50,7 @@
     "storybook": "10.6.10",
     "tsrs": "7.1.0-rc.3",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   },
   "commitlint": {
