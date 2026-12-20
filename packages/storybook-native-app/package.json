@@ -2,14 +2,25 @@
   "name": "storybook-native-app",
   "version": "16.3.0",
   "private": true,
+  "homepage": "https://github.com/christophehurpeau/alouette",
   "license": "MIT",
+  "author": "Christophe Hurpeau <christophe@hurpeau.com> (https://christophe.hurpeau.com)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/christophehurpeau/alouette.git",
+    "directory": "packages/storybook-native-app"
+  },
   "type": "module",
-  "main": "src/AppEntry",
+  "main": "./src/AppEntry.tsx",
+  "imports": {
+    "#/*": "./src/*"
+  },
   "scripts": {
     "build-storybook": "storybook build",
     "chromatic": "npx chromatic",
-    "lint": "yarn run lint:eslint",
-    "lint:eslint": "yarn '../..' eslint --quiet packages/storybook-app",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
+    "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/storybook-native-app'",
+    "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/storybook-native-app'",
     "screenshots:check": "pnpm run build-storybook && playwright test",
     "screenshots:stories": "node scripts/screenshot-stories.ts",
     "screenshots:update": "pnpm run build-storybook && rm -rf snapshots && playwright install chromium && playwright test --update-snapshots",
@@ -18,8 +29,11 @@
     "start:android": "expo start --android",
     "start:ios": "expo start --ios",
     "start:web": "storybook dev -p 6006",
-    "test": "vitest --project=storybook",
-    "test:prepare": "playwright install chromium"
+    "test:e2e": "vitest run",
+    "test:e2e:prepare": "playwright install chromium",
+    "tsc": "tsrs",
+    "tsc:go": "tsc",
+    "upgrade-expo": "expo install expo@57 --fix"
   },
   "dependencies": {
     "@babel/core": "7.29.20",
@@ -65,12 +79,14 @@
     "@tailwindcss/postcss": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.0",
+    "@typescript/native": "npm:typescript@7.0.2",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "5.1.2",
     "chromatic": "18.19.1",
     "expo-svg-transformer": "3.2.0",
     "playwright": "1.66.0",
     "storybook": "10.6.10",
+    "tsrs": "7.1.0-rc.5",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.4.4",
     "vite-plugin-rnw": "0.0.13",
@@ -78,7 +94,7 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": "^22.18.0 || >=24.14.1"
+    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
   },
   "expo": {
     "install": {
