@@ -60,6 +60,7 @@ import { NavBarItem } from "../navigation/NavBarItem";
 import { SidebarNav } from "../navigation/SidebarNav";
 import { SidebarNavItem } from "../navigation/SidebarNavItem";
 import { SidebarNavSection } from "../navigation/SidebarNavSection";
+import { ScrollView } from "../primitives/ScrollView";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Separator } from "../stacks/Separator";
@@ -435,12 +436,38 @@ interface DemoAppProps {
   label: string;
   rows: number;
   withHeader?: boolean;
+  /** the screen scrolls its own output and fills the panel */
+  fill?: boolean;
+}
+
+/**
+ * A screen that scrolls its own part, as an editor or a terminal does: it
+ * fills the room `fill` gives it and its output scrolls inside, never the panel.
+ */
+function FilledScreen({ rows }: DemoScreenProps): ReactNode {
+  return (
+    <View className="flex-1 gap-sm p-m">
+      <Text className="font-heading-bold text-xl">Terminal</Text>
+      <ScrollView aria-label="Output" className="flex-1">
+        {Array.from({ length: rows }, (_, index) => (
+          <Text key={index} className="font-mono text-sm">
+            {`line ${index + 1}`}
+          </Text>
+        ))}
+      </ScrollView>
+    </View>
+  );
 }
 
 // One preference for both pickers — the sidebar's account menu from md, the
 // header's actions below it — applied by a ScopedTheme as an app would. It
 // starts on the mode it is rendered in, so each column of a Story keeps its own.
-function DemoApp({ label, rows, withHeader = true }: DemoAppProps): ReactNode {
+function DemoApp({
+  label,
+  rows,
+  withHeader = true,
+  fill = false,
+}: DemoAppProps): ReactNode {
   const [route, setRoute] = useState("/");
   const [colorMode, setColorMode] =
     useState<ColorModePreference>(useCurrentMode());
@@ -449,6 +476,7 @@ function DemoApp({ label, rows, withHeader = true }: DemoAppProps): ReactNode {
     <ScopedTheme theme={colorMode}>
       <AppSidebarLayout
         aria-label={label}
+        fill={fill}
         sidebar={
           <DemoSidebar
             label="Main"
@@ -469,7 +497,7 @@ function DemoApp({ label, rows, withHeader = true }: DemoAppProps): ReactNode {
           ) : undefined
         }
       >
-        <DemoScreen rows={rows} />
+        {fill ? <FilledScreen rows={rows} /> : <DemoScreen rows={rows} />}
       </AppSidebarLayout>
     </ScopedTheme>
   );
@@ -513,6 +541,16 @@ export const VariantsAppSidebarLayoutStory: ThisStory = {
         </DemoFrame>
       </Story.Section>
 
+      <Story.Section title="Screen filling the panel">
+        <Text className="text-sm text-muted">
+          `fill`: the screen gets exactly what the chrome leaves and scrolls its
+          own parts
+        </Text>
+        <DemoFrame>
+          <DemoApp fill label="Filled layout" rows={60} />
+        </DemoFrame>
+      </Story.Section>
+
       <Story.Section title="Without header">
         <Text className="text-sm text-muted">
           Below lg the screen is all there is
@@ -532,6 +570,12 @@ export const TestsAppSidebarLayoutStory: ThisStory = {
       <Story.Section title="Full layout">
         <DemoFrame>
           <DemoApp label="Tested layout" rows={24} />
+        </DemoFrame>
+      </Story.Section>
+
+      <Story.Section title="Filled layout">
+        <DemoFrame>
+          <DemoApp fill label="Tested filled layout" rows={60} />
         </DemoFrame>
       </Story.Section>
     </Story>
@@ -656,5 +700,20 @@ export const TestsAppSidebarLayoutStory: ThisStory = {
     await expect(layout.scrollWidth).toBeLessThanOrEqual(
       layout.clientWidth + 1,
     );
+
+    // `fill`: the screen ends where the scroll does, so the panel never
+    // scrolls — a header below the breakpoint included — and the screen's own
+    // output overflows inside it instead.
+    const filledCanvas = within(canvas.getByLabelText("Tested filled layout"));
+    const filledMain = filledCanvas.getByRole("main");
+    const filledScroll = filledMain.parentElement?.parentElement;
+    if (!filledScroll) throw new Error("expected the main inside the scroll");
+    const output = filledCanvas.getByLabelText("Output");
+    await expect(filledScroll.scrollHeight).toBe(filledScroll.clientHeight);
+    await expect(filledMain.getBoundingClientRect().bottom).toBeCloseTo(
+      filledScroll.getBoundingClientRect().bottom,
+      0,
+    );
+    await expect(output.scrollHeight).toBeGreaterThan(output.clientHeight);
   },
 };

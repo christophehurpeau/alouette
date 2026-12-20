@@ -21,8 +21,8 @@ export const appShellVariants = tv({
     // The page's ground rides with the content, which is opaque and always
     // fills the shell — the frame's own ground shows in one place only: the
     // band a bounce opens past an edge.
-    content: "grow bg-screen",
-    body: "grow flex-col md:flex-row",
+    content: "bg-screen",
+    body: "flex-col md:flex-row",
     sidebar:
       "shrink-0 self-stretch p-sm md:p-m web:sticky web:top-0 web:max-h-screen",
     // `shrink` is not redundant with `grow`: React Native's shrink is 0, so the
@@ -32,6 +32,13 @@ export const appShellVariants = tv({
     main: "grow shrink",
   },
   variants: {
+    // `flex-1` rather than `grow`: a zero basis, so the content is exactly the
+    // scroll's height instead of at least it, and the body exactly what the
+    // header and the footer leave — a definite height a screen can fill.
+    fill: {
+      true: { content: "flex-1 overflow-hidden", body: "flex-1" },
+      false: { content: "grow", body: "grow" },
+    },
     withHeader: {
       // That band bares the scroll container, never the content that slid away,
       // so the frame carries the ground each end needs: the `bar` header's
@@ -57,6 +64,13 @@ export interface AppShellProps extends Omit<ScrollViewProps, "children"> {
   /** Bottom chrome — a `contentinfo` bar closing the scrolled page. */
   footer?: ReactNode;
   /**
+   * The screen gets exactly the room the chrome leaves and the shell does not
+   * scroll: for a screen that scrolls its own parts (an editor, a terminal, a
+   * map), which fills it with `flex-1`. Only classes change, so a root layout
+   * can set it per route without remounting the screen.
+   */
+  fill?: boolean;
+  /**
    * The body row: an optional `AppShellSidebar` followed by an `AppShellMain`.
    * The shell renders no landmark of its own, so whatever route composes the
    * body brings its own `AppShellMain`.
@@ -75,13 +89,14 @@ export interface AppShellProps extends Omit<ScrollViewProps, "children"> {
 export function AppShell({
   header,
   footer,
+  fill = false,
   children,
   className,
   contentContainerClassName,
   contentContainerStyle,
   ...props
 }: AppShellProps): ReactNode {
-  const styles = appShellVariants({ withHeader: header !== undefined });
+  const styles = appShellVariants({ fill, withHeader: header !== undefined });
   const consumedEdges = useConsumedSafeAreaEdges();
   // The header pads its own top inset so its background bleeds under the status
   // bar; every other edge is padded around the whole scrolled page, which puts
@@ -104,6 +119,7 @@ export function AppShell({
           ? [contentContainerStyle, safeAreaPadding]
           : contentContainerStyle
       }
+      scrollEnabled={!fill}
       {...props}
     >
       {header}

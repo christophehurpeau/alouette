@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { useControllableValue } from "../../core/useControllableValue";
 import { Box, InteractiveBox } from "../containers/Box";
@@ -6,11 +6,13 @@ import { Popover } from "../containers/Popover";
 import { StableAccentScope } from "../containers/StableAccentScope";
 import { ScrollView } from "../primitives/ScrollView";
 import { ListboxOption } from "./ListboxOption";
+import { ListboxSections } from "./ListboxSections";
 import {
   type SelectProps,
   SelectTriggerContent,
   selectTriggerVariants,
 } from "./Select.shared";
+import { listboxSectionsOptions, toListboxSections } from "./selectItems";
 
 function SelectInner({
   options,
@@ -36,7 +38,10 @@ function SelectInner({
   });
   const [open, setOpen] = useState(false);
   const { height: windowHeight } = useWindowDimensions();
-  const selected = options.find((option) => option.value === current);
+  const sections = useMemo(() => toListboxSections(options), [options]);
+  const selected = listboxSectionsOptions(sections).find(
+    (option) => option.value === current,
+  );
 
   const onSelect = (next: string) => {
     setValue(next);
@@ -95,17 +100,20 @@ function SelectInner({
             contentContainerClassName="gap-1"
             style={{ maxHeight: windowHeight * 0.7 }}
           >
-            {options.map((option) => (
-              <ListboxOption
-                key={option.value}
-                option={option}
-                selected={option.value === current}
-                labelTruncation={labelTruncation}
-                onPress={() => {
-                  onSelect(option.value);
-                }}
-              />
-            ))}
+            <ListboxSections
+              sections={sections}
+              renderOption={(option) => (
+                <ListboxOption
+                  key={option.value}
+                  option={option}
+                  selected={option.value === current}
+                  labelTruncation={labelTruncation}
+                  onPress={() => {
+                    onSelect(option.value);
+                  }}
+                />
+              )}
+            />
           </ScrollView>
         </Box>
       </Popover>

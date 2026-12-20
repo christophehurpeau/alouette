@@ -8,6 +8,7 @@ import { type ReactNode, useState } from "react";
 import { Box } from "../containers/Box";
 import { NavBar } from "../navigation/NavBar";
 import { NavBarItem } from "../navigation/NavBarItem";
+import { ScrollView } from "../primitives/ScrollView";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
@@ -126,6 +127,25 @@ function DemoScreen({ title, rows }: DemoScreenProps): ReactNode {
   );
 }
 
+/**
+ * A screen that scrolls its own part, as an editor or a terminal does: it
+ * fills the room `fill` gives it and its list scrolls inside, never the page.
+ */
+function FilledScreen(): ReactNode {
+  return (
+    <View className="flex-1 gap-sm p-m">
+      <Text className="font-heading-bold text-xl">Terminal</Text>
+      <ScrollView aria-label="Output" className="flex-1">
+        {Array.from({ length: 40 }, (_, index) => (
+          <Text key={index} className="font-mono text-sm">
+            {`line ${index + 1}`}
+          </Text>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
 /** The rail a section owns, beside its own screen. */
 function ReportsRoute(): ReactNode {
   return (
@@ -215,6 +235,24 @@ export const VariantsAppShellStory: ThisStory = {
         </DemoFrame>
       </Story.Section>
 
+      <Story.Section title="Screen filling the shell">
+        <Text className="text-sm text-muted">
+          `fill`: the screen gets exactly what the chrome leaves and scrolls its
+          own parts
+        </Text>
+        <DemoFrame>
+          <AppShell
+            fill
+            header={<DemoHeader route="/home" onRouteChange={() => {}} />}
+            footer={<DemoFooter />}
+          >
+            <AppShellMain>
+              <FilledScreen />
+            </AppShellMain>
+          </AppShell>
+        </DemoFrame>
+      </Story.Section>
+
       <Story.Section title="Shell without chrome">
         <Text className="text-sm text-muted">
           The body row is all the shell renders — the route still brings its own
@@ -239,6 +277,21 @@ export const TestsAppShellStory: ThisStory = {
       <Story.Section title="Composed shell">
         <DemoFrame>
           <DemoApp label="Composed shell" initialRoute="/reports" />
+        </DemoFrame>
+      </Story.Section>
+
+      <Story.Section title="Filled shell">
+        <DemoFrame>
+          <AppShell
+            fill
+            aria-label="Filled shell"
+            header={<DemoHeader route="/home" onRouteChange={() => {}} />}
+            footer={<DemoFooter />}
+          >
+            <AppShellMain>
+              <FilledScreen />
+            </AppShellMain>
+          </AppShell>
         </DemoFrame>
       </Story.Section>
     </Story>
@@ -305,5 +358,30 @@ export const TestsAppShellStory: ThisStory = {
     await expect(
       shellCanvas.getByRole("main").getBoundingClientRect().width,
     ).toBeCloseTo(shellBox.width, 0);
+
+    // `fill`: the chrome and the screen fit the shell exactly, so the shell
+    // never scrolls, and the screen's own list overflows inside it instead.
+    const filled = canvas.getByLabelText("Filled shell");
+    const filledCanvas = within(filled);
+    const filledBox = filled.getBoundingClientRect();
+    const filledHeader = filledCanvas.getByRole("banner");
+    const filledMain = filledCanvas.getByRole("main");
+    const filledFooter = filledCanvas.getByRole("contentinfo");
+    const output = filledCanvas.getByLabelText("Output");
+
+    await expect(filled.scrollHeight).toBe(filled.clientHeight);
+    await expect(filledHeader.getBoundingClientRect().top).toBeCloseTo(
+      filledBox.top,
+      0,
+    );
+    await expect(filledFooter.getBoundingClientRect().bottom).toBeCloseTo(
+      filledBox.bottom,
+      0,
+    );
+    await expect(filledMain.getBoundingClientRect().bottom).toBeCloseTo(
+      filledFooter.getBoundingClientRect().top,
+      0,
+    );
+    await expect(output.scrollHeight).toBeGreaterThan(output.clientHeight);
   },
 };

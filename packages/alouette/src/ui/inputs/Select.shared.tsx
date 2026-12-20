@@ -1,6 +1,6 @@
 import { CaretDownRegularIcon } from "alouette-icons/phosphor-icons/CaretDown";
 import type { ReactNode } from "react";
-import type { AccentOrNeutral } from "../../core/AlouetteConfig";
+import type { Accent, AccentOrNeutral } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
@@ -16,6 +16,21 @@ export interface SelectOption {
 }
 
 /**
+ * A titled section of a listbox, like an `<optgroup>`: its header is not an
+ * option, and the keyboard skips it. `icon` and `accent` style the header
+ * only; the options keep the listbox's own look.
+ */
+export interface SelectOptionGroup {
+  label: string;
+  options: SelectOption[];
+  icon?: SVGIconElement;
+  accent?: Accent;
+}
+
+/** An option, or a group of options, in `options`. */
+export type SelectItem = SelectOption | SelectOptionGroup;
+
+/**
  * `outlined` is a form field, matching `InputText`. `tonal` is a pill lifted
  * off the ground it sits on, the material of a `tonal` button — for a select
  * that is chrome rather than a form field (the team or site an app sidebar
@@ -24,7 +39,11 @@ export interface SelectOption {
 export type SelectVariant = "outlined" | "tonal";
 
 export interface SelectProps {
-  options: SelectOption[];
+  /**
+   * Options, and groups of options under a header. Ungrouped options between
+   * groups stay where they are, under no header.
+   */
+  options: SelectItem[];
   /** Controlled selected value. */
   value?: string;
   /** Initial value for uncontrolled usage. */

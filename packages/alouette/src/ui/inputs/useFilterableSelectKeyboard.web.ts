@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import type { PressableProps } from "react-native";
 import type {
   FilterInputProps,
   FilterableSelectKeyboard,
@@ -6,6 +7,10 @@ import type {
 } from "./useFilterableSelectKeyboard";
 
 const openingKeys = new Set(["ArrowDown", "ArrowUp"]);
+
+function isShiftKey(nativeEvent: object): boolean {
+  return (nativeEvent as KeyboardEvent).shiftKey;
+}
 
 /**
  * The filter owns the keyboard while the panel is open: downshift's arrows,
@@ -17,6 +22,7 @@ const openingKeys = new Set(["ArrowDown", "ArrowUp"]);
 export function useFilterInputProps({
   inputProps,
   triggerRef,
+  tabsToAction,
   onDismiss,
 }: UseFilterInputPropsParams): FilterInputProps {
   useEffect(() => {
@@ -39,11 +45,31 @@ export function useFilterInputProps({
     // `onKeyPress`, with the same React keyboard event.
     onKeyPress: (event) => {
       if (event.nativeEvent.key === "Tab") {
+        // The browser moves the focus to the action, next in the panel.
+        if (tabsToAction && !isShiftKey(event.nativeEvent)) return;
         event.preventDefault();
         onDismiss();
         return;
       }
       onKeyDown?.(event);
+    },
+  };
+}
+
+/**
+ * Tab past the action, the last control of the panel, dismisses it as Tab
+ * from the filter does; Shift+Tab goes back to the filter.
+ */
+export function filterActionKeyProps(
+  onDismiss: () => void,
+): Pick<PressableProps, "onKeyDown"> {
+  return {
+    onKeyDown: (event) => {
+      if (event.nativeEvent.key !== "Tab" || isShiftKey(event.nativeEvent)) {
+        return;
+      }
+      event.preventDefault();
+      onDismiss();
     },
   };
 }

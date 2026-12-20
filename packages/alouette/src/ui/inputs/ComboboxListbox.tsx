@@ -11,7 +11,9 @@ import type { TextTruncation } from "../primitives/TruncatedText";
 import { View, type ViewProps } from "../primitives/View";
 import type { InputTextProps } from "./InputText";
 import { ListboxOption } from "./ListboxOption";
+import { ListboxSections } from "./ListboxSections";
 import type { SelectOption } from "./Select.shared";
+import type { ListboxSection } from "./selectItems";
 
 // downshift's prop getters are typed against the DOM, while its `react-native`
 // build returns RN handlers (`onChangeText`, `onPress`) from those same getters.
@@ -63,7 +65,7 @@ export function noScrollIntoView(): void {
 }
 
 export interface ComboboxListboxProps {
-  visibleOptions: SelectOption[];
+  visibleSections: ListboxSection[];
   currentValue: string | undefined;
   highlightedIndex: number;
   menuProps: ComboboxMenuProps;
@@ -77,10 +79,11 @@ export interface ComboboxListboxProps {
 /**
  * The listbox of a downshift combobox, without the panel around it: the
  * `role="status"` message when nothing matches, then the scrolling options.
+ * `getItemProps` takes an option's index across all sections.
  * Shared by `InputTextAutocomplete` and `FilterableSelect`.
  */
 export function ComboboxListbox({
-  visibleOptions,
+  visibleSections,
   currentValue,
   highlightedIndex,
   menuProps,
@@ -95,7 +98,7 @@ export function ComboboxListbox({
       {/* Sibling of the listbox, not a child of it: a listbox owns options
           only, so a bare text node in there is announced as "0 items" and the
           message itself is skipped. */}
-      {visibleOptions.length === 0 ? (
+      {visibleSections.length === 0 ? (
         <Text role="status" className="px-m py-xs text-base text-muted">
           {emptyLabel}
         </Text>
@@ -110,35 +113,38 @@ export function ComboboxListbox({
           contentContainerClassName="gap-1"
           keyboardShouldPersistTaps="handled"
         >
-          {visibleOptions.map((option, index) => {
-            const {
-              ref: itemRef,
-              onClick: onItemClick,
-              onPress: onItemPress,
-              onMouseMove: onItemMouseMove,
-              ...itemProps
-            } = getItemProps({ item: option, index });
-            return (
-              <ListboxOption
-                key={option.value}
-                ref={itemRef}
-                {...itemProps}
-                option={option}
-                selected={option.value === currentValue}
-                highlighted={index === highlightedIndex}
-                labelTruncation={labelTruncation}
-                // The web build returns `onClick`, the react-native one
-                // `onPress`; react-native-web's Pressable overwrites any
-                // `onClick` it is handed with its own press responder.
-                onPress={onItemPress ?? onItemClick}
-                // Same for the cursor: the row paints from downshift's
-                // `highlightedIndex`, and its `onMouseMove` is the only thing
-                // that moves it with the pointer — a DOM handler a
-                // react-native-web Pressable drops, hence `onHoverIn`.
-                onHoverIn={onItemMouseMove}
-              />
-            );
-          })}
+          <ListboxSections
+            sections={visibleSections}
+            renderOption={(option, index) => {
+              const {
+                ref: itemRef,
+                onClick: onItemClick,
+                onPress: onItemPress,
+                onMouseMove: onItemMouseMove,
+                ...itemProps
+              } = getItemProps({ item: option, index });
+              return (
+                <ListboxOption
+                  key={option.value}
+                  ref={itemRef}
+                  {...itemProps}
+                  option={option}
+                  selected={option.value === currentValue}
+                  highlighted={index === highlightedIndex}
+                  labelTruncation={labelTruncation}
+                  // The web build returns `onClick`, the react-native one
+                  // `onPress`; react-native-web's Pressable overwrites any
+                  // `onClick` it is handed with its own press responder.
+                  onPress={onItemPress ?? onItemClick}
+                  // Same for the cursor: the row paints from downshift's
+                  // `highlightedIndex`, and its `onMouseMove` is the only thing
+                  // that moves it with the pointer — a DOM handler a
+                  // react-native-web Pressable drops, hence `onHoverIn`.
+                  onHoverIn={onItemMouseMove}
+                />
+              );
+            }}
+          />
         </ScrollView>
       </View>
     </>

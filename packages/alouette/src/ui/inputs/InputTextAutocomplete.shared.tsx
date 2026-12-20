@@ -193,10 +193,27 @@ export function useAutocomplete({
   };
 }
 
-export function AutocompleteMenu(props: ComboboxListboxProps): ReactNode {
+export interface AutocompleteMenuProps extends Omit<
+  ComboboxListboxProps,
+  "visibleSections"
+> {
+  visibleOptions: AutocompleteOption[];
+}
+
+export function AutocompleteMenu({
+  visibleOptions,
+  ...props
+}: AutocompleteMenuProps): ReactNode {
   return (
     <Box className="surface-popover">
-      <ComboboxListbox {...props} />
+      <ComboboxListbox
+        visibleSections={
+          visibleOptions.length === 0
+            ? []
+            : [{ index: 0, group: undefined, options: visibleOptions }]
+        }
+        {...props}
+      />
     </Box>
   );
 }

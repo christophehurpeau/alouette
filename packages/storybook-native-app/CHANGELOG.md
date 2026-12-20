@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [16.3.0](compare/storybook-native-app%4016.2.0...storybook-native-app%4016.3.0) (2026-12-14)
+
+Version bump for dependency: alouette
+
+
+## [16.2.0](compare/storybook-native-app%4016.1.0...storybook-native-app%4016.2.0) (2026-12-14)
+
+### Bug Fixes
+
+* **deps:** update babel monorepo to v7.29.17 ([#519](issues/519))
+
+Version bump for dependency: alouette
+
+
 ## [16.1.0](compare/storybook-native-app%4016.0.2...storybook-native-app%4016.1.0) (2026-12-05)
 
 ### Bug Fixes
