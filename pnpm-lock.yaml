@@ -423,8 +423,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(playwright@1.66.0)(vite@8.4.4(@types/node@24.10.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)
       chromatic:
-        specifier: 18.19.1
-        version: 18.19.1
+        specifier: 19.0.0
+        version: 19.0.0
       expo-svg-transformer:
         specifier: 3.2.0
         version: 3.2.0(@typescript/typescript6@6.0.2)(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)
@@ -4112,8 +4112,8 @@ packages:
       eslint:
         optional: true
 
-  chromatic@18.19.1:
-    resolution: {integrity: sha512-ejQXqLqce09Wb1SagdT9/lKKD1nntX2g6Y8ZonBl9y8RftjOTgP22lYmQLHJU0dYssGLWt+PjymlQIM4khAIqw==}
+  chromatic@19.0.0:
+    resolution: {integrity: sha512-KO5I3oi5ShAgyvUQWcUlIDoIisH+ZIQnLxYk/xCcxtPr5k04el2sm5KCfmJdpiLS/2M8QUSgYYfBizYvu+kL5w==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -10503,7 +10503,7 @@ snapshots:
     optionalDependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
 
-  chromatic@18.19.1:
+  chromatic@19.0.0:
     dependencies:
       semver: 7.8.6
 
