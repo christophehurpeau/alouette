@@ -121,8 +121,8 @@
     "type-fest": "^5.8.0"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "12.0.0",
-    "@rollup/plugin-replace": "6.0.3",
+    "@pob/rollup-esbuild": "12.3.0",
+    "@rollup/plugin-replace": "6.1.0",
     "@types/node": "24.10.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
