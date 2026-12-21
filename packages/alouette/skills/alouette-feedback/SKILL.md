@@ -66,6 +66,32 @@ import { InfoMessage, ConfirmationMessage, WarningMessage, ErrorMessage } from "
 </WarningMessage>
 ```
 
+### Actions — `actions`
+
+Put the message's actions in its `actions` prop, never as siblings beside or
+under the banner. They render inside the frame, below the text, right-aligned.
+Use a `DecisionBar` for a decision (Cancel and a primary action), a single
+`Button` otherwise.
+
+```tsx
+<WarningMessage
+  onDismiss={hide}
+  dismissIconAriaLabel="Dismiss"
+  actions={
+    <DecisionBar
+      primary={<Button text="Delete" onPress={remove} />}
+      onDismiss={hide}
+    />
+  }
+>
+  Deleting this project also deletes its 12 documents.
+</WarningMessage>
+
+<InfoMessage actions={<Button text="Review" onPress={review} />}>
+  A newer version is available.
+</InfoMessage>
+```
+
 ### Elevation — `variant`
 
 `variant` is `"surface"` (default) or `"flat"`. `surface` carries `shadow-m`: the
