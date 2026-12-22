@@ -37,7 +37,7 @@
     "@pob/eslint-config": "68.10.0",
     "@pob/eslint-config-typescript-react": "69.3.0",
     "@pob/rollup-esbuild": "12.4.0",
-    "@pob/root": "29.5.0",
+    "@pob/root": "29.6.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@typescript/native": "npm:typescript@7.0.2",
