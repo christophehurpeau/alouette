@@ -12,6 +12,7 @@ import {
 } from "react";
 import type { View as RNView } from "react-native";
 import { useControllableValue } from "../../core/useControllableValue";
+import { useControllableValues } from "../../core/useControllableValues";
 import { TooltipIconButton } from "../actions/TooltipIconButton";
 import { Box, InteractiveBox } from "../containers/Box";
 import { Popover, type PopoverProps } from "../containers/Popover";
@@ -40,6 +41,12 @@ import {
   listboxSectionsOptions,
   toListboxSections,
 } from "./selectItems";
+import {
+  applySelectionDraft,
+  emptySelectionDraft,
+  selectionDraftChanges,
+  toggleInSelectionDraft,
+} from "./selectionDraft";
 import { useCombobox } from "./useCombobox";
 import {
   type FilterableSelectKeyboard,
@@ -65,9 +72,10 @@ export interface FilterableSelectTriggerParams {
   "aria-expanded": boolean;
 }
 
-export interface FilterableSelectProps<
-  TOption extends SelectOption = SelectOption,
-> extends Omit<SelectProps, "options"> {
+interface FilterableSelectBaseProps<TOption extends SelectOption> extends Omit<
+  SelectProps,
+  "defaultValue" | "onValueChange" | "options" | "value"
+> {
   /**
    * Options, and groups of options under a header. An option may carry more
    * than a `SelectOption`: `renderOption` and `filterOption` receive it whole.
@@ -103,6 +111,36 @@ export interface FilterableSelectProps<
   align?: PopoverProps["align"];
 }
 
+/** One value, picked by a press that closes the panel. */
+export interface FilterableSelectProps<
+  TOption extends SelectOption = SelectOption,
+>
+  extends
+    FilterableSelectBaseProps<TOption>,
+    Pick<SelectProps, "defaultValue" | "onValueChange" | "value"> {
+  multiple?: false;
+}
+
+/** Several values: the panel stays open while they are checked. */
+export interface FilterableMultipleSelectProps<
+  TOption extends SelectOption = SelectOption,
+> extends FilterableSelectBaseProps<TOption> {
+  multiple: true;
+  /** Controlled selected values. */
+  values?: readonly string[];
+  /** Initial selected values for uncontrolled usage. */
+  defaultValues?: readonly string[];
+  onValuesChange?: (values: string[]) => void;
+  /**
+   * When `onValuesChange` is called. `change` (the default) is at each press,
+   * for a selection applied as it is made (the filters of a list). `close` is
+   * once, as the panel closes and only if the selection changed, for one
+   * written in a single request; Escape, or Android's back gesture, then
+   * discards it.
+   */
+  applyOn?: "change" | "close";
+}
+
 function optionToString(option: SelectOption | null): string {
   return option ? option.label : "";
 }
@@ -134,8 +172,11 @@ const pickTypes = new Set<string>([
   stateChangeTypes.InputKeyDownEnter,
 ]);
 
+/** `cancel` is Escape or Android's back gesture; anything else is `done`. */
+type PanelCloseReason = "cancel" | "done";
+
 interface FilterableSelectPanelProps<TOption extends SelectOption> extends Pick<
-  FilterableSelectProps<TOption>,
+  FilterableSelectBaseProps<TOption>,
   | "aria-label"
   | "aria-labelledby"
   | "filterAction"
@@ -147,22 +188,25 @@ interface FilterableSelectPanelProps<TOption extends SelectOption> extends Pick<
   filterOption: (option: TOption, filter: string) => boolean;
   emptyLabel: string;
   panelId: string;
-  selectedOption: TOption | undefined;
+  multiple: boolean;
+  selectedValues: readonly string[];
   filterPlaceholder: string;
   triggerRef: RefObject<ComponentRef<typeof RNView> | null>;
   comboboxOptions: FilterableSelectKeyboard["comboboxOptions"];
-  onSelect: (value: string) => void;
-  onClose: () => void;
+  onPick: (value: string) => void;
+  onClose: (reason: PanelCloseReason) => void;
 }
 
 // Mounted while the panel is open only, so each opening starts on an empty
-// filter with the current value highlighted. The combobox stays open for as
+// filter with the current value highlighted (the first option when several
+// can be selected). The combobox stays open for as
 // long as it is mounted: the panel, not downshift, decides when it closes.
 function FilterableSelectPanel<TOption extends SelectOption>({
   panelId,
+  multiple,
   sections,
   options,
-  selectedOption,
+  selectedValues,
   renderOption,
   filterOption,
   filterPlaceholder,
@@ -173,7 +217,7 @@ function FilterableSelectPanel<TOption extends SelectOption>({
   comboboxOptions,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
-  onSelect,
+  onPick,
   onClose,
 }: FilterableSelectPanelProps<TOption>): ReactNode {
   const availableHeight = usePopoverAvailableHeight();
@@ -186,8 +230,9 @@ function FilterableSelectPanel<TOption extends SelectOption>({
     () => listboxSectionsOptions(visibleSections),
     [visibleSections],
   );
-  const selectedIndex =
-    selectedOption === undefined ? -1 : options.indexOf(selectedOption);
+  const selectedIndex = multiple
+    ? -1
+    : options.findIndex((option) => selectedValues.includes(option.value));
 
   const { highlightedIndex, getInputProps, getMenuProps, getItemProps } =
     useCombobox<TOption>({
@@ -196,7 +241,7 @@ function FilterableSelectPanel<TOption extends SelectOption>({
       isItemDisabled: isOptionDisabled,
       isOpen: true,
       inputValue: filter,
-      selectedItem: selectedOption ?? null,
+      selectedItem: options[selectedIndex] ?? null,
       initialHighlightedIndex:
         selectedIndex === -1 ? firstEnabledIndex(options) : selectedIndex,
       stateReducer: (state, { type, changes }) => {
@@ -227,6 +272,14 @@ function FilterableSelectPanel<TOption extends SelectOption>({
           const option = visibleOptions[state.highlightedIndex];
           if (option === undefined || isOptionDisabled(option)) return state;
         }
+        // The next value is picked from where this one was.
+        if (multiple && pickTypes.has(type)) {
+          return {
+            ...changes,
+            isOpen: true,
+            highlightedIndex: state.highlightedIndex,
+          };
+        }
         return changes;
       },
       onInputValueChange: ({ type, inputValue }) => {
@@ -234,15 +287,26 @@ function FilterableSelectPanel<TOption extends SelectOption>({
         // follows what is typed.
         if (type === stateChangeTypes.InputChange) setFilter(inputValue);
       },
-      // Not `onSelectedItemChange`: picking the current value again closes
-      // the panel as well.
+      // With several values downshift holds none, so each pick is a change,
+      // the same option twice in a row included.
+      onSelectedItemChange: ({ selectedItem }) => {
+        if (multiple && selectedItem) onPick(selectedItem.value);
+      },
+      // Not `onSelectedItemChange` for a single value: picking the current
+      // one again closes the panel as well.
       onIsOpenChange: ({ type, isOpen, selectedItem }) => {
         if (isOpen) return;
-        if (selectedItem && pickTypes.has(type)) onSelect(selectedItem.value);
-        onClose();
+        if (selectedItem && pickTypes.has(type)) onPick(selectedItem.value);
+        onClose(
+          type === stateChangeTypes.InputKeyDownEscape ? "cancel" : "done",
+        );
       },
       ...comboboxOptions,
     });
+
+  const closeDone = (): void => {
+    onClose("done");
+  };
 
   const filterInputProps = useFilterInputProps({
     inputProps: getInputProps({
@@ -253,7 +317,7 @@ function FilterableSelectPanel<TOption extends SelectOption>({
     }) as unknown as ComboboxInputProps,
     triggerRef,
     tabsToAction: filterAction !== undefined,
-    onDismiss: onClose,
+    onDismiss: closeDone,
   });
 
   return (
@@ -298,9 +362,9 @@ function FilterableSelectPanel<TOption extends SelectOption>({
               icon={filterAction.icon}
               activeIcon={filterAction.activeIcon}
               aria-label={filterAction.label}
-              {...filterActionKeyProps(onClose)}
+              {...filterActionKeyProps(closeDone)}
               onPress={() => {
-                onClose();
+                closeDone();
                 filterAction.onPress(filter);
               }}
             />
@@ -308,13 +372,15 @@ function FilterableSelectPanel<TOption extends SelectOption>({
         </View>
         <ComboboxListbox
           visibleSections={visibleSections}
-          currentValue={selectedOption?.value}
+          multiple={multiple}
+          selectedValues={selectedValues}
           renderOption={renderOption}
           highlightedIndex={highlightedIndex}
           menuProps={
             getMenuProps({
               // Same override as the input's.
               "aria-labelledby": ariaLabelledby,
+              "aria-multiselectable": multiple ? true : undefined,
             }) as unknown as ComboboxMenuProps
           }
           getItemProps={(params) =>
@@ -329,17 +395,25 @@ function FilterableSelectPanel<TOption extends SelectOption>({
   );
 }
 
-/**
- * A `Select` whose panel opens on a filter input: for a list too long to scan,
- * narrowed by typing. The trigger is `Select`'s, `outlined` or `tonal`, or the
- * pressable `render` returns; the panel is anchored under it on web and an
- * overlay on native.
- */
-export function FilterableSelect<TOption extends SelectOption = SelectOption>({
+interface FilterableSelectFieldProps<
+  TOption extends SelectOption,
+> extends FilterableSelectBaseProps<TOption> {
+  multiple: boolean;
+  /** On the trigger. */
+  appliedValues: readonly string[];
+  /** In the panel. */
+  selectedValues: readonly string[];
+  onPick: (value: string) => void;
+  onClose?: (reason: PanelCloseReason) => void;
+}
+
+function FilterableSelectField<TOption extends SelectOption>({
   options,
-  value,
-  defaultValue,
-  onValueChange,
+  multiple,
+  appliedValues,
+  selectedValues,
+  onPick,
+  onClose,
   renderOption,
   filterOption = defaultFilterOption,
   filterPlaceholder = "Filter",
@@ -359,18 +433,15 @@ export function FilterableSelect<TOption extends SelectOption = SelectOption>({
   "aria-labelledby": ariaLabelledby,
   "aria-describedby": ariaDescribedby,
   "aria-required": ariaRequired,
-}: FilterableSelectProps<TOption>): ReactNode {
-  const [current, setValue] = useControllableValue({
-    value,
-    defaultValue,
-    onValueChange,
-  });
+}: FilterableSelectFieldProps<TOption>): ReactNode {
   const sections = useMemo(() => toListboxSections(options), [options]);
   const allOptions = useMemo(
     () => listboxSectionsOptions(sections),
     [sections],
   );
-  const selectedOption = allOptions.find((option) => option.value === current);
+  const appliedLabels = allOptions
+    .filter((option) => appliedValues.includes(option.value))
+    .map((option) => option.label);
   const triggerRef = useRef<ComponentRef<typeof RNView>>(null);
   const panelId = useId();
   const [open, setOpen] = useState(false);
@@ -378,14 +449,19 @@ export function FilterableSelect<TOption extends SelectOption = SelectOption>({
   const openPanel = useCallback(() => {
     setOpen(true);
   }, []);
-  const closePanel = useCallback(() => {
-    setOpen(false);
-  }, []);
+  const closePanel = useCallback(
+    (reason: PanelCloseReason) => {
+      setOpen(false);
+      onClose?.(reason);
+    },
+    [onClose],
+  );
   // Popover leaves a press on its anchor to the trigger: it toggles, as a
   // Menu's does.
   const togglePanel = useCallback(() => {
-    setOpen((wasOpen) => !wasOpen);
-  }, []);
+    if (open) closePanel("done");
+    else openPanel();
+  }, [open, closePanel, openPanel]);
   const keyboard = useFilterableSelectKeyboard(openPanel);
 
   // Untyped by react-native, which ignores them; react-native-web forwards
@@ -434,7 +510,11 @@ export function FilterableSelect<TOption extends SelectOption = SelectOption>({
             onPress={togglePanel}
           >
             <SelectTriggerContent
-              label={selectedOption?.label}
+              label={
+                appliedLabels.length === 0
+                  ? undefined
+                  : appliedLabels.join(", ")
+              }
               placeholder={placeholder}
               icon={icon}
               variant={variant}
@@ -451,13 +531,16 @@ export function FilterableSelect<TOption extends SelectOption = SelectOption>({
         width="content"
         placement="top"
         accent="neutral"
-        onClose={closePanel}
+        onClose={(reason) => {
+          closePanel(reason === "escape" ? "cancel" : "done");
+        }}
       >
         <FilterableSelectPanel
           panelId={panelId}
           sections={sections}
           options={allOptions}
-          selectedOption={selectedOption}
+          multiple={multiple}
+          selectedValues={selectedValues}
           renderOption={renderOption}
           filterOption={filterOption}
           filterPlaceholder={filterPlaceholder}
@@ -468,10 +551,96 @@ export function FilterableSelect<TOption extends SelectOption = SelectOption>({
           comboboxOptions={keyboard.comboboxOptions}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledby}
-          onSelect={setValue}
+          onPick={onPick}
           onClose={closePanel}
         />
       </Popover>
     </>
+  );
+}
+
+function SingleFilterableSelect<TOption extends SelectOption>({
+  value,
+  defaultValue,
+  onValueChange,
+  multiple: _multiple,
+  ...props
+}: FilterableSelectProps<TOption>): ReactNode {
+  const [current, setValue] = useControllableValue({
+    value,
+    defaultValue,
+    onValueChange,
+  });
+  const values = current === undefined ? [] : [current];
+  return (
+    <FilterableSelectField
+      {...props}
+      multiple={false}
+      appliedValues={values}
+      selectedValues={values}
+      onPick={setValue}
+    />
+  );
+}
+
+function MultipleFilterableSelect<TOption extends SelectOption>({
+  values: controlledValues,
+  defaultValues,
+  onValuesChange,
+  applyOn = "change",
+  ...props
+}: FilterableMultipleSelectProps<TOption>): ReactNode {
+  const [values, toggle, setValues] = useControllableValues({
+    values: controlledValues,
+    defaultValues,
+    onValuesChange,
+  });
+  const [draft, setDraft] = useState(emptySelectionDraft);
+
+  if (applyOn === "change") {
+    return (
+      <FilterableSelectField
+        {...props}
+        appliedValues={values}
+        selectedValues={values}
+        onPick={toggle}
+      />
+    );
+  }
+
+  return (
+    <FilterableSelectField
+      {...props}
+      appliedValues={values}
+      selectedValues={applySelectionDraft(values, draft)}
+      onPick={(value) => {
+        setDraft((current) => toggleInSelectionDraft(values, current, value));
+      }}
+      onClose={(reason) => {
+        setDraft(emptySelectionDraft);
+        if (reason === "done" && selectionDraftChanges(values, draft)) {
+          setValues(applySelectionDraft(values, draft));
+        }
+      }}
+    />
+  );
+}
+
+/**
+ * A `Select` whose panel opens on a filter input: for a list too long to scan,
+ * narrowed by typing. The trigger is `Select`'s, `outlined` or `tonal`, or the
+ * pressable `render` returns; the panel is anchored under it on web and an
+ * overlay on native. `multiple` selects several values, at each press or as
+ * the panel closes (`applyOn`).
+ */
+export function FilterableSelect<TOption extends SelectOption = SelectOption>(
+  props:
+    | FilterableMultipleSelectProps<TOption>
+    | FilterableSelectProps<TOption>,
+): ReactNode {
+  return props.multiple ? (
+    <MultipleFilterableSelect {...props} />
+  ) : (
+    <SingleFilterableSelect {...props} />
   );
 }

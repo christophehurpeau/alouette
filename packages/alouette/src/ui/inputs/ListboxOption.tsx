@@ -12,6 +12,7 @@ import {
   TruncatedText,
 } from "../primitives/TruncatedText";
 import { View } from "../primitives/View";
+import { CheckboxIndicator } from "../selection/CheckboxIndicator";
 import type { SelectOption } from "./Select.shared";
 
 // The background carries the cursor only: a row has no ground at rest and takes
@@ -22,7 +23,8 @@ import type { SelectOption } from "./Select.shared";
 // so hovering the selected row never swaps its fill from one step to another.
 const optionVariants = tv({
   base: [
-    "flex-row items-center justify-between gap-xxs rounded-xs px-m py-control-inset min-h-control-md",
+    // `group` drives the checkbox of a multi-select row.
+    "group flex-row items-center justify-between rounded-xs px-m py-control-inset min-h-control-md",
     "active:bg-interactive-soft-active",
     // The row's fill is the cursor, and the combobox input keeps the focus:
     // an outline here would ring a row the keyboard never lands on. A
@@ -43,8 +45,12 @@ const optionVariants = tv({
       true: "opacity-50",
       false: "",
     },
+    multiple: {
+      true: "gap-xs",
+      false: "gap-xxs",
+    },
   },
-  defaultVariants: { cursor: "hover", disabled: false },
+  defaultVariants: { cursor: "hover", disabled: false, multiple: false },
 });
 
 export interface ListboxOptionProps extends Omit<
@@ -53,6 +59,11 @@ export interface ListboxOptionProps extends Omit<
 > {
   option: SelectOption;
   selected: boolean;
+  /**
+   * The row is one of several that can be selected: a checkbox takes the place
+   * of the trailing check, so an unselected row shows it can be added.
+   */
+  multiple?: boolean;
   /** Drawn in place of the label, which stays the row's accessible name. */
   children?: ReactNode;
   /**
@@ -75,6 +86,7 @@ function cursorState(
 export function ListboxOption({
   option,
   selected,
+  multiple = false,
   highlighted,
   labelTruncation = "end",
   children,
@@ -100,6 +112,7 @@ export function ListboxOption({
       className={optionVariants({
         cursor: cursorState(highlighted),
         disabled: option.disabled,
+        multiple,
       })}
     >
       {children === undefined ? (
@@ -114,7 +127,8 @@ export function ListboxOption({
           {children}
         </View>
       )}
-      {selected ? (
+      {multiple ? <CheckboxIndicator selected={selected} /> : null}
+      {selected && !multiple ? (
         <Icon icon={<CheckRegularIcon />} size={18} className="text-accent" />
       ) : null}
     </Pressable>

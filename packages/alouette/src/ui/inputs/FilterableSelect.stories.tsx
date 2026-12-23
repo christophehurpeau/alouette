@@ -5,20 +5,25 @@ import { BuildingsRegularIcon } from "alouette-icons/phosphor-icons/Buildings";
 import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircle";
 import { CircleHalfRegularIcon } from "alouette-icons/phosphor-icons/CircleHalf";
 import { FileTextRegularIcon } from "alouette-icons/phosphor-icons/FileText";
+import { PencilSimpleRegularIcon } from "alouette-icons/phosphor-icons/PencilSimple";
 import {
   PlusDuotoneIcon,
   PlusRegularIcon,
 } from "alouette-icons/phosphor-icons/Plus";
 import { type ReactNode, useState } from "react";
+import { IconButton } from "../actions/IconButton";
+import { Avatar } from "../data/Avatar";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
 import {
+  type FilterableMultipleSelectProps,
   FilterableSelect,
   type FilterableSelectProps,
 } from "./FilterableSelect";
 
+// The controls drive the single-value form.
 type ThisStory = StoryObj<FilterableSelectProps>;
 
 // Long enough to scroll, and to be worth filtering.
@@ -220,6 +225,107 @@ function ProjectPicker(): ReactNode {
   );
 }
 
+interface ReviewersSelectProps extends Pick<
+  FilterableMultipleSelectProps,
+  "align" | "applyOn" | "onValuesChange" | "render"
+> {
+  initialValues?: string[];
+}
+
+// People and teams, each drawn as an avatar, a login and a name, and found by
+// either.
+function ReviewersSelect({
+  initialValues = ["user:ada"],
+  onValuesChange,
+  ...props
+}: ReviewersSelectProps): ReactNode {
+  const [values, setValues] = useState(initialValues);
+  return (
+    <View className="gap-xs">
+      <FilterableSelect
+        multiple
+        aria-label="Reviewers"
+        placeholder="No reviewer"
+        filterPlaceholder="Filter people and teams"
+        options={[
+          {
+            label: "Suggested",
+            options: [
+              { label: "ada", value: "user:ada", name: "Ada Lovelace" },
+              { label: "ghopper", value: "user:ghopper", name: "Grace Hopper" },
+            ],
+          },
+          {
+            label: "Others",
+            options: [
+              { label: "linus", value: "user:linus", name: "Linus Torvalds" },
+              {
+                label: "margaret",
+                value: "user:margaret",
+                name: "Margaret Hamilton",
+              },
+            ],
+          },
+          {
+            label: "Teams",
+            options: [
+              { label: "Checkout", value: "team:checkout", name: "3 members" },
+            ],
+          },
+        ]}
+        filterOption={({ label, name }, filter) =>
+          `${label} ${name}`.toLowerCase().includes(filter.toLowerCase())
+        }
+        renderOption={({ label, value, name }) => (
+          <>
+            <Avatar
+              size="sm"
+              shape={value.startsWith("team:") ? "square" : "circle"}
+              name={label}
+            />
+            <Text className="text-base">{label}</Text>
+            <Text numberOfLines={1} className="shrink text-sm text-muted">
+              {name}
+            </Text>
+          </>
+        )}
+        values={values}
+        onValuesChange={(next) => {
+          setValues(next);
+          onValuesChange?.(next);
+        }}
+        {...props}
+      />
+      <Text className="font-mono text-xs text-muted">
+        reviewers: {values.length === 0 ? "none" : values.join(" ")}
+      </Text>
+    </View>
+  );
+}
+
+function ReviewersSection(
+  props: Pick<ReviewersSelectProps, "onValuesChange">,
+): ReactNode {
+  return (
+    <ReviewersSelect
+      align="end"
+      applyOn="close"
+      render={(trigger) => (
+        <View className="w-[320px] flex-row items-center justify-between">
+          <Text className="font-heading-bold text-xl">Reviewers</Text>
+          <IconButton
+            {...trigger}
+            size="sm"
+            icon={<PencilSimpleRegularIcon />}
+            aria-label="Edit the reviewers"
+          />
+        </View>
+      )}
+      {...props}
+    />
+  );
+}
+
 export default {
   title: "alouette/Inputs/FilterableSelect",
   component: FilterableSelect,
@@ -337,6 +443,21 @@ export const FilterableSelectVariantsStory: ThisStory = {
         <Story.SubSection title="Owner, then one of its repositories">
           <OwnerRepositoryPicker />
         </Story.SubSection>
+      </Story.Section>
+
+      <Story.Section title="Multiple">
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="none selected">
+            <ReviewersSelect initialValues={[]} />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="several selected">
+            <ReviewersSelect initialValues={["user:ada", "team:checkout"]} />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
+
+      <Story.Section title="Opened by another pressable">
+        <ReviewersSection />
       </Story.Section>
 
       <Story.Section title="Label truncation">
@@ -648,6 +769,144 @@ export const FilterableSelectGroupsStory: ThisStory = {
     });
     await expect(trigger).toHaveTextContent("Billing");
     await expect(canvas.getByText("project: Billing")).toBeInTheDocument();
+  },
+};
+
+const filterSpies = { onChange: fn(), onClose: fn() };
+
+export const FilterableSelectMultipleTestsStory: ThisStory = {
+  name: "FilterableSelect Multiple Tests",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Applied at each press">
+        <ReviewersSelect onValuesChange={filterSpies.onChange} />
+      </Story.Section>
+      <Story.Section title="Applied as the panel closes">
+        <ReviewersSection onValuesChange={filterSpies.onClose} />
+      </Story.Section>
+    </Story>
+  ),
+
+  play: async ({ canvasElement }) => {
+    filterSpies.onChange.mockClear();
+    filterSpies.onClose.mockClear();
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const closed = async (): Promise<void> => {
+      await waitFor(async () => {
+        await expect(body.queryByRole("dialog")).toBe(null);
+      });
+    };
+
+    // A press checks an option and leaves the panel open, the filter focused
+    // and the cursor on that option.
+    const field = canvas.getByRole("combobox", { name: "Reviewers" });
+    await expect(field).toHaveTextContent("ada");
+    await userEvent.click(field);
+    const dialog = await body.findByRole("dialog", { name: "Reviewers" });
+    const filter = within(dialog).getByRole("combobox");
+    await expect(within(dialog).getByRole("listbox")).toHaveAttribute(
+      "aria-multiselectable",
+      "true",
+    );
+    const linus = within(dialog).getByRole("option", { name: "linus" });
+    await expect(linus).toHaveAttribute("aria-selected", "false");
+    await userEvent.click(linus);
+    await expect(linus).toHaveAttribute("aria-selected", "true");
+    await expect(filter).toHaveFocus();
+    await expect(filter).toHaveAttribute("aria-activedescendant", linus.id);
+    await expect(filterSpies.onChange).toHaveBeenLastCalledWith([
+      "user:ada",
+      "user:linus",
+    ]);
+    await expect(field).toHaveTextContent("ada, linus");
+
+    // The same option again unchecks it.
+    await userEvent.keyboard("{Enter}");
+    await expect(linus).toHaveAttribute("aria-selected", "false");
+    await expect(filterSpies.onChange).toHaveBeenLastCalledWith(["user:ada"]);
+
+    // The filter reads the whole option, not its label alone. Escape closes
+    // without undoing what was applied.
+    await userEvent.type(filter, "hopper");
+    await expect(within(dialog).getAllByRole("option")).toHaveLength(1);
+    await userEvent.keyboard("{Enter}{Escape}");
+    await closed();
+    await expect(field).toHaveTextContent("ada, ghopper");
+    await expect(filterSpies.onChange).toHaveBeenCalledTimes(3);
+
+    // On close: nothing is applied while the panel is open, and Escape
+    // discards it.
+    const edit = canvas.getByRole("button", { name: "Edit the reviewers" });
+    await userEvent.click(edit);
+    await expect(edit).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(await body.findByRole("option", { name: "linus" }));
+    await expect(body.getByRole("option", { name: "linus" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await userEvent.keyboard("{Escape}");
+    await closed();
+    await expect(edit).toHaveFocus();
+    await expect(filterSpies.onClose).not.toHaveBeenCalled();
+
+    // Reopened on the applied values; a press beside the panel applies the
+    // changes, in one call.
+    await userEvent.click(edit);
+    await expect(
+      await body.findByRole("option", { name: "linus" }),
+    ).toHaveAttribute("aria-selected", "false");
+    await userEvent.click(body.getByRole("option", { name: "Checkout" }));
+    await userEvent.click(body.getByRole("option", { name: "ada" }));
+    await userEvent.click(canvas.getByText("Applied at each press"));
+    await closed();
+    await expect(filterSpies.onClose).toHaveBeenCalledTimes(1);
+    await expect(filterSpies.onClose).toHaveBeenLastCalledWith([
+      "team:checkout",
+    ]);
+
+    // So does the trigger. Back to the applied values, there is nothing to
+    // apply.
+    await userEvent.click(edit);
+    await userEvent.click(await body.findByRole("option", { name: "linus" }));
+    await userEvent.click(edit);
+    await closed();
+    await expect(filterSpies.onClose).toHaveBeenCalledTimes(2);
+    await userEvent.click(edit);
+    await userEvent.click(await body.findByRole("option", { name: "ada" }));
+    await userEvent.click(body.getByRole("option", { name: "ada" }));
+    await userEvent.click(edit);
+    await closed();
+    await expect(filterSpies.onClose).toHaveBeenCalledTimes(2);
+  },
+};
+
+export const FilterableSelectOpenPanelMultipleStory: ThisStory = {
+  name: "FilterableSelect Open Panel Multiple",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="People and teams, from an edit button">
+        <View className="min-h-[480px]">
+          <ReviewersSection />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  // Ends with the panel open, two options checked.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Edit the reviewers" }),
+    );
+    await userEvent.click(await body.findByRole("option", { name: "linus" }));
+    await expect(body.getAllByRole("option", { selected: true })).toHaveLength(
+      2,
+    );
   },
 };
 

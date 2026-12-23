@@ -192,6 +192,7 @@ export type {
 } from "./ui/inputs/Select.shared";
 export { Select } from "./ui/inputs/Select";
 export type {
+  FilterableMultipleSelectProps,
   FilterableSelectAction,
   FilterableSelectProps,
   FilterableSelectTriggerParams,

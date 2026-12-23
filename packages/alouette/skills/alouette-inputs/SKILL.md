@@ -5,7 +5,8 @@ description: >
   TextArea is its multiline twin, InputPassword adds a show/hide toggle,
   InputCode is a one-time code (never a row of InputTexts). Switch applies a setting at once;
   a standalone Checkbox is a form opt-in. Select picks one value from a list,
-  FilterableSelect adds a filter to its panel for a list too long to scan, and
+  FilterableSelect adds a filter to its panel for a list too long to scan, for
+  one value or several, and
   InputTextAutocomplete narrows it by typing in the field itself.
   Single-select groups compose their children, never an options array:
   RadioGroup (a list), RadioButtonGroup (a segmented pill, behind
@@ -28,6 +29,7 @@ sources:
   - packages/alouette/src/ui/inputs/ComboboxListbox.tsx
   - packages/alouette/src/ui/inputs/ListboxSections.tsx
   - packages/alouette/src/ui/inputs/selectItems.ts
+  - packages/alouette/src/ui/inputs/selectionDraft.ts
   - packages/alouette/src/ui/inputs/FilterableSelect.stories.tsx
   - packages/alouette/src/ui/primitives/TruncatedText.tsx
   - packages/alouette/src/ui/primitives/TruncatedText.web.tsx
@@ -124,7 +126,9 @@ on the frame around the input, the box the parent lays out.
 `Select` picks one value from a list without typing; `FilterableSelect` is the
 same trigger opening on a filter input, for a list too long to scan, with an
 optional `filterAction` icon button beside the filter (create what it did not
-find). Both take titled groups in `options` (`{ label, options, icon?, accent?
+find); it alone selects several values (`multiple`), draws its rows from the
+caller (`renderOption`) and opens from another pressable (`render`). Both take
+titled groups in `options` (`{ label, options, icon?, accent?
 }`), like an `<optgroup>`;
 `InputTextAutocomplete` is a text field backed by a filtered listbox, where the
 typed text is the field's own content. Three

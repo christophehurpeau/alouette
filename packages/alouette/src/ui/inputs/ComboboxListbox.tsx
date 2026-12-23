@@ -70,7 +70,9 @@ export interface ComboboxListboxProps<
   TOption extends SelectOption = SelectOption,
 > {
   visibleSections: ListboxSection<TOption>[];
-  currentValue: string | undefined;
+  selectedValues: readonly string[];
+  /** Several options can be selected: each row shows a checkbox. */
+  multiple?: boolean;
   highlightedIndex: number;
   menuProps: ComboboxMenuProps;
   getItemProps: (params: ComboboxItemParams<TOption>) => ComboboxItemProps;
@@ -90,7 +92,8 @@ export interface ComboboxListboxProps<
  */
 export function ComboboxListbox<TOption extends SelectOption>({
   visibleSections,
-  currentValue,
+  selectedValues,
+  multiple,
   highlightedIndex,
   menuProps,
   getItemProps,
@@ -136,7 +139,8 @@ export function ComboboxListbox<TOption extends SelectOption>({
                   ref={itemRef}
                   {...itemProps}
                   option={option}
-                  selected={option.value === currentValue}
+                  selected={selectedValues.includes(option.value)}
+                  multiple={multiple}
                   highlighted={index === highlightedIndex}
                   labelTruncation={labelTruncation}
                   // The web build returns `onClick`, the react-native one
