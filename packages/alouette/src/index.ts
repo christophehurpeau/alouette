@@ -274,6 +274,8 @@ export { FormEditableSection } from "./ui/forms/FormEditableSection";
 export type { FormEditorProps } from "./ui/forms/useFormEditorModal";
 export type { AvatarProps } from "./ui/data/Avatar";
 export { Avatar } from "./ui/data/Avatar";
+export type { AvatarImageProps } from "./ui/data/AvatarImage";
+export { AvatarImage } from "./ui/data/AvatarImage";
 export type { BadgeProps } from "./ui/data/Badge";
 export { Badge } from "./ui/data/Badge";
 export type { BulletProps } from "./ui/data/Bullet";

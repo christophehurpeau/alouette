@@ -51,6 +51,7 @@ export default defineConfig({
     // the tests on a cold cache (CI).
     include: [
       "react-native-css/components/FlatList",
+      "react-native-css/components/Image",
       "react-native-css/components/Pressable",
       "react-native-css/components/ScrollView",
       "react-native-css/components/Text",
