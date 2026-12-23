@@ -97,7 +97,7 @@ export { listHoldTimingsMs } from "./ui/containers/listHoldStore";
 export type { PendingUpdatesNoticeProps } from "./ui/containers/PendingUpdatesNotice";
 export { PendingUpdatesNotice } from "./ui/containers/PendingUpdatesNotice";
 export { animationDurationsMs } from "./animationDurationsMs";
-export type { PopoverProps } from "./ui/containers/Popover";
+export type { PopoverCloseReason, PopoverProps } from "./ui/containers/Popover";
 export { Popover } from "./ui/containers/Popover";
 export type { TooltipProps } from "./ui/containers/Tooltip";
 export { Tooltip } from "./ui/containers/Tooltip";
