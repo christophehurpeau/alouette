@@ -19,7 +19,7 @@ import {
   type FilterableSelectProps,
 } from "./FilterableSelect";
 
-type ThisStory = StoryObj<typeof FilterableSelect>;
+type ThisStory = StoryObj<FilterableSelectProps>;
 
 // Long enough to scroll, and to be worth filtering.
 function ChristophehurpeauRepositorySelect(

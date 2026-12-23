@@ -195,7 +195,7 @@ export function useAutocomplete({
 
 export interface AutocompleteMenuProps extends Omit<
   ComboboxListboxProps,
-  "visibleSections"
+  "renderOption" | "visibleSections"
 > {
   visibleOptions: AutocompleteOption[];
 }

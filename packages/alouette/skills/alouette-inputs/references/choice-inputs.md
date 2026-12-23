@@ -132,6 +132,12 @@ typing), Escape and Tab dismiss, and the trigger takes the focus back. With a
 trigger opens on press, Enter, Space or the arrows. Native presents the same
 content in the overlay, the keyboard up on the filter.
 
+**Rows**: `renderOption(option)` draws an option in place of its label, as
+children of a horizontal row (an avatar, a name, a muted detail). Options may
+carry any field besides `label` and `value`; `renderOption` and `filterOption`
+receive them typed. The `label` stays the accessible name and what the trigger
+shows. The row, its cursor and its check stay the listbox's.
+
 **Two levels** (an owner, then one of its repositories) are two
 `FilterableSelect`s side by side: the second is `disabled` until the first has a
 value, takes the options of that value, and is reset when it changes.

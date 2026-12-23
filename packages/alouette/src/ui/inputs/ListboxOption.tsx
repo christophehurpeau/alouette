@@ -11,6 +11,7 @@ import {
   type TextTruncation,
   TruncatedText,
 } from "../primitives/TruncatedText";
+import { View } from "../primitives/View";
 import type { SelectOption } from "./Select.shared";
 
 // The background carries the cursor only: a row has no ground at rest and takes
@@ -52,6 +53,8 @@ export interface ListboxOptionProps extends Omit<
 > {
   option: SelectOption;
   selected: boolean;
+  /** Drawn in place of the label, which stays the row's accessible name. */
+  children?: ReactNode;
   /**
    * Position of a JS-driven cursor (downshift's `highlightedIndex`), which
    * replaces CSS hover. Left undefined, the row lights on hover.
@@ -74,11 +77,15 @@ export function ListboxOption({
   selected,
   highlighted,
   labelTruncation = "end",
+  children,
   ...props
 }: ListboxOptionProps): ReactNode {
   return (
     <Pressable
       role="option"
+      // Custom content may hold more text than the label (an avatar's
+      // initials), which would all run into the name.
+      aria-label={children === undefined ? undefined : option.label}
       {...props}
       // react-native-web's Pressable re-declares `aria-disabled` from its own
       // `disabled` prop, after the props it is spread, so it has to be
@@ -95,12 +102,18 @@ export function ListboxOption({
         disabled: option.disabled,
       })}
     >
-      <TruncatedText
-        truncation={labelTruncation}
-        className="flex-1 text-base text-sharp"
-      >
-        {option.label}
-      </TruncatedText>
+      {children === undefined ? (
+        <TruncatedText
+          truncation={labelTruncation}
+          className="flex-1 text-base text-sharp"
+        >
+          {option.label}
+        </TruncatedText>
+      ) : (
+        <View className="min-w-0 flex-1 flex-row items-center gap-xs">
+          {children}
+        </View>
+      )}
       {selected ? (
         <Icon icon={<CheckRegularIcon />} size={18} className="text-accent" />
       ) : null}

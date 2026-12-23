@@ -27,6 +27,7 @@ import {
 } from "./ComboboxListbox";
 import { InputText } from "./InputText";
 import {
+  type SelectItem,
   type SelectOption,
   type SelectProps,
   SelectTriggerContent,
@@ -56,12 +57,26 @@ export interface FilterableSelectAction {
   onPress: (filter: string) => void;
 }
 
-export interface FilterableSelectProps extends SelectProps {
+export interface FilterableSelectProps<
+  TOption extends SelectOption = SelectOption,
+> extends Omit<SelectProps, "options"> {
+  /**
+   * Options, and groups of options under a header. An option may carry more
+   * than a `SelectOption`: `renderOption` and `filterOption` receive it whole.
+   */
+  options: SelectItem<TOption>[];
+  /**
+   * Draws an option in place of its label (an avatar beside a name), as
+   * children of a horizontal row. The label stays the option's accessible name
+   * and what the trigger shows; the row, its cursor and its selection
+   * indicator stay the listbox's.
+   */
+  renderOption?: (option: TOption) => ReactNode;
   /**
    * Keeps an option in the list for the current filter. Defaults to a
    * case-insensitive substring match on the label.
    */
-  filterOption?: (option: SelectOption, filter: string) => boolean;
+  filterOption?: (option: TOption, filter: string) => boolean;
   /** In the filter input, which is named after the select. Defaults to "Filter". */
   filterPlaceholder?: string;
   /** Shown in place of the list when nothing matches. Defaults to "No result". */
@@ -81,11 +96,11 @@ function firstEnabledIndex(options: SelectOption[]): number {
   return options.findIndex((option) => !isOptionDisabled(option));
 }
 
-function filterSections(
-  sections: ListboxSection[],
+function filterSections<TOption extends SelectOption>(
+  sections: ListboxSection<TOption>[],
   filter: string,
-  filterOption: NonNullable<FilterableSelectProps["filterOption"]>,
-): ListboxSection[] {
+  filterOption: (option: TOption, filter: string) => boolean,
+): ListboxSection<TOption>[] {
   if (filter === "") return sections;
   return filterListboxSections(sections, (option) =>
     filterOption(option, filter),
@@ -100,20 +115,23 @@ const pickTypes = new Set<string>([
   stateChangeTypes.InputKeyDownEnter,
 ]);
 
-interface FilterableSelectPanelProps extends Required<
-  Pick<FilterableSelectProps, "emptyLabel" | "filterOption">
+interface FilterableSelectPanelProps<TOption extends SelectOption> extends Pick<
+  FilterableSelectProps<TOption>,
+  | "aria-label"
+  | "aria-labelledby"
+  | "filterAction"
+  | "labelTruncation"
+  | "renderOption"
 > {
-  sections: ListboxSection[];
-  options: SelectOption[];
-  labelTruncation: FilterableSelectProps["labelTruncation"];
-  filterAction: FilterableSelectAction | undefined;
+  sections: ListboxSection<TOption>[];
+  options: TOption[];
+  filterOption: (option: TOption, filter: string) => boolean;
+  emptyLabel: string;
   panelId: string;
-  selectedOption: SelectOption | undefined;
+  selectedOption: TOption | undefined;
   filterPlaceholder: string;
   triggerRef: RefObject<ComponentRef<typeof RNView> | null>;
   comboboxOptions: FilterableSelectKeyboard["comboboxOptions"];
-  "aria-label": string | undefined;
-  "aria-labelledby": string | undefined;
   onSelect: (value: string) => void;
   onClose: () => void;
 }
@@ -121,11 +139,12 @@ interface FilterableSelectPanelProps extends Required<
 // Mounted while the panel is open only, so each opening starts on an empty
 // filter with the current value highlighted. The combobox stays open for as
 // long as it is mounted: the panel, not downshift, decides when it closes.
-function FilterableSelectPanel({
+function FilterableSelectPanel<TOption extends SelectOption>({
   panelId,
   sections,
   options,
   selectedOption,
+  renderOption,
   filterOption,
   filterPlaceholder,
   emptyLabel,
@@ -137,7 +156,7 @@ function FilterableSelectPanel({
   "aria-labelledby": ariaLabelledby,
   onSelect,
   onClose,
-}: FilterableSelectPanelProps): ReactNode {
+}: FilterableSelectPanelProps<TOption>): ReactNode {
   const availableHeight = usePopoverAvailableHeight();
   const [filter, setFilter] = useState("");
   const visibleSections = useMemo(
@@ -152,7 +171,7 @@ function FilterableSelectPanel({
     selectedOption === undefined ? -1 : options.indexOf(selectedOption);
 
   const { highlightedIndex, getInputProps, getMenuProps, getItemProps } =
-    useCombobox<SelectOption>({
+    useCombobox<TOption>({
       items: visibleOptions,
       itemToString: optionToString,
       isItemDisabled: isOptionDisabled,
@@ -271,6 +290,7 @@ function FilterableSelectPanel({
         <ComboboxListbox
           visibleSections={visibleSections}
           currentValue={selectedOption?.value}
+          renderOption={renderOption}
           highlightedIndex={highlightedIndex}
           menuProps={
             getMenuProps({
@@ -295,11 +315,12 @@ function FilterableSelectPanel({
  * narrowed by typing. The trigger is `Select`'s, `outlined` or `tonal`; the
  * panel is anchored under it on web and an overlay on native.
  */
-export function FilterableSelect({
+export function FilterableSelect<TOption extends SelectOption = SelectOption>({
   options,
   value,
   defaultValue,
   onValueChange,
+  renderOption,
   filterOption = defaultFilterOption,
   filterPlaceholder = "Filter",
   emptyLabel = "No result",
@@ -316,7 +337,7 @@ export function FilterableSelect({
   "aria-labelledby": ariaLabelledby,
   "aria-describedby": ariaDescribedby,
   "aria-required": ariaRequired,
-}: FilterableSelectProps): ReactNode {
+}: FilterableSelectProps<TOption>): ReactNode {
   const [current, setValue] = useControllableValue({
     value,
     defaultValue,
@@ -405,6 +426,7 @@ export function FilterableSelect({
           sections={sections}
           options={allOptions}
           selectedOption={selectedOption}
+          renderOption={renderOption}
           filterOption={filterOption}
           filterPlaceholder={filterPlaceholder}
           emptyLabel={emptyLabel}
