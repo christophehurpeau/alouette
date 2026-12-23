@@ -2,6 +2,7 @@ import { MagnifyingGlassRegularIcon } from "alouette-icons/phosphor-icons/Magnif
 import {
   type ComponentRef,
   type ReactNode,
+  type Ref,
   type RefObject,
   useCallback,
   useId,
@@ -13,7 +14,7 @@ import type { View as RNView } from "react-native";
 import { useControllableValue } from "../../core/useControllableValue";
 import { TooltipIconButton } from "../actions/TooltipIconButton";
 import { Box, InteractiveBox } from "../containers/Box";
-import { Popover } from "../containers/Popover";
+import { Popover, type PopoverProps } from "../containers/Popover";
 import { usePopoverAvailableHeight } from "../containers/PopoverAvailableHeight";
 import { StableAccentScope } from "../containers/StableAccentScope";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
@@ -57,6 +58,13 @@ export interface FilterableSelectAction {
   onPress: (filter: string) => void;
 }
 
+export interface FilterableSelectTriggerParams {
+  ref: Ref<ComponentRef<typeof RNView>>;
+  onPress: () => void;
+  "aria-haspopup": "dialog";
+  "aria-expanded": boolean;
+}
+
 export interface FilterableSelectProps<
   TOption extends SelectOption = SelectOption,
 > extends Omit<SelectProps, "options"> {
@@ -82,6 +90,17 @@ export interface FilterableSelectProps<
   /** Shown in place of the list when nothing matches. Defaults to "No result". */
   emptyLabel?: string;
   filterAction?: FilterableSelectAction;
+  /**
+   * Renders the pressable that opens the panel in place of the field, for a
+   * selection shown elsewhere; spread the params onto it. `placeholder`,
+   * `icon`, `variant` and the field's states are then unused.
+   */
+  render?: (params: FilterableSelectTriggerParams) => ReactNode;
+  /**
+   * Which edge of the trigger the panel lines up with: `start` (the default)
+   * or `end`, for a small trigger at the end of a row. Anchored web only.
+   */
+  align?: PopoverProps["align"];
 }
 
 function optionToString(option: SelectOption | null): string {
@@ -312,8 +331,9 @@ function FilterableSelectPanel<TOption extends SelectOption>({
 
 /**
  * A `Select` whose panel opens on a filter input: for a list too long to scan,
- * narrowed by typing. The trigger is `Select`'s, `outlined` or `tonal`; the
- * panel is anchored under it on web and an overlay on native.
+ * narrowed by typing. The trigger is `Select`'s, `outlined` or `tonal`, or the
+ * pressable `render` returns; the panel is anchored under it on web and an
+ * overlay on native.
  */
 export function FilterableSelect<TOption extends SelectOption = SelectOption>({
   options,
@@ -325,6 +345,8 @@ export function FilterableSelect<TOption extends SelectOption = SelectOption>({
   filterPlaceholder = "Filter",
   emptyLabel = "No result",
   filterAction,
+  render,
+  align,
   placeholder,
   icon,
   variant,
@@ -378,44 +400,54 @@ export function FilterableSelect<TOption extends SelectOption = SelectOption>({
 
   return (
     <>
-      {/* Stable: `invalid` toggles while the form is edited, and a plain
-          AccentScope would remount the trigger it anchors to. */}
-      <StableAccentScope accent={invalid ? "danger" : accent}>
-        <InteractiveBox
-          ref={triggerRef}
-          // A field, like web `Select`: ringed from `selectTriggerVariants`,
-          // and pressed without moving.
-          withFocusVisibleOutline={false}
-          withPressEffect={false}
-          // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- aria-controls is in webAriaProps, and only names the panel while it is open
-          role="combobox"
-          aria-expanded={open}
-          aria-disabled={disabled === true}
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledby}
-          {...webAriaProps}
-          {...keyboard.triggerProps}
-          disabled={disabled}
-          testID={testID}
-          className={selectTriggerVariants({
-            variant,
-            disabled: disabled === true,
-          })}
-          onPress={togglePanel}
-        >
-          <SelectTriggerContent
-            label={selectedOption?.label}
-            placeholder={placeholder}
-            icon={icon}
-            variant={variant}
-            labelTruncation={labelTruncation}
+      {render ? (
+        render({
+          ref: triggerRef,
+          onPress: togglePanel,
+          "aria-haspopup": "dialog",
+          "aria-expanded": open,
+        })
+      ) : (
+        // Stable: `invalid` toggles while the form is edited, and a plain
+        // AccentScope would remount the trigger it anchors to.
+        <StableAccentScope accent={invalid ? "danger" : accent}>
+          <InteractiveBox
+            ref={triggerRef}
+            // A field, like web `Select`: ringed from `selectTriggerVariants`,
+            // and pressed without moving.
+            withFocusVisibleOutline={false}
+            withPressEffect={false}
+            // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- aria-controls is in webAriaProps, and only names the panel while it is open
+            role="combobox"
+            aria-expanded={open}
+            aria-disabled={disabled === true}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledby}
+            {...webAriaProps}
+            {...keyboard.triggerProps}
             disabled={disabled}
-          />
-        </InteractiveBox>
-      </StableAccentScope>
+            testID={testID}
+            className={selectTriggerVariants({
+              variant,
+              disabled: disabled === true,
+            })}
+            onPress={togglePanel}
+          >
+            <SelectTriggerContent
+              label={selectedOption?.label}
+              placeholder={placeholder}
+              icon={icon}
+              variant={variant}
+              labelTruncation={labelTruncation}
+              disabled={disabled}
+            />
+          </InteractiveBox>
+        </StableAccentScope>
+      )}
       <Popover
         open={open}
         anchorRef={triggerRef}
+        align={align}
         width="content"
         placement="top"
         accent="neutral"

@@ -194,6 +194,7 @@ export { Select } from "./ui/inputs/Select";
 export type {
   FilterableSelectAction,
   FilterableSelectProps,
+  FilterableSelectTriggerParams,
 } from "./ui/inputs/FilterableSelect";
 export { FilterableSelect } from "./ui/inputs/FilterableSelect";
 export type { RadioGroupProps } from "./ui/inputs/RadioGroup";

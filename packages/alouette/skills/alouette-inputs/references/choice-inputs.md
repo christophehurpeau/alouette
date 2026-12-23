@@ -138,6 +138,11 @@ carry any field besides `label` and `value`; `renderOption` and `filterOption`
 receive them typed. The `label` stays the accessible name and what the trigger
 shows. The row, its cursor and its check stay the listbox's.
 
+**Trigger**: `render(params)` opens the panel from any pressable instead of the
+field, as `Menu` does, for a selection displayed elsewhere (the edit button of a
+section). Spread the params onto it and give it its own accessible name;
+`align="end"` suits a small one at the end of a row.
+
 **Two levels** (an owner, then one of its repositories) are two
 `FilterableSelect`s side by side: the second is `disabled` until the first has a
 value, takes the options of that value, and is reset when it changes.
