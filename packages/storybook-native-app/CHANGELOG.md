@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [16.4.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4016.3.0...storybook-native-app%4016.4.0) (2026-12-23)
+
+### Features
+
+* **alouette:** add image and shape to Avatar, and AvatarImage
+
+### Bug Fixes
+
+* **deps:** update babel monorepo to v7.29.20 ([#543](https://github.com/christophehurpeau/alouette/issues/543))
+
+Version bump for dependency: alouette
+
+
 ## [16.3.0](compare/storybook-native-app%4016.2.0...storybook-native-app%4016.3.0) (2026-12-14)
 
 Version bump for dependency: alouette
