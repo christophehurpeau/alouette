@@ -85,7 +85,7 @@
     "storybook": "11.0.0",
     "tsrs": "7.1.0-rc.5",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vite-plugin-rnw": "0.0.13",
     "vite-plugin-svgr": "5.2.0",
     "vitest": "5.1.2"
