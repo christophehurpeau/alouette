@@ -159,6 +159,7 @@ export function Select({
         anchorRef={
           triggerRef as unknown as RefObject<ComponentRef<typeof RNView> | null>
         }
+        width="atLeastAnchor"
         accent="neutral"
         onClose={closeMenu}
       >

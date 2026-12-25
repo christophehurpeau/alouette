@@ -71,6 +71,9 @@ Both platforms open the same `surface-popover` listbox of `ListboxOption` rows.
 Web anchors it under the trigger and drives it with downshift's `useSelect`
 (the ARIA select-only combobox: arrows, Home/End, type-ahead, Enter/Space,
 Escape); native presents it as an overlay over an `InteractiveBox` trigger.
+The web menu is at least as wide as the trigger and widens to its longest
+option, so a trigger sized to a short value never cuts the other labels: don't
+give it a fixed width for the menu's sake.
 
 Inside a `FormField`, bind it as `value={field.value}`
 `onValueChange={field.onChange}` `aria-labelledby={labelId}`. It takes no `ref`
