@@ -18,8 +18,7 @@
         "envs": [
           {
             "target": "node",
-            "version": "22",
-            "formats": ["cjs", "es"]
+            "version": "24"
           }
         ]
       }

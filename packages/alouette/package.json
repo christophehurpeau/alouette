@@ -72,8 +72,7 @@
     "./theme-generator": {
       "types": "./dist/definitions/theme-generator.d.ts",
       "node": {
-        "import": "./dist/theme-generator-node22.mjs",
-        "require": "./dist/theme-generator-node22.cjs"
+        "import": "./dist/theme-generator-node24.mjs"
       }
     },
     "./metro.cjs": "./metro.cjs",
