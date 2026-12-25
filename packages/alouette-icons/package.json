@@ -16,7 +16,9 @@
   },
   "files": [
     "lib",
-    "!**/*.test.*"
+    "!**/*.test.*",
+    "!**/*.stories.*",
+    "!**/stories"
   ],
   "type": "module",
   "sideEffects": false,
@@ -67,6 +69,6 @@
     "react-native-svg": "*"
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
