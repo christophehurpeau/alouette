@@ -5,13 +5,15 @@ description: >
   control down, so the form type is written once and every field's value type
   is inferred; FormField labels one field, renders any input through render and
   reports its error; FormFieldArray repeats a group of fields with its own add
-  and remove; FormSubmitButton drives the submit lifecycle (spinner, success,
-  inline error) and sits in a DecisionBar beside Cancel; SimpleVForm is the
+  and remove; FormSubmitButton shows every submission of its Form (spinner,
+  success, inline error), from its own press or from a key in a field, and sits
+  in a DecisionBar beside Cancel; SimpleVForm is the
   vertical-stack shortcut. FormEditableItem and FormEditableSection edit a row
   or a section in a modal owning its own Form, so cancelling is an unmount,
   never a restore. The controls themselves are alouette-inputs. Load when
-  building a form with validation or a submit button, a repeatable list of
-  fields, or an edit-in-a-modal row.
+  building a form with validation or a submit button, submitting it with the
+  return key or another control, a repeatable list of fields, or an
+  edit-in-a-modal row.
 sources:
   - packages/alouette/src/ui/forms/Form.tsx
   - packages/alouette/src/ui/forms/FormField.tsx
@@ -23,6 +25,7 @@ sources:
   - packages/alouette/src/ui/forms/FormEditableSection.tsx
   - packages/alouette/src/ui/forms/useFormEditorModal.tsx
   - packages/alouette/src/ui/forms/FormField.stories.tsx
+  - packages/alouette/src/ui/forms/FormSubmitButton.stories.tsx
   - packages/alouette/src/ui/forms/SimpleVForm.stories.tsx
   - packages/alouette/src/ui/forms/FormFieldArray.stories.tsx
   - packages/alouette/src/ui/forms/FormEditableItem.stories.tsx
@@ -36,7 +39,8 @@ them first.
 # alouette — Forms
 
 [react-hook-form](https://react-hook-form.com) underneath: `Form` owns the
-form instance and hands `{ control, submit }` to its subtree, `FormField` binds
+form instance and hands `{ control, submit, requestSubmit, submission }` to its
+subtree, `FormField` binds
 one field to a labelled, error-aware row and renders any input — the controls
 of alouette-inputs/SKILL.md — and the submit button reuses the async-action
 lifecycle.
@@ -133,7 +137,8 @@ validate={(v) => (/^[^@]+@[^@]+$/.test(v) ? undefined : "Enter a valid email.")}
 ### Custom layout with Form
 
 When the layout isn't a plain vertical stack, use `Form` directly: `render`
-receives `{ control, submit }`, and a `FormSubmitButton` takes `submit`. Fields
+receives `{ control, submit, submission }`, and a `FormSubmitButton` takes
+`submit` and `submission`. Fields
 split into their own component take a `control: Control<Values>` prop, not
 `useFormContext`. Example in
 [references/custom-form-layout.md](references/custom-form-layout.md).
@@ -152,14 +157,73 @@ three are detailed in
 
 ### Submit lifecycle
 
-`FormSubmitButton` is built on `ActionButton`, so submitting shows the spinner /
-success / failed overlay and an inline error automatically. It requires
+A submission starts from `submit()` or `requestSubmit()`. The `Form` follows
+each one and hands where it stands as `submission`; a `FormSubmitButton` given it shows the
+spinner / success / failed overlay and the inline error of `ActionButton`,
+whatever started the submission. It requires
 `expectedDurationMs` (`SimpleVForm` and the `FormEditable*` components take it
 as `submitExpectedDurationMs`), the order of magnitude in ms the submission
 should take, which paces the spinner. `submit()` rejects
 with `FormValidationError` when fields are invalid (nothing was submitted), so
 `errorToMessage` can render "fix the errors above" distinctly from a real
 `onSubmit` failure.
+
+Source: packages/alouette/src/ui/forms/Form.tsx; ui/forms/FormSubmitButton.tsx
+
+### Submitting from another gesture
+
+alouette binds no gesture besides the button's press. The return key of a
+field, a menu item or a second control calls `requestSubmit`, and the button
+shows that submission as its own:
+
+```tsx
+<Form<Values>
+  defaultValues={{ code: "" }}
+  onSubmit={async (values) => redeem(values)}
+  render={({ control, submit, requestSubmit, submission }) => (
+    <>
+      <FormField
+        control={control}
+        name="code"
+        label="Code"
+        required="Enter the code."
+        render={({ field, labelId, describedBy, invalid, required }) => (
+          <InputText
+            ref={field.ref}
+            value={field.value}
+            aria-labelledby={labelId}
+            aria-describedby={describedBy}
+            aria-required={required}
+            invalid={invalid}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            onSubmitEditing={requestSubmit}
+          />
+        )}
+      />
+      <FormSubmitButton
+        expectedDurationMs={1_000}
+        label="Redeem"
+        errorToMessage={submitErrorToMessage}
+        submission={submission}
+        onPress={submit}
+      />
+    </>
+  )}
+/>
+```
+
+- `requestSubmit()` returns nothing: the form handles the rejection and the
+  button renders it. `submit()` returns the promise, for a caller acting once
+  the submission is done.
+- While a submission is pending, neither calls `onSubmit` again, so a repeated
+  key submits nothing.
+- A key is read on the field itself (`onSubmitEditing`, `onKeyPress`): on web
+  a `TextInput` stops its `keydown` from bubbling to a `View` around it.
+- `SimpleVForm` and the `FormEditable*` modals pass `submission` to their own
+  button, and hand `requestSubmit` to `render` for such a gesture.
+
+Source: packages/alouette/src/ui/forms/FormSubmitButton.stories.tsx; ui/forms/SimpleVForm.stories.tsx
 
 Next to a Cancel, the submit button goes in a `DecisionBar`
 (alouette-actions), inline as in a modal, so every form orders its actions the
@@ -174,15 +238,17 @@ same way:
       expectedDurationMs={1_000}
       label="Save"
       errorToMessage={toMessage}
+      submission={submission}
       onPress={submit}
     />
   }
 />
 ```
 
-`mode` defaults to `"onTouched"`. By default an exception thrown from `onSubmit`
-propagates (consumed by `FormSubmitButton`); pass `onSubmitError` to `Form` only
-if you need to observe it elsewhere.
+`mode` defaults to `"onTouched"`. An exception thrown from `onSubmit` rejects
+`submit()` and lands in `submission.error`, which the `FormSubmitButton`
+renders; pass `onSubmitError` to `Form` only if you need to observe it
+elsewhere.
 
 ## Common Mistakes
 
@@ -259,7 +325,7 @@ Source: packages/alouette/src/ui/forms/FormField.tsx; ui/forms/FormItem.tsx
 Wrong:
 
 ```tsx
-<FormSubmitButton expectedDurationMs={1_000} label="Save" onPress={submit} /> {/* errorToMessage missing */}
+<FormSubmitButton expectedDurationMs={1_000} label="Save" submission={submission} onPress={submit} /> {/* errorToMessage missing */}
 ```
 
 Correct:
@@ -268,6 +334,7 @@ Correct:
 <FormSubmitButton
   expectedDurationMs={1_000}
   label="Save"
+  submission={submission}
   onPress={submit}
   errorToMessage={submitErrorToMessage}
 />
@@ -283,10 +350,47 @@ Source: packages/alouette/src/ui/forms/FormSubmitButton.tsx; ui/forms/Form.tsx
 
 Wrong: a raw `Button` with manual `isSubmitting` + `disabled` around `submit`.
 
-Correct: `FormSubmitButton` (or `SimpleVForm`, which adds it for you) — it derives
-loading/success/failed from the submit promise like any `ActionButton`.
+Correct: `FormSubmitButton` (or `SimpleVForm`, which adds it for you) with the
+form's `submission`: the `Form` derives loading/success/failed from each
+submission, as an `ActionButton` does from a press.
+
+Source: packages/alouette/src/ui/forms/FormSubmitButton.tsx; ui/forms/Form.tsx
+
+### HIGH A FormSubmitButton without the form's submission
+
+Wrong:
+
+```tsx
+<FormSubmitButton
+  expectedDurationMs={1_000}
+  label="Save"
+  errorToMessage={toMessage}
+  onPress={submit}
+/>
+```
+
+Correct: the same with `submission={submission}`, from the `Form`'s `render`.
+
+Without it the button shows only its own presses: a submission started by the
+return key shows no spinner and its failure is rendered nowhere.
 
 Source: packages/alouette/src/ui/forms/FormSubmitButton.tsx
+
+### HIGH Another gesture that runs the action itself
+
+Wrong:
+
+```tsx
+<InputText onSubmitEditing={() => void redeem(values)} … />
+```
+
+Correct: `onSubmitEditing={requestSubmit}` (see Submitting from another
+gesture).
+
+Calling the work directly skips validation, shows nothing on the button and
+runs again on a repeated key.
+
+Source: packages/alouette/src/ui/forms/Form.tsx
 
 ### MEDIUM Mapping a data array of fields instead of FormFieldArray
 

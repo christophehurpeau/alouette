@@ -24,8 +24,15 @@ export interface FormEditorProps<TFieldValues extends FieldValues> extends Omit<
   submitErrorToMessage: (error: unknown) => string;
   /** Forwarded to FormSubmitButton as its expectedDurationMs. */
   submitExpectedDurationMs: number;
-  /** The fields, rendered as the modal body, bound to the modal Form's own control. */
-  render: (params: { control: Control<TFieldValues> }) => ReactNode;
+  /**
+   * The fields, rendered as the modal body, bound to the modal Form's own
+   * control. `requestSubmit` submits that Form, for a gesture besides its
+   * button.
+   */
+  render: (params: {
+    control: Control<TFieldValues>;
+    requestSubmit: () => void;
+  }) => ReactNode;
 }
 
 interface UseFormEditorModalParams<
@@ -90,7 +97,7 @@ export function useFormEditorModal<TFieldValues extends FieldValues>({
       <Form
         defaultValues={defaultValues}
         mode={mode}
-        render={({ control, submit }) => (
+        render={({ control, submit, requestSubmit, submission }) => (
           <Modal
             visible
             title={title}
@@ -103,6 +110,7 @@ export function useFormEditorModal<TFieldValues extends FieldValues>({
                 primary={
                   <FormSubmitButton
                     label={submitLabel}
+                    submission={submission}
                     errorToMessage={submitErrorToMessage}
                     expectedDurationMs={submitExpectedDurationMs}
                     onPress={submit}
@@ -113,7 +121,7 @@ export function useFormEditorModal<TFieldValues extends FieldValues>({
             }
             onClose={close}
           >
-            {render({ control })}
+            {render({ control, requestSubmit })}
           </Modal>
         )}
         onSubmit={handleSubmit}

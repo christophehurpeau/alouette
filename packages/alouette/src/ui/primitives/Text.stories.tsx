@@ -153,6 +153,9 @@ export const Tests: ThisStory = {
           outer <Text>inner</Text>
         </Text>
       </Story.Section>
+      <Story.Section title="Italic">
+        <Text className="font-body-bold italic">Slanted bold</Text>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -166,5 +169,10 @@ export const Tests: ThisStory = {
     await expect(inner.fontFamily).toBe(outer.fontFamily);
     await expect(inner.color).toBe(outer.color);
     await expect(inner.fontSize).toBe(outer.fontSize);
+
+    const italic = getComputedStyle(canvas.getByText("Slanted bold"));
+    await expect(italic.fontStyle).toBe("italic");
+    await expect(italic.fontSynthesisStyle).toBe("auto");
+    await expect(italic.fontSynthesisWeight).toBe("none");
   },
 };

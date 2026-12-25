@@ -16,6 +16,7 @@ export interface SimpleVFormProps<
   render: (params: {
     control: Control<TFieldValues>;
     submit: () => Promise<void>;
+    requestSubmit: () => void;
   }) => ReactNode;
 }
 
@@ -34,11 +35,12 @@ export function SimpleVForm<TFieldValues extends FieldValues>({
   return (
     <Form
       {...formProps}
-      render={({ control, submit }) => (
+      render={({ control, submit, requestSubmit, submission }) => (
         <View className={className ?? "gap-l"}>
-          {render({ control, submit })}
+          {render({ control, submit, requestSubmit })}
           <FormSubmitButton
             label={submitLabel}
+            submission={submission}
             errorToMessage={submitErrorToMessage}
             expectedDurationMs={submitExpectedDurationMs}
             onPress={submit}

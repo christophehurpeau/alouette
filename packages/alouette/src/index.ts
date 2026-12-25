@@ -255,7 +255,7 @@ export type { TabProps } from "./ui/navigation/Tab";
 export { Tab } from "./ui/navigation/Tab";
 export type { FormItemProps, FormItemRenderParams } from "./ui/forms/FormItem";
 export { FormItem } from "./ui/forms/FormItem";
-export type { FormProps } from "./ui/forms/Form";
+export type { FormProps, FormSubmission } from "./ui/forms/Form";
 export { Form, FormValidationError } from "./ui/forms/Form";
 export type { FormFieldProps } from "./ui/forms/FormField";
 export { FormField } from "./ui/forms/FormField";

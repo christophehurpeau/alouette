@@ -35,7 +35,7 @@ function GuestListForm({
         defaultValues={{
           guests: defaultGuests.map((value) => ({ value })),
         }}
-        render={({ control, submit }) => (
+        render={({ control, submit, submission }) => (
           <View className="gap-l">
             <FormFieldArray
               control={control}
@@ -77,6 +77,7 @@ function GuestListForm({
               expectedDurationMs={1000}
               label="Save"
               errorToMessage={() => "Please fix the errors above."}
+              submission={submission}
               onPress={submit}
             />
           </View>

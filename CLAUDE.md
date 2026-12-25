@@ -736,18 +736,20 @@ interface FormFieldProps {
 Don't reimplement disabled/loading/focus handling that another component in the library already gets right — compose that component instead of duplicating its logic.
 
 ```tsx
-// Preferred — ActionButton already derives loading/success/failed from the promise
-function FormSubmitButton({
-  label,
+// Preferred — usePressAsync already derives loading/success/failed from a
+// promise (ActionButton, ActionSplitButton, AlertDialog and Form's `submission`
+// are all built on it), and Button renders that state
+function ActionButton({
   onPress,
   errorToMessage,
-}: FormSubmitButtonProps): ReactNode {
+  ...buttonProps
+}: ActionButtonProps): ReactNode {
+  const { buttonState, error, handlePress } = usePressAsync(onPress);
   return (
-    <ActionButton
-      text={label}
-      errorToMessage={errorToMessage}
-      onPress={onPress}
-    />
+    <View className="shrink">
+      <Button {...buttonProps} state={buttonState} onPress={handlePress} />
+      <CollapsibleErrorMessage error={error} errorToMessage={errorToMessage} />
+    </View>
   );
 }
 
