@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [26.5.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.4.0...alouette%4026.5.0) (2026-12-25)
+
+### Features
+
+* **deps:** update dependency react-hook-form to v7.94.0 ([#561](https://github.com/christophehurpeau/alouette/issues/561))
+* **deps:** update dependency tailwind-variants to v4 ([#438](https://github.com/christophehurpeau/alouette/issues/438))
+
 ## [26.4.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.3.0...alouette%4026.4.0) (2026-12-23)
 
 ### Features

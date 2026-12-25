@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [16.5.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4016.4.0...storybook-native-app%4016.5.0) (2026-12-25)
+
+### Bug Fixes
+
+* **deps:** update dependency @babel/core to v7.29.21 ([#560](https://github.com/christophehurpeau/alouette/issues/560))
+
+Version bump for dependency: alouette
+
+
 ## [16.4.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4016.3.0...storybook-native-app%4016.4.0) (2026-12-23)
 
 ### Features
