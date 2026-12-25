@@ -89,13 +89,16 @@ export function usePressAsync<T>(
       }, settledDisplayDurationMs);
     }
 
-    result
-      .then(() => {
+    // Both handlers on `result` itself: a `.catch` chained after `.then` runs
+    // one tick late, after the caller's own rejection handler, whose retry
+    // would then be ignored as still pending.
+    result.then(
+      () => {
         if (!finishPending()) return;
         dispatch({ type: "resolve" });
         scheduleSettledTimeout();
-      })
-      .catch((caughtError: unknown) => {
+      },
+      (caughtError: unknown) => {
         if (!finishPending()) return;
         const normalizedError =
           caughtError instanceof Error
@@ -108,7 +111,8 @@ export function usePressAsync<T>(
         );
         dispatch({ type: "reject", error: normalizedError });
         scheduleSettledTimeout();
-      });
+      },
+    );
   }
 
   return { ...pressAsyncState, handlePress };

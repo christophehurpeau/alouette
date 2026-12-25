@@ -69,7 +69,7 @@ function Demo({
   return (
     <Form
       defaultValues={{ email: "" }}
-      render={({ control, submit }) => (
+      render={({ control, submit, submission }) => (
         <>
           <Controller
             control={control}
@@ -85,6 +85,7 @@ function Demo({
           <FormSubmitButton
             expectedDurationMs={1000}
             label="Submit"
+            submission={submission}
             errorToMessage={(error) =>
               error instanceof FormValidationError
                 ? "Please fix the errors above."
@@ -192,4 +193,171 @@ it("still displays submission failures after loading", async () => {
   expect(screen.getByRole("alert").textContent).toContain(
     "Server unavailable.",
   );
+});
+
+function SubmittedElsewhere({
+  onSubmit,
+  onPress,
+  followsForm = true,
+  onRejection,
+}: {
+  onSubmit: () => Promise<void>;
+  onPress?: () => void;
+  followsForm?: boolean;
+  onRejection?: (requestSubmit: () => void) => void;
+}): ReactNode {
+  return (
+    <Form
+      defaultValues={{ email: "ada@example.com" }}
+      render={({ submit, requestSubmit, submission }) => (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              if (onRejection === undefined) {
+                requestSubmit();
+                return;
+              }
+              submit().catch(() => {
+                onRejection(requestSubmit);
+              });
+            }}
+          >
+            Elsewhere
+          </button>
+          <FormSubmitButton
+            expectedDurationMs={1000}
+            label="Submit"
+            submission={followsForm ? submission : undefined}
+            errorToMessage={String}
+            onPress={() => {
+              onPress?.();
+              return submit();
+            }}
+          />
+        </>
+      )}
+      onSubmit={onSubmit}
+    />
+  );
+}
+
+function submitButton(): HTMLElement {
+  return screen.getByRole("button", { name: "Submit" });
+}
+
+function submitElsewhere(): void {
+  fireEvent.click(screen.getByRole("button", { name: "Elsewhere" }));
+}
+
+it("shows a submission started by a call of submit, without calling onPress", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const submission = deferred<undefined>();
+  const onPress = vi.fn();
+  render(
+    <SubmittedElsewhere
+      onSubmit={() => submission.promise}
+      onPress={onPress}
+    />,
+  );
+
+  submitElsewhere();
+  await waitFor(() => {
+    expect(submitButton().dataset.state).toBe("loading");
+  });
+  expect(onPress).not.toHaveBeenCalled();
+
+  await act(async () => {
+    submission.reject(new Error("Server unavailable."));
+    await Promise.resolve();
+  });
+  expect(submitButton().dataset.state).toBe("failed");
+  expect(screen.getByRole("alert").textContent).toContain(
+    "Server unavailable.",
+  );
+});
+
+it("submits once while a submission is pending, whatever starts the second", async () => {
+  const submission = deferred<undefined>();
+  const onSubmit = vi.fn(() => submission.promise);
+  render(<SubmittedElsewhere onSubmit={onSubmit} />);
+
+  submitElsewhere();
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+  submitElsewhere();
+  fireEvent.click(submitButton());
+  await act(async () => {
+    submission.resolve(undefined);
+    await Promise.resolve();
+  });
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  expect(submitButton().dataset.state).toBe("success");
+});
+
+it("starts a new submission from the rejection handler of the previous one", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const first = deferred<undefined>();
+  const second = deferred<undefined>();
+  const onSubmit = vi
+    .fn<() => Promise<undefined>>()
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise);
+  const retried = vi.fn();
+  render(
+    <SubmittedElsewhere
+      onSubmit={onSubmit}
+      onRejection={(requestSubmit) => {
+        if (retried.mock.calls.length > 0) return;
+        retried();
+        requestSubmit();
+      }}
+    />,
+  );
+
+  submitElsewhere();
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+  await act(async () => {
+    first.reject(new Error("Server unavailable."));
+    await Promise.resolve();
+  });
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+  await act(async () => {
+    second.resolve(undefined);
+    await Promise.resolve();
+  });
+  expect(submitButton().dataset.state).toBe("success");
+});
+
+it("shows only its own presses without the form's submission", async () => {
+  const submission = deferred<undefined>();
+  render(
+    <SubmittedElsewhere
+      followsForm={false}
+      onSubmit={() => submission.promise}
+    />,
+  );
+
+  submitElsewhere();
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+  });
+  expect(states).not.toContain("loading");
+
+  fireEvent.click(submitButton());
+  await waitFor(() => {
+    expect(submitButton().dataset.state).toBe("loading");
+  });
+  await act(async () => {
+    submission.resolve(undefined);
+    await Promise.resolve();
+  });
+  expect(submitButton().dataset.state).toBe("success");
 });

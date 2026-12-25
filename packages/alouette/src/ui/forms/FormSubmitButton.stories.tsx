@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import { ConfirmationMessage } from "../feedback/Message";
 import { InputText } from "../inputs/InputText";
+import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { Form, FormValidationError } from "./Form";
@@ -33,7 +34,7 @@ function FormSubmitButtonDemo(): ReactNode {
     <>
       <Form<NewsletterValues>
         defaultValues={{ email: "" }}
-        render={({ control, submit }) => (
+        render={({ control, submit, submission }) => (
           <View className="gap-l">
             <FormField
               control={control}
@@ -58,6 +59,7 @@ function FormSubmitButtonDemo(): ReactNode {
               expectedDurationMs={1000}
               label="Subscribe"
               errorToMessage={errorToMessage}
+              submission={submission}
               onPress={submit}
             />
           </View>
@@ -71,6 +73,55 @@ function FormSubmitButtonDemo(): ReactNode {
         <ConfirmationMessage>Subscribed.</ConfirmationMessage>
       ) : null}
     </>
+  );
+}
+
+interface RedeemValues {
+  code: string;
+}
+
+function SubmittedFromFieldDemo(): ReactNode {
+  const [redeemedCount, setRedeemedCount] = useState(0);
+
+  return (
+    <Form<RedeemValues>
+      defaultValues={{ code: "" }}
+      render={({ control, submit, requestSubmit, submission }) => (
+        <View className="gap-l">
+          <FormField
+            control={control}
+            name="code"
+            label="Code"
+            required="Enter the code."
+            render={({ field, labelId, describedBy, invalid, required }) => (
+              <InputText
+                ref={field.ref}
+                value={field.value}
+                aria-labelledby={labelId}
+                aria-describedby={describedBy}
+                aria-required={required}
+                invalid={invalid}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                onSubmitEditing={requestSubmit}
+              />
+            )}
+          />
+          <FormSubmitButton
+            expectedDurationMs={1000}
+            label="Redeem"
+            errorToMessage={errorToMessage}
+            submission={submission}
+            onPress={submit}
+          />
+          <Text>{`Redeemed: ${redeemedCount}`}</Text>
+        </View>
+      )}
+      onSubmit={async () => {
+        await delay(300);
+        setRedeemedCount((count) => count + 1);
+      }}
+    />
   );
 }
 
@@ -115,5 +166,43 @@ export const FormSubmitButtonStory: ThisStory = {
       },
       { timeout: 2000 },
     );
+  },
+};
+
+export const SubmittedFromFieldStory: ThisStory = {
+  name: "Submitted from a field",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="The return key submits, and the button shows it">
+        <SubmittedFromFieldDemo />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const codeInput = canvas.getByLabelText("Code");
+
+    await userEvent.type(codeInput, "ALOUETTE{enter}{enter}");
+    await waitFor(async () => {
+      await expect(canvas.getByText("Redeem")).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+    });
+    await waitFor(
+      async () => {
+        await expect(canvas.getByText("Redeemed: 1")).toBeVisible();
+      },
+      { timeout: 2000 },
+    );
+
+    await userEvent.clear(codeInput);
+    await userEvent.type(codeInput, "{enter}");
+    await waitFor(async () => {
+      await expect(
+        canvas.getByText("Please fix the errors above."),
+      ).toBeVisible();
+    });
+    await expect(canvas.getByText("Redeemed: 1")).toBeVisible();
   },
 };

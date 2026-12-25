@@ -1,9 +1,21 @@
 import type { ReactNode } from "react";
 import { ActionButton } from "../actions/ActionButton";
+import { Button } from "../actions/Button";
+import { CollapsibleErrorMessage } from "../actions/CollapsibleErrorMessage";
+import { View } from "../primitives/View";
+import type { FormSubmission } from "./Form";
 
 export interface FormSubmitButtonProps {
   label: string;
-  onPress: () => Promise<void>;
+  /** Called on a press. Normally the Form's `submit`. */
+  onPress: () => unknown;
+  /**
+   * The Form's `submission`, from its `render`. The button then shows every
+   * submission of the form: its own press, and one the app starts from another
+   * gesture (a key in a field, a menu item). Without it, the button shows only
+   * what its own press returns.
+   */
+  submission?: FormSubmission;
   /**
    * Maps a submit failure to displayed text. Required rather than
    * defaulted, since a library-provided default could only ever be a
@@ -17,22 +29,41 @@ export interface FormSubmitButtonProps {
 }
 
 /**
- * Submit button for a <Form>. Built on ActionButton, so submission gets the
- * same loading/success/failed lifecycle and inline error message as any
- * other async action in the app, rather than a plain boolean isSubmitting.
+ * Submit button for a <Form>, with ActionButton's loading/success/failed
+ * lifecycle and inline error message rather than a plain boolean
+ * isSubmitting. The form follows its own submissions, so given its
+ * `submission` the button only renders it.
  */
 export function FormSubmitButton({
   label,
   onPress,
+  submission,
   errorToMessage,
   expectedDurationMs,
 }: FormSubmitButtonProps): ReactNode {
+  if (submission === undefined) {
+    return (
+      <ActionButton
+        text={label}
+        errorToMessage={errorToMessage}
+        expectedDurationMs={expectedDurationMs}
+        onPress={onPress}
+      />
+    );
+  }
+
   return (
-    <ActionButton
-      text={label}
-      errorToMessage={errorToMessage}
-      expectedDurationMs={expectedDurationMs}
-      onPress={onPress}
-    />
+    <View className="shrink">
+      <Button
+        text={label}
+        expectedDurationMs={expectedDurationMs}
+        state={submission.state}
+        onPress={onPress}
+      />
+      <CollapsibleErrorMessage
+        error={submission.error}
+        errorToMessage={errorToMessage}
+      />
+    </View>
   );
 }

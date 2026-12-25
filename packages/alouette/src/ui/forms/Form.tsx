@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import {
   type Control,
   type DefaultValues,
@@ -8,12 +8,25 @@ import {
   type UseFormProps,
   useForm,
 } from "react-hook-form";
+import type { ButtonState } from "../actions/Button";
+import { usePressAsync } from "../actions/usePressAsync";
 
 export class FormValidationError extends Error {
   constructor() {
     super("Form validation failed.");
     this.name = "FormValidationError";
   }
+}
+
+/**
+ * Where the form's last submission stands, whatever started it. A
+ * FormSubmitButton given it shows it.
+ */
+export interface FormSubmission {
+  /** Loading while pending, then success or failed for a moment. */
+  state: ButtonState | undefined;
+  /** What the last submission rejected with, until the next one starts. */
+  error: Error | null;
 }
 
 export interface FormProps<TFieldValues extends FieldValues> {
@@ -23,20 +36,33 @@ export interface FormProps<TFieldValues extends FieldValues> {
   onSubmitError?: (error: unknown) => void;
   render: (params: {
     control: Control<TFieldValues>;
+    /** Starts a submission and returns it, for a caller acting on its outcome. */
     submit: () => Promise<void>;
+    /**
+     * Starts a submission and returns nothing, for a gesture besides the
+     * button (a key in a field, a menu item): its outcome is `submission`'s.
+     */
+    requestSubmit: () => void;
+    submission: FormSubmission;
   }) => ReactNode;
 }
+
+const noSubmission = Promise.resolve();
 
 /**
  * Owns the react-hook-form instance and hands its `control` to `render`, so
  * every field below infers TFieldValues from the control it is given and its
- * own value type from `name` — no type argument per field. submit() rejects
- * with FormValidationError when fields are invalid (nothing was submitted), so
- * FormSubmitButton can tell that apart from a genuine onSubmit failure.
- * Without `onSubmitError`, an exception thrown from `onSubmit` is left to
- * propagate as a genuine unhandled rejection rather than being silently
- * logged — FormSubmitButton (built on ActionButton) consumes it instead to
- * drive its own loading/success/failed state.
+ * own value type from `name` — no type argument per field.
+ *
+ * A submission starts from submit() or requestSubmit(), whether the
+ * FormSubmitButton or a gesture of the app's own calls it. The form follows
+ * each one and hands where it stands as `submission`, which the
+ * FormSubmitButton shows. While one is pending, neither calls `onSubmit`
+ * again, and submit() returns the pending one. It rejects with
+ * FormValidationError when fields are invalid (nothing was submitted), so
+ * `errorToMessage` can tell that apart from a genuine onSubmit failure. A
+ * rejection reaches the caller of submit(), `submission.error`, and
+ * `onSubmitError` when given.
  */
 export function Form<TFieldValues extends FieldValues>({
   defaultValues,
@@ -46,8 +72,9 @@ export function Form<TFieldValues extends FieldValues>({
   render,
 }: FormProps<TFieldValues>): ReactNode {
   const form = useForm<TFieldValues>({ mode, defaultValues });
+  const lastSubmissionRef = useRef(noSubmission);
 
-  function submit(): Promise<void> {
+  function startSubmission(): Promise<void> {
     // react-hook-form only broadcasts the updated field errors to
     // Controller subscribers in a final internal step *after* the onInvalid
     // callback resolves — throwing from inside onInvalid pre-empts that
@@ -62,14 +89,35 @@ export function Form<TFieldValues extends FieldValues>({
         if (!valid) throw new FormValidationError();
       });
     if (onSubmitError) result.catch(onSubmitError);
+    lastSubmissionRef.current = result;
     return result;
+  }
+
+  const {
+    buttonState,
+    error,
+    handlePress: startSubmissionUnlessPending,
+  } = usePressAsync(startSubmission);
+
+  function requestSubmit(): void {
+    startSubmissionUnlessPending(undefined);
+  }
+
+  function submit(): Promise<void> {
+    requestSubmit();
+    return lastSubmissionRef.current;
   }
 
   // FormProvider stays so FormField can reach setFocus, and so app-level
   // components deep in the tree can still opt into useFormContext.
   return (
     <FormProvider {...form}>
-      {render({ control: form.control, submit })}
+      {render({
+        control: form.control,
+        submit,
+        requestSubmit,
+        submission: { state: buttonState, error },
+      })}
     </FormProvider>
   );
 }

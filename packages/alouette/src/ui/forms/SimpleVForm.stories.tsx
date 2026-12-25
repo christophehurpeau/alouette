@@ -46,12 +46,12 @@ function validateAge(value: string): string | undefined {
 
 interface SimpleVFormFieldsProps {
   control: Control<FormValues>;
-  submit: () => Promise<void>;
+  requestSubmit: () => void;
 }
 
 function SimpleVFormFields({
   control,
-  submit,
+  requestSubmit,
 }: SimpleVFormFieldsProps): ReactNode {
   // setFocus lives on the form instance, not on control, so moving focus
   // between fields is the one thing still read from context.
@@ -126,9 +126,7 @@ function SimpleVFormFields({
             enterKeyHint="done"
             onChangeText={field.onChange}
             onBlur={field.onBlur}
-            onSubmitEditing={() => {
-              submit().catch(() => {});
-            }}
+            onSubmitEditing={requestSubmit}
           />
         )}
       />
@@ -146,8 +144,8 @@ function SimpleVFormDemo(): ReactNode {
         defaultValues={{ name: "", email: "", age: "" }}
         submitLabel="Submit"
         submitErrorToMessage={submitErrorToMessage}
-        render={({ control, submit }) => (
-          <SimpleVFormFields control={control} submit={submit} />
+        render={({ control, requestSubmit }) => (
+          <SimpleVFormFields control={control} requestSubmit={requestSubmit} />
         )}
         onSubmit={(value) => {
           setSubmitted(value);
