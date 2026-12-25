@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [14.0.0](https://github.com/christophehurpeau/alouette/compare/alouette-icons%4013.0.2...alouette-icons%4014.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** drop Node 22, engines.node is now ^24.24.0 || >=26.15.0; node entries are ESM only
+
+### Miscellaneous Chores
+
+* **deps:** update @pob/root to 30.0.0 ([#570](https://github.com/christophehurpeau/alouette/issues/570))
+
 ## [13.0.2](https://github.com/christophehurpeau/alouette/compare/alouette-icons%4013.0.1...alouette-icons%4013.0.2) (2026-12-01)
 
 Note: no notable changes

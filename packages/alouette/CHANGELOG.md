@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.0.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.5.0...alouette%4027.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* **alouette:** build theme-generator for node 24, esm only ([#571](https://github.com/christophehurpeau/alouette/issues/571))
+* **deps:** drop Node 22, engines.node is now ^24.24.0 || >=26.15.0; node entries are ESM only
+
+### Bug Fixes
+
+* **alouette:** build theme-generator for node 24, esm only ([#571](https://github.com/christophehurpeau/alouette/issues/571))
+* **alouette:** synthesize italic on the font utilities ([#569](https://github.com/christophehurpeau/alouette/issues/569))
+* **alouette:** widen the web Select menu to its longest option ([#567](https://github.com/christophehurpeau/alouette/issues/567))
+
+### Miscellaneous Chores
+
+* **deps:** update @pob/root to 30.0.0 ([#570](https://github.com/christophehurpeau/alouette/issues/570))
+
+Version bump for dependency: alouette-icons
+Version bump for dependency: alouette-icons
+
+
 ## [26.5.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.4.0...alouette%4026.5.0) (2026-12-25)
 
 ### Features

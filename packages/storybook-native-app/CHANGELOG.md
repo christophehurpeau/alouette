@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [17.0.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4016.5.0...storybook-native-app%4017.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** drop Node 22, engines.node is now ^24.24.0 || >=26.15.0; node entries are ESM only
+
+### Miscellaneous Chores
+
+* **deps:** update @pob/root to 30.0.0 ([#570](https://github.com/christophehurpeau/alouette/issues/570))
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-icons
+
+
 ## [16.5.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4016.4.0...storybook-native-app%4016.5.0) (2026-12-25)
 
 ### Bug Fixes
