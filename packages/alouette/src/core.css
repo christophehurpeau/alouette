@@ -392,54 +392,56 @@
 }
 
 /* font-family + weight utilities.
-   font-synthesis: none — on Expo web the weight-specific family ('SoraBold') is a
-   single registered face, so the font-weight must not faux-bold already-bold
-   glyphs. On Vite 'Sora' is a variable font, where the font-weight selects the
-   real weight. */
+   font-synthesis: style — no synthesized weight: on Expo web the weight-specific
+   family ('SoraBold') is a single registered face, so the font-weight must not
+   faux-bold already-bold glyphs. On Vite 'Sora' is a variable font, where the
+   font-weight selects the real weight. The style stays synthesized, because Sora
+   has no italic face and `italic` would otherwise render upright. The shorthand
+   rather than font-synthesis-weight, which older Safari and Firefox drop. */
 @utility font-body {
   font-family: var(--font-body);
   font-weight: 400;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 @utility font-body-bold {
   font-family: var(--font-body-bold);
   font-weight: 700;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 @utility font-body-extrabold {
   font-family: var(--font-body-extrabold);
   font-weight: 800;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 @utility font-heading {
   font-family: var(--font-heading);
   font-weight: 400;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 @utility font-heading-bold {
   font-family: var(--font-heading-bold);
   font-weight: 700;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 @utility font-heading-extrabold {
   font-family: var(--font-heading-extrabold);
   font-weight: 800;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 @utility font-mono {
   font-family: var(--font-mono);
   font-weight: 400;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 @utility font-mono-bold {
   font-family: var(--font-mono-bold);
   font-weight: 700;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 @utility font-mono-extrabold {
   font-family: var(--font-mono-extrabold);
   font-weight: 800;
-  font-synthesis: none;
+  font-synthesis: style;
 }
 
 /* tripwire — a standalone font-weight has no effect on native, where each weight
