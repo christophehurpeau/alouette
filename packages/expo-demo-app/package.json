@@ -24,7 +24,6 @@
     "start:ios": "expo start --ios",
     "start:web": "expo start --web",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "upgrade-expo": "expo install expo@58 --fix"
   },
   "dependencies": {
@@ -60,7 +59,6 @@
     "@babel/preset-env": "7.29.20",
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.3.0",
-    "@typescript/native": "npm:typescript@7.1.2",
     "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
