@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createTV } from "tailwind-variants";
+import { createTV } from "tailwind-variants/config";
 import { tv } from "./tv.ts";
 
 describe("tv", () => {
