@@ -18,9 +18,15 @@ import { PortalAccentScope } from "./PortalAccentScope";
 // inset itself is a device value read at runtime, so it cannot be a `pt-*`.
 const statusBarGap = 8; // spacing-xs
 
+/**
+ * `escape` backs out: the Escape key, or Android's back gesture. `outsidePress`
+ * is a press beside the content.
+ */
+export type PopoverCloseReason = "escape" | "outsidePress";
+
 export interface PopoverProps {
   open: boolean;
-  onClose: () => void;
+  onClose: (reason: PopoverCloseReason) => void;
   /**
    * The popover is anchored under this element and matches its width. Native
    * ignores it and presents an overlay instead, because a `Modal` resigns the
@@ -69,9 +75,10 @@ export interface PopoverProps {
 
 interface PopoverOverlayProps extends Pick<
   PopoverProps,
-  "aria-label" | "children" | "onClose"
+  "aria-label" | "children"
 > {
   placement: "center" | "top";
+  onOutsidePress: () => void;
 }
 
 // Split out of `Popover` so the insets are read *under* the Modal's own
@@ -79,7 +86,7 @@ interface PopoverOverlayProps extends Pick<
 function PopoverOverlay({
   placement,
   "aria-label": ariaLabel,
-  onClose,
+  onOutsidePress,
   children,
 }: PopoverOverlayProps): ReactNode {
   const insets = useSafeAreaInsets();
@@ -112,7 +119,7 @@ function PopoverOverlay({
         aria-hidden
         focusable={false}
         className="absolute inset-0 bg-translucent"
-        onPress={onClose}
+        onPress={onOutsidePress}
       />
       <View aria-label={ariaLabel} className="w-full">
         <PopoverAvailableHeightContext value={availableHeight}>
@@ -143,7 +150,9 @@ export function Popover({
       transparent
       visible={open}
       animationType={reducedMotion ? "none" : "fade"}
-      onRequestClose={onClose}
+      onRequestClose={() => {
+        onClose("escape");
+      }}
     >
       {/* A Modal is its own window: insets measured by an app-level provider
           describe the app's view, not this overlay — they are wrong whenever
@@ -157,7 +166,9 @@ export function Popover({
           <PopoverOverlay
             placement={placement}
             aria-label={ariaLabel}
-            onClose={onClose}
+            onOutsidePress={() => {
+              onClose("outsidePress");
+            }}
           >
             {children}
           </PopoverOverlay>

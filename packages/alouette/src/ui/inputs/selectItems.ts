@@ -5,21 +5,23 @@ import type {
 } from "./Select.shared";
 
 /** A run of options, titled when it comes from a `SelectOptionGroup`. */
-export interface ListboxSection {
+export interface ListboxSection<TOption extends SelectOption = SelectOption> {
   /** Position in the unfiltered list, which keys the section. */
   index: number;
-  group: SelectOptionGroup | undefined;
-  options: SelectOption[];
+  group: SelectOptionGroup<TOption> | undefined;
+  options: TOption[];
 }
 
-export function isSelectOptionGroup(
-  item: SelectItem,
-): item is SelectOptionGroup {
+export function isSelectOptionGroup<TOption extends SelectOption>(
+  item: SelectItem<TOption>,
+): item is SelectOptionGroup<TOption> {
   return "options" in item;
 }
 
-export function toListboxSections(items: SelectItem[]): ListboxSection[] {
-  const sections: ListboxSection[] = [];
+export function toListboxSections<TOption extends SelectOption>(
+  items: SelectItem<TOption>[],
+): ListboxSection<TOption>[] {
+  const sections: ListboxSection<TOption>[] = [];
   for (const item of items) {
     const last = sections.at(-1);
     if (isSelectOptionGroup(item)) {
@@ -42,17 +44,17 @@ export function toListboxSections(items: SelectItem[]): ListboxSection[] {
 }
 
 /** The options of `sections` in order: the items of downshift's cursor. */
-export function listboxSectionsOptions(
-  sections: ListboxSection[],
-): SelectOption[] {
+export function listboxSectionsOptions<TOption extends SelectOption>(
+  sections: ListboxSection<TOption>[],
+): TOption[] {
   return sections.flatMap((section) => section.options);
 }
 
 /** Keeps a group's header while one of its options is kept. */
-export function filterListboxSections(
-  sections: ListboxSection[],
-  keep: (option: SelectOption) => boolean,
-): ListboxSection[] {
+export function filterListboxSections<TOption extends SelectOption>(
+  sections: ListboxSection<TOption>[],
+  keep: (option: TOption) => boolean,
+): ListboxSection<TOption>[] {
   return sections
     .map((section) => ({ ...section, options: section.options.filter(keep) }))
     .filter((section) => section.options.length > 0);

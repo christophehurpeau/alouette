@@ -27,6 +27,7 @@ sources:
   - packages/alouette/src/ui/data/Blockquote.tsx
   - packages/alouette/src/ui/data/Citation.tsx
   - packages/alouette/src/ui/data/Avatar.tsx
+  - packages/alouette/src/ui/data/AvatarImage.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
 ---
 
@@ -122,7 +123,11 @@ with a wrapper — it takes no `className`.
 initials derived from `name`, or an `icon` in their place. `size` is
 `"sm" | "md" | "lg"` (28/32/40px), `accent` defaults to the inherited accent (`"brand"` outside an accent
 scope), and
-`className` is for layout only. `variant` is `"solid"` (default, the accent's
+`className` is for layout only. `image` takes an `AvatarImage`, the picture, in
+place of the initials or icon: a skeleton while it loads, a broken picture when
+it cannot be. Without a picture, leave `image` out. Keep passing `name`, which
+names the picture. `shape="square"` (default `"circle"`) stands for a group, a team
+or an organisation, among people. `variant` is `"solid"` (default, the accent's
 `emphasis` fill under `text-on-emphasis`) or `"enabled"` (the `enabled` fill
 under `text-on-accent`, as `Badge`'s `solid.enabled`). Display-only like
 `Badge` — a pressable avatar is a `PressableBox` (or an `AppHeaderAccount`,
@@ -130,11 +135,17 @@ alouette-layout/SKILL.md) wrapped around one, never the disc given a role of its
 own.
 
 ```tsx
-import { Avatar } from "alouette";
+import { Avatar, AvatarImage } from "alouette";
 
 <Avatar name="Ada Lovelace" />          {/* AL */}
 <Avatar size="lg" accent="info" icon={<UserRegularIcon />} />
 <Avatar variant="enabled" name="Ada Lovelace" />
+<Avatar name="Ada Lovelace" image={<AvatarImage src={person.avatarUrl} />} />
+<Avatar
+  shape="square"
+  name="Checkout"
+  image={team.avatarUrl ? <AvatarImage src={team.avatarUrl} /> : undefined}
+/>
 ```
 
 ## Bullet

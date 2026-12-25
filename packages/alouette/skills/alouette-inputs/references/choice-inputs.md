@@ -132,6 +132,66 @@ typing), Escape and Tab dismiss, and the trigger takes the focus back. With a
 trigger opens on press, Enter, Space or the arrows. Native presents the same
 content in the overlay, the keyboard up on the filter.
 
+**Several values**: `multiple` swaps `value` / `onValueChange` for `values` /
+`defaultValues` / `onValuesChange`, as on `CheckboxGroup`. Each row ends with a
+checkbox and the panel stays open while they are pressed. `applyOn` says when
+`onValuesChange` is called:
+
+- `"change"` (default): at each press, for a selection applied as it is made
+  (the filters of a list). Escape only closes the panel.
+- `"close"`: once, when the panel closes, and only if the selection changed, for
+  one written in a single request (a pull request's reviewers). Escape, or
+  Android's back gesture, discards it; a press beside the panel or on the
+  trigger, or Tab, applies it. Don't keep that draft in the app. The panel is
+  gone by the time the write fails: show its error where the selection is
+  displayed.
+
+**Rows**: `renderOption(option)` draws an option in place of its label, as
+children of a horizontal row (an avatar, a name, a muted detail). Options may
+carry any field besides `label` and `value`; `renderOption` and `filterOption`
+receive them typed. The `label` stays the accessible name and what the trigger
+shows. The row, its cursor and its checkbox stay the listbox's.
+
+**Trigger**: `render(params)` opens the panel from any pressable instead of the
+field, as `Menu` does, for a selection displayed elsewhere (the edit button of a
+section). Spread the params onto it and give it its own accessible name;
+`align="end"` suits a small one at the end of a row.
+
+```tsx
+<FilterableSelect
+  multiple
+  applyOn="close"
+  align="end"
+  aria-label="Reviewers"
+  options={[
+    { label: "Suggested", options: suggested },
+    { label: "Teams", options: teams },
+  ]}
+  filterOption={({ label, name }, filter) =>
+    `${label} ${name}`.toLowerCase().includes(filter.toLowerCase())
+  }
+  renderOption={({ label, name, avatarUrl }) => (
+    <>
+      <Avatar size="sm" name={label} image={<AvatarImage src={avatarUrl} />} />
+      <Text>{label}</Text>
+      <Text numberOfLines={1} className="shrink text-sm text-muted">
+        {name}
+      </Text>
+    </>
+  )}
+  values={reviewers}
+  onValuesChange={saveReviewers}
+  render={(trigger) => (
+    <IconButton
+      {...trigger}
+      size="sm"
+      icon={<PencilSimpleRegularIcon />}
+      aria-label="Edit the reviewers"
+    />
+  )}
+/>
+```
+
 **Two levels** (an owner, then one of its repositories) are two
 `FilterableSelect`s side by side: the second is `disabled` until the first has a
 value, takes the options of that value, and is reset when it changes.

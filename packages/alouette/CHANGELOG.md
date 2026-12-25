@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [26.4.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.3.0...alouette%4026.4.0) (2026-12-23)
+
+### Features
+
+* **alouette:** add actions to Message
+* **alouette:** add image and shape to Avatar, and AvatarImage
+* **alouette:** add multiple to FilterableSelect, applied at each press or on close
+* **alouette:** add renderOption to FilterableSelect, for options carrying their own fields
+* **alouette:** open FilterableSelect from any pressable with render and align
+* **alouette:** tell Popover's onClose why it closes
+* **deps:** update dependency downshift to v9.6.0 ([#551](https://github.com/christophehurpeau/alouette/issues/551))
+
 ## [26.3.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.2.0...alouette%4026.3.0) (2026-12-14)
 
 ### Features

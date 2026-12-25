@@ -15,9 +15,10 @@ import { AccentScope } from "../containers/AccentScope";
 import { Box } from "../containers/Box";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
+import { View } from "../primitives/View";
 
 const messageFrameVariants = tv({
-  base: "flex-row items-center overflow-hidden bg-highlight-accent",
+  base: "flex-row overflow-hidden bg-highlight-accent",
   variants: {
     size: {
       sm: "gap-xs p-sm rounded-xs",
@@ -31,8 +32,14 @@ const messageFrameVariants = tv({
       // elevation would read as a card stacked on a card.
       flat: "shadow-none border-border-muted border",
     },
+    // With actions the body is taller than the icon: align the row to the top
+    // so the icon and the dismiss button stay on the first line.
+    hasActions: {
+      true: "items-start",
+      false: "items-center",
+    },
   },
-  defaultVariants: { size: "md", variant: "surface" },
+  defaultVariants: { size: "md", variant: "surface", hasActions: false },
 });
 
 type MessageVariantProps = VariantProps<typeof messageFrameVariants>;
@@ -56,6 +63,12 @@ interface MessageBaseProps {
   variant?: MessageVariant;
   icon: SVGIconElement;
   children?: ReactNode;
+  /**
+   * Interactive elements ending the message, right-aligned below its text: a
+   * `DecisionBar` for a decision (Cancel and a primary action), a single
+   * `Button` otherwise. Inside the banner, never beside it.
+   */
+  actions?: ReactNode;
 }
 interface MessagePropsWithDismiss extends MessageBaseProps {
   onDismiss: () => void;
@@ -74,18 +87,32 @@ export function Message({
   variant,
   accent,
   children,
+  actions,
   onDismiss,
   dismissIconAriaLabel,
 }: MessageProps): ReactNode {
   const dismissDiameter = DISMISS_BUTTON_SIZE[size];
   return (
     <AccentScope accent={accent}>
-      <Box className={messageFrameVariants({ size, variant })}>
+      <Box
+        className={messageFrameVariants({
+          size,
+          variant,
+          hasActions: actions !== undefined,
+        })}
+      >
         <Icon icon={icon} size={ICON_SIZE[size]} className="text-accent" />
-        {/* React Native defaults flexShrink to 0: without `shrink` the text
+        {/* React Native defaults flexShrink to 0: without `shrink` the body
             keeps its content width and pushes the dismiss button out of the
             frame instead of wrapping. */}
-        <Text className="text-base text-sharp shrink grow">{children}</Text>
+        <View className="shrink grow gap-m">
+          <Text className="text-base text-sharp">{children}</Text>
+          {actions === undefined ? null : (
+            <View className="flex-row flex-wrap justify-end gap-m">
+              {actions}
+            </View>
+          )}
+        </View>
         {onDismiss ? (
           <Box
             style={{ width: dismissDiameter, height: dismissDiameter }}

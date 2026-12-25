@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.4.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%405.3.0...expo-demo-app%405.4.0) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** update babel monorepo to v7.29.20 ([#543](https://github.com/christophehurpeau/alouette/issues/543))
+
+Version bump for dependency: alouette
+
+
 ## [5.3.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%405.2.0...expo-demo-app%405.3.0) (2026-12-14)
 
 Version bump for dependency: alouette

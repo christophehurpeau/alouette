@@ -20,15 +20,19 @@ export interface SelectOption {
  * option, and the keyboard skips it. `icon` and `accent` style the header
  * only; the options keep the listbox's own look.
  */
-export interface SelectOptionGroup {
+export interface SelectOptionGroup<
+  TOption extends SelectOption = SelectOption,
+> {
   label: string;
-  options: SelectOption[];
+  options: TOption[];
   icon?: SVGIconElement;
   accent?: Accent;
 }
 
 /** An option, or a group of options, in `options`. */
-export type SelectItem = SelectOption | SelectOptionGroup;
+export type SelectItem<TOption extends SelectOption = SelectOption> =
+  | SelectOptionGroup<TOption>
+  | TOption;
 
 /**
  * `outlined` is a form field, matching `InputText`. `tonal` is a pill lifted

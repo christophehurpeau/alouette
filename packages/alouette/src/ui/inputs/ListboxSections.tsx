@@ -31,7 +31,7 @@ const listboxGroupVariants = tv({
 });
 
 interface ListboxGroupProps {
-  group: SelectOptionGroup;
+  group: Pick<SelectOptionGroup, "accent" | "icon" | "label">;
   first: boolean;
   children: ReactNode;
 }
@@ -63,10 +63,10 @@ function ListboxGroup({
   );
 }
 
-export interface ListboxSectionsProps {
-  sections: ListboxSection[];
+export interface ListboxSectionsProps<TOption extends SelectOption> {
+  sections: ListboxSection<TOption>[];
   /** `index` is the option's position across all sections. */
-  renderOption: (option: SelectOption, index: number) => ReactNode;
+  renderOption: (option: TOption, index: number) => ReactNode;
 }
 
 /**
@@ -74,10 +74,10 @@ export interface ListboxSectionsProps {
  * named by their header. Shared by `Select`, `FilterableSelect` and
  * `InputTextAutocomplete`.
  */
-export function ListboxSections({
+export function ListboxSections<TOption extends SelectOption>({
   sections,
   renderOption,
-}: ListboxSectionsProps): ReactNode {
+}: ListboxSectionsProps<TOption>): ReactNode {
   let start = 0;
   return sections.map((section, position) => {
     const offset = start;

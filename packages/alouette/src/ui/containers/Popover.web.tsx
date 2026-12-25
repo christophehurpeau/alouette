@@ -283,7 +283,7 @@ export function Popover({
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onClose("escape");
     };
     const onPointerDown = (event: PointerEvent): void => {
       const target = event.target as Node;
@@ -293,7 +293,7 @@ export function Popover({
       if (contentRef.current?.contains(target) || anchor?.contains(target)) {
         return;
       }
-      onClose();
+      onClose("outsidePress");
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);

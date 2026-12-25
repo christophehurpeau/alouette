@@ -1,6 +1,8 @@
 import { expect, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SwatchesRegularIcon } from "alouette-icons/phosphor-icons/Swatches";
+import { Button } from "../actions/Button";
+import { DecisionBar } from "../actions/DecisionBar";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
@@ -133,6 +135,22 @@ export const Variants: ThisStory = {
             </Message>
           ))}
         </View>
+      </Story.Section>
+
+      <Story.Section withSurface title="Actions">
+        <WarningMessage
+          actions={
+            <DecisionBar
+              primary={<Button text="Delete" onPress={() => {}} />}
+              onDismiss={() => {}}
+            />
+          }
+        >
+          Deleting this project also deletes its 12 documents.
+        </WarningMessage>
+        <InfoMessage actions={<Button text="Review" onPress={() => {}} />}>
+          A newer version is available.
+        </InfoMessage>
       </Story.Section>
 
       <Story.Section withSurface title="Edge Cases">

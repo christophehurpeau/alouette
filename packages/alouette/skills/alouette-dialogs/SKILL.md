@@ -326,6 +326,9 @@ The two platforms present it differently, and that is deliberate:
   row stays put while the content resizes. Web falls back to the same overlay
   when no `anchorRef` is given.
 
+`onClose` receives why: `"escape"` (the key, or Android's back gesture) or
+`"outsidePress"`, for content that discards on one and keeps on the other.
+
 `accent` themes the content through `PortalAccentScope`; pass `accent="neutral"` to
 render it on the neutral mode tokens under an accented ancestor. `aria-label`
 names the overlay.

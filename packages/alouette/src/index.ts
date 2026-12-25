@@ -97,7 +97,7 @@ export { listHoldTimingsMs } from "./ui/containers/listHoldStore";
 export type { PendingUpdatesNoticeProps } from "./ui/containers/PendingUpdatesNotice";
 export { PendingUpdatesNotice } from "./ui/containers/PendingUpdatesNotice";
 export { animationDurationsMs } from "./animationDurationsMs";
-export type { PopoverProps } from "./ui/containers/Popover";
+export type { PopoverCloseReason, PopoverProps } from "./ui/containers/Popover";
 export { Popover } from "./ui/containers/Popover";
 export type { TooltipProps } from "./ui/containers/Tooltip";
 export { Tooltip } from "./ui/containers/Tooltip";
@@ -192,8 +192,10 @@ export type {
 } from "./ui/inputs/Select.shared";
 export { Select } from "./ui/inputs/Select";
 export type {
+  FilterableMultipleSelectProps,
   FilterableSelectAction,
   FilterableSelectProps,
+  FilterableSelectTriggerParams,
 } from "./ui/inputs/FilterableSelect";
 export { FilterableSelect } from "./ui/inputs/FilterableSelect";
 export type { RadioGroupProps } from "./ui/inputs/RadioGroup";
@@ -274,6 +276,8 @@ export { FormEditableSection } from "./ui/forms/FormEditableSection";
 export type { FormEditorProps } from "./ui/forms/useFormEditorModal";
 export type { AvatarProps } from "./ui/data/Avatar";
 export { Avatar } from "./ui/data/Avatar";
+export type { AvatarImageProps } from "./ui/data/AvatarImage";
+export { AvatarImage } from "./ui/data/AvatarImage";
 export type { BadgeProps } from "./ui/data/Badge";
 export { Badge } from "./ui/data/Badge";
 export type { BulletProps } from "./ui/data/Bullet";

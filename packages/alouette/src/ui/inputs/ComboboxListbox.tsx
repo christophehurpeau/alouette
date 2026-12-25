@@ -46,8 +46,10 @@ export interface ComboboxItemProps extends Omit<PressableProps, "onPress"> {
   onMouseMove?: () => void;
 }
 
-export interface ComboboxItemParams {
-  item: SelectOption;
+export interface ComboboxItemParams<
+  TOption extends SelectOption = SelectOption,
+> {
+  item: TOption;
   index: number;
 }
 
@@ -64,12 +66,18 @@ export function noScrollIntoView(): void {
   /* no-op */
 }
 
-export interface ComboboxListboxProps {
-  visibleSections: ListboxSection[];
-  currentValue: string | undefined;
+export interface ComboboxListboxProps<
+  TOption extends SelectOption = SelectOption,
+> {
+  visibleSections: ListboxSection<TOption>[];
+  selectedValues: readonly string[];
+  /** Several options can be selected: each row shows a checkbox. */
+  multiple?: boolean;
   highlightedIndex: number;
   menuProps: ComboboxMenuProps;
-  getItemProps: (params: ComboboxItemParams) => ComboboxItemProps;
+  getItemProps: (params: ComboboxItemParams<TOption>) => ComboboxItemProps;
+  /** Draws an option in place of its label. */
+  renderOption?: (option: TOption) => ReactNode;
   emptyLabel: string;
   labelTruncation?: TextTruncation;
   /** On the scroller, merged over its `max-h-[240px]`. */
@@ -82,16 +90,18 @@ export interface ComboboxListboxProps {
  * `getItemProps` takes an option's index across all sections.
  * Shared by `InputTextAutocomplete` and `FilterableSelect`.
  */
-export function ComboboxListbox({
+export function ComboboxListbox<TOption extends SelectOption>({
   visibleSections,
-  currentValue,
+  selectedValues,
+  multiple,
   highlightedIndex,
   menuProps,
   getItemProps,
+  renderOption,
   emptyLabel,
   labelTruncation,
   scrollClassName,
-}: ComboboxListboxProps): ReactNode {
+}: ComboboxListboxProps<TOption>): ReactNode {
   const { ref: menuRef, ...restMenuProps } = menuProps;
   return (
     <>
@@ -129,7 +139,8 @@ export function ComboboxListbox({
                   ref={itemRef}
                   {...itemProps}
                   option={option}
-                  selected={option.value === currentValue}
+                  selected={selectedValues.includes(option.value)}
+                  multiple={multiple}
                   highlighted={index === highlightedIndex}
                   labelTruncation={labelTruncation}
                   // The web build returns `onClick`, the react-native one
@@ -141,7 +152,9 @@ export function ComboboxListbox({
                   // that moves it with the pointer — a DOM handler a
                   // react-native-web Pressable drops, hence `onHoverIn`.
                   onHoverIn={onItemMouseMove}
-                />
+                >
+                  {renderOption?.(option)}
+                </ListboxOption>
               );
             }}
           />

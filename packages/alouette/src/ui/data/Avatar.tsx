@@ -9,7 +9,7 @@ import { Text } from "../primitives/Text";
 
 const avatarVariants = tv({
   slots: {
-    frame: "flex-center shrink-0 rounded-full",
+    frame: "flex-center shrink-0 overflow-hidden",
     label: "font-body-bold text-trim-cap",
     icon: "",
   },
@@ -18,6 +18,10 @@ const avatarVariants = tv({
       sm: { frame: "size-[28px]", label: "text-xs" },
       md: { frame: "size-[32px]", label: "text-sm" },
       lg: { frame: "size-[40px]", label: "text-base" },
+    },
+    shape: {
+      circle: { frame: "rounded-full" },
+      square: { frame: "rounded-xs" },
     },
     variant: {
       solid: {
@@ -31,14 +35,23 @@ const avatarVariants = tv({
         icon: "text-on-accent",
       },
     },
+    // The accent disc would show through a picture with a transparent ground.
+    pictured: {
+      true: { frame: "bg-transparent" },
+      false: {},
+    },
   },
   defaultVariants: {
     size: "md",
+    shape: "circle",
     variant: "solid",
   },
 });
 
-type AvatarVariantProps = VariantProps<typeof avatarVariants>;
+type AvatarVariantProps = Pick<
+  VariantProps<typeof avatarVariants>,
+  "shape" | "size" | "variant"
+>;
 
 const avatarIconSize = { sm: 16, md: 18, lg: 22 };
 
@@ -53,9 +66,17 @@ function initialsFromName(name: string): string {
 }
 
 export interface AvatarProps extends AvatarVariantProps {
-  /** Rendered as up to two initials, unless {@link icon} replaces them. */
+  /**
+   * Rendered as up to two initials, unless {@link icon} or {@link image}
+   * replaces them. Names the image.
+   */
   name?: string;
   icon?: SVGIconElement;
+  /**
+   * An `AvatarImage`, the picture of the person or account, in place of the
+   * initials or the icon: leave it out when there is none.
+   */
+  image?: ReactNode;
   /** Accent of the disc. Defaults to the inherited accent, or `brand` outside
    * an accent scope. */
   accent?: Accent;
@@ -63,33 +84,54 @@ export interface AvatarProps extends AvatarVariantProps {
 }
 
 /**
- * Accent disc standing for a person or an account: their initials, or an icon.
+ * Accent disc standing for a person or an account: their picture, their
+ * initials, or an icon. `shape="square"` stands for a group (a team, an
+ * organisation) among people.
  * Display-only — a pressable one is a `PressableBox` wrapped around it.
  */
 export function Avatar({
   name,
   icon,
+  image,
   accent: accentProp,
   size,
+  shape,
   variant,
   className,
 }: AvatarProps): ReactNode {
   const accent = useAccentOrInheritedOrBrand(accentProp);
-  const styles = avatarVariants({ size, variant });
+  const pictured = Boolean(image);
+  const styles = avatarVariants({ size, shape, variant, pictured });
+
+  if (pictured) {
+    return (
+      // Neutral: the picture's own skeleton and error are not the accent's.
+      <Box
+        accent="neutral"
+        role={name === undefined ? undefined : "img"}
+        aria-label={name}
+        className={styles.frame({ className })}
+      >
+        {image}
+      </Box>
+    );
+  }
+
+  const content = icon ? (
+    <Icon
+      icon={icon}
+      size={avatarIconSize[size ?? "md"]}
+      className={styles.icon()}
+    />
+  ) : (
+    <Text className={styles.label()}>
+      {name === undefined ? "" : initialsFromName(name)}
+    </Text>
+  );
 
   return (
     <Box accent={accent} className={styles.frame({ className })}>
-      {icon ? (
-        <Icon
-          icon={icon}
-          size={avatarIconSize[size ?? "md"]}
-          className={styles.icon()}
-        />
-      ) : (
-        <Text className={styles.label()}>
-          {name === undefined ? "" : initialsFromName(name)}
-        </Text>
-      )}
+      {content}
     </Box>
   );
 }

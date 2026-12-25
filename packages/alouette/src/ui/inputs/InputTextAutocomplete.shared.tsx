@@ -195,13 +195,15 @@ export function useAutocomplete({
 
 export interface AutocompleteMenuProps extends Omit<
   ComboboxListboxProps,
-  "visibleSections"
+  "multiple" | "renderOption" | "selectedValues" | "visibleSections"
 > {
   visibleOptions: AutocompleteOption[];
+  currentValue: string | undefined;
 }
 
 export function AutocompleteMenu({
   visibleOptions,
+  currentValue,
   ...props
 }: AutocompleteMenuProps): ReactNode {
   return (
@@ -212,6 +214,7 @@ export function AutocompleteMenu({
             ? []
             : [{ index: 0, group: undefined, options: visibleOptions }]
         }
+        selectedValues={currentValue === undefined ? [] : [currentValue]}
         {...props}
       />
     </Box>

@@ -1,7 +1,6 @@
 import type { Preview } from "@storybook/react-native";
 import { AlouetteDecorator } from "alouette";
 import { themeVariables } from "alouette/defaultThemeVariables";
-// @ts-expect-error missing css types
 import "./preview.css";
 
 // This Storybook also runs on web (Expo web / react-native-web), so it carries
