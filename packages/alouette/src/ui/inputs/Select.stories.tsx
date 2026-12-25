@@ -78,6 +78,22 @@ function ProjectSelect(props: Omit<SelectProps, "options">): ReactNode {
   );
 }
 
+// Options far longer than the shortest one, to size the menu against a trigger
+// showing that shortest one.
+function FrequencySelect(props: Omit<SelectProps, "options">): ReactNode {
+  return (
+    <Select
+      options={[
+        { label: "Off", value: "off" },
+        { label: "Weekly", value: "weekly" },
+        { label: "Every 2 weeks", value: "every-2-weeks" },
+        { label: "Monthly", value: "monthly" },
+      ]}
+      {...props}
+    />
+  );
+}
+
 export default {
   title: "alouette/Inputs/Select",
   component: Select,
@@ -351,6 +367,65 @@ export const GroupsStory: ThisStory = {
     // Ends open, for the capture.
     await userEvent.click(select);
     await body.findByRole("listbox");
+  },
+};
+
+export const MenuWidthStory: ThisStory = {
+  name: "Select Menu Width",
+
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Menu wider than a short value">
+        <View className="min-h-[280px] items-start">
+          <FrequencySelect
+            aria-label="Frequency"
+            variant="tonal"
+            defaultValue="off"
+            onValueChange={fn()}
+          />
+        </View>
+      </Story.Section>
+      <Story.Section title="Menu as wide as a wide trigger">
+        <View className="w-[360px]">
+          <FrequencySelect
+            aria-label="Wide frequency"
+            defaultValue="off"
+            onValueChange={fn()}
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    // The menu's surface is the listbox's parent. It is as wide as a trigger
+    // wider than its options.
+    const wide = canvas.getByRole("combobox", { name: "Wide frequency" });
+    await userEvent.click(wide);
+    const wideListbox = await body.findByRole("listbox");
+    await expect(
+      wideListbox.parentElement?.getBoundingClientRect().width,
+    ).toBeCloseTo(wide.getBoundingClientRect().width, 0);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(async () => {
+      await expect(body.queryByRole("listbox")).toBe(null);
+    });
+
+    // Wider than a short trigger, so no option is cut off. Ends open, for the
+    // capture.
+    const short = canvas.getByRole("combobox", { name: "Frequency" });
+    await userEvent.click(short);
+    const listbox = await body.findByRole("listbox");
+    await expect(
+      listbox.parentElement?.getBoundingClientRect().width,
+    ).toBeGreaterThan(short.getBoundingClientRect().width);
+    for (const label of ["Off", "Weekly", "Every 2 weeks", "Monthly"]) {
+      const text = within(listbox).getByText(label);
+      await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+    }
   },
 };
 

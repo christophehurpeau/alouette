@@ -54,10 +54,15 @@ const anchoredPopoverVariants = tv({
     width: {
       anchor: { panel: "w-full" },
       content: { panel: "w-max shrink-0" },
+      atLeastAnchor: { panel: "w-max shrink-0" },
     },
   },
   compoundVariants: [
-    { side: ["left", "right"], width: "content", class: { box: "w-max" } },
+    {
+      side: ["left", "right"],
+      width: ["content", "atLeastAnchor"],
+      class: { box: "w-max" },
+    },
   ],
 });
 
@@ -194,21 +199,39 @@ function boxStyleFor(
 
 // Never wider than the viewport, nor, beside the anchor, than the room left
 // on that side.
-function panelStyleFor(
-  side: PopoverSide,
-  position: AnchorPosition,
-  offset: number,
-): CSSProperties {
-  if (isLateral(side)) {
-    const space = side === "left" ? position.spaceLeft : position.spaceRight;
-    return {
-      maxWidth: Math.max(0, space - viewportGutterPx),
-      translate: `0 ${offset}px`,
-    };
+function maxPanelWidth(side: PopoverSide, position: AnchorPosition): number {
+  if (side === "left") {
+    return Math.max(0, position.spaceLeft - viewportGutterPx);
   }
+  if (side === "right") {
+    return Math.max(0, position.spaceRight - viewportGutterPx);
+  }
+  return position.viewportWidth - 2 * viewportGutterPx;
+}
+
+interface PanelStyleParams {
+  side: PopoverSide;
+  width: PopoverWidth;
+  position: AnchorPosition;
+  offset: number;
+}
+
+// The minimum is capped to the maximum, since CSS lets a `min-width` win over a
+// `max-width`.
+function panelStyleFor({
+  side,
+  width,
+  position,
+  offset,
+}: PanelStyleParams): CSSProperties {
+  const maxWidth = maxPanelWidth(side, position);
   return {
-    maxWidth: position.viewportWidth - 2 * viewportGutterPx,
-    translate: `${offset}px 0`,
+    maxWidth,
+    minWidth:
+      width === "atLeastAnchor"
+        ? Math.min(position.width, maxWidth)
+        : undefined,
+    translate: isLateral(side) ? `0 ${offset}px` : `${offset}px 0`,
   };
 }
 
@@ -348,11 +371,11 @@ export function Popover({
       className={styles.box()}
       style={boxStyleFor(side, width, position)}
     >
-      {isLateral(side) || width === "content" ? (
+      {isLateral(side) || width !== "anchor" ? (
         <div
           ref={panelRef}
           className={styles.panel()}
-          style={panelStyleFor(side, position, offset)}
+          style={panelStyleFor({ side, width, position, offset })}
         >
           {anchoredContent}
         </div>

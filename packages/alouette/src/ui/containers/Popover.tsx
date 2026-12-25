@@ -47,9 +47,12 @@ export interface PopoverProps {
    * `anchor` (the default) makes the panel as wide as the anchor, which is what
    * a field dropdown wants; `content` lets it size to its own content, for a
    * menu whose trigger is narrower than its items, and slides it back inside
-   * the viewport where it would cross an edge. Anchored web only.
+   * the viewport where it would cross an edge; `atLeastAnchor` sizes it to its
+   * content but never narrower than the anchor, for a field dropdown whose
+   * options can be longer than the value shown in its trigger. Anchored web
+   * only.
    */
-  width?: "anchor" | "content";
+  width?: "anchor" | "atLeastAnchor" | "content";
   /**
    * Which side of the anchor the panel opens on: `top` for a trigger pinned at
    * the bottom of the viewport (a sidebar's account row), where a panel below

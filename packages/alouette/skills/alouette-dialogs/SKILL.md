@@ -300,10 +300,13 @@ The two platforms present it differently, and that is deliberate:
   `anchorRef`. `align` picks the anchor edge it lines up with (`"start"` by
   default, `"end"` for a panel hanging off a small trigger near the right edge)
   and `width` its sizing: `"anchor"` (default, as wide as the anchor — what a
-  field dropdown wants) or `"content"`, sizing to its own content for a menu
-  whose trigger is narrower than its items. A `"content"` panel takes its
-  max-content width, so cap it with a `max-w-[…]` on the panel itself (as
-  `Tooltip` does) or a long line never wraps. Where it would cross an edge of
+  field dropdown wants), `"content"`, sizing to its own content for a menu
+  whose trigger is narrower than its items, or `"atLeastAnchor"`, sizing to its
+  content but never narrower than the anchor (the `Select` menu, whose trigger
+  shows a value that may be shorter than the other options). A `"content"` or
+  `"atLeastAnchor"` panel takes its max-content width, so cap it with a
+  `max-w-[…]` on the panel itself (as `Tooltip` does) or a long line never
+  wraps. Where it would cross an edge of
   the viewport, including when its content grows while open, it slides back
   inside with an 8px margin; it is capped at the viewport's width, though a
   `min-w-*` on the panel itself still wins. `side="top"` opens it above the
