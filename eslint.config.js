@@ -40,9 +40,8 @@ export default [
       ],
     },
   },
-  // The plain `tv` merges `className` with tailwind-variants' process-wide
-  // tailwind-merge, which does not know alouette's named scale nor its
-  // utilities unless the last `twMergeConfig` passed to a `tv()` was alouette's.
+  // tailwind-variants' own `tv`, `cn` and `twMerge` merge with its built-in
+  // tables, which know neither alouette's named scale nor its utilities.
   {
     files: ["packages/alouette/src/**/*.{ts,tsx}"],
     ignores: [
@@ -54,10 +53,23 @@ export default [
         "error",
         {
           paths: [
+            ...["tailwind-variants", "tailwind-variants/config"].map(
+              (name) => ({
+                name,
+                importNames: ["tv", "createTV", "cn", "cnMerge", "twMerge"],
+                message:
+                  "Import `tv` from `src/core/tv` and `twMerge` from `src/core/twMerge` instead.",
+              }),
+            ),
             {
-              name: "tailwind-variants",
+              name: "tailwind-variants/lite",
               importNames: ["tv", "createTV"],
               message: "Import `tv` from `src/core/tv` instead.",
+            },
+            {
+              name: "tailwind-variants/merge",
+              importNames: ["cn", "twMerge"],
+              message: "Import `twMerge` from `src/core/twMerge` instead.",
             },
           ],
         },

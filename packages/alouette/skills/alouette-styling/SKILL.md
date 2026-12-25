@@ -84,13 +84,12 @@ and lets stylesheet order pick). A `tv()` merges a caller's `className` with
 that same tailwind-merge: stock tailwind-merge does not know `p-m` and `p-xl`
 conflict, nor that `surface` carries a padding and a radius. Inside the library
 that `tv` is `src/core/tv.ts`, and the plain `tv` from `tailwind-variants` is a
-lint error. It is `createTV({ twMerge: false })` with its output passed through
-the `twMerge` of `src/core/twMerge.ts`, rather than `createTV({ twMergeConfig })`:
-tailwind-variants keeps one merge function per process, built from the
-`twMergeConfig` of the last `tv()` created, so a config passed to `tv()` holds
-only until another one is. Neither is exported from `alouette`, so an app
-component builds its own the same way, with `extendTailwindMerge` over the same
-named spacing values and utility class groups.
+lint error. It is `createTV({ twMerge })` from `tailwind-variants/lite`, with the
+`twMerge` of `src/core/twMerge.ts` injected: the lite entry ships no merge tables
+of its own and calls that function on every class list it builds. Neither is
+exported from `alouette`, so an app component builds its own the same way, with
+tailwind-merge's `extendTailwindMerge` over the same named spacing values and
+utility class groups.
 
 ### One component, one `tv()` — use `slots`
 
