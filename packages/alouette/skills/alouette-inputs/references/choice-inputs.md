@@ -241,9 +241,40 @@ a caller that only controls the selection still starts on the right text.
 Options are filtered by a case-insensitive substring match on `label`; pass
 `filterOption(option, inputValue)` for anything else. `emptyLabel` (default
 `"No result"`) is announced in place of the list when nothing matches. It also
-takes `accent`, `disabled`, `mode` (the `InputText` modes) and
-`aria-label` / `aria-labelledby` — it renders no label element of its own, so one
-of the two is what names both the field and the listbox.
+takes `icon` (a leading glyph, sized and colored by the component), `accent`,
+`disabled`, `mode` (the `InputText` modes) and `aria-label` / `aria-labelledby` —
+it renders no label element of its own, so one of the two is what names both the
+field and the listbox.
+
+**A search bar** adds `onSubmit` and `ref`. Nothing is highlighted while typing,
+so Enter does not pick the first match: `onSubmit(inputValue)` is called instead,
+with the list closed and the selection unchanged, whether or not options have
+loaded. Enter on an option the arrow keys or the pointer highlighted still picks
+it, through `onValueChange`. On native the keyboard's submit key always calls
+`onSubmit`. The `ref` is an `InputTextAutocompleteHandle`, whose `focus()` serves
+a shortcut such as Cmd+K; on native it opens the sheet.
+
+```tsx
+import {
+  InputTextAutocomplete,
+  type InputTextAutocompleteHandle,
+} from "alouette";
+import { MagnifyingGlassRegularIcon } from "alouette-icons/phosphor-icons/MagnifyingGlass";
+
+const searchRef = useRef<InputTextAutocompleteHandle>(null);
+
+<InputTextAutocomplete
+  ref={searchRef}
+  aria-label="Search a city"
+  mode="search"
+  icon={<MagnifyingGlassRegularIcon />}
+  options={cities}
+  inputValue={query}
+  onInputValueChange={setQuery}
+  onValueChange={openCity}
+  onSubmit={openBestMatch}
+/>;
+```
 
 The presentation is per platform and needs no handling: web anchors the menu
 under the field with full keyboard navigation, while native opens a sheet holding

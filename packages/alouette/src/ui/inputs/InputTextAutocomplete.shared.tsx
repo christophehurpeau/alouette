@@ -1,7 +1,15 @@
-import { type ReactNode, useMemo } from "react";
+import {
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useMemo,
+} from "react";
+import type { TextInput as RNTextInput } from "react-native";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useControllableValue } from "../../core/useControllableValue";
 import { Box } from "../containers/Box";
+import { Icon, type SVGIconElement } from "../primitives/Icon";
 import {
   type ComboboxInputProps,
   type ComboboxItemParams,
@@ -17,7 +25,13 @@ import { useCombobox } from "./useCombobox";
 
 export type AutocompleteOption = SelectOption;
 
+export interface InputTextAutocompleteHandle {
+  /** On native, where the field is typed in from a sheet, opens that sheet. */
+  focus: () => void;
+}
+
 export interface InputTextAutocompleteProps {
+  ref?: Ref<InputTextAutocompleteHandle>;
   options: AutocompleteOption[];
   /** Controlled selected value. */
   value?: string;
@@ -31,12 +45,20 @@ export interface InputTextAutocompleteProps {
   defaultInputValue?: string;
   onInputValueChange?: (inputValue: string) => void;
   /**
+   * Called with the text on Enter while no option is highlighted, or on the
+   * keyboard's submit key on native. The list closes, and the selection is left
+   * as it is.
+   */
+  onSubmit?: (inputValue: string) => void;
+  /**
    * Keeps an option in the menu for the current text. Defaults to a
    * case-insensitive substring match on the label.
    */
   filterOption?: (option: AutocompleteOption, inputValue: string) => boolean;
   /** Shown in place of the list when nothing matches. */
   emptyLabel?: string;
+  /** Leading glyph of the field (a magnifying glass on a search bar). */
+  icon?: SVGIconElement;
   placeholder?: string;
   disabled?: boolean;
   /** As on `InputText`: danger border and `aria-invalid` on the field. */
@@ -65,6 +87,7 @@ interface UseAutocompleteParams extends Pick<
   | "disabled"
   | "inputValue"
   | "onInputValueChange"
+  | "onSubmit"
   | "onValueChange"
   | "options"
   | "value"
@@ -77,6 +100,7 @@ interface UseAutocompleteParams extends Pick<
    * while the menu is open — downshift has no ref to hold in between.
    */
   inputInPopover: boolean;
+  inputRef?: RefObject<ComponentRef<typeof RNTextInput> | null>;
 }
 
 export interface UseAutocompleteResult {
@@ -85,11 +109,14 @@ export interface UseAutocompleteResult {
   currentValue: string | undefined;
   currentInputValue: string;
   highlightedIndex: number;
+  hasHighlightedOption: boolean;
   inputProps: ComboboxInputProps;
   menuProps: ComboboxMenuProps;
   getItemProps: (params: ComboboxItemParams) => ComboboxItemProps;
   openMenu: () => void;
   closeMenu: () => void;
+  /** Unset without an `onSubmit`, which leaves the key to the platform. */
+  submitInputValue: (() => void) | undefined;
 }
 
 export function useAutocomplete({
@@ -100,10 +127,12 @@ export function useAutocomplete({
   inputValue,
   defaultInputValue,
   onInputValueChange,
+  onSubmit,
   disabled,
   filterOption,
   scrollIntoView,
   inputInPopover,
+  inputRef,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: UseAutocompleteParams): UseAutocompleteResult {
@@ -165,8 +194,15 @@ export function useAutocomplete({
     currentValue,
     currentInputValue,
     highlightedIndex,
+    // Options loaded from a server can be replaced by a shorter list under the
+    // cursor, which downshift leaves where it was.
+    hasHighlightedOption:
+      isOpen && visibleOptions[highlightedIndex] !== undefined,
     inputProps: getInputProps(
       {
+        ref: inputRef as unknown as
+          | RefObject<HTMLInputElement | null>
+          | undefined,
         disabled,
         "aria-label": ariaLabel,
         // Overrides the id downshift points at by default: this combobox
@@ -190,7 +226,31 @@ export function useAutocomplete({
       getItemProps(params) as unknown as ComboboxItemProps,
     openMenu,
     closeMenu,
+    submitInputValue: onSubmit
+      ? () => {
+          closeMenu();
+          onSubmit(currentInputValue);
+        }
+      : undefined,
   };
+}
+
+export interface AutocompleteIconProps {
+  icon: SVGIconElement;
+  disabled?: boolean;
+}
+
+export function AutocompleteIcon({
+  icon,
+  disabled,
+}: AutocompleteIconProps): ReactNode {
+  return (
+    <Icon
+      icon={icon}
+      size={20}
+      className={disabled ? "text-form-disabled-text" : "text-muted"}
+    />
+  );
 }
 
 export interface AutocompleteMenuProps extends Omit<

@@ -131,7 +131,8 @@ caller (`renderOption`) and opens from another pressable (`render`). Both take
 titled groups in `options` (`{ label, options, icon?, accent?
 }`), like an `<optgroup>`;
 `InputTextAutocomplete` is a text field backed by a filtered listbox, where the
-typed text is the field's own content. Three
+typed text is the field's own content, and a search bar with its `icon`,
+`onSubmit` (Enter with no option highlighted) and `ref`. Three
 single-select families share one group-owns-the-value API and compose their
 children rather than take an options array: `RadioGroup` + `Radio` (circle-dot
 list), `RadioButtonGroup` + `RadioButton` (segmented pill bar) and
