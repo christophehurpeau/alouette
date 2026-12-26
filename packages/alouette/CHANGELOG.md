@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.1.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.0.0...alouette%4027.1.0) (2026-12-26)
+
+### Features
+
+* **alouette-editor:** add markdown and code editors ([#585](https://github.com/christophehurpeau/alouette/issues/585))
+* **alouette:** add ToggleButton and FilterMenuChip ([#588](https://github.com/christophehurpeau/alouette/issues/588))
+* **alouette:** run async actions on any pressable with the action prop ([#584](https://github.com/christophehurpeau/alouette/issues/584))
+
+### Bug Fixes
+
+* **alouette:** fit a long breadcrumb label inside the trail ([#580](https://github.com/christophehurpeau/alouette/issues/580))
+* **alouette:** keep segmented bars from shrinking under their chips ([#502](https://github.com/christophehurpeau/alouette/issues/502))
+* **alouette:** keep the focus on a button showing a state ([#587](https://github.com/christophehurpeau/alouette/issues/587))
+
 ## [27.0.0](https://github.com/christophehurpeau/alouette/compare/alouette%4026.5.0...alouette%4027.0.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES
