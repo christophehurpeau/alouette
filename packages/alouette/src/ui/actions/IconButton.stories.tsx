@@ -370,10 +370,15 @@ export const ActionPress: ThisStory = {
     const button = canvas.getByRole("button", { name: "Refresh" });
 
     await userEvent.click(button);
-    await waitFor(() => expect(button).toBeDisabled());
-    // A press while the promise is pending runs nothing.
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    // Pending, not disabled: the button keeps the focus, and a press runs
+    // nothing.
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveFocus();
     await userEvent.click(button);
     await expect(await canvas.findByText("Refreshes: 1")).toBeInTheDocument();
+    await expect(button).toHaveAttribute("aria-busy", "false");
+    await expect(button).toHaveFocus();
     await delay(600);
     await expect(canvas.getByText("Refreshes: 1")).toBeInTheDocument();
   },

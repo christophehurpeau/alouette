@@ -237,7 +237,7 @@ export const ErrorPlacedByTheCaller: ThisStory = {
     });
 
     await userEvent.click(button);
-    await waitFor(() => expect(button).toBeDisabled());
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
     await expect(
       await canvas.findByText("octocat cannot be requested for a review"),
     ).toBeInTheDocument();
