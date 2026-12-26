@@ -3,7 +3,8 @@ name: alouette-actions
 description: >
   Everything the user presses. Button and IconButton are the actions;
   ActionButton is the one to reach for when pressing starts an async operation
-  — it runs the promise and shows its pending, success and failure states. DecisionBar is the row of actions ending a decision
+  — it runs the promise and shows its pending, success and failure states;
+  Action does it for any pressable. DecisionBar ends a decision
   (a dialog footer, a form's Cancel and Save) and owns their order. The
   secondary action beside a primary one is a neutral soft text button, never a
   second tonal one. ExternalLinkButton and InternalLinkButton are link-shaped
@@ -18,6 +19,9 @@ sources:
   - packages/alouette/src/ui/actions/Button.tsx
   - packages/alouette/src/ui/actions/ActionButton.tsx
   - packages/alouette/src/ui/actions/usePressAsync.ts
+  - packages/alouette/src/ui/actions/useAction.ts
+  - packages/alouette/src/ui/actions/Action.tsx
+  - packages/alouette/src/ui/actions/ActionErrorMessage.tsx
   - packages/alouette/src/ui/actions/DecisionBar.tsx
   - packages/alouette/src/ui/actions/IconButton.tsx
   - packages/alouette/src/ui/actions/TooltipIconButton.tsx
@@ -110,7 +114,9 @@ promise, derives the button `state` for you (spinner while pending, terminal
 icon on settle), and renders an inline `ErrorMessage` on rejection. Map the
 error to a string via the required `errorToMessage`. A `SplitButton` whose
 action is async is `ActionSplitButton`, which does the same
-(alouette-menus/SKILL.md).
+(alouette-menus/SKILL.md). Any other pressable (an `IconButton`) takes the
+promise as one `action` prop, from `Action` or `useAction`
+([references/async-actions.md](references/async-actions.md)).
 
 ```tsx
 import { ActionButton } from "alouette";
@@ -252,7 +258,7 @@ one a real `<a>` on web with the `link` role. Rows carry their own ground and
 shadow, so a list of them stands on the screen ground — never inside a
 `surface` card — and the list spaces them (`<View className="gap-xs">`).
 `PressableBox` carries `group` for children styled from its state, and the
-keyboard focus ring is drawn for you on `focus-visible` only.
+keyboard focus ring is drawn for you on `focus-visible` only. A row running a promise takes `action`, its state in the caret's place.
 
 Row `actions`, valid nesting roles, `raised={false}`, `href` routing and the
 focus-ring options: [references/pressable-surfaces.md](references/pressable-surfaces.md).
@@ -483,9 +489,8 @@ Correct:
 ```
 
 An icon alone doesn't communicate intent reliably — a visible text label is
-required for any action with consequences. An `IconButton` also has no async
-affordance: it won't show a spinner while the promise is pending or surface a
-rejection. Use `ActionButton` (text + optional `icon`) so the intent is explicit
-and the pending/error states are handled.
+required for any action with consequences, and a bare async `onPress` shows no
+spinner nor rejection. A harmless action whose glyph says it (refresh) stays an
+`IconButton`, given the promise through `Action`'s `action` prop.
 
-Source: packages/alouette/src/ui/actions/ActionButton.tsx, ui/actions/IconButton.tsx
+Source: packages/alouette/src/ui/actions/ActionButton.tsx, ui/actions/Action.tsx

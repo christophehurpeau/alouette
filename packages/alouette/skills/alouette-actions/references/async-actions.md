@@ -4,6 +4,86 @@
 `state` from it; `Button`'s `state` is the same overlay driven by hand, for a
 state that lives elsewhere.
 
+## Any other pressable: `Action` and `useAction`
+
+`ActionButton` and `ActionSplitButton` are `Action` around a `Button` and a
+`SplitButton`. For another pressable (an `IconButton`, a `TooltipIconButton`, an
+app's own), `Action` runs the promise and hands the pressable one `action`
+prop, never a spread:
+
+```tsx
+import { Action, IconButton } from "alouette";
+
+<Action
+  expectedDurationMs={1_000}
+  errorToMessage={toMessage}
+  onPress={() => rerequestReview(login)}
+  render={(action) => (
+    <IconButton
+      action={action}
+      icon={<ArrowClockwiseRegularIcon />}
+      aria-label="Re-request a review"
+    />
+  )}
+/>;
+```
+
+`Action` renders the rejection under the pressable, which is too narrow under an
+icon button at the end of a row. There, call `useAction` and place an
+`ActionErrorMessage` under the whole row:
+
+```tsx
+import { ActionErrorMessage, IconButton, useAction } from "alouette";
+
+const rerequest = useAction(() => rerequestReview(login), {
+  expectedDurationMs: 1_000,
+});
+
+<View>
+  <View className="flex-row items-center gap-xs">
+    <Text className="flex-1">{login}</Text>
+    <IconButton
+      action={rerequest}
+      icon={<ArrowClockwiseRegularIcon />}
+      aria-label="Re-request a review"
+    />
+  </View>
+  <ActionErrorMessage action={rerequest} errorToMessage={toMessage} />
+</View>;
+```
+
+`action` replaces `onPress`, `state` and `expectedDurationMs`: pass one or the
+others, never both (a development warning says so). `Button`, `IconButton`,
+`TooltipIconButton`, `SplitButton`, `MenuItem` and `PressableListItem` take
+it; a `SplitButton`'s action receives the selected value, so its `Action` is
+`Action<string>`. `IconButton` also takes `state` and `expectedDurationMs` by
+hand, as `Button` does: the spinner, then the success or failure icon, take the
+glyph's place.
+
+A `PressableListItem` shows the state in its caret's place. A `MenuItem` shows it
+in its icon's place (at the end of a row without one) and keeps the menu open
+until the promise resolves; a failure leaves it open. Its
+`ActionErrorMessage` goes under the menu's trigger, never inside the menu, which
+holds menu items only:
+
+```tsx
+const archive = useAction(() => archiveDraft(id), {
+  expectedDurationMs: 1_000,
+});
+
+<View>
+  <Menu
+    label="Draft actions"
+    render={(trigger) => <Button {...trigger} text="Draft" />}
+  >
+    <MenuItem action={archive} label="Archive" icon={<ArchiveRegularIcon />} />
+  </Menu>
+  <ActionErrorMessage action={archive} errorToMessage={toMessage} />
+</View>;
+```
+
+Source: packages/alouette/src/ui/actions/Action.tsx; ui/actions/useAction.ts; ui/actions/ActionErrorMessage.tsx; ui/actions/IconButton.tsx; ui/actions/MenuItem.tsx; ui/actions/PressableListItem.tsx
+
 ## The pending state
 
 The spinner appears one tick after the press, so a promise that settles before
@@ -12,7 +92,16 @@ goes straight to its terminal icon without flashing a spinner. A second press
 while the promise is pending is ignored. A test asserting the loading state
 holds the promise pending until it has checked it.
 
-Source: packages/alouette/src/ui/actions/usePressAsync.ts
+No pressable is `disabled` while it shows a state: react-native-web would set
+the native attribute on the `<button>`, which drops the keyboard focus to the
+page. A `Button` or an `IconButton` with a `state` is `PressableBox`'s
+`pending` instead (the disabled look, presses ignored, still focusable) with
+`aria-busy` while loading, so a keyboard press leaves the focus on the button,
+and the rows keep it too. A custom pressable showing a state passes `pending`
+the same way; a test asserts `aria-busy` and `toHaveFocus()`, never
+`toBeDisabled()`.
+
+Source: packages/alouette/src/ui/actions/usePressAsync.ts; ui/actions/PressableBox.tsx
 
 ## The failure message inside a raised surface
 
@@ -39,13 +128,13 @@ Source: packages/alouette/src/ui/actions/ActionButton.tsx
 
 ## Manual loading state
 
-Reach for `Button`'s `state` prop directly only when `ActionButton` doesn't fit
+Reach for the `state` prop of `Button` or `IconButton` directly only when no `action` fits
 (state driven externally, e.g. by a form or store). `state` drives a transient
 overlay and disables the button: `"loading"` shows an indeterminate spinner,
 `"success"` a check, `"failed"` a warning icon (the spinner closes into a full
 ring and fades out before the terminal icon). Any non-`undefined` `state` disables presses.
 Pass `expectedDurationMs` with it whenever `state` can be `"loading"`: optional
-on `Button` and `SplitButton` (the spinner is otherwise paced for 100 ms, the
+on `Button`, `IconButton` and `SplitButton` (the spinner is otherwise paced for 100 ms, the
 lowest order of magnitude), required on `ActionButton`, `ActionSplitButton`,
 `FormSubmitButton` and an `AlertDialog` confirm.
 

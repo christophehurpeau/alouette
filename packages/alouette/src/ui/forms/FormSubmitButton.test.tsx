@@ -17,13 +17,15 @@ import { FormSubmitButton } from "./FormSubmitButton.tsx";
 const { states } = vi.hoisted(() => ({ states: [] as ButtonProps["state"][] }));
 
 vi.mock("../actions/Button", () => ({
-  Button: ({ text, state, onPress }: ButtonProps) => {
+  Button: ({ text, action, state: stateProp, onPress }: ButtonProps) => {
+    const state = action?.state ?? stateProp;
+    const press = action?.press ?? onPress;
     states.push(state);
     return (
       <button
         type="button"
         data-state={state}
-        onClick={() => onPress?.({} as never)}
+        onClick={() => press?.({} as never)}
       >
         {text}
       </button>

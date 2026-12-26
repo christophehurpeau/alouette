@@ -18,6 +18,7 @@ import {
   SplitButtonContextProvider,
   type SplitButtonContextValue,
 } from "./SplitButtonContext";
+import { type ActionHandle, resolveActionProps } from "./useAction";
 
 // The radius of each segment's inner edge is dropped after the pill radius
 // `Button` and `PressableBox` set: a side utility sorts after the shorthand.
@@ -96,8 +97,8 @@ interface SplitButtonBaseProps {
   menuLabel: string;
   /** Picking an option in the menu selects it; it does not run it. */
   onValueChange?: (value: string) => void;
-  /** Runs the selected option, from the main button. */
-  onPress: (value: string) => void;
+  /** Runs the selected option, from the main button; or pass `action`. */
+  onPress?: (value: string) => void;
   /** The main button's leading icon, whichever option is selected. */
   icon?: SVGIconElement;
   /** Defaults to `tonal`. No `soft`: a text button has no ground to split. */
@@ -110,6 +111,11 @@ interface SplitButtonBaseProps {
   state?: ButtonState;
   /** Paces the main button's spinner — see Button's. */
   expectedDurationMs?: number;
+  /**
+   * A promise run with the selected option's value (`useAction`, `Action`),
+   * in place of `onPress`, `state` and `expectedDurationMs`.
+   */
+  action?: ActionHandle<string>;
   /** `SplitButtonOption`s only: they also render as the main button's label. */
   children: ReactNode;
 }
@@ -139,16 +145,23 @@ export function SplitButton({
   value: controlledValue,
   defaultValue,
   onValueChange,
-  onPress,
+  onPress: onPressProp,
   icon,
   variant = "tonal",
   size = "md",
   accent: accentProp,
   disabled,
-  state,
-  expectedDurationMs,
+  state: stateProp,
+  expectedDurationMs: expectedDurationMsProp,
+  action,
   children,
 }: SplitButtonProps): ReactNode {
+  const { onPress, state, expectedDurationMs } = resolveActionProps({
+    action,
+    onPress: onPressProp,
+    state: stateProp,
+    expectedDurationMs: expectedDurationMsProp,
+  });
   const accent = useAccentOrInheritedOrBrand(accentProp);
   const [value, onSelect] = useControllableValue({
     value: controlledValue,
@@ -191,7 +204,7 @@ export function SplitButton({
           </SplitButtonContextProvider>
         }
         onPress={() => {
-          if (value !== undefined) onPress(value);
+          if (value !== undefined) onPress?.(value);
         }}
       />
       <Menu

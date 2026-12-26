@@ -1,3 +1,4 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckRegularIcon } from "alouette-icons/phosphor-icons/Check";
 import { Story } from "../story-components/Story";
@@ -169,4 +170,33 @@ export const ActionButtonVariantsStory: ThisStory = {
       </Story.Section>
     </Story>
   ),
+};
+
+// The keyboard path: a disabled `<button>` would drop the focus to the body
+// as soon as the promise starts.
+export const ActionButtonKeepsFocusStory: ThisStory = {
+  name: "ActionButton Keeps Focus",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Keyboard">
+        <ActionButton
+          text="Save"
+          expectedDurationMs={1000}
+          errorToMessage={String}
+          onPress={() => delay(500)}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Save" });
+
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    await expect(button).toHaveFocus();
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "false"));
+    await expect(button).toHaveFocus();
+  },
 };

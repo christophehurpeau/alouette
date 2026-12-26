@@ -1,15 +1,18 @@
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ArrowClockwiseRegularIcon } from "alouette-icons/phosphor-icons/ArrowClockwise";
 import {
   ArrowLeftDuotoneIcon,
   ArrowLeftRegularIcon,
 } from "alouette-icons/phosphor-icons/ArrowLeft";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid, stateTitle } from "../story-components/StoryGrid";
+import type { ButtonState } from "./ButtonStateOverlay";
 import { IconButton, type IconButtonProps } from "./IconButton";
+import { useAction } from "./useAction";
 
 type ThisStory = StoryObj<typeof IconButton>;
 
@@ -26,6 +29,8 @@ export default {
 - \`iconSize\`: \`"fill"\` makes the icon fill 80% of the button (default 50%)
 - \`variant\`: tonal | filled | outlined | soft (the glyph takes the accent on hover/focus)
 - \`activeIcon\`: replaces \`icon\` while the button is hovered, focused or pressed — usually the duotone twin
+- \`state\` + \`expectedDurationMs\`: as on \`Button\`, the spinner then the outcome take the glyph's place
+- \`action\`: a promise run on each press, from \`useAction\` or \`Action\`
 - Wrap in \`<AccentTheme accent="brand"/>\` (or any accent: brand|info|success|warning|danger) to switch the interactive token set; it composes with current light/dark mode`,
       },
     },
@@ -100,6 +105,72 @@ function IconWeightRow({
   );
 }
 
+interface StateIconButtonsProps {
+  state: ButtonState;
+}
+
+function StateIconButtons({ state }: StateIconButtonsProps): ReactNode {
+  return (
+    <View className="flex-row gap-xs items-center">
+      <IconButton
+        size="sm"
+        state={state}
+        expectedDurationMs={1000}
+        icon={<ArrowClockwiseRegularIcon />}
+        aria-label="Refresh"
+      />
+      <IconButton
+        state={state}
+        expectedDurationMs={1000}
+        icon={<ArrowClockwiseRegularIcon />}
+        aria-label="Refresh"
+      />
+      <IconButton
+        variant="filled"
+        state={state}
+        expectedDurationMs={1000}
+        icon={<ArrowClockwiseRegularIcon />}
+        aria-label="Refresh"
+      />
+      <IconButton
+        variant="soft"
+        state={state}
+        expectedDurationMs={1000}
+        icon={<ArrowClockwiseRegularIcon />}
+        aria-label="Refresh"
+      />
+    </View>
+  );
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function RefreshIconButton(): ReactNode {
+  const [refreshCount, setRefreshCount] = useState(0);
+  const refresh = useAction(
+    async () => {
+      await delay(500);
+      setRefreshCount((count) => count + 1);
+    },
+    { expectedDurationMs: 1000 },
+  );
+
+  return (
+    <View className="flex-row gap-xs items-center">
+      <IconButton
+        action={refresh}
+        icon={<ArrowClockwiseRegularIcon />}
+        aria-label="Refresh"
+      />
+      <Text>Refreshes: {refreshCount}</Text>
+    </View>
+  );
+}
+
 export const Variants: ThisStory = {
   render: () => (
     <Story>
@@ -144,6 +215,24 @@ export const Variants: ThisStory = {
             disabledReason="Nothing to go back to"
           />
         </View>
+      </Story.Section>
+
+      <Story.Section title="States">
+        <StoryGrid.Row>
+          <StoryGrid.Col title="loading">
+            <StateIconButtons state="loading" />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="success">
+            <StateIconButtons state="success" />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="failed">
+            <StateIconButtons state="failed" />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
+
+      <Story.Section title="Action">
+        <RefreshIconButton />
       </Story.Section>
 
       <Story.Section withSurface title="Variants">
@@ -265,5 +354,32 @@ export const DisabledReason: ThisStory = {
         screen.queryByRole("tooltip", { hidden: true }),
       ).not.toBeInTheDocument(),
     );
+  },
+};
+
+export const ActionPress: ThisStory = {
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="action">
+        <RefreshIconButton />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Refresh" });
+
+    await userEvent.click(button);
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    // Pending, not disabled: the button keeps the focus, and a press runs
+    // nothing.
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveFocus();
+    await userEvent.click(button);
+    await expect(await canvas.findByText("Refreshes: 1")).toBeInTheDocument();
+    await expect(button).toHaveAttribute("aria-busy", "false");
+    await expect(button).toHaveFocus();
+    await delay(600);
+    await expect(canvas.getByText("Refreshes: 1")).toBeInTheDocument();
   },
 };

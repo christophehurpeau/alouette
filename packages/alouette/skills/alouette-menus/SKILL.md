@@ -61,6 +61,12 @@ the label; `checked` makes the rows a set of choices (`menuitemradio`), and the
 menu then opens on the checked one. `activeIcon` swaps the glyph on hover,
 focus and press, as on a `Button`.
 
+An item whose action returns a promise takes `action` (from `useAction`)
+instead of `onPress`: the menu stays open while it runs, the spinner in the
+icon's place, and closes once it resolves; a failure leaves it open, its
+`ActionErrorMessage` placed under the trigger
+(alouette-actions/references/async-actions.md).
+
 On web the panel hangs from the trigger's end edge and sizes to its items. A
 full-width trigger takes `align="start"`, or `width="anchor"` to make the panel
 exactly as wide; a trigger pinned at the bottom of the viewport (a sidebar's

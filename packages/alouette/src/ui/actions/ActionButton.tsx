@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 import type { MessageVariant } from "../feedback/Message";
-import { View } from "../primitives/View";
+import { Action } from "./Action";
 import { Button, type ButtonProps } from "./Button";
-import { CollapsibleErrorMessage } from "./CollapsibleErrorMessage";
-import { usePressAsync } from "./usePressAsync";
 
 export interface ActionButtonProps extends Omit<
   ButtonProps,
-  "expectedDurationMs" | "onPress" | "state"
+  "action" | "expectedDurationMs" | "onPress" | "state"
 > {
   onPress: (event: GestureResponderEvent) => unknown;
   /**
@@ -29,20 +27,18 @@ export interface ActionButtonProps extends Omit<
 
 export function ActionButton({
   onPress,
+  expectedDurationMs,
   errorToMessage,
   errorMessageVariant,
   ...buttonProps
 }: ActionButtonProps): ReactNode {
-  const { buttonState, error, handlePress } = usePressAsync(onPress);
-
   return (
-    <View className="shrink">
-      <Button {...buttonProps} state={buttonState} onPress={handlePress} />
-      <CollapsibleErrorMessage
-        error={error}
-        errorToMessage={errorToMessage}
-        variant={errorMessageVariant}
-      />
-    </View>
+    <Action
+      expectedDurationMs={expectedDurationMs}
+      errorToMessage={errorToMessage}
+      errorMessageVariant={errorMessageVariant}
+      render={(action) => <Button {...buttonProps} action={action} />}
+      onPress={onPress}
+    />
   );
 }
