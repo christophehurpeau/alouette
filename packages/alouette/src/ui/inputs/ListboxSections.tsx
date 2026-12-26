@@ -12,7 +12,7 @@ import type { ListboxSection } from "./selectItems";
 // like a `SidebarNavSection` title, unless the group carries an accent.
 const listboxGroupVariants = tv({
   slots: {
-    section: "gap-1",
+    section: "gap-xxs",
     header: "flex-row items-center gap-xs px-m pt-xs",
     icon: "",
     label: "shrink select-none font-body-bold text-sm",
@@ -97,7 +97,7 @@ export function ListboxSections<TOption extends SelectOption>({
     // With no header to mark where it starts, an ungrouped run after a group
     // stands further apart, or it would read as the end of that group.
     return (
-      <View key={section.index} className="gap-1 pt-xs">
+      <View key={section.index} className="gap-xxs pt-xs">
         {rows}
       </View>
     );

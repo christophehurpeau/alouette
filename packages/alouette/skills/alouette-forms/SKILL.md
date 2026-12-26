@@ -121,10 +121,16 @@ The rendered input must wire the `field` bindings and `FormItem`'s state:
 - `value={field.value}` / `onChangeText={field.onChange}` / `onBlur={field.onBlur}`.
 - `aria-labelledby={labelId}`, `aria-describedby={describedBy}`, `invalid={invalid}`
   and `aria-required={required}` — `FormItem`'s state (label, `details` + error
-  ids, danger border + `aria-invalid`, required); every alouette field takes them.
+  ids, danger border + `aria-invalid`, required); every alouette text field and
+  select takes them. A choice input takes what ARIA allows on its role
+  (alouette-inputs/references/choice-inputs.md, "In a form"): a standalone
+  `Checkbox` keeps its own `label`, and a checkbox group takes no
+  `aria-required`.
 
 `required` doubles as the empty-field message: `true` shows the marker with no
-message; any other `ReactNode` is the message shown once the field is left empty.
+message (left empty, the field still turns invalid: danger label and star,
+`invalid` on the input, no message line); any other `ReactNode` is the message
+shown once the field is left empty.
 `validate` takes a react-hook-form validator (returns an error string or
 `undefined`) and sits beside `required` on the same `FormField`; its `v` is the
 field's value type, so a `number` field's validator takes a number without a

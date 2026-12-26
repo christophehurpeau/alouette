@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Control, FieldValues } from "react-hook-form";
+import { twMerge } from "../../core/twMerge";
 import { View } from "../primitives/View";
 import { Form, type FormProps } from "./Form";
 import { FormSubmitButton } from "./FormSubmitButton";
@@ -12,6 +13,7 @@ export interface SimpleVFormProps<
   submitErrorToMessage: (error: unknown) => string;
   /** Forwarded to FormSubmitButton as its expectedDurationMs. */
   submitExpectedDurationMs: number;
+  /** On the stack, merged over its `gap-l`. */
   className?: string;
   render: (params: {
     control: Control<TFieldValues>;
@@ -36,7 +38,7 @@ export function SimpleVForm<TFieldValues extends FieldValues>({
     <Form
       {...formProps}
       render={({ control, submit, requestSubmit, submission }) => (
-        <View className={className ?? "gap-l"}>
+        <View className={twMerge("gap-l", className)}>
           {render({ control, submit, requestSubmit })}
           <FormSubmitButton
             label={submitLabel}

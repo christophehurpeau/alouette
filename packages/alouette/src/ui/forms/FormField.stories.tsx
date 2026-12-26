@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { InputPassword } from "../inputs/InputPassword";
@@ -8,6 +8,7 @@ import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { Form } from "./Form";
 import { FormField } from "./FormField";
+import { FormSubmitButton } from "./FormSubmitButton";
 
 interface SignUpValues {
   username: string;
@@ -78,6 +79,48 @@ function FormFieldDemo(): ReactNode {
   );
 }
 
+interface NicknameValues {
+  nickname: string;
+}
+
+function RequiredWithoutMessageDemo(): ReactNode {
+  return (
+    <Form<NicknameValues>
+      defaultValues={{ nickname: "" }}
+      render={({ control, submit, submission }) => (
+        <View className="gap-l">
+          <FormField
+            required
+            control={control}
+            name="nickname"
+            label="Nickname"
+            render={({ field, labelId, describedBy, invalid, required }) => (
+              <InputText
+                ref={field.ref}
+                value={field.value}
+                aria-labelledby={labelId}
+                aria-describedby={describedBy}
+                aria-required={required}
+                invalid={invalid}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
+          <FormSubmitButton
+            expectedDurationMs={1000}
+            label="Save nickname"
+            errorToMessage={() => "Please fix the errors above."}
+            submission={submission}
+            onPress={submit}
+          />
+        </View>
+      )}
+      onSubmit={() => {}}
+    />
+  );
+}
+
 type ThisStory = StoryObj<typeof FormField>;
 
 export default {
@@ -94,6 +137,9 @@ export const FormFieldStory: ThisStory = {
     <Story noDarkMode>
       <Story.Section title="required shorthand and a custom ReactNode error resolver">
         <FormFieldDemo />
+      </Story.Section>
+      <Story.Section title="required without a message — left empty, the field still turns invalid">
+        <RequiredWithoutMessageDemo />
       </Story.Section>
     </Story>
   ),
@@ -137,5 +183,22 @@ export const FormFieldStory: ThisStory = {
     );
     await expect(passwordMessage).toBeVisible();
     await expect(passwordInput).toHaveAttribute("aria-invalid", "true");
+
+    // `required` alone has no message, and react-hook-form reports an empty
+    // one: the field still turns invalid and its label danger, with no
+    // message line to describe it.
+    const nicknameInput = canvas.getByLabelText("Nickname");
+    const nicknameLabel = canvas.getByText("Nickname");
+    const restLabelColor = getComputedStyle(nicknameLabel).color;
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Save nickname" }),
+    );
+    await waitFor(async () => {
+      await expect(nicknameInput).toHaveAttribute("aria-invalid", "true");
+    });
+    await expect(getComputedStyle(nicknameLabel).color).not.toBe(
+      restLabelColor,
+    );
+    await expect(nicknameInput).not.toHaveAttribute("aria-describedby");
   },
 };

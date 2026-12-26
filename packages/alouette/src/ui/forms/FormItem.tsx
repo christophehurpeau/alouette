@@ -2,16 +2,30 @@ import { AsteriskSimpleRegularIcon } from "alouette-icons/phosphor-icons/Asteris
 import { WarningRegularIcon } from "alouette-icons/phosphor-icons/Warning";
 import { type ReactNode, useId } from "react";
 import { Pressable } from "react-native";
+import { tv } from "../../core/tv";
 import { AccentScope } from "../containers/AccentScope";
 import { Icon } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
+
+const labelVariants = tv({
+  base: "font-body-bold text-base",
+  variants: {
+    invalid: { true: "text-accent", false: "" },
+  },
+});
 
 export interface FormItemProps {
   label: string;
   /** Muted helper text shown between the label and the input. */
   details?: ReactNode;
   error?: ReactNode;
+  /**
+   * The field is in error even without an `error` to show (a rule with no
+   * message): the label, the marker and the input take the error state, and
+   * no message line is rendered. A non-empty `error` implies it.
+   */
+  invalid?: boolean;
   /**
    * True when `error` is caused by the field being left empty, as opposed
    * to some other validation failure. An empty required field just needs
@@ -42,7 +56,7 @@ export interface FormItemRenderParams {
    * rendered. `undefined` when there is neither.
    */
   describedBy: string | undefined;
-  /** True while `error` is shown. For `invalid` on the input. */
+  /** True while `error` is shown, or `invalid` is set. For `invalid` on the input. */
   invalid: boolean;
   /** For `aria-required`. */
   required: boolean;
@@ -58,6 +72,7 @@ export function FormItem({
   label,
   details,
   error,
+  invalid: invalidProp,
   isRequiredError,
   required,
   indented,
@@ -67,16 +82,17 @@ export function FormItem({
   const labelId = useId();
   const detailsId = useId();
   const errorId = useId();
-  const hasError = Boolean(error);
-  const showWarningIcon = hasError && !isRequiredError;
+  const hasErrorMessage = Boolean(error);
+  const invalid = invalidProp === true || hasErrorMessage;
+  const showWarningIcon = invalid && !isRequiredError;
   const describedBy =
-    [details ? detailsId : null, hasError ? errorId : null]
+    [details ? detailsId : null, hasErrorMessage ? errorId : null]
       .filter((id) => id !== null)
       .join(" ") || undefined;
   const content = render({
     labelId,
     describedBy,
-    invalid: hasError,
+    invalid,
     required: Boolean(required),
   });
 
@@ -121,14 +137,14 @@ export function FormItem({
           <View className="flex-row gap-xxs items-center">
             <Text
               nativeID={labelId}
-              accent={hasError ? "danger" : undefined}
-              className={`font-body-bold text-base ${hasError ? "text-accent" : ""}`}
+              accent={invalid ? "danger" : undefined}
+              className={labelVariants({ invalid })}
             >
               {label}
             </Text>
             {marker ? (
               <View aria-hidden>
-                {hasError ? (
+                {invalid ? (
                   <AccentScope accent="danger">{marker}</AccentScope>
                 ) : (
                   marker

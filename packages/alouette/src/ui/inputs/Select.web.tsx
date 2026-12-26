@@ -170,7 +170,7 @@ export function Select({
             <View ref={menuRef} {...menuProps}>
               <ScrollView
                 className="max-h-[320px]"
-                contentContainerClassName="gap-1"
+                contentContainerClassName="gap-xxs"
               >
                 <ListboxSections
                   sections={sections}

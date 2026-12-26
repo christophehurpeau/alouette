@@ -1,9 +1,56 @@
+import { expect, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ReactNode } from "react";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
-import { TextArea } from "./TextArea";
+import { TextArea, type TextAreaProps } from "./TextArea";
 
 type ThisStory = StoryObj<typeof TextArea>;
+
+type ForcedState = NonNullable<TextAreaProps["forceStyle"]>;
+type TextAreaState = ForcedState | "disabled" | "invalid";
+
+function StateCol({
+  state,
+  ...props
+}: Pick<TextAreaProps, "placeholder" | "value"> & {
+  state: TextAreaState | undefined;
+}): ReactNode {
+  if (state === "disabled") {
+    return (
+      <StoryGrid.Col title="disabled">
+        <TextArea disabled {...props} />
+      </StoryGrid.Col>
+    );
+  }
+  if (state === "invalid") {
+    return (
+      <StoryGrid.Col title="invalid">
+        <TextArea invalid {...props} />
+      </StoryGrid.Col>
+    );
+  }
+  return (
+    <StoryGrid.Col title={state ?? "Default"}>
+      <TextArea forceStyle={state} {...props} />
+    </StoryGrid.Col>
+  );
+}
+
+function StateRow(
+  props: Pick<TextAreaProps, "placeholder" | "value">,
+): ReactNode {
+  return (
+    <StoryGrid.Row flexWrap>
+      <StateCol state={undefined} {...props} />
+      <StateCol state="hover" {...props} />
+      <StateCol state="focus" {...props} />
+      <StateCol state="press" {...props} />
+      <StateCol state="disabled" {...props} />
+      <StateCol state="invalid" {...props} />
+    </StoryGrid.Row>
+  );
+}
 
 export default {
   title: "alouette/Inputs/TextArea",
@@ -38,47 +85,50 @@ export const Variants: ThisStory = {
             title={accent}
             accent={accent}
           >
-            <StoryGrid.Row flexWrap>
-              {(
-                [undefined, "hover", "focus", "press", "disabled"] as const
-              ).map((state) => (
-                <StoryGrid.Col key={state} title={state ?? "Default"}>
-                  <TextArea
-                    disabled={state === "disabled"}
-                    forceStyle={state === "disabled" ? undefined : state}
-                  />
-                </StoryGrid.Col>
-              ))}
-            </StoryGrid.Row>
-            <StoryGrid.Row flexWrap>
-              {(
-                [undefined, "hover", "focus", "press", "disabled"] as const
-              ).map((state) => (
-                <StoryGrid.Col key={state} title={state ?? "Default"}>
-                  <TextArea
-                    disabled={state === "disabled"}
-                    forceStyle={state === "disabled" ? undefined : state}
-                    placeholder="Placeholder"
-                  />
-                </StoryGrid.Col>
-              ))}
-            </StoryGrid.Row>
-            <StoryGrid.Row flexWrap>
-              {(
-                [undefined, "hover", "focus", "press", "disabled"] as const
-              ).map((state) => (
-                <StoryGrid.Col key={state} title={state ?? "Default"}>
-                  <TextArea
-                    disabled={state === "disabled"}
-                    forceStyle={state === "disabled" ? undefined : state}
-                    value="Value"
-                  />
-                </StoryGrid.Col>
-              ))}
-            </StoryGrid.Row>
+            <StateRow />
+            <StateRow placeholder="Placeholder" />
+            <StateRow value="Value" />
           </Story.SubSection>
         ))}
       </Story.Section>
     </Story>
   ),
+};
+
+export const Tests: ThisStory = {
+  name: "TextArea Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+
+  render: () => (
+    <Story noDarkMode>
+      <TextArea aria-label="Notes" />
+      <TextArea invalid aria-label="Invalid notes" defaultValue="Too short" />
+      <TextArea disabled aria-label="Locked notes" defaultValue="Read only" />
+    </Story>
+  ),
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // A multiline field: a textarea taking line breaks.
+    const notes = canvas.getByRole("textbox", { name: "Notes" });
+    await expect(notes.tagName).toBe("TEXTAREA");
+    await expect(notes).toHaveAttribute("aria-invalid", "false");
+    await userEvent.type(notes, "First line{enter}Second line");
+    await expect(notes).toHaveValue("First line\nSecond line");
+
+    // An invalid one says so, and its border leaves the neutral token.
+    const invalidNotes = canvas.getByRole("textbox", { name: "Invalid notes" });
+    await expect(invalidNotes).toHaveAttribute("aria-invalid", "true");
+    await expect(getComputedStyle(invalidNotes).borderTopColor).not.toBe(
+      getComputedStyle(notes).borderTopColor,
+    );
+
+    // A disabled one cannot be edited.
+    const lockedNotes = canvas.getByRole("textbox", { name: "Locked notes" });
+    await expect(lockedNotes).toBeDisabled();
+    await expect(lockedNotes).toHaveAttribute("aria-disabled", "true");
+    await userEvent.type(lockedNotes, "more", { pointerEventsCheck: 0 });
+    await expect(lockedNotes).toHaveValue("Read only");
+  },
 };

@@ -143,7 +143,7 @@ export function ComboboxListbox<TOption extends SelectOption>({
       <View ref={menuRef} {...restMenuProps} className="shrink">
         <ScrollView
           className={twMerge("max-h-[240px] pr-xs", scrollClassName)}
-          contentContainerClassName="gap-1"
+          contentContainerClassName="gap-xxs"
           keyboardShouldPersistTaps="handled"
         >
           <ListboxSections

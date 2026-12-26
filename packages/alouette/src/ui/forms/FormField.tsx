@@ -21,7 +21,8 @@ export interface FormFieldProps<
   label: string;
   /**
    * Marks the field required and shows FormItem's marker. Pass true for no
-   * message, or any other ReactNode to use as the required-field error —
+   * message (left empty, the field still turns invalid, without a message
+   * line), or any other ReactNode to use as the required-field error —
    * unless renderError overrides it — once the field is left empty.
    * react-hook-form's own FieldError.message is always a plain string, so
    * this is the only way to get a richer, i18n'd required message without
@@ -76,6 +77,9 @@ export function FormField<
           <FormItem
             label={label}
             required={Boolean(required)}
+            // A rule without a message (`required` true, a validator returning
+            // false) reports an empty one: the field is still in error.
+            invalid={fieldState.error !== undefined}
             isRequiredError={fieldState.error?.type === "required"}
             error={
               renderError

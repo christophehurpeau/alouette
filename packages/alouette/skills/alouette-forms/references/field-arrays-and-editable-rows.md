@@ -43,7 +43,10 @@ inline, the enclosing `control` is already in scope.
 `render` on the inner `FormField` is an `InputText` wired exactly as in the
 skill. The leading `minSize` items are padded in on mount and cannot be removed,
 and each row tints to the danger accent on hover over its remove button via
-`StableAccentScope` (alouette-theming) — built in, not caller-wired.
+`StableAccentScope` (alouette-theming) — built in, not caller-wired. The list is
+a `role="group"` named by `label` and described by `details`. Removing an item
+moves the focus to the remove button taking its place, else to the one before
+it, else to the add button — never back to the page.
 
 Source: packages/alouette/src/ui/forms/FormFieldArray.tsx
 

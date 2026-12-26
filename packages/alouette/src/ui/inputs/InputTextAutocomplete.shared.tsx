@@ -54,6 +54,12 @@ export interface InputTextAutocompleteProps {
    */
   onSubmit?: (inputValue: string) => void;
   /**
+   * Called when the field is left: the input's blur on web, the sheet closing
+   * on native, where the field is typed in from that sheet. For a form's
+   * `field.onBlur`, so a validation on touch runs.
+   */
+  onBlur?: () => void;
+  /**
    * Keeps an option in the menu for the current text. Defaults to a
    * case-insensitive substring match on the label.
    */
@@ -96,6 +102,8 @@ interface UseAutocompleteParams extends Pick<
   | "value"
 > {
   filterOption: (option: AutocompleteOption, inputValue: string) => boolean;
+  onInputBlur?: () => void;
+  onMenuClose?: () => void;
   /** Native has no DOM node to scroll to, and its menu scrolls itself. */
   scrollIntoView: boolean;
   /**
@@ -133,6 +141,8 @@ export function useAutocomplete({
   onSubmit,
   disabled,
   filterOption,
+  onInputBlur,
+  onMenuClose,
   scrollIntoView,
   inputInPopover,
   inputRef,
@@ -190,6 +200,9 @@ export function useAutocomplete({
     onSelectedItemChange: ({ selectedItem }) => {
       setCurrentValue(selectedItem ? selectedItem.value : "");
     },
+    onIsOpenChange: ({ isOpen: nextIsOpen }) => {
+      if (!nextIsOpen) onMenuClose?.();
+    },
     ...(scrollIntoView ? null : { scrollIntoView: noScrollIntoView }),
   });
 
@@ -209,6 +222,7 @@ export function useAutocomplete({
           | RefObject<HTMLInputElement | null>
           | undefined,
         disabled,
+        onBlur: onInputBlur,
         ...comboboxInputChangeProps(setCurrentInputValue),
         "aria-label": ariaLabel,
         // Overrides the id downshift points at by default: this combobox
