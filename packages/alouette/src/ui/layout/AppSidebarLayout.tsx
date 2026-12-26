@@ -10,7 +10,12 @@ import { tv } from "../../core/tv";
 import { useScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
 import { ScrollView } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
-import { edgesBelowHeader, hasChrome } from "./screenChrome";
+import {
+  edgesBelowHeader,
+  hasChrome,
+  headerConsumedEdges,
+  useHeaderOwnsTopInset,
+} from "./screenChrome";
 
 // One tree at every width, switched by breakpoint classes rather than by
 // rendering another layout, so crossing the breakpoint (a tablet rotating, a
@@ -156,6 +161,7 @@ export function AppSidebarLayout({
   });
   const { width } = useWindowDimensions();
   const withSidebar = width >= sidebarBreakpointWidths[sidebarBreakpoint];
+  const headerOwnsTopInset = useHeaderOwnsTopInset(withHeader);
   const consumedEdges = useConsumedSafeAreaEdges();
   const unconsumedEdges = allSafeAreaEdges.filter(
     (edge) => !consumedEdges.includes(edge),
@@ -167,7 +173,7 @@ export function AppSidebarLayout({
     withSidebar ? unconsumedEdges : [],
   );
   const contentPadding = useScreenSafeAreaPadding(
-    withSidebar ? [] : edgesBelowHeader(unconsumedEdges, withHeader),
+    withSidebar ? [] : edgesBelowHeader(unconsumedEdges, headerOwnsTopInset),
   );
 
   return (
@@ -186,7 +192,13 @@ export function AppSidebarLayout({
             contentContainerStyle={contentPadding}
           >
             {withHeader ? (
-              <View className={styles.header()}>{header}</View>
+              <View className={styles.header()}>
+                <SafeAreaScope
+                  consumedEdges={headerConsumedEdges(headerOwnsTopInset)}
+                >
+                  {header}
+                </SafeAreaScope>
+              </View>
             ) : null}
             <SafeAreaScope consumedEdges={allSafeAreaEdges}>
               <View role="main" className={styles.main()}>

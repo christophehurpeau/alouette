@@ -1,11 +1,13 @@
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   type SafeAreaEdge,
   SafeAreaScope,
 } from "../../core/SafeAreaEdgesContext";
+import { Button } from "../actions/Button";
 import { Box } from "../containers/Box";
+import { InputText } from "../inputs/InputText";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
@@ -183,6 +185,53 @@ function WithoutHeaderContactScreenList(): ReactNode {
   );
 }
 
+function TogglingHeaderContactScreenList(): ReactNode {
+  const [signedIn, setSignedIn] = useState(true);
+  return (
+    <View className="gap-xs">
+      <View className="flex-row">
+        <Button
+          text={signedIn ? "Sign out" : "Sign in"}
+          onPress={() => {
+            setSignedIn(!signedIn);
+          }}
+        />
+      </View>
+      <View className="h-[300px]">
+        <ScreenFlatList<Contact>
+          aria-label="Toggling header"
+          header={
+            signedIn ? (
+              <AppHeader brand={<AppHeaderBrand title="Alouette" />} />
+            ) : null
+          }
+          data={[{ name: "Aaron" }, { name: "Alice" }]}
+          ListHeaderComponentClassName="page-container py-xs"
+          ListHeaderComponent={<InputText aria-label="Filter" />}
+          ItemSeparatorComponent={RowSeparator}
+          keyExtractor={(item) => item.name}
+          renderItem={({ item }) => (
+            <View className="page-container">
+              <ContactRow name={item.name} />
+            </View>
+          )}
+        />
+      </View>
+    </View>
+  );
+}
+
+function UnderNativeHeaderContactScreenList(): ReactNode {
+  return (
+    <SafeAreaScope topOverlayHeight={48}>
+      <ContactScreenListWithChrome
+        label="Under a native header"
+        contacts={[{ name: "Aaron" }]}
+      />
+    </SafeAreaScope>
+  );
+}
+
 export const PreviewStory: StoryObj = {
   name: "ScreenFlatList Preview",
   parameters: { chromatic: { disableSnapshot: true } },
@@ -233,6 +282,14 @@ export const TestsStory: StoryObj = {
       <Story.Section title="Header slot rendering nothing">
         <WithoutHeaderContactScreenList />
       </Story.Section>
+
+      <Story.Section title="Header slot toggling">
+        <TogglingHeaderContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Under a transparent native header">
+        <UnderNativeHeaderContactScreenList />
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -280,5 +337,26 @@ export const TestsStory: StoryObj = {
     await expect(
       withoutHeaderCanvas.getByText("Contacts").getBoundingClientRect().left,
     ).toBeGreaterThan(withoutHeader.getBoundingClientRect().left);
+
+    // The header slot coming and going never remounts the screen's own list
+    // header: what was typed in it survives signing out and back in.
+    const toggling = within(canvas.getByLabelText("Toggling header"));
+    const filter = toggling.getByLabelText("Filter");
+    await userEvent.type(filter, "Al");
+    await userEvent.click(canvas.getByRole("button", { name: "Sign out" }));
+    await expect(toggling.queryByRole("banner")).toBeNull();
+    await expect(toggling.getByLabelText("Filter")).toBe(filter);
+    await userEvent.click(canvas.getByRole("button", { name: "Sign in" }));
+    await expect(toggling.getByRole("banner")).toBeInTheDocument();
+    await expect(toggling.getByLabelText("Filter")).toBe(filter);
+    await expect(filter).toHaveValue("Al");
+
+    // Under a transparent native header, the list clears that header as it
+    // does without a slot, and the app header below it pads nothing more.
+    const underNativeHeader = canvas.getByLabelText("Under a native header");
+    await expect(
+      within(underNativeHeader).getByRole("banner").getBoundingClientRect()
+        .top - underNativeHeader.getBoundingClientRect().top,
+    ).toBeCloseTo(48, 0);
   },
 };

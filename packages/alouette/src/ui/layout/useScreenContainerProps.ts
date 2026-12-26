@@ -13,7 +13,7 @@ import {
 import { twMerge } from "../../core/twMerge";
 import { useResolvedScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
 import { appShellVariants } from "./appShellVariants";
-import { edgesBelowHeader } from "./screenChrome";
+import { edgesBelowHeader, useHeaderOwnsTopInset } from "./screenChrome";
 
 type ContentInsetAdjustmentBehavior = NonNullable<
   ScrollViewProps["contentInsetAdjustmentBehavior"]
@@ -65,7 +65,8 @@ function useEdgesBelowHeader(
   withHeader: boolean,
 ): readonly SafeAreaEdge[] | undefined {
   const consumedEdges = useConsumedSafeAreaEdges();
-  if (!withHeader) return edges;
+  const headerOwnsTopInset = useHeaderOwnsTopInset(withHeader);
+  if (!headerOwnsTopInset) return edges;
   return edgesBelowHeader(
     edges ?? allSafeAreaEdges.filter((edge) => !consumedEdges.includes(edge)),
     true,
@@ -100,8 +101,9 @@ function screenContainerClassNames(
  * safe-area insets as content padding so the background bleeds under the system
  * bars while the content clears them. With a header scrolled in the content,
  * the frame and the content take `AppShell`'s grounds and the top edge is left
- * to the header — which also makes iOS pad by hand, so the header's ground
- * bleeds under the status bar.
+ * to the header, unless a native header overlays the screen
+ * (`useHeaderOwnsTopInset`) — which also makes iOS pad by hand, so the
+ * header's ground bleeds under the status bar.
  */
 export function useScreenContainerProps({
   className,

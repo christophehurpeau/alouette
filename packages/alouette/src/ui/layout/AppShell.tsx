@@ -8,13 +8,20 @@ import { useScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
 import { ScrollView, type ScrollViewProps } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
 import { appShellVariants } from "./appShellVariants";
-import { edgesBelowHeader, hasChrome } from "./screenChrome";
+import {
+  edgesBelowHeader,
+  hasChrome,
+  headerConsumedEdges,
+  useHeaderOwnsTopInset,
+} from "./screenChrome";
 
 export interface AppShellProps extends Omit<ScrollViewProps, "children"> {
   /**
-   * Top chrome — typically an `AppHeader`. It owns its safe-area top inset, and
-   * the shell takes the `bar` header's ground for its own, so a pull past the
-   * top of the scroll goes on showing the bar rather than baring the screen.
+   * Top chrome — typically an `AppHeader`. It owns its safe-area top inset
+   * (unless a `SafeAreaScope` declares a native header over the screen, which
+   * the shell then clears), and the shell takes the `bar` header's ground for
+   * its own, so a pull past the top of the scroll goes on showing the bar
+   * rather than baring the screen.
    */
   header?: ReactNode;
   /** Bottom chrome — a `contentinfo` bar closing the scrolled page. */
@@ -54,13 +61,14 @@ export function AppShell({
 }: AppShellProps): ReactNode {
   const withHeader = hasChrome(header);
   const styles = appShellVariants({ fill, withHeader });
+  const headerOwnsTopInset = useHeaderOwnsTopInset(withHeader);
   const consumedEdges = useConsumedSafeAreaEdges();
   // Every edge but the header's is padded around the whole scrolled page, which
   // puts the bottom one below the footer instead of above it.
   const safeAreaPadding = useScreenSafeAreaPadding(
     edgesBelowHeader(
       allSafeAreaEdges.filter((edge) => !consumedEdges.includes(edge)),
-      withHeader,
+      headerOwnsTopInset,
     ),
   );
 
@@ -78,7 +86,9 @@ export function AppShell({
       scrollEnabled={!fill}
       {...props}
     >
-      {header}
+      <SafeAreaScope consumedEdges={headerConsumedEdges(headerOwnsTopInset)}>
+        {header}
+      </SafeAreaScope>
       <SafeAreaScope consumedEdges={allSafeAreaEdges}>
         <View className={styles.body()}>{children}</View>
         {footer}
