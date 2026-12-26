@@ -189,6 +189,7 @@ export type { InputCodeMode, InputCodeProps } from "./ui/inputs/InputCode";
 export { InputCode } from "./ui/inputs/InputCode";
 export type {
   AutocompleteOption,
+  InputTextAutocompleteHandle,
   InputTextAutocompleteProps,
 } from "./ui/inputs/InputTextAutocomplete.shared";
 export { InputTextAutocomplete } from "./ui/inputs/InputTextAutocomplete";

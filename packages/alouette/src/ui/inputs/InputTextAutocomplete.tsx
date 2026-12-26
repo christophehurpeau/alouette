@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useImperativeHandle } from "react";
 import { AccentScope } from "../containers/AccentScope";
 import { Popover } from "../containers/Popover";
 import { View } from "../primitives/View";
 import { defaultFilterOption } from "./ComboboxListbox";
 import { InputText } from "./InputText";
 import {
+  AutocompleteIcon,
   AutocompleteMenu,
   type InputTextAutocompleteProps,
   useAutocomplete,
@@ -17,8 +18,10 @@ import {
  * text.
  */
 export function InputTextAutocomplete({
+  ref,
   filterOption = defaultFilterOption,
   emptyLabel = "No result",
+  icon,
   placeholder,
   disabled,
   invalid,
@@ -36,6 +39,7 @@ export function InputTextAutocomplete({
     inputProps,
     openMenu,
     closeMenu,
+    submitInputValue,
     ...menu
   } = useAutocomplete({
     ...rest,
@@ -47,6 +51,16 @@ export function InputTextAutocomplete({
   // `onKeyDown` is web-only: on native `onKeyPress` carries an RN event
   // downshift cannot read, and there is no keyboard navigation to drive anyway.
   const { ref: inputRef, onKeyDown, onClick, ...restInputProps } = inputProps;
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => {
+        if (!disabled) openMenu();
+      },
+    }),
+    [disabled, openMenu],
+  );
 
   return (
     <>
@@ -62,6 +76,11 @@ export function InputTextAutocomplete({
           aria-required={ariaRequired}
           value={currentInputValue}
           mode={mode}
+          startSlot={
+            icon ? (
+              <AutocompleteIcon icon={icon} disabled={disabled} />
+            ) : undefined
+          }
           placeholder={placeholder}
           disabled={disabled}
           invalid={invalid}
@@ -87,11 +106,13 @@ export function InputTextAutocomplete({
             // oxlint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             mode={mode ?? "search"}
+            startSlot={icon ? <AutocompleteIcon icon={icon} /> : undefined}
             placeholder={placeholder}
             {...restInputProps}
             // The native build returns `onPress` from `getInputProps`; RN's
             // TextInput takes `onPressIn`.
             onPressIn={onClick}
+            onSubmitEditing={submitInputValue}
           />
           <AutocompleteMenu {...menu} emptyLabel={emptyLabel} />
         </View>

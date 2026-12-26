@@ -1,12 +1,25 @@
-import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ReactNode, useState } from "react";
+import { MagnifyingGlassRegularIcon } from "alouette-icons/phosphor-icons/MagnifyingGlass";
+import { type ReactNode, useRef, useState } from "react";
+import { Button } from "../actions/Button";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
 import { InputTextAutocomplete } from "./InputTextAutocomplete";
-import type { InputTextAutocompleteProps } from "./InputTextAutocomplete.shared";
+import type {
+  InputTextAutocompleteHandle,
+  InputTextAutocompleteProps,
+} from "./InputTextAutocomplete.shared";
 
 type ThisStory = StoryObj<typeof InputTextAutocomplete>;
 
@@ -38,6 +51,69 @@ function ControlledFruitAutocomplete(): ReactNode {
         onValueChange={setValue}
       />
       <Text className="font-mono text-xs text-muted">value: {value}</Text>
+    </View>
+  );
+}
+
+type FruitSearchBarProps = Pick<
+  InputTextAutocompleteProps,
+  "onSubmit" | "onValueChange"
+>;
+
+function FruitSearchBar({
+  onSubmit,
+  onValueChange,
+}: FruitSearchBarProps): ReactNode {
+  const searchRef = useRef<InputTextAutocompleteHandle>(null);
+  const [submitted, setSubmitted] = useState("");
+  return (
+    <View className="gap-xs">
+      <View className="flex-row items-center gap-xs">
+        <FruitAutocomplete
+          ref={searchRef}
+          aria-label="Search a fruit"
+          mode="search"
+          icon={<MagnifyingGlassRegularIcon />}
+          placeholder="Search a fruit..."
+          className="flex-1"
+          onValueChange={onValueChange}
+          onSubmit={(inputValue) => {
+            setSubmitted(inputValue);
+            onSubmit?.(inputValue);
+          }}
+        />
+        <Button
+          text="Focus"
+          onPress={() => {
+            searchRef.current?.focus();
+          }}
+        />
+      </View>
+      <Text className="font-mono text-xs text-muted">
+        submitted: {submitted}
+      </Text>
+    </View>
+  );
+}
+
+function ReloadedSearchBar({
+  onSubmit,
+}: Pick<InputTextAutocompleteProps, "onSubmit">): ReactNode {
+  const [reloaded, setReloaded] = useState(false);
+  return (
+    <View className="flex-row items-center gap-xs">
+      <InputTextAutocomplete
+        aria-label="Reloaded options"
+        className="flex-1"
+        options={reloaded ? [] : [{ label: "Apple", value: "apple" }]}
+        onSubmit={onSubmit}
+      />
+      <Button
+        text="Reload"
+        onPress={() => {
+          setReloaded(true);
+        }}
+      />
     </View>
   );
 }
@@ -102,6 +178,55 @@ export const Variants: ThisStory = {
             </StoryGrid.Row>
           </Story.SubSection>
         ))}
+      </Story.Section>
+
+      <Story.Section title="Icon">
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="placeholder">
+            <FruitAutocomplete
+              icon={<MagnifyingGlassRegularIcon />}
+              placeholder="Search a fruit..."
+              onValueChange={fn()}
+            />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="value">
+            <FruitAutocomplete
+              icon={<MagnifyingGlassRegularIcon />}
+              defaultValue="banana"
+              onValueChange={fn()}
+            />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="disabled">
+            <FruitAutocomplete
+              disabled
+              icon={<MagnifyingGlassRegularIcon />}
+              defaultValue="banana"
+              onValueChange={fn()}
+            />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="invalid">
+            <FruitAutocomplete
+              invalid
+              icon={<MagnifyingGlassRegularIcon />}
+              defaultValue="banana"
+              onValueChange={fn()}
+            />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+        <Story.SubSection title="Text longer than a narrow field">
+          <FruitAutocomplete
+            icon={<MagnifyingGlassRegularIcon />}
+            className="w-[320px]"
+            defaultInputValue="A fruit with a name much longer than the field"
+            onValueChange={fn()}
+          />
+        </Story.SubSection>
+      </Story.Section>
+
+      <Story.Section title="Search bar">
+        <Story.SubSection title="icon + ref + onSubmit">
+          <FruitSearchBar onSubmit={fn()} onValueChange={fn()} />
+        </Story.SubSection>
       </Story.Section>
 
       <Story.Section title="Controlled">
@@ -242,5 +367,84 @@ export const Tests: StoryObj<typeof InputTextAutocomplete> = {
     await userEvent.keyboard("{Escape}");
     await expect(input).toHaveAttribute("aria-expanded", "false");
     await expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  },
+};
+
+export const SearchBarTests: ThisStory = {
+  name: "InputTextAutocomplete Search Bar Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onSubmit: fn(), onValueChange: fn() },
+
+  render: ({ onSubmit, onValueChange }) => (
+    <Story noDarkMode>
+      <Story.Section title="Search bar">
+        <FruitSearchBar onSubmit={onSubmit} onValueChange={onValueChange} />
+        <ReloadedSearchBar onSubmit={onSubmit} />
+      </Story.Section>
+    </Story>
+  ),
+
+  play: async ({ args, canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("Search a fruit");
+
+    await step("ref.focus() focuses the field", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Focus" }));
+      await expect(input).toHaveFocus();
+    });
+
+    await step(
+      "Enter with no option highlighted submits the text",
+      async () => {
+        await userEvent.keyboard("ap");
+        await expect(screen.getByRole("listbox")).toBeInTheDocument();
+        await userEvent.keyboard("{Enter}");
+        await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+        await expect(args.onSubmit).toHaveBeenLastCalledWith("ap");
+        await expect(args.onValueChange).not.toHaveBeenCalled();
+        await expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+        await expect(input).toHaveValue("ap");
+        await expect(input).toHaveFocus();
+      },
+    );
+
+    await step("Enter with the list closed submits again", async () => {
+      await userEvent.keyboard("{Enter}");
+      await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+    });
+
+    await step("Enter validating a composition does not submit", async () => {
+      await fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+      await fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+      await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+    });
+
+    await step("Enter on a highlighted option picks it", async () => {
+      await userEvent.keyboard("r{ArrowDown}{Enter}");
+      await expect(args.onValueChange).toHaveBeenLastCalledWith("apricot");
+      await expect(input).toHaveValue("Apricot");
+      await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+    });
+
+    await step("Enter submits when nothing matches", async () => {
+      await userEvent.clear(input);
+      await userEvent.type(input, "zzz{Enter}");
+      await expect(args.onSubmit).toHaveBeenLastCalledWith("zzz");
+      await expect(input).toHaveAttribute("aria-expanded", "false");
+    });
+
+    await step(
+      "Enter submits when the highlighted option is gone",
+      async () => {
+        const reloadedInput = canvas.getByLabelText("Reloaded options");
+        await userEvent.type(reloadedInput, "a{ArrowDown}");
+        // Not `userEvent.click`: the press would blur the field, which picks
+        // the highlighted option.
+        await fireEvent.click(canvas.getByRole("button", { name: "Reload" }));
+        await expect(screen.queryByRole("option")).not.toBeInTheDocument();
+        await userEvent.keyboard("{Enter}");
+        await expect(args.onSubmit).toHaveBeenLastCalledWith("a");
+      },
+    );
   },
 };
