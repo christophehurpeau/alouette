@@ -13,8 +13,8 @@ description: >
   alouette-codemod, or replacing a removed component, prop, variant or token
   (Surface, HStack, VStack, EditableSurface, a contained, ghost or list
   variant), or swapping an app-built tooltip label, async split button,
-  filterable picker, checkbox or flattened code block for the component
-  that now ships.
+  filterable picker, checkbox, flattened code block, toggle button or filter
+  chip for the component that now ships.
 sources:
   - packages/alouette/bin/alouette-codemod.mjs
   - packages/alouette/bin/codemods/surface-and-stacks.mjs
@@ -47,7 +47,7 @@ sources:
 | 24.0.0, 24.x | [24.md](references/24.md) | `FormItem` render params, one `alouette-icons` module per glyph; `DecisionBar` recommended                                                                                                                                                                                                                                                                                                        |
 | 25.0.0       | [25.md](references/25.md) | `system` theme resolved in CSS: palette regen, preference as is                                                                                                                                                                                                                                                                                                                                   |
 | 26.0.0, 26.x | [26.md](references/26.md) | Expo SDK 58: NativeWind rc.2, iOS screen insets, refs typed from the component, required `expectedDurationMs` on loading components; `TooltipIconButton`, `ActionSplitButton`, `FilterableSelect`, `labelTruncation`, the selection indicators, the flat `CodeBlock` and a `Form`'s `submission` / `requestSubmit` recommended; 26.5.0: tailwind-variants 4 (an app's own `tv` on the lite entry) |
-| 27.0.0, 27.x | [27.md](references/27.md) | Node 24 minimum; the node entries ESM only (no `require()`); stories no longer published; `tv` and `twMerge` exported; the `alouette-editor` package                                                                                                                                                                                                                                              |
+| 27.0.0, 27.x | [27.md](references/27.md) | Node 24 minimum; the node entries ESM only (no `require()`); stories no longer published; `tv` and `twMerge` exported; the `alouette-editor` package; `ToggleButton`, `FilterMenuChip`                                                                                                                                                                                                            |
 
 ## Codemod
 

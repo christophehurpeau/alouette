@@ -3,6 +3,7 @@ import type {
   PressableProps as RNPressableProps,
   View as RNView,
 } from "react-native";
+import { Platform } from "react-native";
 import type { PressableProps as WebPressableProps } from "react-native-web";
 import type { VariantProps } from "tailwind-variants";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
@@ -276,6 +277,23 @@ export interface PressableBoxProps
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
 
+// On native, react-native's `role` wins over `accessibilityRole`, so a
+// default `role` would hide a native-only role (`togglebutton`) the `Role`
+// type lacks. Web keeps the default: `withSpaceKeyPress` and react-native-web's
+// Space activation read `role` only.
+function resolveRole({
+  role,
+  accessibilityRole,
+  href,
+}: Pick<
+  PressableBoxProps,
+  "role" | "accessibilityRole" | "href"
+>): PressableBoxProps["role"] {
+  if (role !== undefined) return role;
+  if (accessibilityRole !== undefined && Platform.OS !== "web") return role;
+  return href === undefined ? "button" : "link";
+}
+
 /**
  * `InteractiveBox` with a material: the `variant`'s `interactive-*` states, an
  * accent scope, and a `link` role when it has an `href`.
@@ -315,7 +333,11 @@ export function PressableBox({
       <InteractiveBox
         ref={warningRef}
         withFocusVisibleOutline={withFocusVisibleOutline}
-        role={role ?? (href === undefined ? "button" : "link")}
+        role={resolveRole({
+          role,
+          accessibilityRole: props.accessibilityRole,
+          href,
+        })}
         className={pressableBoxVariants({
           variant,
           withPressEffect: !props.disabled && !pending,

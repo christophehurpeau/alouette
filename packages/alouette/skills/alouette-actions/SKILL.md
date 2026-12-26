@@ -2,19 +2,19 @@
 name: alouette-actions
 description: >
   Everything the user presses. Button and IconButton are the actions;
-  ActionButton is the one to reach for when pressing starts an async operation
-  — it runs the promise and shows its pending, success and failure states;
-  Action does it for any pressable. DecisionBar ends a decision
-  (a dialog footer, a form's Cancel and Save) and owns their order. The
-  secondary action beside a primary one is a neutral soft text button, never a
-  second tonal one. ExternalLinkButton and InternalLinkButton are link-shaped
-  buttons; LinkText and ExternalLinkText the links inside a sentence.
-  PressableBox and PressableListItem are the bases of a custom pressable card
-  or row: nothing becomes interactive by being wrapped. A disabled button says why with
-  disabledReason, TooltipIconButton shows an icon-only button's label on
-  hover, and Tooltip describes any other element. Menus of actions
-  are alouette-menus. Load when adding buttons, an async action, dialog or form
-  actions, text links, a tooltip, or a custom pressable card or list row.
+  ActionButton runs an async press and shows its pending, success and failure
+  states; Action does it for any pressable. DecisionBar ends a decision (a
+  dialog footer, a form's Cancel and Save) and owns their order. The secondary
+  action is a neutral soft text button, never a second tonal one. ToggleButton
+  stays pressed (a reaction, a favorite). ExternalLinkButton and
+  InternalLinkButton are link-shaped buttons; LinkText and ExternalLinkText
+  the links inside a sentence. PressableBox and PressableListItem are the
+  bases of a custom pressable card or row: nothing becomes interactive by
+  being wrapped. A disabled button says why with disabledReason,
+  TooltipIconButton shows an icon-only button's label on hover, and Tooltip
+  describes any other element. Menus of actions are alouette-menus. Load for
+  buttons, an async action, dialog or form actions, text links, a tooltip, a
+  toggle, or a custom pressable card or list row.
 sources:
   - packages/alouette/src/ui/actions/Button.tsx
   - packages/alouette/src/ui/actions/ActionButton.tsx
@@ -24,6 +24,7 @@ sources:
   - packages/alouette/src/ui/actions/ActionErrorMessage.tsx
   - packages/alouette/src/ui/actions/DecisionBar.tsx
   - packages/alouette/src/ui/actions/IconButton.tsx
+  - packages/alouette/src/ui/actions/ToggleButton.tsx
   - packages/alouette/src/ui/actions/TooltipIconButton.tsx
   - packages/alouette/src/ui/actions/PressableBox.tsx
   - packages/alouette/src/ui/actions/PressableListItem.tsx
@@ -231,6 +232,10 @@ import {
 />;
 ```
 
+A button that stays pressed keeps its `activeIcon` while pressed: it is a
+`ToggleButton`, never a `Button` switching `variant` or `accent` on its own
+state ([references/toggle-button.md](references/toggle-button.md)).
+
 ### Pressable surfaces
 
 `PressableBox` is the themed, pressable container every custom pressable
@@ -291,10 +296,9 @@ new tab), see alouette-external-links/SKILL.md.
 
 ### Menu of secondary actions
 
-Secondary, rare or destructive actions go behind one trigger in a `Menu` of
-`MenuItem`s rather than in a row of buttons, and one button choosing which of
-several alternative actions it runs is a `SplitButton`: both are
-alouette-menus/SKILL.md.
+Secondary, rare or destructive actions go in a `Menu` rather than a row of
+buttons; alternative actions behind one button are a `SplitButton`
+(alouette-menus/SKILL.md).
 
 ### Decision bar
 

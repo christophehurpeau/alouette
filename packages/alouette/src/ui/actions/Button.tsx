@@ -194,9 +194,25 @@ function isButtonDisabled({
   return disabled === true || hasDisabledReason(disabledReason);
 }
 
-function ButtonPressable({
+/**
+ * Internal: `Button` without its tooltip and action, plus what `ToggleButton`
+ * adds on the same frame. Not exported from the package.
+ */
+export interface ButtonPressableProps extends Omit<
+  ButtonProps,
+  "action" | "disabledReason" | "tooltipSide"
+> {
+  /** Shows `activeIcon` at rest too: a pressed toggle. */
+  iconActive?: boolean;
+  /** A number after the label, in tabular figures (a reaction's count). */
+  count?: number;
+}
+
+export function ButtonPressable({
   icon,
   activeIcon,
+  iconActive = false,
+  count,
   text,
   disabled,
   state,
@@ -207,7 +223,7 @@ function ButtonPressable({
   className,
   forceStyle,
   ...pressableProps
-}: Omit<ButtonProps, "action" | "disabledReason" | "tooltipSide">): ReactNode {
+}: ButtonPressableProps): ReactNode {
   const accent = useAccentOrInheritedOrBrand(accentProp);
   const density = useDensity();
   const overlay = useButtonStateOverlay(state);
@@ -248,7 +264,7 @@ function ButtonPressable({
           activeIcon={activeIcon}
           // A pinned state in a story has to swap the glyph too, the CSS
           // hover/focus/press the swap listens on never firing there.
-          active={forceStyle !== undefined}
+          active={iconActive || forceStyle !== undefined}
           disabled={isDisabled || isPending}
           className={styles.icon()}
           size={iconSize}
@@ -257,6 +273,14 @@ function ButtonPressable({
       <Text aria-disabled={isDisabled} className={styles.text()}>
         {text}
       </Text>
+      {count === undefined ? null : (
+        <Text
+          aria-disabled={isDisabled}
+          className={styles.text({ className: "font-body tabular-nums" })}
+        >
+          {count}
+        </Text>
+      )}
     </PressableBox>
   );
 }
