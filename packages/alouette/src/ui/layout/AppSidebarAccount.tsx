@@ -9,10 +9,12 @@ import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 
+// The 32px avatar centers on the 20px icons of the selects and rows above
+// (16px in, so the disc starts 10px in), and the caret ends where theirs do.
 const appSidebarAccountVariants = tv({
   slots: {
     frame:
-      "flex-row items-center gap-sm rounded-full px-xs py-xxs min-h-control-md",
+      "flex-row items-center gap-sm rounded-full pl-[10px] pr-m py-xxs min-h-control-md",
     identity: "flex-1",
     name: "text-base text-sharp",
     description: "text-sm text-muted",

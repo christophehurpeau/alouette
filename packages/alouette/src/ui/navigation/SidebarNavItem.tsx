@@ -24,11 +24,14 @@ import { useSidebarNavContext } from "./SidebarNavContext";
 // where a chip on the default layer would cover the inset ring of the current
 // row. The pressable drops `soft`'s clip, which would cut the chip's shadow.
 // A row is `rounded-sm` rather than a pill, so the navigation reads as a menu
-// apart from the pill controls around it.
+// apart from the pill controls around it. It is laid out as a `Select`
+// trigger is (`px-m`, `gap-xs` after a 20px icon), so in an `AppSidebar` the
+// rows' icons, labels and counts line up with the selects' icons, values and
+// carets above them.
 const sidebarNavItemVariants = tv({
   slots: {
     pressable:
-      "relative flex-row items-center gap-sm overflow-visible rounded-sm px-sm min-h-control-md",
+      "relative flex-row items-center gap-xs overflow-visible rounded-sm px-m min-h-control-md",
     chip: "absolute inset-0 -z-1 rounded-sm transition-opacity duration-fast ease-in",
     foreground: "transition-[color] duration-fast ease-in",
     label: "flex-1 select-none text-base",

@@ -26,7 +26,7 @@ export function SidebarNavSection({
     <View role="group" aria-labelledby={titleId} className="gap-xxs">
       <Text
         nativeID={titleId}
-        className="select-none px-sm pt-xs font-body-bold text-sm text-muted"
+        className="select-none px-m pt-xs font-body-bold text-sm text-muted"
       >
         {title}
       </Text>

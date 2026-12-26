@@ -105,7 +105,12 @@ import {
   `footer` at the bottom, and scrolls only `children`. Its width is 280px;
   `className` overrides it. An `AppHeaderBrand` there takes a smaller title
   (`text-lg`, `text-xl` in a header), so a product name fits beside the
-  actions; one longer than the row leaves is cut to one line.
+  actions; one longer than the row leaves is cut to one line. The column keeps
+  two axes, taken from a `Select` trigger: the 32px brand mark, the selects'
+  and rows' 20px icons and the account avatar share one center, the selects'
+  carets, the last action and the account caret another. Content composed into
+  `header` lines up by being a `Select` or laid out as one (`px-m`, `gap-xs`
+  after a 20px icon).
 - What the navigation applies to (a team, a site) is a `Select`
   `variant="tonal"` with a leading `icon` in `header` — a pill lifted off the
   sidebar rather than a form field (alouette-inputs/SKILL.md).

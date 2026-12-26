@@ -385,6 +385,12 @@ export const VariantsAppSidebarStory: ThisStory = {
   ),
 };
 
+function horizontalCenter(element: Element | null | undefined): number {
+  if (!element) throw new Error("Expected an element to measure");
+  const { left, width } = element.getBoundingClientRect();
+  return left + width / 2;
+}
+
 export const TestsAppSidebarStory: ThisStory = {
   name: "AppSidebar Tests",
   render: () => (
@@ -439,6 +445,32 @@ export const TestsAppSidebarStory: ThisStory = {
       await body.findByRole("option", { name: "Coastal Watchers" }),
     );
     await expect(club).toHaveTextContent("Coastal Watchers");
+
+    // The column's leading visuals share the axis of a select's icon: the
+    // brand mark, the rows' icons and the avatar. The last action and the
+    // account's caret center on the selects' caret.
+    const iconAxis = horizontalCenter(club.querySelector("svg"));
+    const caretAxis = horizontalCenter(
+      [...club.querySelectorAll("svg")].at(-1),
+    );
+    const accountRow = canvas.getByRole("button", { name: "Camille Hurel" });
+    for (const leading of [
+      canvas
+        .getAllByRole("link", { name: /Alouette/ })[0]!
+        .querySelector("svg"),
+      within(canvas.getByRole("navigation", { name: "Tested" }))
+        .getByRole("link", { name: "Dashboard" })
+        .querySelector("svg"),
+      within(accountRow).getByText("CH"),
+    ]) {
+      await expect(horizontalCenter(leading)).toBeCloseTo(iconAxis, 0);
+    }
+    for (const trailing of [
+      [...accountRow.querySelectorAll("svg")].at(-1),
+      canvas.getAllByRole("button", { name: "Search" })[0],
+    ]) {
+      await expect(horizontalCenter(trailing)).toBeCloseTo(caretAxis, 0);
+    }
 
     // The navigation's rows are exactly as wide as the selects above them.
     const dashboard = within(
