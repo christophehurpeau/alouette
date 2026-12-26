@@ -44,7 +44,7 @@ export default [
   // tailwind-variants' own `tv`, `cn` and `twMerge` merge with its built-in
   // tables, which know neither alouette's named scale nor its utilities.
   {
-    files: ["packages/alouette/src/**/*.{ts,tsx}"],
+    files: ["packages/{alouette,alouette-editor}/src/**/*.{ts,tsx}"],
     ignores: [
       "packages/alouette/src/core/tv.ts",
       "packages/alouette/src/core/tv.test.ts",
@@ -59,18 +59,20 @@ export default [
                 name,
                 importNames: ["tv", "createTV", "cn", "cnMerge", "twMerge"],
                 message:
-                  "Import `tv` from `src/core/tv` and `twMerge` from `src/core/twMerge` instead.",
+                  "Import `tv` from `src/core/tv` and `twMerge` from `src/core/twMerge` (from `alouette` in another package) instead.",
               }),
             ),
             {
               name: "tailwind-variants/lite",
               importNames: ["tv", "createTV"],
-              message: "Import `tv` from `src/core/tv` instead.",
+              message:
+                "Import `tv` from `src/core/tv` (from `alouette` in another package) instead.",
             },
             {
               name: "tailwind-variants/merge",
               importNames: ["cn", "twMerge"],
-              message: "Import `twMerge` from `src/core/twMerge` instead.",
+              message:
+                "Import `twMerge` from `src/core/twMerge` (from `alouette` in another package) instead.",
             },
           ],
         },

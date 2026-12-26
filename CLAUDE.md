@@ -62,7 +62,7 @@ breaks and what replaces it, never a plain `feat`.
 pnpm workspaces monorepo:
 
 - `packages/alouette` — Core design system library
-- `packages/alouette-editor` — Markdown and code editors, apart from the core for their CodeMirror dependencies. CodeMirror needs a DOM: `X.web.tsx` is the editor, `X.tsx` a plain `TextArea` for native, `X.shared.ts` their props. `src/editor-colors.css` is generated (`pnpm --filter alouette-editor build:css`)
+- `packages/alouette-editor` — Markdown and code editors, apart from the core for their CodeMirror dependencies. CodeMirror needs a DOM: `X.web.tsx` is the editor, `X.tsx` a plain `TextArea` for native, `X.shared.ts` their props. `useCodeMirror.tsx` holds what the editors share, `src/codemirror/` what does not need React. `src/editor-colors.css` is generated from `scripts/editorColors.ts` (`pnpm --filter alouette-editor build:css`)
 - `packages/alouette-icons` — Auto-generated Phosphor icons integration
 - `packages/storybook-native-app` — Development playground / documentation
 

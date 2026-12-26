@@ -15,13 +15,17 @@ description: >
   syntax highlighting.
 sources:
   - packages/alouette-editor/src/index.ts
+  - packages/alouette-editor/src/editor.shared.ts
   - packages/alouette-editor/src/MarkdownEditor.shared.ts
   - packages/alouette-editor/src/MarkdownEditor.web.tsx
   - packages/alouette-editor/src/CodeEditor.shared.ts
   - packages/alouette-editor/src/CodeEditor.web.tsx
+  - packages/alouette-editor/src/useCodeMirror.tsx
   - packages/alouette-editor/src/EditableFile.tsx
+  - packages/alouette-editor/src/EditableFileNotice.tsx
   - packages/alouette-editor/src/useEditorAnnotations.tsx
-  - packages/alouette-editor/src/highlightCode.ts
+  - packages/alouette-editor/src/highlightCode.shared.ts
+  - packages/alouette-editor/src/highlightCode.web.ts
   - packages/alouette-editor/src/editor.css
   - packages/alouette-editor/src/editor-colors.css
 ---
@@ -66,10 +70,33 @@ layout.
 
 `onChange` reports typing only. A `value` changed by the app is applied as one
 edit, keeping the cursor and the undo history around it, and is not reported
-back.
+back. No prop remounts the editor: `readOnly`, `language` or `aria-label` can
+change while the user types.
 
-`readOnly`, `language`, `lineNumbers`, `emoji` and `aria-label` are read when the
-editor mounts: changing one remounts it and drops the undo history.
+## In a form
+
+Wire `FormField`'s render params as on any field:
+
+```tsx
+<FormField
+  control={control}
+  name="description"
+  label="Description"
+  render={({ field, labelId, describedBy, invalid, required }) => (
+    <MarkdownEditor
+      {...field}
+      compact
+      aria-labelledby={labelId}
+      aria-describedby={describedBy}
+      aria-required={required}
+      invalid={invalid}
+    />
+  )}
+/>
+```
+
+`readOnly` is for a text to read, select and annotate; `disabled` for a field
+that cannot be used now.
 
 ## Height
 
@@ -88,6 +115,7 @@ parent must have a bounded height (`min-h-0 flex-1` in a column).
   language={codeLanguageOfPath(path)}
   source={file.content}
   errorToMessage={errorToMessage}
+  expectedSaveDurationMs={100}
   onSave={async (content, expected) => {
     const result = await saveFile(path, content, expected);
     return result.changed
@@ -125,11 +153,33 @@ worded by `errorToMessage`.
 In an editable editor, typing moves the passages: store what
 `onHighlightsChange` reports.
 
+## Code blocks nobody edits
+
+`highlightCode` cuts the text into tokens to render in a `CodeBlock`, in the
+colors of the editors. It is `null` for a language they do not know, and on
+native:
+
+```tsx
+<CodeBlock>
+  {highlightCode("ts", code)?.map(({ from, text, className }) => (
+    <Text key={from} className={className ?? undefined}>
+      {text}
+    </Text>
+  )) ?? code}
+</CodeBlock>
+```
+
+## Translating
+
+`MarkdownEditor` takes `labels` for its toolbar (shortcuts are appended),
+`EditableFile` takes `labels` for its actions and notices and
+`markdownEditorLabels` for the toolbar. The search panel stays in English.
+
 ## Common mistakes
 
 - **Rendering markdown with a `readOnly` `MarkdownEditor`**: it shows the source,
   markers included. It is for reviewing a text, not for displaying it formatted.
-- **A custom palette without its editor colors**: tokens and alerts keep the
-  default palette's inks. Redeclare the `--md-tok-*` and `--md-alert-*` variables
-  of `alouette-editor/src/editor-colors.css` under `.light`, `.dark` and, in a
-  `prefers-color-scheme: dark` media query, `.system`.
+- **A custom palette without its editor colors**: tokens, alerts, links and
+  highlights keep the default palette's inks. Redeclare the `--editor-*`
+  variables of `alouette-editor/src/editor-colors.css` under `.light`, `.dark`
+  and, in a `prefers-color-scheme: dark` media query, `.system`.

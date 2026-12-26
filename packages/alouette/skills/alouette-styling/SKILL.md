@@ -50,7 +50,7 @@ internal state (`selected`, `disabled`, `loading`), or one that fans out across
 
 ```tsx
 import type { VariantProps } from "tailwind-variants";
-import { tv } from "../../core/tv"; // merges with alouette's twMerge
+import { tv } from "alouette"; // merges with alouette's twMerge
 
 const chipVariants = tv({
   base: "rounded-xs min-h-[32px]",
@@ -80,16 +80,14 @@ Pass the incoming `className` through the call (`chipVariants({ selected, classN
 so callers can extend it. Outside a `tv()`, merge with a tailwind-merge
 configured for the alouette scale, never by string concatenation
 (`` `flex-row ${className}` `` emits both `flex-row` and a caller's `flex-col`
-and lets stylesheet order pick). A `tv()` merges a caller's `className` with
+and lets stylesheet order pick): `twMerge` from `alouette`. A `tv()` merges a caller's `className` with
 that same tailwind-merge: stock tailwind-merge does not know `p-m` and `p-xl`
-conflict, nor that `surface` carries a padding and a radius. Inside the library
-that `tv` is `src/core/tv.ts`, and the plain `tv` from `tailwind-variants` is a
-lint error. It is `createTV({ twMerge })` from `tailwind-variants/lite`, with the
-`twMerge` of `src/core/twMerge.ts` injected: the lite entry ships no merge tables
-of its own and calls that function on every class list it builds. Neither is
-exported from `alouette`, so an app component builds its own the same way, with
-tailwind-merge's `extendTailwindMerge` over the same named spacing values and
-utility class groups.
+conflict, nor that `surface` carries a padding and a radius. An app component
+imports both from `alouette`, never the `tv` of `tailwind-variants`, which merges
+with its built-in tables. Inside the library they are `src/core/tv.ts` and
+`src/core/twMerge.ts`. An app adding its own utilities to the merge builds its
+own `tv`: `createTV({ twMerge })` from `tailwind-variants/lite`, over
+tailwind-merge's `extendTailwindMerge`.
 
 ### One component, one `tv()` — use `slots`
 
