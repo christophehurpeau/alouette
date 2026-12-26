@@ -67,6 +67,11 @@ export const VariantsEmptyStateStory: ThisStory = {
     if (!explanation) throw new Error("expected the explanation");
     await expect(explanation.tagName).toBe("P");
 
+    // The title is a heading, as SectionTitle's.
+    await expect(
+      canvas.getAllByRole("heading", { name: "Nothing to review", level: 2 }),
+    ).not.toHaveLength(0);
+
     const [titleOnly] = canvas.getAllByText("No repository matches");
     const titleOnlyFrame = titleOnly?.parentElement;
     if (!titleOnlyFrame) throw new Error("expected the title-only frame");

@@ -125,8 +125,9 @@ initials derived from `name`, or an `icon` in their place. `size` is
 scope), and
 `className` is for layout only. `image` takes an `AvatarImage`, the picture, in
 place of the initials or icon: a skeleton while it loads, a broken picture when
-it cannot be. Without a picture, leave `image` out. Keep passing `name`, which
-names the picture. `shape="square"` (default `"circle"`) stands for a group, a team
+it cannot be. Without a picture, leave `image` out. Keep passing `name`: in
+every form it names the avatar, announced as an image ("Grace Hopper", never
+the initials "GH"); without it the avatar is decorative. `shape="square"` (default `"circle"`) stands for a group, a team
 or an organisation, among people. `variant` is `"solid"` (default, the accent's
 `emphasis` fill under `text-on-emphasis`) or `"enabled"` (the `enabled` fill
 under `text-on-accent`, as `Badge`'s `solid.enabled`). Display-only like

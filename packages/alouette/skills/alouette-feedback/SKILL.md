@@ -22,6 +22,7 @@ sources:
   - packages/alouette/src/ui/feedback/LinearProgress.tsx
   - packages/alouette/src/ui/feedback/CircularProgress.tsx
   - packages/alouette/src/ui/feedback/useSimulatedProgress.ts
+  - packages/alouette/src/ui/feedback/progressbar.ts
   - packages/alouette/src/ui/feedback/EmptyState.tsx
   - packages/alouette/src/ui/feedback/EmptyState.stories.tsx
   - packages/alouette/scripts/build-css.ts
@@ -120,6 +121,27 @@ ground is `bg-highlight-accent` and its sizes carry a `gap`.
 `ActionButton` exposes `errorMessageVariant` for the same reason (see
 alouette-actions).
 
+### Announcing a message — `role`
+
+A message has no live-region role by default: one present from the first
+render is read in the flow of the page. One rendered **in response to
+something** (a failure after a press, a save) passes `role`: `"alert"`
+(assertive, for a failure or a warning) is announced as soon as it mounts;
+`"status"` (polite) announces its text changing while it stays mounted. Never
+add it inside a live region already: `ActionErrorMessage` / `ActionButton`'s
+failure and `AlertDialog`'s render theirs in a `role="alert"` wrapper, and a
+second one would be announced twice.
+
+```tsx
+<View className="gap-xs">
+  <Button text="Save" onPress={save} />
+  {failed ? <ErrorMessage role="alert">Saving failed.</ErrorMessage> : null}
+</View>
+```
+
+The body is a `Paragraph` (a `<p>` on web): pass inline content only — text,
+nested `Text`, `Code`, links.
+
 ### Custom Message (other accents / icons)
 
 The four presets cover `info` / `success` / `warning` / `danger`. For a
@@ -151,7 +173,10 @@ import { ConnectionState } from "alouette";
 ```
 
 `state` is `"connected" | "connecting" | "disconnected" | null` (`null` renders
-nothing). `children` is the required pill label. On reconnection it turns green
+nothing). `children` is the required pill label, on one line: the pill is at
+least 200px wide, grows with its label and truncates it at the frame's edge.
+The banner is a polite live region (`role="status"`), so a disconnect is
+announced, and the pill is hidden from assistive tech while it is off-screen. On reconnection it turns green
 and holds briefly before sliding out. `forceVisible` keeps it on-screen even
 when connected (demos); `forceHidden` forces it off-screen regardless of state.
 
@@ -177,6 +202,15 @@ import { LinearProgress, CircularProgress } from "alouette";
 </Box>
 ```
 
+Both are a `progressbar` for assistive tech, valued from the clamped
+`progress`; name it with `aria-label` (what is progressing) or
+`aria-labelledby` (the `nativeID` of a visible label). A `hidden` one is not
+exposed.
+
+```tsx
+<CircularProgress progress={uploaded} aria-label="Uploading photo" />
+```
+
 For an **unknown** percentage (reconnecting, a page transition, a background
 fetch), use `IndeterminateLinearProgress` / `IndeterminateCircularProgress`. They
 take `loading` instead of `progress` and `hidden`. While `true`, the bar's fill
@@ -188,7 +222,10 @@ magnitude in ms the operation should take (`100`, `1_000`, `10_000`,
 `60_000`…; on a fast network unless a live measurement adapts it; the lowest
 in doubt), and reaches that plateau around then. Once `false` the operation is over: the bar completes and the
 ring closes, then both fade out. Keep them mounted and toggle `loading`: unmounting on
-completion cuts the exit animation off.
+completion cuts the exit animation off. They take the same `aria-label` /
+`aria-labelledby` and carry no value, so they are announced as busy.
+`IndeterminateCircularProgress` also takes `aria-hidden`, for a spinner inside a
+control that already announces it is busy (`aria-busy`).
 
 ```tsx
 import { IndeterminateCircularProgress, IndeterminateLinearProgress } from "alouette";
@@ -234,6 +271,7 @@ A list or a section that loaded and has nothing to show renders an `EmptyState`
 where the content would have been, on the screen ground: a muted 48px `icon`, a
 `title`, and optional muted prose as `children` saying why it is empty or what
 would fill it. It is not a `Message`: nothing went wrong, so it carries no accent.
+The title is a heading (`level`, default `2`, as `SectionTitle`'s).
 
 ```tsx
 import { EmptyState } from "alouette";

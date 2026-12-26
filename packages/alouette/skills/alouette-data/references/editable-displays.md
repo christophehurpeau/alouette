@@ -34,14 +34,19 @@ import { EditableItem, Badge } from "alouette";
 `summary` is any node — a `Badge` is only the most compact option; a `Text`
 (sharp, muted or mono) reads better for a plain value, and omitting it leaves the
 label alone. `variant` (`tonal` / `filled` / `soft`), `accent` and
-`disabled` are forwarded to the `IconButton`.
+`disabled` are forwarded to the `IconButton`. `accent` tints that button only,
+never the row, so the `tonal` default keeps a visible ground on a neutral one.
+Inside an accented surface, pass `variant="soft"`: a `tonal` ground there is
+the surface's own step and dissolves into it.
 
 ## EditableSection — a titled section
 
 A titled section: a `title` heading, an optional `titleBadge` beside it,
 `details` under it, and `children` as the read-only body. It renders
 `role="region"` labelled by the `title` alone — the badge stays out of the
-accessible name.
+accessible name. The title is a heading, level 2 by default: pass `titleLevel`
+(2–6, also on `FormEditableSection`) when the section sits under a deeper
+heading.
 
 ```tsx
 <EditableSection

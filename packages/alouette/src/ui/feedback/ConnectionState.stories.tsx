@@ -1,3 +1,4 @@
+import { expect, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -108,6 +109,15 @@ export const ConnectionStateVariantsStory: ThisStory = {
         <Frame state={null}>Unknown</Frame>
       </Story.Section>
 
+      <Story.Section title="Long label, narrow frame">
+        <View className="w-[320px]">
+          <Frame state="disconnected">
+            Connection lost: your changes are kept on this device until the
+            server answers again
+          </Frame>
+        </View>
+      </Story.Section>
+
       <Story.Section title="Interactive">
         <InteractiveDemo />
       </Story.Section>
@@ -121,4 +131,70 @@ export const ConnectionStateVariantsStory: ThisStory = {
       </Story.Section>
     </Story>
   ),
+};
+
+export const ConnectionStateTestsStory: ThisStory = {
+  name: "ConnectionState Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Short label">
+        <Frame state="disconnected">Offline</Frame>
+      </Story.Section>
+      <Story.Section title="Long label, narrow frame">
+        <View aria-label="Narrow frame" className="w-[320px]">
+          <Frame state="connecting">
+            Reconnecting to the server, your changes are kept on this device
+          </Frame>
+        </View>
+      </Story.Section>
+      <Story.Section title="Hidden">
+        <Box className="relative h-16 overflow-hidden rounded-sm bg-lowered">
+          <ConnectionState forceHidden state="disconnected">
+            Hidden pill
+          </ConnectionState>
+        </Box>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // A live region, so a disconnect is announced.
+    const statuses = canvas.getAllByRole("status");
+    await expect(statuses).toHaveLength(3);
+    for (const status of statuses) {
+      await expect(status).toHaveAttribute("aria-live", "polite");
+    }
+
+    // Off-screen, the pill is not read.
+    await expect(
+      canvas.getByText("Hidden pill").closest('[aria-hidden="true"]'),
+    ).not.toBe(null);
+    const short = canvas.getByText("Offline");
+    await expect(short.closest('[aria-hidden="true"]')).toBe(null);
+
+    // The pill sizes to its label from a minimum width, and a label too long
+    // for the screen truncates on its one line rather than spilling out.
+    const shortPill = short.parentElement;
+    if (!shortPill) throw new Error("Expected the short pill");
+    await expect(shortPill.getBoundingClientRect().width).toBe(200);
+    const long = canvas.getByText(
+      "Reconnecting to the server, your changes are kept on this device",
+    );
+    const longPill = long.parentElement;
+    if (!longPill) throw new Error("Expected the long pill");
+    await expect(longPill.getBoundingClientRect().height).toBe(
+      shortPill.getBoundingClientRect().height,
+    );
+    await expect(long.getBoundingClientRect().height).toBe(22);
+    await expect(long.scrollHeight).toBeLessThanOrEqual(long.clientHeight);
+    await expect(long.scrollWidth).toBeGreaterThan(long.clientWidth);
+    const frame = canvas.getByLabelText("Narrow frame").getBoundingClientRect();
+    await expect(longPill.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      frame.left,
+    );
+    await expect(longPill.getBoundingClientRect().right).toBeLessThanOrEqual(
+      frame.right,
+    );
+  },
 };
