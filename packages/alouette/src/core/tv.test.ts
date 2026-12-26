@@ -19,6 +19,13 @@ describe("tv", () => {
     expect(variants({ className: "surface-lg" })).toBe("surface surface-lg");
   });
 
+  it("merges text-base-size-only as a font size, not as a color", () => {
+    const variants = tv({ base: "text-sharp text-base-size-only" });
+
+    expect(variants()).toBe("text-sharp text-base-size-only");
+    expect(variants({ className: "text-lg" })).toBe("text-sharp text-lg");
+  });
+
   it("merges a tv built with extend", () => {
     const parent = tv({ base: "flex-row px-m" });
     const child = tv({ extend: parent, base: "py-m" });

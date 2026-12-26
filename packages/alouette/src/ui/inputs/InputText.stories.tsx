@@ -285,6 +285,17 @@ export const Tests: StoryObj<typeof InputText> = {
     await userEvent.click(pickDate);
     await expect(pickDate).toHaveFocus();
 
+    // The text is the body font, on its natural line: the scale's line-height
+    // lifts it off the center of a single-line field.
+    const slottedStyle = getComputedStyle(slotted);
+    await expect(slottedStyle.fontFamily).toContain("Sora");
+    await expect(slottedStyle.fontSize).toBe("16px");
+    await expect(slottedStyle.lineHeight).toBe("normal");
+    // `body` is hotpink in Storybook, to flag a text left without an ink.
+    await expect(slottedStyle.color).not.toBe(
+      getComputedStyle(document.body).color,
+    );
+
     // Modes
     const passwordInput = canvas.getByTestId("password-input");
     await expect(passwordInput.tagName).toBe("INPUT");

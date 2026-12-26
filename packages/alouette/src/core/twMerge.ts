@@ -93,6 +93,8 @@ export const twMergeConfig: ConfigExtension<
         "font-mono-bold",
         "font-mono-extrabold",
       ],
+      // Unlisted, a `text-*` utility is taken for a color and drops the ink.
+      "font-size": ["text-base-size-only"],
       "focus-ring": ["focus-ring", "focus-ring-inset"],
       lowered: ["lowered"],
       skeleton: ["skeleton"],
