@@ -7,8 +7,10 @@ import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
+import { ActionStateSlot } from "./ButtonStateOverlay";
 import { useMenuContext } from "./MenuContext";
 import { PressableBox, type PressableBoxProps } from "./PressableBox";
+import { type ActionHandle, resolveActionProps } from "./useAction";
 
 // An accented item states its nature in the label itself: the row is a plain
 // surface until hovered, and the soft variant's fill is a surface tone, so the
@@ -19,6 +21,7 @@ const menuItemVariants = tv({
     check: "size-[20px]",
     checkIcon: "text-accent",
     icon: "text-muted",
+    iconSlot: "size-[20px]",
     label: "flex-1 text-base text-sharp",
     description: "text-sm text-muted",
   },
@@ -68,10 +71,20 @@ export interface MenuItemProps {
    */
   href?: string;
   disabled?: boolean;
+  /**
+   * A promise the row runs instead of `onPress`, from `useAction` or
+   * `Action`. The menu stays open while it runs, the spinner in the icon's
+   * place (at the end of a row without one), and closes once it resolves; a
+   * failure leaves it open, the row showing the failure icon.
+   */
+  action?: ActionHandle;
   onPress?: (event: GestureResponderEvent) => void;
 }
 
-/** One action of a {@link Menu}. Pressing it runs `onPress` and closes the menu. */
+/**
+ * One action of a {@link Menu}. Pressing it runs `onPress` and closes the
+ * menu, or runs `action` and closes it once the promise resolves.
+ */
 export function MenuItem({
   label,
   description,
@@ -81,9 +94,14 @@ export function MenuItem({
   checked,
   href,
   disabled,
-  onPress,
+  action,
+  onPress: onPressProp,
 }: MenuItemProps): ReactNode {
   const { close } = useMenuContext();
+  const { state, expectedDurationMs } = resolveActionProps({
+    action,
+    onPress: onPressProp,
+  });
   const styles = menuItemVariants({
     accented: accent !== undefined,
     disabled,
@@ -91,11 +109,24 @@ export function MenuItem({
   });
 
   const press = (event: GestureResponderEvent): void => {
-    onPress?.(event);
-    close();
+    if (action === undefined) {
+      onPressProp?.(event);
+      close();
+      return;
+    }
+    action.press(event, close);
   };
 
   const labelText = <Text className={styles.label()}>{label}</Text>;
+  const iconElement = icon ? (
+    <InteractiveIcon
+      icon={icon}
+      activeIcon={activeIcon}
+      disabled={disabled === true}
+      size={20}
+      className={styles.icon()}
+    />
+  ) : null;
 
   return (
     <PressableBox
@@ -107,6 +138,9 @@ export function MenuItem({
       accent={accent}
       className={styles.frame()}
       disabled={disabled}
+      // Not disabled while the action runs: a disabled row would drop the
+      // focus out of the menu, and `action` ignores the presses meanwhile.
+      aria-busy={state === "loading"}
       // Spread, not written as props: react-native's Pressable types have no
       // href, while react-native-web forwards it as a real anchor.
       {...{
@@ -134,15 +168,18 @@ export function MenuItem({
           ) : null}
         </View>
       )}
-      {icon ? (
-        <InteractiveIcon
-          icon={icon}
-          activeIcon={activeIcon}
-          disabled={disabled === true}
-          size={20}
-          className={styles.icon()}
-        />
-      ) : null}
+      {icon && action !== undefined ? (
+        <ActionStateSlot
+          state={state}
+          expectedDurationMs={expectedDurationMs}
+          className={styles.iconSlot()}
+          terminalIconSize={20}
+        >
+          {iconElement}
+        </ActionStateSlot>
+      ) : (
+        iconElement
+      )}
       {description === undefined ? (
         labelText
       ) : (
@@ -150,6 +187,14 @@ export function MenuItem({
           {labelText}
           <Text className={styles.description()}>{description}</Text>
         </View>
+      )}
+      {icon || action === undefined ? null : (
+        <ActionStateSlot
+          state={state}
+          expectedDurationMs={expectedDurationMs}
+          className={styles.iconSlot()}
+          terminalIconSize={20}
+        />
       )}
     </PressableBox>
   );

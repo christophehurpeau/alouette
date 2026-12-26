@@ -1,13 +1,16 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import { Box } from "../containers/Box";
 import { Badge } from "../data/Badge";
+import { indeterminateCircularProgressExitDurationMs } from "../feedback/CircularProgress";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { Action } from "./Action";
 import { Button } from "./Button";
 import { PressableListItem } from "./PressableListItem";
+import { useAction } from "./useAction";
 
 type ThisStory = StoryObj<typeof PressableListItem>;
 
@@ -136,6 +139,61 @@ function RouterRow(): ReactNode {
   );
 }
 
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function rejectAfter(ms: number, message: string): Promise<never> {
+  return new Promise((_resolve, reject) => {
+    setTimeout(() => {
+      reject(new Error(message));
+    }, ms);
+  });
+}
+
+function toMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Unknown error";
+}
+
+function SyncRow(): ReactNode {
+  const [syncCount, setSyncCount] = useState(0);
+  const sync = useAction(
+    async () => {
+      await delay(500);
+      setSyncCount((count) => count + 1);
+    },
+    { expectedDurationMs: 1000 },
+  );
+  return (
+    <View className="gap-xs">
+      <PressableListItem action={sync}>
+        <Text className="text-on-tonal">Sync calendar</Text>
+      </PressableListItem>
+      <Text>Syncs: {syncCount}</Text>
+    </View>
+  );
+}
+
+function AsyncRows(): ReactNode {
+  return (
+    <View className="gap-xs">
+      <SyncRow />
+      <Action
+        expectedDurationMs={1000}
+        errorToMessage={toMessage}
+        render={(action) => (
+          <PressableListItem action={action}>
+            <Text className="text-on-tonal">Import contacts</Text>
+          </PressableListItem>
+        )}
+        onPress={() => rejectAfter(500, "The address book is unreachable")}
+      />
+    </View>
+  );
+}
+
 export const Variants: ThisStory = {
   render: () => (
     <Story
@@ -144,7 +202,9 @@ export const Variants: ThisStory = {
           A row carrying more than a title needs an `aria-label` — without one
           it is announced by everything it holds. `actions` pins buttons to its
           bottom end, each taking the press for itself. `href` makes it a real
-          anchor, and is only for a row holding no link of its own.
+          anchor, and is only for a row holding no link of its own. `action`
+          (from `useAction` or `Action`) runs a promise, its spinner and outcome
+          in the caret's place.
         </Text>
       }
     >
@@ -285,6 +345,9 @@ export const Variants: ThisStory = {
       </Story.Section>
       <Story.Section title="Row as a link">
         <RouterRow />
+      </Story.Section>
+      <Story.Section title="Async action">
+        <AsyncRows />
       </Story.Section>
     </Story>
   ),
@@ -433,5 +496,43 @@ export const DenseRow: ThisStory = {
     await expect(style.paddingRight).toBe("8px");
     await expect(style.paddingTop).toBe("8px");
     await expect(style.paddingBottom).toBe("8px");
+  },
+};
+
+export const ActionPress: ThisStory = {
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="action">
+        <AsyncRows />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const syncRow = canvas.getByRole("button", { name: "Sync calendar" });
+
+    await userEvent.click(syncRow);
+    await waitFor(() => expect(syncRow).toHaveAttribute("aria-busy", "true"));
+    // Not disabled while pending: the row keeps the focus, and a second press
+    // runs nothing.
+    await expect(syncRow).not.toBeDisabled();
+    await expect(syncRow).toHaveFocus();
+    await userEvent.click(syncRow);
+    await expect(await canvas.findByText("Syncs: 1")).toBeInTheDocument();
+    await expect(syncRow).toHaveAttribute("aria-busy", "false");
+    await delay(600);
+    await expect(canvas.getByText("Syncs: 1")).toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Import contacts" }),
+    );
+    await expect(
+      await canvas.findByText("The address book is unreachable"),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "The address book is unreachable",
+    );
+    // Ends on the failure icon, once the ring has played its exit.
+    await delay(indeterminateCircularProgressExitDurationMs);
   },
 };

@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef } from "react";
-import type { ButtonState } from "./Button";
+import type { ButtonState } from "./ButtonStateOverlay";
 
 export const settledDisplayDurationMs = 4000;
 
@@ -38,7 +38,11 @@ function pressAsyncReducer(
 }
 
 export interface UsePressAsyncResult<T> extends PressAsyncState {
-  handlePress: (arg: T) => void;
+  /**
+   * Ignored while the previous press is pending. `onSucceeded` runs once
+   * `onPress` has returned, or its promise has resolved.
+   */
+  handlePress: (arg: T, onSucceeded?: () => void) => void;
 }
 
 /**
@@ -64,11 +68,14 @@ export function usePressAsync<T>(
     };
   }, []);
 
-  function handlePress(arg: T): void {
+  function handlePress(arg: T, onSucceeded?: () => void): void {
     if (pendingRef.current) return;
     clearTimeout(settledTimerRef.current);
     const result = onPress(arg);
-    if (!(result instanceof Promise)) return;
+    if (!(result instanceof Promise)) {
+      onSucceeded?.();
+      return;
+    }
     pendingRef.current = true;
     dispatch({ type: "pending" });
     // Let the current microtask queue finish first. Synchronous work wrapped
@@ -97,6 +104,7 @@ export function usePressAsync<T>(
         if (!finishPending()) return;
         dispatch({ type: "resolve" });
         scheduleSettledTimeout();
+        onSucceeded?.();
       },
       (caughtError: unknown) => {
         if (!finishPending()) return;

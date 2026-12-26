@@ -1,16 +1,8 @@
-import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircle";
-import { WarningDuotoneIcon } from "alouette-icons/phosphor-icons/Warning";
-import {
-  type ComponentRef,
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useState,
-} from "react";
+import type { ComponentRef, ReactNode, Ref } from "react";
 import type { View as RNView } from "react-native";
 import type { VariantProps } from "tailwind-variants";
 import type { Density, controlHeightsPx } from "../../controlSizes";
-import type { Accent, AccentOrNeutral } from "../../core/AlouetteConfig";
+import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useDensity } from "../../core/DensityContext";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
@@ -19,23 +11,25 @@ import {
   type ExternalOpenLinkBehavior,
   defaultExternalOpenLinkBehavior,
 } from "../../expo/ExternalLink.shared";
-import { AccentScope } from "../containers/AccentScope";
 import type { TooltipProps } from "../containers/Tooltip";
 import { mergeTooltipTriggerProps } from "../containers/mergeTooltipTriggerProps";
-import {
-  type CircularProgressSize,
-  IndeterminateCircularProgress,
-  indeterminateCircularProgressExitDurationMs,
-} from "../feedback/CircularProgress";
-import { Icon, type SVGIconElement } from "../primitives/Icon";
+import type { CircularProgressSize } from "../feedback/CircularProgress";
+import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
-import { View } from "../primitives/View";
+import {
+  type ButtonState,
+  ButtonStateOverlay,
+  useButtonStateOverlay,
+} from "./ButtonStateOverlay";
 import {
   DisabledReasonTooltip,
   hasDisabledReason,
 } from "./DisabledReasonTooltip";
 import { PressableBox, type PressableBoxProps } from "./PressableBox";
+import { type ActionHandle, resolveActionProps } from "./useAction";
+
+export type { ButtonState } from "./ButtonStateOverlay";
 
 /** `lg` is the prominent call to action of a landing page or a hero. */
 export type ButtonSize = keyof (typeof controlHeightsPx)["comfortable"];
@@ -45,11 +39,6 @@ interface ButtonSizeMetrics {
   terminalIconSize: number;
   spinnerSize: CircularProgressSize;
 }
-
-// Pace of the spinner for a `loading` state whose caller gave no
-// `expectedDurationMs` — a `Button` driven by a store or a `SplitButton`. The
-// lowest order of magnitude, as for any unknown duration.
-const unknownLoadingDurationMs = 100;
 
 // The leading icon matches the label, whose size the density keeps; the
 // terminal icon and the spinner overlay the whole button, so they follow its
@@ -75,8 +64,6 @@ const buttonVariants = tv({
     frame: "flex-row flex-center relative",
     text: "font-body-bold text-center shrink transition-opacity duration-fade",
     icon: "",
-    terminalIcon: "text-accent",
-    overlayIconContainer: "absolute inset-0 flex-center",
   },
   variants: {
     size: {
@@ -155,27 +142,6 @@ interface ButtonSizeProps {
   size?: ButtonSize;
 }
 
-export type ButtonState = "failed" | "loading" | "success";
-
-function resolveTerminalIcon(state: ButtonState | undefined): {
-  terminalIcon: SVGIconElement | undefined;
-  terminalIconAccent: Accent | undefined;
-} {
-  if (state === "success") {
-    return {
-      terminalIcon: <CheckCircleRegularIcon />,
-      terminalIconAccent: "success",
-    };
-  }
-  if (state === "failed") {
-    return {
-      terminalIcon: <WarningDuotoneIcon />,
-      terminalIconAccent: "danger",
-    };
-  }
-  return { terminalIcon: undefined, terminalIconAccent: undefined };
-}
-
 export interface ButtonProps
   extends Omit<PressableBoxProps, "children" | "variant">, ButtonSizeProps {
   variant?: VariantProps<typeof buttonVariants>["variant"];
@@ -193,6 +159,11 @@ export interface ButtonProps
    * `"loading"`; `ActionButton` requires it. Defaults to 100.
    */
   expectedDurationMs?: number;
+  /**
+   * A promise run on each press (`useAction`, `Action`), in place of
+   * `onPress`, `state` and `expectedDurationMs`.
+   */
+  action?: ActionHandle;
   /**
    * Why the button is disabled. A non-empty reason disables it, describes it
    * with the reason and, on web, shows the reason on hover.
@@ -240,31 +211,10 @@ function ButtonPressable({
   className,
   forceStyle,
   ...pressableProps
-}: Omit<ButtonProps, "disabledReason" | "tooltipSide">): ReactNode {
+}: Omit<ButtonProps, "action" | "disabledReason" | "tooltipSide">): ReactNode {
   const accent = useAccentOrInheritedOrBrand(accentProp);
   const density = useDensity();
-  const isLoading = state === "loading";
-
-  // Keep the spinner (and the disabled look) mounted past `state` leaving
-  // "loading" so the ring's complete-then-fade animation can finish, and the
-  // background transitions back in step with it, instead of both being cut
-  // off mid-animation.
-  const [showSpinner, setShowSpinner] = useState(isLoading);
-  useEffect(() => {
-    if (isLoading) {
-      setShowSpinner(true);
-      return undefined;
-    }
-    const timer = setTimeout(() => {
-      setShowSpinner(false);
-    }, indeterminateCircularProgressExitDurationMs);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [isLoading]);
-
-  const { terminalIcon, terminalIconAccent } = resolveTerminalIcon(state);
-  const hasOverlayIcon = showSpinner || terminalIcon !== undefined;
+  const overlay = useButtonStateOverlay(state);
 
   const isDisabled = isButtonDisabled({ disabled, state });
   const { iconSize, terminalIconSize, spinnerSize } =
@@ -273,7 +223,7 @@ function ButtonPressable({
     size,
     variant,
     disabled: isDisabled,
-    dimmed: hasOverlayIcon,
+    dimmed: overlay.visible,
   });
 
   return (
@@ -285,28 +235,14 @@ function ButtonPressable({
       className={styles.frame({ className })}
       {...pressableProps}
     >
-      {hasOverlayIcon ? (
-        <View className={styles.overlayIconContainer()}>
-          {showSpinner || !terminalIcon ? (
-            <IndeterminateCircularProgress
-              loading={isLoading}
-              expectedDurationMs={
-                expectedDurationMs ?? unknownLoadingDurationMs
-              }
-              accent={accent}
-              size={spinnerSize}
-            />
-          ) : (
-            <AccentScope accent={terminalIconAccent}>
-              <Icon
-                icon={terminalIcon}
-                className={styles.terminalIcon()}
-                size={terminalIconSize}
-              />
-            </AccentScope>
-          )}
-        </View>
-      ) : null}
+      <ButtonStateOverlay
+        state={state}
+        showSpinner={overlay.showSpinner}
+        expectedDurationMs={expectedDurationMs}
+        accent={accent}
+        spinnerSize={spinnerSize}
+        terminalIconSize={terminalIconSize}
+      />
       {icon ? (
         <InteractiveIcon
           icon={icon}
@@ -329,15 +265,28 @@ function ButtonPressable({
 export function Button({
   disabledReason,
   tooltipSide,
+  action,
+  onPress,
+  state,
+  expectedDurationMs,
   ...buttonProps
 }: ButtonProps): ReactNode {
+  const actionProps = resolveActionProps({
+    action,
+    onPress,
+    state,
+    expectedDurationMs,
+  });
   return (
     <DisabledReasonTooltip
       disabledReason={disabledReason}
       side={tooltipSide}
       render={(triggerProps) => (
         <ButtonPressable
-          {...mergeTooltipTriggerProps(buttonProps, triggerProps)}
+          {...mergeTooltipTriggerProps(
+            { ...buttonProps, ...actionProps },
+            triggerProps,
+          )}
         />
       )}
     />
@@ -362,7 +311,14 @@ export function ExternalLinkButton({
       // A disabled Pressable never sees the press that would cancel the
       // navigation, so the href has to go with it — ExternalLink drops a falsy
       // one on both platforms.
-      href={isButtonDisabled(buttonProps) ? "" : href}
+      href={
+        isButtonDisabled({
+          ...buttonProps,
+          state: buttonProps.action?.state ?? buttonProps.state,
+        })
+          ? ""
+          : href
+      }
       openLinkBehavior={openLinkBehavior}
       role="link"
       onPress={onPress ?? undefined}

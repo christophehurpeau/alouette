@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import type { MessageVariant } from "../feedback/Message";
-import { View } from "../primitives/View";
-import { CollapsibleErrorMessage } from "./CollapsibleErrorMessage";
+import { Action } from "./Action";
 import {
   SplitButton,
   type SplitButtonControlledProps,
   type SplitButtonUncontrolledProps,
 } from "./SplitButton";
-import { usePressAsync } from "./usePressAsync";
 
-type ActionSplitButtonOwnedProps = "expectedDurationMs" | "onPress" | "state";
+type ActionSplitButtonOwnedProps =
+  | "action"
+  | "expectedDurationMs"
+  | "onPress"
+  | "state";
 
 interface ActionSplitButtonActionProps {
   /**
@@ -54,24 +56,18 @@ export type ActionSplitButtonProps =
  */
 export function ActionSplitButton({
   onPress,
+  expectedDurationMs,
   errorToMessage,
   errorMessageVariant,
   ...splitButtonProps
 }: ActionSplitButtonProps): ReactNode {
-  const { buttonState, error, handlePress } = usePressAsync(onPress);
-
   return (
-    <View className="shrink">
-      <SplitButton
-        {...splitButtonProps}
-        state={buttonState}
-        onPress={handlePress}
-      />
-      <CollapsibleErrorMessage
-        error={error}
-        errorToMessage={errorToMessage}
-        variant={errorMessageVariant}
-      />
-    </View>
+    <Action
+      expectedDurationMs={expectedDurationMs}
+      errorToMessage={errorToMessage}
+      errorMessageVariant={errorMessageVariant}
+      render={(action) => <SplitButton {...splitButtonProps} action={action} />}
+      onPress={onPress}
+    />
   );
 }
