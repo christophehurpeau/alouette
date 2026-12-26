@@ -23,17 +23,6 @@ export function isButtonStatePending(state: ButtonState | undefined): boolean {
   return state === "loading" || state === "success";
 }
 
-/**
- * The accent of a button showing `state`: a failure turns it `danger`, the
- * retry it offers, so its warning icon never sits on a fill of its own color.
- */
-export function buttonStateAccent(
-  state: ButtonState | undefined,
-  accent: AccentOrNeutral | undefined,
-): AccentOrNeutral | undefined {
-  return state === "failed" ? "danger" : accent;
-}
-
 // Pace of the spinner for a `loading` state whose caller gave no
 // `expectedDurationMs` — a pressable driven by a store. The lowest order of
 // magnitude, as for any unknown duration.
@@ -120,9 +109,9 @@ export interface ButtonStateOverlayProps {
   spinnerSize: CircularProgressSize;
   terminalIconSize: number;
   /**
-   * The ink of the failure icon over a button's live ground, which
-   * `buttonStateAccent` has turned `danger`. Defaults to the danger accent,
-   * for a slot without a ground.
+   * The ink of the failure icon over a button's live ground: the button's own,
+   * which its ground is made to carry, where a danger icon would vanish on a
+   * filled one. Defaults to the danger accent, for a slot without a ground.
    */
   failedIconClassName?: string;
 }

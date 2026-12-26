@@ -20,7 +20,6 @@ import { Text } from "../primitives/Text";
 import {
   type ButtonState,
   ButtonStateOverlay,
-  buttonStateAccent,
   isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
@@ -261,10 +260,7 @@ export function ButtonPressable({
   forceStyle,
   ...pressableProps
 }: ButtonPressableProps): ReactNode {
-  const accent = buttonStateAccent(
-    state,
-    useAccentOrInheritedOrBrand(accentProp),
-  );
+  const accent = useAccentOrInheritedOrBrand(accentProp);
   const density = useDensity();
   const overlay = useButtonStateOverlay(state);
 

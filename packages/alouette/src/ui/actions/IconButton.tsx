@@ -12,7 +12,6 @@ import { View } from "../primitives/View";
 import {
   type ButtonState,
   ButtonStateOverlay,
-  buttonStateAccent,
   isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
@@ -150,7 +149,6 @@ export function IconButtonPressable({
   size = "md",
   iconSize,
   variant,
-  accent,
   className,
   forceStyle,
   action,
@@ -181,7 +179,6 @@ export function IconButtonPressable({
   return (
     <PressableBox
       variant={variant}
-      accent={buttonStateAccent(state, accent)}
       disabled={disabled === true}
       pending={isPending}
       aria-busy={state === "loading"}

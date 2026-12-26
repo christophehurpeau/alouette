@@ -12,7 +12,7 @@ import {
   type ButtonSize,
   type ButtonState,
 } from "./Button";
-import { buttonStateAccent, isButtonStatePending } from "./ButtonStateOverlay";
+import { isButtonStatePending } from "./ButtonStateOverlay";
 import { Menu } from "./Menu";
 import { PressableBox } from "./PressableBox";
 import {
@@ -166,10 +166,7 @@ export function SplitButton({
     state: stateProp,
     expectedDurationMs: expectedDurationMsProp,
   });
-  const accent = buttonStateAccent(
-    state,
-    useAccentOrInheritedOrBrand(accentProp),
-  );
+  const accent = useAccentOrInheritedOrBrand(accentProp);
   const [value, onSelect] = useControllableValue({
     value: controlledValue,
     defaultValue,
