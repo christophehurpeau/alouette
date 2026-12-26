@@ -142,8 +142,9 @@ page. A `Button` or an `IconButton` whose `state` is `loading` or `success` is
 focusable), with `aria-busy` while loading, so a keyboard press leaves the focus
 on the button, and the rows keep it too. Ignoring presses while the success
 shows keeps a double press on a quick action from running it twice. A failure
-shows on the rest ground and the button takes the next press at once — a retry
-is never ignored. A custom pressable running a promise passes `pending` the
+turns the button `danger` on its live ground, the warning icon in the button's
+own ink, and the button takes the next press at once — a retry is never
+ignored. A custom pressable running a promise passes `pending` the
 same way; a test asserts `aria-busy` and `toHaveFocus()`, never
 `toBeDisabled()`.
 

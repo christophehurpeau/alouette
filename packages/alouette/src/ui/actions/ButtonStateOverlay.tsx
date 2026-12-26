@@ -23,6 +23,17 @@ export function isButtonStatePending(state: ButtonState | undefined): boolean {
   return state === "loading" || state === "success";
 }
 
+/**
+ * The accent of a button showing `state`: a failure turns it `danger`, the
+ * retry it offers, so its warning icon never sits on a fill of its own color.
+ */
+export function buttonStateAccent(
+  state: ButtonState | undefined,
+  accent: AccentOrNeutral | undefined,
+): AccentOrNeutral | undefined {
+  return state === "failed" ? "danger" : accent;
+}
+
 // Pace of the spinner for a `loading` state whose caller gave no
 // `expectedDurationMs` — a pressable driven by a store. The lowest order of
 // magnitude, as for any unknown duration.
@@ -66,9 +77,23 @@ export function useButtonStateOverlay(
 interface TerminalStateIconProps {
   state: "failed" | "success";
   size: number;
+  failedClassName: string | undefined;
 }
 
-function TerminalStateIcon({ state, size }: TerminalStateIconProps): ReactNode {
+function TerminalStateIcon({
+  state,
+  size,
+  failedClassName,
+}: TerminalStateIconProps): ReactNode {
+  if (state === "failed" && failedClassName !== undefined) {
+    return (
+      <Icon
+        icon={<WarningDuotoneIcon />}
+        className={failedClassName}
+        size={size}
+      />
+    );
+  }
   if (state === "success") {
     return (
       <AccentScope accent="success">
@@ -94,6 +119,12 @@ export interface ButtonStateOverlayProps {
   accent?: AccentOrNeutral;
   spinnerSize: CircularProgressSize;
   terminalIconSize: number;
+  /**
+   * The ink of the failure icon over a button's live ground, which
+   * `buttonStateAccent` has turned `danger`. Defaults to the danger accent,
+   * for a slot without a ground.
+   */
+  failedIconClassName?: string;
 }
 
 /**
@@ -107,6 +138,7 @@ export function ButtonStateOverlay({
   accent,
   spinnerSize,
   terminalIconSize,
+  failedIconClassName,
 }: ButtonStateOverlayProps): ReactNode {
   const terminalState =
     state === "success" || state === "failed" ? state : undefined;
@@ -124,7 +156,11 @@ export function ButtonStateOverlay({
           size={spinnerSize}
         />
       ) : (
-        <TerminalStateIcon state={terminalState} size={terminalIconSize} />
+        <TerminalStateIcon
+          state={terminalState}
+          size={terminalIconSize}
+          failedClassName={failedIconClassName}
+        />
       )}
     </View>
   );

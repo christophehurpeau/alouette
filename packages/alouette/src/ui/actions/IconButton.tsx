@@ -12,6 +12,7 @@ import { View } from "../primitives/View";
 import {
   type ButtonState,
   ButtonStateOverlay,
+  buttonStateAccent,
   isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
@@ -24,6 +25,8 @@ const iconButtonVariants = tv({
     frame: "relative shrink-0 flex-center rounded-full",
     glyph: "transition-opacity duration-fade",
     icon: "",
+    // The failure icon, over the live ground a failed button keeps.
+    stateIcon: "",
   },
   variants: {
     variant: {
@@ -49,12 +52,17 @@ const iconButtonVariants = tv({
     {
       variant: "tonal",
       disabled: false,
-      class: { icon: "text-on-tonal" },
+      class: { icon: "text-on-tonal", stateIcon: "text-on-tonal" },
     },
     {
       variant: "filled",
       disabled: false,
-      class: { icon: "text-on-accent" },
+      class: { icon: "text-on-accent", stateIcon: "text-on-accent" },
+    },
+    {
+      variant: "soft",
+      disabled: false,
+      class: { stateIcon: "text-accent" },
     },
     // No ground to carry the accent at rest, so the glyph takes it once the
     // soft fill arrives. Native resolves only the first `text-*` class.
@@ -142,6 +150,7 @@ export function IconButtonPressable({
   size = "md",
   iconSize,
   variant,
+  accent,
   className,
   forceStyle,
   action,
@@ -172,6 +181,7 @@ export function IconButtonPressable({
   return (
     <PressableBox
       variant={variant}
+      accent={buttonStateAccent(state, accent)}
       disabled={disabled === true}
       pending={isPending}
       aria-busy={state === "loading"}
@@ -187,6 +197,7 @@ export function IconButtonPressable({
         expectedDurationMs={expectedDurationMs}
         spinnerSize={diameter >= controlHeightsPx[density].md ? "sm" : "xs"}
         terminalIconSize={glyphSize}
+        failedIconClassName={styles.stateIcon()}
       />
       <View className={styles.glyph()}>
         <InteractiveIcon

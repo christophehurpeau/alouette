@@ -12,6 +12,7 @@ import {
   type ButtonSize,
   type ButtonState,
 } from "./Button";
+import { buttonStateAccent, isButtonStatePending } from "./ButtonStateOverlay";
 import { Menu } from "./Menu";
 import { PressableBox } from "./PressableBox";
 import {
@@ -108,8 +109,8 @@ interface SplitButtonBaseProps {
   accent?: AccentOrNeutral;
   disabled?: boolean;
   /**
-   * The main button's state; the caret is disabled while it is `loading`, so
-   * a running action cannot be swapped.
+   * The main button's state; the caret is disabled while the button ignores
+   * presses (`loading`, `success`), so a running action cannot be swapped.
    */
   state?: ButtonState;
   /** Paces the main button's spinner — see Button's. */
@@ -165,7 +166,10 @@ export function SplitButton({
     state: stateProp,
     expectedDurationMs: expectedDurationMsProp,
   });
-  const accent = useAccentOrInheritedOrBrand(accentProp);
+  const accent = buttonStateAccent(
+    state,
+    useAccentOrInheritedOrBrand(accentProp),
+  );
   const [value, onSelect] = useControllableValue({
     value: controlledValue,
     defaultValue,
@@ -180,7 +184,7 @@ export function SplitButton({
     [value, onSelect],
   );
 
-  const isCaretDisabled = disabled === true || state === "loading";
+  const isCaretDisabled = disabled === true || isButtonStatePending(state);
   const styles = splitButtonVariants({
     size,
     variant,

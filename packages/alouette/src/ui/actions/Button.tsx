@@ -20,6 +20,7 @@ import { Text } from "../primitives/Text";
 import {
   type ButtonState,
   ButtonStateOverlay,
+  buttonStateAccent,
   isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
@@ -65,6 +66,8 @@ const buttonVariants = tv({
     frame: "flex-row flex-center relative",
     text: "font-body-bold text-center shrink transition-opacity duration-fade",
     icon: "",
+    // The failure icon, over the live ground a failed button keeps.
+    stateIcon: "",
   },
   variants: {
     size: {
@@ -97,22 +100,38 @@ const buttonVariants = tv({
     {
       variant: "tonal",
       disabled: false,
-      class: { text: "text-on-tonal", icon: "text-on-tonal" },
+      class: {
+        text: "text-on-tonal",
+        icon: "text-on-tonal",
+        stateIcon: "text-on-tonal",
+      },
     },
     {
       variant: "filled",
       disabled: false,
-      class: { text: "text-on-accent", icon: "text-on-accent" },
+      class: {
+        text: "text-on-accent",
+        icon: "text-on-accent",
+        stateIcon: "text-on-accent",
+      },
     },
     {
       variant: "outlined",
       disabled: false,
-      class: { text: "text-sharp", icon: "text-sharp" },
+      class: {
+        text: "text-sharp",
+        icon: "text-sharp",
+        stateIcon: "text-sharp",
+      },
     },
     {
       variant: "soft",
       disabled: false,
-      class: { text: "text-accent underline", icon: "text-accent" },
+      class: {
+        text: "text-accent underline",
+        icon: "text-accent",
+        stateIcon: "text-accent",
+      },
     },
     {
       variant: "tonal",
@@ -242,7 +261,10 @@ export function ButtonPressable({
   forceStyle,
   ...pressableProps
 }: ButtonPressableProps): ReactNode {
-  const accent = useAccentOrInheritedOrBrand(accentProp);
+  const accent = buttonStateAccent(
+    state,
+    useAccentOrInheritedOrBrand(accentProp),
+  );
   const density = useDensity();
   const overlay = useButtonStateOverlay(state);
 
@@ -275,6 +297,7 @@ export function ButtonPressable({
         accent={accent}
         spinnerSize={spinnerSize}
         terminalIconSize={terminalIconSize}
+        failedIconClassName={styles.stateIcon()}
       />
       {icon ? (
         <InteractiveIcon
