@@ -73,6 +73,8 @@ export function usePressAsync<T>(
     clearTimeout(settledTimerRef.current);
     const result = onPress(arg);
     if (!(result instanceof Promise)) {
+      // Clears a previous failure, whose reset timer was just cancelled.
+      dispatch({ type: "pending" });
       onSucceeded?.();
       return;
     }

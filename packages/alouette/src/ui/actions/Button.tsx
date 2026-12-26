@@ -293,7 +293,8 @@ export function Button({
   );
 }
 
-export interface ExternalLinkButtonProps extends ButtonProps {
+// A link navigates: an `action` would replace the press that opens it on native.
+export interface ExternalLinkButtonProps extends Omit<ButtonProps, "action"> {
   href: string;
   /** How the link opens. Defaults to an in-app browser sheet / a new tab. */
   openLinkBehavior?: ExternalOpenLinkBehavior;
@@ -311,14 +312,7 @@ export function ExternalLinkButton({
       // A disabled Pressable never sees the press that would cancel the
       // navigation, so the href has to go with it — ExternalLink drops a falsy
       // one on both platforms.
-      href={
-        isButtonDisabled({
-          ...buttonProps,
-          state: buttonProps.action?.state ?? buttonProps.state,
-        })
-          ? ""
-          : href
-      }
+      href={isButtonDisabled(buttonProps) ? "" : href}
       openLinkBehavior={openLinkBehavior}
       role="link"
       onPress={onPress ?? undefined}
@@ -327,7 +321,7 @@ export function ExternalLinkButton({
   );
 }
 
-export interface InternalLinkButtonProps extends ButtonProps {
+export interface InternalLinkButtonProps extends Omit<ButtonProps, "action"> {
   href: string;
 }
 

@@ -318,8 +318,22 @@ export const ActionMenuStory: ThisStory = {
     );
     await expect(canvas.getByText("Archived: 1")).toBeInTheDocument();
 
+    // Dismissed while pending, then reopened: the action resolving does not
+    // close this later opening.
     await userEvent.click(trigger);
     menu = await screen.findByRole("menu", { name: "Draft actions" });
+    await userEvent.click(
+      within(menu).getByRole("menuitem", { name: "Archive" }),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+    );
+    await userEvent.click(trigger);
+    menu = await screen.findByRole("menu", { name: "Draft actions" });
+    await expect(await canvas.findByText("Archived: 2")).toBeInTheDocument();
+    await expect(menu).toBeInTheDocument();
+
     await userEvent.click(
       within(menu).getByRole("menuitem", { name: "Publish" }),
     );

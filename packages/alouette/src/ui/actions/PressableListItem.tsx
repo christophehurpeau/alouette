@@ -67,7 +67,7 @@ export interface PressableListItemProps {
    * A promise the row runs instead of `onPress`, from `useAction` or
    * `Action`: the spinner, then the outcome, take the caret's place, and a
    * press does nothing meanwhile. The row is not disabled, so it keeps the
-   * focus.
+   * focus. Not for a row with `href`, which navigates.
    */
   action?: ActionHandle;
   /** Required unless `action` is passed. */

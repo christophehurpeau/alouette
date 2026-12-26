@@ -1,5 +1,5 @@
 import { CheckRegularIcon } from "alouette-icons/phosphor-icons/Check";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import type { GestureResponderEvent } from "react-native";
 import type { Accent } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
@@ -75,7 +75,8 @@ export interface MenuItemProps {
    * A promise the row runs instead of `onPress`, from `useAction` or
    * `Action`. The menu stays open while it runs, the spinner in the icon's
    * place (at the end of a row without one), and closes once it resolves; a
-   * failure leaves it open, the row showing the failure icon.
+   * failure leaves it open, the row showing the failure icon. Not for a row
+   * with `href`, which navigates.
    */
   action?: ActionHandle;
   onPress?: (event: GestureResponderEvent) => void;
@@ -98,6 +99,15 @@ export function MenuItem({
   onPress: onPressProp,
 }: MenuItemProps): ReactNode {
   const { close } = useMenuContext();
+  // The menu unmounts its items when it closes: an action resolving after
+  // that must not close a later opening.
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const { state, expectedDurationMs } = resolveActionProps({
     action,
     onPress: onPressProp,
@@ -114,7 +124,9 @@ export function MenuItem({
       close();
       return;
     }
-    action.press(event, close);
+    action.press(event, () => {
+      if (mountedRef.current) close();
+    });
   };
 
   const labelText = <Text className={styles.label()}>{label}</Text>;
