@@ -25,6 +25,8 @@ sources:
   - packages/alouette/src/ui/layout/ScreenScrollView.tsx
   - packages/alouette/src/ui/layout/ScreenFlatList.tsx
   - packages/alouette/src/ui/layout/ScreenSectionList.tsx
+  - packages/alouette/src/ui/layout/useScreenListSlots.tsx
+  - packages/alouette/src/ui/layout/screenChrome.ts
   - packages/alouette/src/core/SafeAreaEdgesContext.tsx
   - packages/alouette/src/core/resolveScreenSafeAreaPadding.ts
   - packages/alouette/src/core/useScreenSafeAreaPadding.ts
@@ -293,42 +295,13 @@ nested scope inherits it unless it consumes the top edge.
 
 ### A long list under the app's header
 
-A screen that is one long virtualized list cannot sit in `AppLayout` /
-`AppShell`: they are a `ScrollView`, and a vertical list nested in one stops
-virtualizing. `ScreenFlatList` and `ScreenSectionList` take the shell's `header`
-and `footer` instead, scrolled inside the list as the shell scrolls them: the
-header owns the top inset (the list pads the other edges, and on iOS pads by
-hand so the bar's ground bleeds under the status bar), the frame takes the
-`bar` header's ground for a pull past the top, and the footer stays at the
-bottom of a short list. `ListHeaderComponent` / `ListFooterComponent` stay the
-screen's own, between the chrome and the rows. A slot rendering nothing
-(`header={signedIn && <AppHeader />}`) counts as no header. With a `header`,
-`ScreenSectionList` defaults `stickySectionHeadersEnabled` to `false`: the top
-is no longer padded, so a section header stuck there would sit under the status
-bar.
-
-The slots are rendered in the list's content container, so leave it unpadded
-and unboxed — a `page-container` or a `p-m` there would box and pad the header
-too. The rows carry the column themselves, the gaps come from
-`ItemSeparatorComponent`, and the screen's own list header takes its padding
-through `ListHeaderComponentClassName`:
-
-```tsx
-<ScreenFlatList<Contact>
-  header={<AppHeader brand={brand} />}
-  footer={<Footer />}
-  data={contacts}
-  ListHeaderComponentClassName="page-container pt-m pb-xs"
-  ListHeaderComponent={<SectionTitle>Contacts</SectionTitle>}
-  ItemSeparatorComponent={RowSeparator}
-  keyExtractor={(item) => item.id}
-  renderItem={({ item }) => (
-    <View className="page-container">
-      <ContactRow {...item} />
-    </View>
-  )}
-/>
-```
+A screen that is one long virtualized list never goes inside `AppLayout` /
+`AppShell`, which are a `ScrollView`: the nested list stops virtualizing.
+`ScreenFlatList` and `ScreenSectionList` take the shell's `header` and `footer`
+instead, scrolled with the rows. The slots sit in the list's content container,
+so leave it unpadded and give the rows their column (`page-container`). The
+safe-area split, the grounds, the screen's own list header and the sticky
+section headers: [references/long-list-screen.md](references/long-list-screen.md).
 
 ### Centered single-purpose screens
 
