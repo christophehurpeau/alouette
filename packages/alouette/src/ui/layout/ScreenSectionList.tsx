@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SectionList, type SectionListProps } from "../primitives/SectionList";
+import { hasChrome } from "./screenChrome";
 import {
   type ScreenSafeAreaProps,
   useScreenContainerProps,
@@ -33,15 +34,17 @@ export function ScreenSectionList<ItemT, SectionT>({
   ListFooterComponent,
   ListFooterComponentClassName,
   ListFooterComponentStyle,
+  stickySectionHeadersEnabled,
   ...props
 }: ScreenSectionListProps<ItemT, SectionT>): ReactNode {
+  const withHeader = hasChrome(header);
   const containerProps = useScreenContainerProps({
     className,
     contentContainerClassName,
     contentContainerStyle,
     contentInsetAdjustmentBehavior,
     edges,
-    withHeader: header !== undefined,
+    withHeader,
   });
   const slotProps = useScreenListSlots({
     header,
@@ -57,6 +60,11 @@ export function ScreenSectionList<ItemT, SectionT>({
     <SectionList<ItemT, SectionT>
       {...containerProps}
       {...slotProps}
+      // A header leaves the top inset to the bar scrolled away with it, so a
+      // section header stuck to the top would sit under the status bar.
+      stickySectionHeadersEnabled={
+        stickySectionHeadersEnabled ?? (withHeader ? false : undefined)
+      }
       {...props}
     />
   );

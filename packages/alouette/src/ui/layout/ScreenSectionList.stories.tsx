@@ -26,7 +26,7 @@ export default {
 - Safe-area insets applied to the **content**, so rows scroll under the system bars but the first and last one clear them
 - Edges default to everything an ancestor \`SafeAreaScope\` has not declared consumed; \`edges\` overrides them per screen
 - Insets are native-only: \`useSafeAreaInsets\` is stubbed to zeros on web
-- \`header\` / \`footer\` scroll the app's chrome with the rows, as \`AppShell\` does: the header owns the top inset, the frame takes the bar's ground past the top, and the footer stays at the bottom of a short list. They sit in the content container, so leave it unpadded and give the rows and section headers their column (\`page-container\`)
+- \`header\` / \`footer\` scroll the app's chrome with the rows, as \`AppShell\` does: the header owns the top inset, the frame takes the bar's ground past the top, and the footer stays at the bottom of a short list. They sit in the content container, so leave it unpadded and give the rows and section headers their column (\`page-container\`). Section headers do not stick under a \`header\` (\`stickySectionHeadersEnabled\` defaults to \`false\`), since the top is no longer padded
 
 ### Usage
 ~~~tsx

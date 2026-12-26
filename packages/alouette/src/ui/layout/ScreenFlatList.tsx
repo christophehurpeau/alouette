@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FlatList, type FlatListProps } from "../primitives/FlatList";
+import { hasChrome } from "./screenChrome";
 import {
   type ScreenSafeAreaProps,
   useScreenContainerProps,
@@ -32,13 +33,14 @@ export function ScreenFlatList<ItemT>({
   ListFooterComponentStyle,
   ...props
 }: ScreenFlatListProps<ItemT>): ReactNode {
+  const withHeader = hasChrome(header);
   const containerProps = useScreenContainerProps({
     className,
     contentContainerClassName,
     contentContainerStyle,
     contentInsetAdjustmentBehavior,
     edges,
-    withHeader: header !== undefined,
+    withHeader,
   });
   const slotProps = useScreenListSlots({
     header,

@@ -12,7 +12,8 @@ import {
 } from "../../core/SafeAreaEdgesContext";
 import { twMerge } from "../../core/twMerge";
 import { useResolvedScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
-import { appShellVariants } from "./AppShell";
+import { appShellVariants } from "./appShellVariants";
+import { edgesBelowHeader } from "./screenChrome";
 
 type ContentInsetAdjustmentBehavior = NonNullable<
   ScrollViewProps["contentInsetAdjustmentBehavior"]
@@ -65,9 +66,32 @@ function useEdgesBelowHeader(
 ): readonly SafeAreaEdge[] | undefined {
   const consumedEdges = useConsumedSafeAreaEdges();
   if (!withHeader) return edges;
-  const paddedEdges =
-    edges ?? allSafeAreaEdges.filter((edge) => !consumedEdges.includes(edge));
-  return paddedEdges.filter((edge) => edge !== "top");
+  return edgesBelowHeader(
+    edges ?? allSafeAreaEdges.filter((edge) => !consumedEdges.includes(edge)),
+    true,
+  );
+}
+
+function screenContainerClassNames(
+  withHeader: boolean,
+  className: string | undefined,
+  contentContainerClassName: string | undefined,
+): Pick<ScreenContainerProps, "className" | "contentContainerClassName"> {
+  if (!withHeader) {
+    return {
+      className: twMerge("bg-screen min-h-full", className),
+      contentContainerClassName: twMerge("grow", contentContainerClassName),
+    };
+  }
+  const shellStyles = appShellVariants({ withHeader: true });
+  return {
+    className: shellStyles.frame({ className }),
+    contentContainerClassName: twMerge(
+      "grow",
+      shellStyles.content(),
+      contentContainerClassName,
+    ),
+  };
 }
 
 /**
@@ -96,14 +120,10 @@ export function useScreenContainerProps({
     edges,
     resolvedBehavior !== undefined && resolvedBehavior !== "never",
   );
-  const shellStyles = appShellVariants({ withHeader: true });
   return {
-    className: withHeader
-      ? shellStyles.frame({ className })
-      : twMerge("bg-screen min-h-full", className),
-    contentContainerClassName: twMerge(
-      "grow",
-      withHeader && shellStyles.content(),
+    ...screenContainerClassNames(
+      withHeader,
+      className,
       contentContainerClassName,
     ),
     contentContainerStyle: safeAreaPadding

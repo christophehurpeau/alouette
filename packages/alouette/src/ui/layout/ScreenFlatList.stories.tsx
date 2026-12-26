@@ -111,17 +111,23 @@ function DemoFooter(): ReactNode {
 interface ContactScreenListWithChromeProps {
   label: string;
   contacts: Contact[];
+  signedIn?: boolean;
 }
 
 function ContactScreenListWithChrome({
   label,
   contacts,
+  signedIn = true,
 }: ContactScreenListWithChromeProps): ReactNode {
   return (
     <View className="h-[300px]">
       <ScreenFlatList<Contact>
         aria-label={label}
-        header={<AppHeader brand={<AppHeaderBrand title="Alouette" />} />}
+        header={
+          signedIn ? (
+            <AppHeader brand={<AppHeaderBrand title="Alouette" />} />
+          ) : null
+        }
         footer={<DemoFooter />}
         data={contacts}
         ListHeaderComponentClassName="page-container pt-m pb-xs"
@@ -163,6 +169,16 @@ function ShortContactScreenListWithChrome(): ReactNode {
     <ContactScreenListWithChrome
       label="Short list"
       contacts={[{ name: "Aaron" }]}
+    />
+  );
+}
+
+function WithoutHeaderContactScreenList(): ReactNode {
+  return (
+    <ContactScreenListWithChrome
+      label="Without header"
+      contacts={[{ name: "Aaron" }]}
+      signedIn={false}
     />
   );
 }
@@ -213,6 +229,10 @@ export const TestsStory: StoryObj = {
       <Story.Section title="Short list">
         <ShortContactScreenListWithChrome />
       </Story.Section>
+
+      <Story.Section title="Header slot rendering nothing">
+        <WithoutHeaderContactScreenList />
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -223,15 +243,15 @@ export const TestsStory: StoryObj = {
     const listBox = list.getBoundingClientRect();
     const headerBox = listCanvas.getByRole("banner").getBoundingClientRect();
     const titleBox = listCanvas.getByText("Contacts").getBoundingClientRect();
-    const firstRow = listCanvas.getByText("Aaron").parentElement?.parentElement;
-    if (!firstRow) throw new Error("expected the row's column");
+    const firstRowBox = listCanvas.getByText("Aaron").getBoundingClientRect();
 
     // The header spans the frame from its top edge, above the screen's own
-    // list header, while the rows keep their page column.
+    // list header, while that header and the rows keep their page column.
     await expect(headerBox.top).toBeCloseTo(listBox.top, 0);
     await expect(headerBox.width).toBeCloseTo(list.clientWidth, 0);
     await expect(titleBox.top).toBeGreaterThanOrEqual(headerBox.bottom);
-    await expect(getComputedStyle(firstRow).paddingLeft).not.toBe("0px");
+    await expect(titleBox.left).toBeGreaterThan(headerBox.left);
+    await expect(firstRowBox.left).toBeGreaterThan(titleBox.left);
 
     // Past the top, the frame shows the bar's ground, not the screen's.
     await expect(getComputedStyle(list).backgroundImage).toContain(
@@ -250,5 +270,15 @@ export const TestsStory: StoryObj = {
     await expect(
       within(shortList).getByRole("contentinfo").getBoundingClientRect().bottom,
     ).toBeCloseTo(shortList.getBoundingClientRect().bottom, 0);
+
+    // A header slot rendering nothing keeps the screen's own ground, and the
+    // list's own header still gets its class through the FlatList primitive.
+    const withoutHeader = canvas.getByLabelText("Without header");
+    const withoutHeaderCanvas = within(withoutHeader);
+    await expect(withoutHeaderCanvas.queryByRole("banner")).toBeNull();
+    await expect(getComputedStyle(withoutHeader).backgroundImage).toBe("none");
+    await expect(
+      withoutHeaderCanvas.getByText("Contacts").getBoundingClientRect().left,
+    ).toBeGreaterThan(withoutHeader.getBoundingClientRect().left);
   },
 };

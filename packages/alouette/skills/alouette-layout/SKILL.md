@@ -301,7 +301,11 @@ header owns the top inset (the list pads the other edges, and on iOS pads by
 hand so the bar's ground bleeds under the status bar), the frame takes the
 `bar` header's ground for a pull past the top, and the footer stays at the
 bottom of a short list. `ListHeaderComponent` / `ListFooterComponent` stay the
-screen's own, between the chrome and the rows.
+screen's own, between the chrome and the rows. A slot rendering nothing
+(`header={signedIn && <AppHeader />}`) counts as no header. With a `header`,
+`ScreenSectionList` defaults `stickySectionHeadersEnabled` to `false`: the top
+is no longer padded, so a section header stuck there would sit under the status
+bar.
 
 The slots are rendered in the list's content container, so leave it unpadded
 and unboxed — a `page-container` or a `p-m` there would box and pad the header

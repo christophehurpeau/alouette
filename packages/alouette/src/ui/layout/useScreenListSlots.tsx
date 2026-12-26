@@ -11,6 +11,7 @@ import {
 } from "../../core/SafeAreaEdgesContext";
 import type { FlatListProps } from "../primitives/FlatList";
 import { View } from "../primitives/View";
+import { hasChrome } from "./screenChrome";
 
 type ListComponent = FlatListProps<unknown>["ListHeaderComponent"];
 
@@ -87,52 +88,50 @@ export function useScreenListSlots({
     ListFooterComponentStyle,
   } = listProps;
 
-  const headerProps: ScreenListSlotsResult =
-    header === undefined
-      ? {
-          ListHeaderComponent,
-          ListHeaderComponentClassName,
-          ListHeaderComponentStyle,
-        }
-      : {
-          ListHeaderComponent: (
-            <>
-              {header}
-              <ListComponentWrapper
-                component={ListHeaderComponent}
-                className={ListHeaderComponentClassName}
-                style={ListHeaderComponentStyle}
-              />
-            </>
-          ),
-        };
+  const headerProps: ScreenListSlotsResult = hasChrome(header)
+    ? {
+        ListHeaderComponent: (
+          <>
+            {header}
+            <ListComponentWrapper
+              component={ListHeaderComponent}
+              className={ListHeaderComponentClassName}
+              style={ListHeaderComponentStyle}
+            />
+          </>
+        ),
+      }
+    : {
+        ListHeaderComponent,
+        ListHeaderComponentClassName,
+        ListHeaderComponentStyle,
+      };
 
   // The wrapper takes what the rows leave, so the footer lands at the bottom
   // of a short list instead of right under its last row.
-  const footerProps: ScreenListSlotsResult =
-    footer === undefined
-      ? {
-          ListFooterComponent,
-          ListFooterComponentClassName,
-          ListFooterComponentStyle,
-        }
-      : {
-          ListFooterComponentClassName: "grow",
-          ListFooterComponent: (
-            <>
-              <ListComponentWrapper
-                component={ListFooterComponent}
-                className={ListFooterComponentClassName}
-                style={ListFooterComponentStyle}
-              />
-              <View className="mt-auto">
-                <SafeAreaScope consumedEdges={allSafeAreaEdges}>
-                  {footer}
-                </SafeAreaScope>
-              </View>
-            </>
-          ),
-        };
+  const footerProps: ScreenListSlotsResult = hasChrome(footer)
+    ? {
+        ListFooterComponentClassName: "grow",
+        ListFooterComponent: (
+          <>
+            <ListComponentWrapper
+              component={ListFooterComponent}
+              className={ListFooterComponentClassName}
+              style={ListFooterComponentStyle}
+            />
+            <View className="mt-auto">
+              <SafeAreaScope consumedEdges={allSafeAreaEdges}>
+                {footer}
+              </SafeAreaScope>
+            </View>
+          </>
+        ),
+      }
+    : {
+        ListFooterComponent,
+        ListFooterComponentClassName,
+        ListFooterComponentStyle,
+      };
 
   return { ...headerProps, ...footerProps };
 }
