@@ -12,13 +12,17 @@ import { useBreadcrumbItemContext } from "./BreadcrumbsContext";
 // system; the row around it only holds the 44px tap target. The current page is
 // that same row without the link — bold and sharp, since it labels what is
 // already on screen.
+//
+// A label longer than the trail: an ancestor is cut to one line, like the other
+// navigation items, so its separator stays right after it; the current page
+// wraps, as it names the screen and nothing follows it.
 const breadcrumbItemVariants = tv({
   slots: {
     // LinkText is already the row; it only needs the tap target around it.
-    link: "min-h-control-md px-xxs",
-    page: "flex-row items-center gap-xxs min-h-control-md px-xxs",
+    link: "min-h-control-md shrink px-xxs",
+    page: "flex-row items-center gap-xxs min-h-control-md max-w-full px-xxs py-control-inset",
     icon: "text-sharp",
-    label: "select-none font-body-bold text-base text-sharp",
+    label: "shrink select-none font-body-bold text-base text-sharp",
   },
 });
 
@@ -104,6 +108,7 @@ export function BreadcrumbItem({
       text={label}
       icon={icon}
       aria-label={label}
+      numberOfLines={1}
       disabled={isDisabled}
       className={styles.link()}
       onPress={onPress ?? navigate}
