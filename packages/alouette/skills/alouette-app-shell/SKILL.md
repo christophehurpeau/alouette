@@ -397,6 +397,31 @@ scrolls them away.
 Source: packages/alouette/src/ui/layout/AppShell.tsx;
 ui/layout/AppSidebarLayout.tsx
 
+## A screen that is one long list
+
+`AppLayout` and `AppShell` are a `ScrollView`: a `ScreenFlatList` inside one
+nests a vertical list in a vertical scroll and loses its virtualization, and
+`fill` keeps it virtualized but pins the header at every width. Render that
+route without the shell and hand the chrome to the list itself —
+`ScreenFlatList` and `ScreenSectionList` take the same `header` and `footer`,
+scrolled with the rows, with the same safe-area split and bounce ground
+(alouette-layout/SKILL.md).
+
+```tsx
+<ScreenFlatList
+  header={<AppHeader brand={brand} />}
+  footer={<Footer />}
+  data={items}
+  renderItem={({ item }) => (
+    <View className="page-container">
+      <Row {...item} />
+    </View>
+  )}
+/>
+```
+
+Source: packages/alouette/src/ui/layout/ScreenFlatList.tsx
+
 ## Common Mistakes
 
 ### HIGH Signed-out header hidden behind a "Guest" account menu

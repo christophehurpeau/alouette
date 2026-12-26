@@ -6,10 +6,13 @@ import {
 } from "react-native";
 import {
   type SafeAreaEdge,
+  allSafeAreaEdges,
+  useConsumedSafeAreaEdges,
   useSafeAreaTopOverlayHeight,
 } from "../../core/SafeAreaEdgesContext";
 import { twMerge } from "../../core/twMerge";
 import { useResolvedScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
+import { appShellVariants } from "./AppShell";
 
 type ContentInsetAdjustmentBehavior = NonNullable<
   ScrollViewProps["contentInsetAdjustmentBehavior"]
@@ -25,6 +28,8 @@ export interface ScreenSafeAreaProps {
 }
 
 interface ScreenContainerParams extends ScreenSafeAreaProps {
+  /** A header scrolled with the content pads the top inset itself. */
+  withHeader?: boolean;
   className?: string;
   contentContainerClassName?: string;
   contentContainerStyle?: StyleProp<ViewStyle>;
@@ -54,19 +59,35 @@ function useContentInsetAdjustmentBehavior(
   return edges === undefined && topOverlayHeight === 0 ? "automatic" : "never";
 }
 
+function useEdgesBelowHeader(
+  edges: readonly SafeAreaEdge[] | undefined,
+  withHeader: boolean,
+): readonly SafeAreaEdge[] | undefined {
+  const consumedEdges = useConsumedSafeAreaEdges();
+  if (!withHeader) return edges;
+  const paddedEdges =
+    edges ?? allSafeAreaEdges.filter((edge) => !consumedEdges.includes(edge));
+  return paddedEdges.filter((edge) => edge !== "top");
+}
+
 /**
  * Frame and content-container styling shared by the screen scroll containers:
  * a `bg-screen` frame filling the screen, a growing content container, and the
  * safe-area insets as content padding so the background bleeds under the system
- * bars while the content clears them.
+ * bars while the content clears them. With a header scrolled in the content,
+ * the frame and the content take `AppShell`'s grounds and the top edge is left
+ * to the header — which also makes iOS pad by hand, so the header's ground
+ * bleeds under the status bar.
  */
 export function useScreenContainerProps({
   className,
   contentContainerClassName,
   contentContainerStyle,
   contentInsetAdjustmentBehavior,
-  edges,
+  edges: requestedEdges,
+  withHeader = false,
 }: ScreenContainerParams): ScreenContainerProps {
+  const edges = useEdgesBelowHeader(requestedEdges, withHeader);
   const resolvedBehavior = useContentInsetAdjustmentBehavior(
     edges,
     contentInsetAdjustmentBehavior,
@@ -75,9 +96,16 @@ export function useScreenContainerProps({
     edges,
     resolvedBehavior !== undefined && resolvedBehavior !== "never",
   );
+  const shellStyles = appShellVariants({ withHeader: true });
   return {
-    className: twMerge("bg-screen min-h-full", className),
-    contentContainerClassName: twMerge("grow", contentContainerClassName),
+    className: withHeader
+      ? shellStyles.frame({ className })
+      : twMerge("bg-screen min-h-full", className),
+    contentContainerClassName: twMerge(
+      "grow",
+      withHeader && shellStyles.content(),
+      contentContainerClassName,
+    ),
     contentContainerStyle: safeAreaPadding
       ? [contentContainerStyle, safeAreaPadding]
       : contentContainerStyle,

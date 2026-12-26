@@ -4,17 +4,32 @@ import {
   type ScreenSafeAreaProps,
   useScreenContainerProps,
 } from "./useScreenContainerProps";
+import {
+  type ScreenListSlotsProps,
+  useScreenListSlots,
+} from "./useScreenListSlots";
 
 export interface ScreenFlatListProps<ItemT>
-  extends FlatListProps<ItemT>, ScreenSafeAreaProps {}
+  extends FlatListProps<ItemT>, ScreenSafeAreaProps, ScreenListSlotsProps {}
 
-/** A `FlatList` filling the screen, with safe-area insets as content padding. */
+/**
+ * A `FlatList` filling the screen, with safe-area insets as content padding,
+ * and optionally the app's `header` / `footer` scrolled with its rows.
+ */
 export function ScreenFlatList<ItemT>({
   className,
   contentContainerClassName,
   contentContainerStyle,
   contentInsetAdjustmentBehavior,
   edges,
+  header,
+  footer,
+  ListHeaderComponent,
+  ListHeaderComponentClassName,
+  ListHeaderComponentStyle,
+  ListFooterComponent,
+  ListFooterComponentClassName,
+  ListFooterComponentStyle,
   ...props
 }: ScreenFlatListProps<ItemT>): ReactNode {
   const containerProps = useScreenContainerProps({
@@ -23,6 +38,17 @@ export function ScreenFlatList<ItemT>({
     contentContainerStyle,
     contentInsetAdjustmentBehavior,
     edges,
+    withHeader: header !== undefined,
   });
-  return <FlatList<ItemT> {...containerProps} {...props} />;
+  const slotProps = useScreenListSlots({
+    header,
+    footer,
+    ListHeaderComponent,
+    ListHeaderComponentClassName,
+    ListHeaderComponentStyle,
+    ListFooterComponent,
+    ListFooterComponentClassName,
+    ListFooterComponentStyle,
+  });
+  return <FlatList<ItemT> {...containerProps} {...slotProps} {...props} />;
 }
