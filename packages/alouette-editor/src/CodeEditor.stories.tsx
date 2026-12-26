@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CodeEditor } from "./CodeEditor";
 import type { CodeEditorProps } from "./CodeEditor.shared";
 import type { CodeLanguage } from "./codeLanguage";
+import { modShortcut } from "./storyShortcut";
 
 type ThisStory = StoryObj<typeof CodeEditor>;
 
@@ -205,7 +206,7 @@ export const CodeEditorTypingStory: ThisStory = {
     await waitFor(async () => {
       await expect(onChange).toHaveBeenLastCalledWith("[]");
     });
-    await userEvent.keyboard("{Control>}s{/Control}{Meta>}s{/Meta}");
+    await userEvent.keyboard(modShortcut("s"));
     await waitFor(async () => {
       await expect(onSaveShortcut).toHaveBeenCalledTimes(1);
     });

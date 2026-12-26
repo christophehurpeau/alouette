@@ -14,6 +14,7 @@ import { useState } from "react";
 import { MarkdownEditor } from "./MarkdownEditor";
 import type { MarkdownEditorProps } from "./MarkdownEditor.shared";
 import type { EditorHighlight } from "./codemirror/highlights";
+import { modShortcut } from "./storyShortcut";
 
 type ThisStory = StoryObj<typeof MarkdownEditor>;
 
@@ -237,7 +238,7 @@ export const MarkdownEditorFormatStory: ThisStory = {
       userEvent.click(canvas.getByRole("button", { name }));
 
     await userEvent.click(editor);
-    await userEvent.keyboard("{Control>}a{/Control}{Meta>}a{/Meta}");
+    await userEvent.keyboard(modShortcut("a"));
     await press("Bullet list");
     await expect(documentOf(editor)).toBe("- one\n- two");
     // the editor takes the focus back, so typing goes on
@@ -267,7 +268,7 @@ export const MarkdownEditorSearchStory: ThisStory = {
     const editors = await canvas.findAllByRole("textbox", { name: "Searched" });
     for (const [index, editor] of editors.entries()) {
       await userEvent.click(editor);
-      await userEvent.keyboard("{Control>}f{/Control}{Meta>}f{/Meta}");
+      await userEvent.keyboard(modShortcut("f"));
       const fields = await canvas.findAllByRole("textbox", { name: "Find" });
       const field = fields[index]!;
       await userEvent.type(field, "hello");
@@ -341,7 +342,7 @@ export const MarkdownEditorReconfiguredStory: ThisStory = {
       await expect(editor).toHaveAttribute("contenteditable", "true");
     });
     await userEvent.click(editor);
-    await userEvent.keyboard("{Control>}z{/Control}{Meta>}z{/Meta}");
+    await userEvent.keyboard(modShortcut("z"));
     await waitFor(async () => {
       await expect(documentOf(editor)).toBe("draft");
     });
