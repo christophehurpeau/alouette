@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
+import type { ActionOutcome } from "./usePressAsync.ts";
 import { settledDisplayDurationMs, usePressAsync } from "./usePressAsync.ts";
 
 afterEach(() => {
@@ -87,6 +88,29 @@ it("blocks duplicate presses before loading, loads pending work, and clears its 
   expect(result.current.buttonState).toBeUndefined();
 });
 
+it("clears a failure when a retry returns synchronously", async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  let fails = true;
+  const onSucceeded = vi.fn();
+  const { result } = renderHook(() =>
+    usePressAsync(() => (fails ? Promise.reject(new Error("Offline")) : null)),
+  );
+  await act(async () => {
+    result.current.handlePress({});
+    await Promise.resolve();
+  });
+  expect(result.current.buttonState).toBe("failed");
+
+  fails = false;
+  act(() => {
+    result.current.handlePress({}, onSucceeded);
+  });
+  expect(result.current.buttonState).toBeUndefined();
+  expect(result.current.error).toBeNull();
+  expect(onSucceeded).toHaveBeenCalledTimes(1);
+});
+
 it("cleans up the loading timer and does not schedule more timers after unmount", async () => {
   vi.useFakeTimers();
   let resolve!: () => void;
@@ -116,4 +140,64 @@ it("passes the argument handlePress receives to onPress", async () => {
     await Promise.resolve();
   });
   expect(onPress).toHaveBeenCalledWith("rebase");
+});
+
+it("shows the outcome read from the answer, and only runs onSucceeded on a success", async () => {
+  vi.useFakeTimers();
+  for (const [outcome, buttonState] of [
+    ["failed", "failed"],
+    ["neutral", undefined],
+    ["success", "success"],
+  ] as const) {
+    for (const onPress of [
+      (): ActionOutcome | Promise<ActionOutcome> => outcome,
+      (): ActionOutcome | Promise<ActionOutcome> => Promise.resolve(outcome),
+    ]) {
+      const onSucceeded = vi.fn();
+      const { result, unmount } = renderHook(() =>
+        usePressAsync(onPress, { outcomeOf: (answer) => answer }),
+      );
+      await act(async () => {
+        result.current.handlePress({}, onSucceeded);
+        await Promise.resolve();
+      });
+      expect(result.current.buttonState).toBe(buttonState);
+      expect(result.current.error).toBeNull();
+      expect(onSucceeded).toHaveBeenCalledTimes(outcome === "success" ? 1 : 0);
+      await act(() => vi.advanceTimersByTime(settledDisplayDurationMs));
+      expect(result.current.buttonState).toBeUndefined();
+      unmount();
+    }
+  }
+});
+
+it("resets a failure and its timer, but not a pending press", async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  let reject!: (error: Error) => void;
+  const pending = new Promise<void>((_resolve, rejectPromise) => {
+    reject = rejectPromise;
+  });
+  const { result } = renderHook(() => usePressAsync(() => pending));
+  await act(async () => {
+    result.current.handlePress({});
+    await Promise.resolve();
+  });
+  await act(() => vi.advanceTimersByTime(0));
+  act(() => {
+    result.current.reset();
+  });
+  expect(result.current.buttonState).toBe("loading");
+
+  await act(async () => {
+    reject(new Error("Offline"));
+    await Promise.resolve();
+  });
+  expect(result.current.buttonState).toBe("failed");
+  act(() => {
+    result.current.reset();
+  });
+  expect(result.current.buttonState).toBeUndefined();
+  expect(result.current.error).toBeNull();
+  expect(vi.getTimerCount()).toBe(0);
 });

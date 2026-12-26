@@ -114,6 +114,22 @@ export const LinkTextVariantsStory: ThisStory = {
         <LinkText text="Routed from onPress" onPress={fn()} />
       </Story.Section>
 
+      <Story.Section title="Long label">
+        <View className="gap-xs w-[320px]">
+          <LinkText
+            href="/library"
+            icon={<FolderRegularIcon />}
+            text="Quarterly reports shared with the finance team"
+          />
+          <LinkText
+            href="/library"
+            icon={<FolderRegularIcon />}
+            numberOfLines={1}
+            text="Quarterly reports shared with the finance team"
+          />
+        </View>
+      </Story.Section>
+
       <Story.Section title="Under a paragraph">
         <View className="gap-xs items-start">
           <Paragraph>

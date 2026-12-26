@@ -1,6 +1,10 @@
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  ArchiveDuotoneIcon,
+  ArchiveRegularIcon,
+} from "alouette-icons/phosphor-icons/Archive";
+import {
   CopyDuotoneIcon,
   CopyRegularIcon,
 } from "alouette-icons/phosphor-icons/Copy";
@@ -25,14 +29,17 @@ import {
   UserCircleRegularIcon,
 } from "alouette-icons/phosphor-icons/UserCircle";
 import { type ReactNode, useState } from "react";
+import { indeterminateCircularProgressExitDurationMs } from "../feedback/CircularProgress";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Separator } from "../stacks/Separator";
 import { Story } from "../story-components/Story";
+import { ActionErrorMessage } from "./ActionErrorMessage";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { Menu } from "./Menu";
 import { MenuItem } from "./MenuItem";
+import { useAction } from "./useAction";
 
 type ThisStory = StoryObj<typeof Menu>;
 
@@ -59,7 +66,7 @@ export default {
 
 - \`render\` hands the trigger its \`ref\`, \`onPress\`, \`aria-haspopup\` and \`aria-expanded\` — spread them onto any pressable
 - Use it for actions that are secondary, rare or destructive; a primary action stays a \`Button\` in the bar
-- An item runs its \`onPress\` and closes the menu; \`accent\` colours its label and icon, \`href\` makes it a real link on web, \`activeIcon\` swaps the glyph while the row is hovered, focused or pressed
+- An item runs its \`onPress\` and closes the menu; with \`action\` (from \`useAction\`) the menu stays open while the promise runs and closes once it resolves, and the caller places the \`ActionErrorMessage\` under the trigger; \`accent\` colours its label and icon, \`href\` makes it a real link on web, \`activeIcon\` swaps the glyph while the row is hovered, focused or pressed
 - \`header\` renders outside the \`menu\` element, because a menu owns menu items only
 - The first item takes focus on open; arrows and Home/End move between items, the pointer moves it as it goes over a row, Escape closes and returns focus to the trigger`,
       },
@@ -95,6 +102,62 @@ function AccountMenu(): ReactNode {
         onPress={fn()}
       />
     </Menu>
+  );
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function rejectAfter(ms: number, message: string): Promise<never> {
+  return new Promise((_resolve, reject) => {
+    setTimeout(() => {
+      reject(new Error(message));
+    }, ms);
+  });
+}
+
+function toMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Unknown error";
+}
+
+// The error sits under the trigger, outside the menu: a menu holds menu items
+// only, and the message outlives the menu once it is closed.
+function AsyncMenu(): ReactNode {
+  const [archiveCount, setArchiveCount] = useState(0);
+  const archive = useAction(
+    async () => {
+      await delay(500);
+      setArchiveCount((count) => count + 1);
+    },
+    { expectedDurationMs: 1000 },
+  );
+  const publish = useAction(
+    () => rejectAfter(500, "Publishing is paused for maintenance"),
+    { expectedDurationMs: 1000 },
+  );
+
+  return (
+    <View className="gap-xs items-start">
+      <Menu
+        label="Draft actions"
+        render={(trigger) => (
+          <Button size="sm" accent="neutral" text="Draft" {...trigger} />
+        )}
+      >
+        <MenuItem
+          action={archive}
+          label="Archive"
+          icon={<ArchiveRegularIcon />}
+          activeIcon={<ArchiveDuotoneIcon />}
+        />
+        <MenuItem action={publish} label="Publish" />
+      </Menu>
+      <ActionErrorMessage action={publish} errorToMessage={toMessage} />
+      <Text>Archived: {archiveCount}</Text>
+    </View>
   );
 }
 
@@ -215,8 +278,77 @@ export const VariantsMenuStory: ThisStory = {
           <MenuItem label="Name" onPress={fn()} />
         </Menu>
       </Story.Section>
+
+      <Story.Section withSurface title="Async action">
+        <Text className="text-sm text-muted">
+          `action` keeps the menu open while its promise runs, the spinner in
+          the icon's place (at the end of a row without one), and closes it once
+          it resolves. A failure leaves it open; the error reads under the
+          trigger.
+        </Text>
+        <AsyncMenu />
+      </Story.Section>
     </Story>
   ),
+};
+
+export const ActionMenuStory: ThisStory = {
+  name: "Menu Action",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="action">
+        <AsyncMenu />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Draft" });
+
+    await userEvent.click(trigger);
+    let menu = await screen.findByRole("menu", { name: "Draft actions" });
+    const archive = within(menu).getByRole("menuitem", { name: "Archive" });
+    await userEvent.click(archive);
+    // Open while pending, the row keeping the focus.
+    await waitFor(() => expect(archive).toHaveAttribute("aria-busy", "true"));
+    await expect(archive).toHaveFocus();
+    await expect(menu).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+    );
+    await expect(canvas.getByText("Archived: 1")).toBeInTheDocument();
+
+    // Dismissed while pending, then reopened: the action resolving does not
+    // close this later opening.
+    await userEvent.click(trigger);
+    menu = await screen.findByRole("menu", { name: "Draft actions" });
+    await userEvent.click(
+      within(menu).getByRole("menuitem", { name: "Archive" }),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+    );
+    await userEvent.click(trigger);
+    menu = await screen.findByRole("menu", { name: "Draft actions" });
+    await expect(await canvas.findByText("Archived: 2")).toBeInTheDocument();
+    await expect(menu).toBeInTheDocument();
+
+    await userEvent.click(
+      within(menu).getByRole("menuitem", { name: "Publish" }),
+    );
+    await expect(
+      await canvas.findByText("Publishing is paused for maintenance"),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Publishing is paused for maintenance",
+    );
+    // Ends on the failure icon, once the ring has played its exit.
+    await delay(indeterminateCircularProgressExitDurationMs);
+    await expect(
+      screen.getByRole("menu", { name: "Draft actions" }),
+    ).toBeInTheDocument();
+  },
 };
 
 function MenuDemo(): ReactNode {

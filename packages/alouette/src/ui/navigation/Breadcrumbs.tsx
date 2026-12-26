@@ -4,6 +4,7 @@ import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { Box } from "../containers/Box";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
+import { View } from "../primitives/View";
 import {
   BreadcrumbItemContextProvider,
   type BreadcrumbItemContextValue,
@@ -14,6 +15,9 @@ import {
 const breadcrumbsVariants = tv({
   slots: {
     frame: "flex-row flex-wrap items-center",
+    // The separator follows its crumb in one row, so a wrap never leaves it
+    // alone at the start of a line.
+    crumb: "flex-row items-center max-w-full",
     separator: "text-muted",
   },
 });
@@ -85,10 +89,12 @@ export function Breadcrumbs({
           disabled={disabled}
           onNavigate={onNavigate}
         >
-          {index > 0 ? (
-            <Icon icon={separator} size={16} className={styles.separator()} />
-          ) : null}
-          {child}
+          <View className={styles.crumb()}>
+            {child}
+            {index < lastIndex ? (
+              <Icon icon={separator} size={16} className={styles.separator()} />
+            ) : null}
+          </View>
         </BreadcrumbSlot>
       ))}
     </Box>

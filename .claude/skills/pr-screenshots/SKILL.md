@@ -26,6 +26,15 @@ for this.
      component's Variants story — `<Story>` already renders the light and dark
      modes one under the other — and crop sections of a long one.
    - `--width <px>` (default 1200) for a narrow-viewport shot.
+   - Capture every section the change reaches, not only the one it fixes: a
+     structural change (a wrapper, a reordered child) moves the other states
+     too.
+
+   Review each PNG as the design reviewer before publishing anything: spacing
+   rhythm, alignment, what a wrap leaves at a line start or end, and
+   consistency with the component's other sections and its siblings. A defect
+   sends you back to the component; the PR stays draft until no capture
+   shows one.
 
 3. Publish what you looked at with `gh --attach`, which uploads each file as
    GitHub's own attachment (`github.com/user-attachments/assets/…`), as a

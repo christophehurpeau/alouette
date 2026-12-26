@@ -3,7 +3,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const packagesDir = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../../..",
+);
 
 function readStoryExports(source: string): Map<string, string> {
   const storyExports = new Map<string, string>();
@@ -16,26 +19,27 @@ function readStoryExports(source: string): Map<string, string> {
 
 // Chromatic snapshots the Variants story, which already renders what the
 // Preview shows; the Preview only serves the docs page and the controls.
-describe.each(globSync("**/*.stories.tsx", { cwd: srcDir }).toSorted())(
-  "%s",
-  (path) => {
-    const storyExports = readStoryExports(
-      readFileSync(resolve(srcDir, path), "utf8"),
-    );
-    const previews = [...storyExports].filter(([exportName]) =>
-      exportName.includes("Preview"),
-    );
+describe.each(
+  globSync("{alouette,alouette-editor}/src/**/*.stories.tsx", {
+    cwd: packagesDir,
+  }).toSorted(),
+)("%s", (path) => {
+  const storyExports = readStoryExports(
+    readFileSync(resolve(packagesDir, path), "utf8"),
+  );
+  const previews = [...storyExports].filter(([exportName]) =>
+    exportName.includes("Preview"),
+  );
 
-    it.runIf(previews.length > 0)("has a Variants story", () => {
-      expect(
-        [...storyExports.keys()].some((exportName) =>
-          exportName.includes("Variants"),
-        ),
-      ).toBe(true);
-    });
+  it.runIf(previews.length > 0)("has a Variants story", () => {
+    expect(
+      [...storyExports.keys()].some((exportName) =>
+        exportName.includes("Variants"),
+      ),
+    ).toBe(true);
+  });
 
-    it.each(previews)("%s skips the Chromatic snapshot", (_, body) => {
-      expect(body).toContain("chromatic: { disableSnapshot: true }");
-    });
-  },
-);
+  it.each(previews)("%s skips the Chromatic snapshot", (_, body) => {
+    expect(body).toContain("chromatic: { disableSnapshot: true }");
+  });
+});

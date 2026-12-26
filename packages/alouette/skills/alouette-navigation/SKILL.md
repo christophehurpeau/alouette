@@ -297,9 +297,11 @@ point it back at the tab. `Tabs` renders no panel.
 
 `Breadcrumbs` is a `navigation` landmark holding `BreadcrumbItem`s from the root
 down to the page being viewed. It is not a segmented bar: it has no ground of its
-own, wraps on a narrow screen, and separates its crumbs with a caret (`separator`
-takes another icon element). Every crumb but the last is a `LinkText`; the last
-one is the current page, rendered as plain text carrying `aria-current="page"`.
+own, wraps between crumbs on a narrow screen, and separates its crumbs with a
+caret (`separator` takes another icon element) that stays on its crumb's line.
+Every crumb but the last is a `LinkText`, cut to one line with an ellipsis when
+longer than the trail; the last one is the current page, rendered as plain text
+carrying `aria-current="page"`, which wraps instead.
 
 ```tsx
 import { BreadcrumbItem, Breadcrumbs } from "alouette";

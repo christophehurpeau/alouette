@@ -18,6 +18,7 @@ export interface LinkTextFrameProps
   text: ReactNode;
   icon?: SVGIconElement | null;
   disabled: boolean;
+  numberOfLines?: number;
 }
 
 interface LinkTextBoxProps extends LinkTextFrameProps {
@@ -30,6 +31,7 @@ export function LinkTextBox({
   icon,
   size,
   disabled,
+  numberOfLines,
   className,
   ...pressableProps
 }: LinkTextBoxProps): ReactNode {
@@ -51,7 +53,9 @@ export function LinkTextBox({
           className={styles.icon()}
         />
       ) : null}
-      <Text className={styles.text()}>{text}</Text>
+      <Text numberOfLines={numberOfLines} className={styles.text()}>
+        {text}
+      </Text>
     </InteractiveBox>
   );
 }

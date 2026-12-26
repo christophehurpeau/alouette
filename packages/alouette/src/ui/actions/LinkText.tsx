@@ -19,6 +19,11 @@ export interface LinkTextProps
   /** Leading icon, tinted with the label. */
   icon?: SVGIconElement;
   accent?: AccentOrNeutral;
+  /**
+   * Caps the label to this many lines, cut with an ellipsis. Ignored inside a
+   * `Text`, where the link flows with the sentence.
+   */
+  numberOfLines?: number;
 }
 
 /**

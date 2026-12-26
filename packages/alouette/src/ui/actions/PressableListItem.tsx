@@ -4,7 +4,9 @@ import type { GestureResponderEvent } from "react-native";
 import { View } from "react-native";
 import { tv } from "../../core/tv";
 import { Icon } from "../primitives/Icon";
+import { ActionStateSlot } from "./ButtonStateOverlay";
 import { PressableBox, type PressableBoxProps } from "./PressableBox";
+import { type ActionHandle, resolveActionProps } from "./useAction";
 
 const pressableListItemVariants = tv({
   slots: {
@@ -14,6 +16,7 @@ const pressableListItemVariants = tv({
     content: "flex-1",
     actions: "flex-row items-center flex-wrap gap-xs mt-xs",
     caretContainer: "justify-center",
+    caretSlot: "size-[18px]",
     caret: "",
   },
   variants: {
@@ -60,7 +63,15 @@ export interface PressableListItemProps {
    * a row that must stay valid markup.
    */
   actions?: ReactNode;
-  onPress: (event: GestureResponderEvent) => void;
+  /**
+   * A promise the row runs instead of `onPress`, from `useAction` or
+   * `Action`: the spinner, then the outcome, take the caret's place, and a
+   * press does nothing meanwhile. The row is not disabled, so it keeps the
+   * focus. Not for a row with `href`, which navigates.
+   */
+  action?: ActionHandle;
+  /** Required unless `action` is passed. */
+  onPress?: (event: GestureResponderEvent) => void;
 }
 
 export function PressableListItem({
@@ -72,9 +83,21 @@ export function PressableListItem({
   href,
   children,
   actions,
-  onPress,
+  action,
+  onPress: onPressProp,
 }: PressableListItemProps): ReactNode {
+  const { onPress, state, expectedDurationMs } = resolveActionProps({
+    action,
+    onPress: onPressProp,
+  });
   const styles = pressableListItemVariants({ variant });
+  const caret = (
+    <Icon
+      className={styles.caret()}
+      icon={<CaretRightRegularIcon />}
+      size={18}
+    />
+  );
   return (
     <PressableBox
       variant={variant}
@@ -83,6 +106,7 @@ export function PressableListItem({
       aria-label={ariaLabel}
       href={href}
       className={styles.row({ className })}
+      aria-busy={state === "loading"}
       onPress={onPress}
     >
       <View className={styles.content()}>
@@ -90,11 +114,18 @@ export function PressableListItem({
         {actions ? <View className={styles.actions()}>{actions}</View> : null}
       </View>
       <View className={styles.caretContainer()}>
-        <Icon
-          className={styles.caret()}
-          icon={<CaretRightRegularIcon />}
-          size={18}
-        />
+        {action === undefined ? (
+          caret
+        ) : (
+          <ActionStateSlot
+            state={state}
+            expectedDurationMs={expectedDurationMs}
+            className={styles.caretSlot()}
+            terminalIconSize={18}
+          >
+            {caret}
+          </ActionStateSlot>
+        )}
       </View>
     </PressableBox>
   );

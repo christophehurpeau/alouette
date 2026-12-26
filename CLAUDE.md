@@ -27,6 +27,15 @@ You can't visually validate rendering — only behavior via `play`. Styling/mate
 
 A PR changing how a component looks embeds screenshots of its stories: invoke the `pr-screenshots` skill.
 
+The bar is a design system other apps ship: a visual change is done when the
+component looks right in every state the change reaches, not when the reported
+symptom is gone or a `play` passes. A defect a capture shows (an element
+orphaned by a wrap, an uneven gap, a misalignment, text breaking or clipped
+badly) is fixed, never shipped as a "known limitation". When the layout engine
+cannot render the design cleanly, change the design — truncate, regroup,
+restructure, following how sibling components already solve it — rather than
+the compromise.
+
 Verify with one deliberate pass: `pnpm tsc`, then `eslint` scoped to the files you changed, then the single relevant test. Don't re-run a check to re-confirm a pass or to isolate output you could have parsed the first time.
 
 Run a single unit test file:
@@ -50,16 +59,17 @@ breaks and what replaces it, never a plain `feat`.
 
 ## Architecture
 
-pnpm workspaces monorepo with 3 packages:
+pnpm workspaces monorepo:
 
 - `packages/alouette` — Core design system library
+- `packages/alouette-editor` — Markdown and code editors, apart from the core for their CodeMirror dependencies. CodeMirror needs a DOM: `X.web.tsx` is the editor, `X.tsx` a plain `TextArea` for native, `X.shared.ts` their props. `useCodeMirror.tsx` holds what the editors share, `src/codemirror/` what does not need React. `src/editor-colors.css` is generated from `scripts/editorColors.ts` (`pnpm --filter alouette-editor build:css`)
 - `packages/alouette-icons` — Auto-generated Phosphor icons integration
 - `packages/storybook-native-app` — Development playground / documentation
 
 ### Two Storybooks, one story set
 
 `storybook-native-app` runs **two** Storybooks over the same
-`packages/alouette/src/**/*.stories.tsx`, from separate config directories:
+`packages/{alouette,alouette-editor}/src/**/*.stories.tsx`, from separate config directories:
 
 |            | `.storybook/` (Vite)                                                  | `.rnstorybook/` (React Native)                                     |
 | ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
