@@ -2,6 +2,8 @@
 /* The wide-gamut overlay is not imported here: the web preview toggles it from
    the `colorFormat` toolbar global (see .storybook/preview.tsx). */
 @import "alouette/default-palette.css";
+@import "alouette-editor/editor.css";
 
 @source '../../alouette/src';
+@source '../../alouette-editor/src';
 @source '../src';

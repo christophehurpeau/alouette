@@ -1,0 +1,135 @@
+---
+name: alouette-editor
+description: >
+  Edit markdown or code in an alouette app, with the separate alouette-editor
+  package (CodeMirror). MarkdownEditor edits markdown as the text it is, styled
+  in place with its markers visible, under a formatting toolbar; CodeEditor
+  edits code with syntax highlighting; EditableFile wraps either for one file,
+  with Save, Revert and the refused, warned and changed-meanwhile outcomes;
+  highlightCode colors a rendered code block as the editors do. Both editors
+  mark passages and offer an action on a selection, for comments anchored to
+  the text. Web only: native gets a plain TextArea. A short text without
+  markdown is a TextArea (alouette-inputs), a code block nobody edits a
+  CodeBlock (alouette-data). Load when adding a markdown or code editor, a
+  file or config editing screen, a comment box with markdown, line numbers, or
+  syntax highlighting.
+sources:
+  - packages/alouette-editor/src/index.ts
+  - packages/alouette-editor/src/MarkdownEditor.shared.ts
+  - packages/alouette-editor/src/MarkdownEditor.web.tsx
+  - packages/alouette-editor/src/CodeEditor.shared.ts
+  - packages/alouette-editor/src/CodeEditor.web.tsx
+  - packages/alouette-editor/src/EditableFile.tsx
+  - packages/alouette-editor/src/useEditorAnnotations.tsx
+  - packages/alouette-editor/src/highlightCode.ts
+  - packages/alouette-editor/src/editor.css
+  - packages/alouette-editor/src/editor-colors.css
+---
+
+# alouette — Markdown and code editors
+
+## Setup
+
+`alouette-editor` is its own package: install it beside `alouette`. Its
+stylesheet and its source globs go in the app's css entry; without the first the
+editor is an unstyled CodeMirror, without the second its toolbar loses its
+layout.
+
+```css
+@import "alouette/global.css";
+@import "alouette-editor/editor.css";
+
+@source "../node_modules/alouette/src/**/*.{ts,tsx,js}";
+@source "../node_modules/alouette-editor/src/**/*.{ts,tsx}";
+```
+
+## Pick the component
+
+| The user edits                                          | Use                          |
+| ------------------------------------------------------- | ---------------------------- |
+| a comment, a description                                | `MarkdownEditor compact`     |
+| a markdown document held in the app's own form or state | `MarkdownEditor`             |
+| code, a config, or raw markdown without the styling     | `CodeEditor`                 |
+| one file, saved on its own, that may change elsewhere   | `EditableFile`               |
+| nothing: a code block is shown                          | `CodeBlock`, `highlightCode` |
+
+## Controlled value
+
+```tsx
+<MarkdownEditor
+  compact
+  aria-label="Comment"
+  value={comment}
+  onChange={setComment}
+/>
+```
+
+`onChange` reports typing only. A `value` changed by the app is applied as one
+edit, keeping the cursor and the undo history around it, and is not reported
+back.
+
+`readOnly`, `language`, `lineNumbers`, `emoji` and `aria-label` are read when the
+editor mounts: changing one remounts it and drops the undo history.
+
+## Height
+
+An editor grows with its content and the page scrolls. For an editor that is the
+screen's main content, `fill` takes the parent's height and scrolls inside: the
+parent must have a bounded height (`min-h-0 flex-1` in a column).
+
+## A file and its save
+
+```tsx
+<EditableFile
+  fill
+  lineNumbers
+  aria-label={path}
+  path={path}
+  language={codeLanguageOfPath(path)}
+  source={file.content}
+  errorToMessage={errorToMessage}
+  onSave={async (content, expected) => {
+    const result = await saveFile(path, content, expected);
+    return result.changed
+      ? { status: "conflict", source: result.current }
+      : { status: "saved", source: content, warnings: [] };
+  }}
+/>
+```
+
+`onSave` receives the text to write and the text it is meant to replace
+(`expected`). Compare `expected` with what is stored, on the server, and answer
+`conflict` when they differ: it is what keeps a save from overwriting someone
+else's. Answer `invalid` for a refusal the user can fix; throw for a failure,
+worded by `errorToMessage`.
+
+## Comments anchored to the text
+
+`highlights` marks passages by offsets in `value`, and
+`renderSelectionAction` draws an action under a selection:
+
+```tsx
+<MarkdownEditor
+  readOnly
+  aria-label="Plan"
+  value={plan}
+  highlights={comments.map(({ id, from, to }) => ({ id, from, to }))}
+  activeHighlightId={activeId}
+  onHighlightPress={setActiveId}
+  renderSelectionAction={({ from, to }) => (
+    <Button size="sm" text="Comment" onPress={() => addComment(from, to)} />
+  )}
+/>
+```
+
+In an editable editor, typing moves the passages: store what
+`onHighlightsChange` reports.
+
+## Common mistakes
+
+- **Rendering markdown with a `readOnly` `MarkdownEditor`**: it shows the source,
+  markers included. It is for reviewing a text, not for displaying it formatted.
+- **A custom palette without its editor colors**: tokens and alerts keep the
+  default palette's inks. Redeclare the `--md-tok-*` and `--md-alert-*` variables
+  of `alouette-editor/src/editor-colors.css` under `.light`, `.dark` and, in a
+  `prefers-color-scheme: dark` media query, `.system`.

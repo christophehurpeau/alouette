@@ -35,6 +35,7 @@ export default [
           packageDir: [
             import.meta.dirname,
             `${import.meta.dirname}/packages/alouette`,
+            `${import.meta.dirname}/packages/alouette-editor`,
           ],
         },
       ],
@@ -80,7 +81,7 @@ export default [
   // conditions (no "default"), which metro and the bundlers resolve but the
   // eslint node resolver cannot follow from a consumer package.
   {
-    files: ["packages/expo-demo-app/**/*.{ts,tsx}"],
+    files: ["packages/{alouette-editor,expo-demo-app}/**/*.{ts,tsx}"],
     rules: {
       "import-x/no-unresolved": ["error", { ignore: ["^alouette(/|$)"] }],
     },
