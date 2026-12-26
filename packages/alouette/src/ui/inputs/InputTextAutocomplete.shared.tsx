@@ -17,6 +17,7 @@ import {
   ComboboxListbox,
   type ComboboxListboxProps,
   type ComboboxMenuProps,
+  comboboxInputChangeProps,
   noScrollIntoView,
 } from "./ComboboxListbox";
 import type { InputTextMode } from "./InputText";
@@ -24,6 +25,8 @@ import type { SelectOption } from "./Select.shared";
 import { useCombobox } from "./useCombobox";
 
 export type AutocompleteOption = SelectOption;
+
+const { stateChangeTypes } = useCombobox;
 
 export interface InputTextAutocompleteHandle {
   /** On native, where the field is typed in from a sheet, opens that sheet. */
@@ -179,8 +182,10 @@ export function useAutocomplete({
     inputValue: currentInputValue,
     selectedItem: selectedOption,
     isItemDisabled: (option) => option.disabled === true,
-    onInputValueChange: ({ inputValue: nextInputValue }) => {
-      setCurrentInputValue(nextInputValue);
+    onInputValueChange: ({ type, inputValue: nextInputValue }) => {
+      if (type !== stateChangeTypes.InputChange) {
+        setCurrentInputValue(nextInputValue);
+      }
     },
     onSelectedItemChange: ({ selectedItem }) => {
       setCurrentValue(selectedItem ? selectedItem.value : "");
@@ -204,6 +209,7 @@ export function useAutocomplete({
           | RefObject<HTMLInputElement | null>
           | undefined,
         disabled,
+        ...comboboxInputChangeProps(setCurrentInputValue),
         "aria-label": ariaLabel,
         // Overrides the id downshift points at by default: this combobox
         // renders no label element of its own, so that id would dangle.

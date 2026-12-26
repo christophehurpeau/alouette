@@ -1,8 +1,10 @@
+import type { UseComboboxGetInputPropsOptions } from "downshift";
 import type { ComponentRef, ReactNode, Ref } from "react";
 import type {
   PressableProps,
   TextInput as RNTextInput,
   View as RNView,
+  TextInputChangeEvent,
 } from "react-native";
 import { twMerge } from "../../core/twMerge";
 import { ScrollView } from "../primitives/ScrollView";
@@ -64,6 +66,27 @@ export function defaultFilterOption(
 // view — downshift's default implementation is `compute-scroll-into-view`.
 export function noScrollIntoView(): void {
   /* no-op */
+}
+
+/**
+ * The input's `onChange`, for `getInputProps`: a typed text has to be stored
+ * in the keystroke's own event. downshift calls `onInputValueChange` after the
+ * render, which puts the previous text back in a controlled field first,
+ * sending the caret to the end, and a key pressed in between applies to that
+ * previous text (downshift-js/downshift#1108). Changes that are not typed (a
+ * pick writing its label) still come through `onInputValueChange`.
+ */
+export function comboboxInputChangeProps(
+  onInputChange: (text: string) => void,
+): Pick<UseComboboxGetInputPropsOptions, "onChange"> {
+  // react-native-web sets `nativeEvent.text` as native does.
+  const onChange = (event: TextInputChangeEvent): void => {
+    onInputChange(event.nativeEvent.text);
+  };
+  return {
+    onChange:
+      onChange as unknown as UseComboboxGetInputPropsOptions["onChange"],
+  };
 }
 
 export interface ComboboxListboxProps<

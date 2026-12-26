@@ -367,6 +367,17 @@ export const Tests: StoryObj<typeof InputTextAutocomplete> = {
     await userEvent.keyboard("{Escape}");
     await expect(input).toHaveAttribute("aria-expanded", "false");
     await expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    // The text follows the keystroke in the same event: put back for a render
+    // first, it would send the caret to the end before the next key.
+    await userEvent.clear(input);
+    await userEvent.type(input, "abcd");
+    await userEvent.type(input, "XY", {
+      initialSelectionStart: 2,
+      initialSelectionEnd: 2,
+    });
+    await expect(input).toHaveValue("abXYcd");
+    await userEvent.keyboard("{Escape}");
   },
 };
 
