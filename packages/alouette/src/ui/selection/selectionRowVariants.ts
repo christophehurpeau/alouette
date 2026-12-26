@@ -7,10 +7,13 @@ import { tv } from "../../core/tv";
 // its group, which shrinks to its widest row, so every option of a group has
 // the same target; a standalone one keeps its own width. The label shrinks so
 // a long one wraps inside the row (native Text does not shrink by default),
-// and `py-control-inset` frames the lines it wraps to.
+// and `py-control-inset` frames the lines it wraps to. The 22px indicator is a
+// line tall, so it tops the label's first line, and the pair centers in the
+// row, so a single line stays centered in the control height.
 export const selectionRowVariants = tv({
   slots: {
-    row: "group flex-row items-center gap-xs rounded-xs px-xs py-control-inset min-h-control-md",
+    row: "group flex-row items-center rounded-xs px-xs py-control-inset min-h-control-md",
+    content: "shrink flex-row items-start gap-xs",
     label: "shrink text-base",
   },
   variants: {

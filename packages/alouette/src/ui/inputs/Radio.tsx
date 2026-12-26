@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { InteractiveBox } from "../containers/Box";
 import { Text } from "../primitives/Text";
+import { View } from "../primitives/View";
 import { RadioIndicator } from "../selection/RadioIndicator";
 import { selectionRowVariants } from "../selection/selectionRowVariants";
 import { useRadioContext } from "./RadioContext";
@@ -51,12 +52,14 @@ export function Radio({
         onSelect(value);
       }}
     >
-      <RadioIndicator
-        withPressEffect
-        selected={selected}
-        disabled={isDisabled}
-      />
-      <Text className={styles.label()}>{label}</Text>
+      <View className={styles.content()}>
+        <RadioIndicator
+          withPressEffect
+          selected={selected}
+          disabled={isDisabled}
+        />
+        <Text className={styles.label()}>{label}</Text>
+      </View>
     </InteractiveBox>
   );
 }

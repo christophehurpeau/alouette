@@ -4,6 +4,7 @@ import { useControllableChecked } from "../../core/useControllableChecked";
 import { InteractiveBox } from "../containers/Box";
 import { StableAccentScope } from "../containers/StableAccentScope";
 import { Text } from "../primitives/Text";
+import { View } from "../primitives/View";
 import { CheckboxIndicator } from "../selection/CheckboxIndicator";
 import { selectionRowVariants } from "../selection/selectionRowVariants";
 import { useOptionalCheckboxContext } from "./CheckboxContext";
@@ -99,12 +100,14 @@ export function Checkbox({
           }
         }}
       >
-        <CheckboxIndicator
-          withPressEffect
-          selected={selected}
-          disabled={isDisabled}
-        />
-        <Text className={styles.label()}>{label}</Text>
+        <View className={styles.content()}>
+          <CheckboxIndicator
+            withPressEffect
+            selected={selected}
+            disabled={isDisabled}
+          />
+          <Text className={styles.label()}>{label}</Text>
+        </View>
       </InteractiveBox>
     </StableAccentScope>
   );

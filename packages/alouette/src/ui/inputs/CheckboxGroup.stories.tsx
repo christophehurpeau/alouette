@@ -302,6 +302,16 @@ export const TestsStandaloneCheckboxStory: ThisStory = {
   },
 };
 
+/** The box of `element`, or of the first descendant laid out under a `display: contents` scope. */
+function laidOutBox(element: Element | null): DOMRect {
+  let box = element;
+  while (box && getComputedStyle(box).display === "contents") {
+    box = box.firstElementChild;
+  }
+  if (!box) throw new Error("No laid-out box");
+  return box.getBoundingClientRect();
+}
+
 export const LongLabelCheckboxGroupStory: ThisStory = {
   name: "Checkbox Long Label Tests",
   render: () => (
@@ -317,13 +327,32 @@ export const LongLabelCheckboxGroupStory: ThisStory = {
     const mentions = canvas.getByRole("checkbox", { name: "Mentions" });
     const terms = canvas.getByRole("checkbox", { name: /^I have read/ });
 
-    // The labels wrap inside their rows instead of running past the frame.
+    // The labels wrap inside their rows instead of running past the frame,
+    // the box level with their first line.
     for (const row of [reviews, terms]) {
       await expect(row.getBoundingClientRect().width).toBeLessThanOrEqual(320);
       await expect(row.getBoundingClientRect().height).toBeGreaterThan(
         mentions.getBoundingClientRect().height,
       );
+      const label = within(row).getByText(row.getAttribute("aria-label")!);
+      const box = laidOutBox(label.previousElementSibling);
+      await expect(
+        Math.abs(box.top - label.getBoundingClientRect().top),
+      ).toBeLessThan(1);
     }
+
+    // A single line stays centered in the control height.
+    const mentionsRow = mentions.getBoundingClientRect();
+    const mentionsBox = laidOutBox(
+      within(mentions).getByText("Mentions").previousElementSibling,
+    );
+    await expect(
+      Math.abs(
+        mentionsBox.top +
+          mentionsBox.height / 2 -
+          (mentionsRow.top + mentionsRow.height / 2),
+      ),
+    ).toBeLessThan(1);
   },
 };
 
