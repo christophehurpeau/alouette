@@ -185,17 +185,13 @@ export interface ButtonProps
 interface IsButtonDisabledParams {
   disabled?: boolean | null;
   disabledReason?: string | null;
-  state?: ButtonState;
 }
 
 function isButtonDisabled({
   disabled,
   disabledReason,
-  state,
 }: IsButtonDisabledParams): boolean {
-  return (
-    disabled === true || hasDisabledReason(disabledReason) || state != null
-  );
+  return disabled === true || hasDisabledReason(disabledReason);
 }
 
 function ButtonPressable({
@@ -216,13 +212,14 @@ function ButtonPressable({
   const density = useDensity();
   const overlay = useButtonStateOverlay(state);
 
-  const isDisabled = isButtonDisabled({ disabled, state });
+  const isDisabled = isButtonDisabled({ disabled });
+  const isPending = state != null;
   const { iconSize, terminalIconSize, spinnerSize } =
     buttonSizeMetrics[density][size];
   const styles = buttonVariants({
     size,
     variant,
-    disabled: isDisabled,
+    disabled: isDisabled || isPending,
     dimmed: overlay.visible,
   });
 
@@ -231,6 +228,8 @@ function ButtonPressable({
       accent={accent}
       variant={variant}
       disabled={isDisabled}
+      pending={isPending}
+      aria-busy={state === "loading"}
       forceStyle={forceStyle}
       className={styles.frame({ className })}
       {...pressableProps}
@@ -250,7 +249,7 @@ function ButtonPressable({
           // A pinned state in a story has to swap the glyph too, the CSS
           // hover/focus/press the swap listens on never firing there.
           active={forceStyle !== undefined}
-          disabled={isDisabled}
+          disabled={isDisabled || isPending}
           className={styles.icon()}
           size={iconSize}
         />
@@ -312,7 +311,9 @@ export function ExternalLinkButton({
       // A disabled Pressable never sees the press that would cancel the
       // navigation, so the href has to go with it — ExternalLink drops a falsy
       // one on both platforms.
-      href={isButtonDisabled(buttonProps) ? "" : href}
+      href={
+        isButtonDisabled(buttonProps) || buttonProps.state != null ? "" : href
+      }
       openLinkBehavior={openLinkBehavior}
       role="link"
       onPress={onPress ?? undefined}

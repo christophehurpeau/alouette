@@ -60,9 +60,7 @@ it; a `SplitButton`'s action receives the selected value, so its `Action` is
 hand, as `Button` does: the spinner, then the success or failure icon, take the
 glyph's place.
 
-The two rows are not disabled while the promise runs (`aria-busy` instead), so
-they keep the focus; `action` ignores the presses meanwhile. A
-`PressableListItem` shows the state in its caret's place. A `MenuItem` shows it
+A `PressableListItem` shows the state in its caret's place. A `MenuItem` shows it
 in its icon's place (at the end of a row without one) and keeps the menu open
 until the promise resolves; a failure leaves it open. Its
 `ActionErrorMessage` goes under the menu's trigger, never inside the menu, which
@@ -94,7 +92,16 @@ goes straight to its terminal icon without flashing a spinner. A second press
 while the promise is pending is ignored. A test asserting the loading state
 holds the promise pending until it has checked it.
 
-Source: packages/alouette/src/ui/actions/usePressAsync.ts
+No pressable is `disabled` while it shows a state: react-native-web would set
+the native attribute on the `<button>`, which drops the keyboard focus to the
+page. A `Button` or an `IconButton` with a `state` is `PressableBox`'s
+`pending` instead (the disabled look, presses ignored, still focusable) with
+`aria-busy` while loading, so a keyboard press leaves the focus on the button,
+and the rows keep it too. A custom pressable showing a state passes `pending`
+the same way; a test asserts `aria-busy` and `toHaveFocus()`, never
+`toBeDisabled()`.
+
+Source: packages/alouette/src/ui/actions/usePressAsync.ts; ui/actions/PressableBox.tsx
 
 ## The failure message inside a raised surface
 

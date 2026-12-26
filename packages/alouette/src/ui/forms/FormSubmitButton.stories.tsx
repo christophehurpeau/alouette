@@ -140,7 +140,7 @@ export const FormSubmitButtonStory: ThisStory = {
   name: "FormSubmitButton",
   render: () => (
     <Story noDarkMode>
-      <Story.Section title="Disabled and showing a loading state while onSubmit is pending">
+      <Story.Section title="Showing a loading state while onSubmit is pending">
         <FormSubmitButtonDemo />
       </Story.Section>
     </Story>
@@ -154,11 +154,9 @@ export const FormSubmitButtonStory: ThisStory = {
     await userEvent.click(submitButton);
 
     await waitFor(async () => {
-      await expect(canvas.getByText("Subscribe")).toHaveAttribute(
-        "aria-disabled",
-        "true",
-      );
+      await expect(submitButton).toHaveAttribute("aria-busy", "true");
     });
+    await expect(submitButton).toHaveFocus();
 
     await waitFor(
       async () => {
@@ -184,10 +182,9 @@ export const SubmittedFromFieldStory: ThisStory = {
 
     await userEvent.type(codeInput, "ALOUETTE{enter}{enter}");
     await waitFor(async () => {
-      await expect(canvas.getByText("Redeem")).toHaveAttribute(
-        "aria-disabled",
-        "true",
-      );
+      await expect(
+        canvas.getByRole("button", { name: "Redeem" }),
+      ).toHaveAttribute("aria-busy", "true");
     });
     await waitFor(
       async () => {

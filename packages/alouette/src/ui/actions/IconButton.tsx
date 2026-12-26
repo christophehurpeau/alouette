@@ -160,10 +160,10 @@ export function IconButtonPressable({
   const diameter =
     typeof size === "number" ? size : controlHeightsPx[density][size];
   const glyphSize = diameter * (iconSize === "fill" ? 0.8 : 0.55);
-  const isDisabled = disabled === true || state != null;
+  const isPending = state != null;
   const styles = iconButtonVariants({
     variant,
-    disabled: isDisabled,
+    disabled: disabled === true || isPending,
     forced: forceStyle !== undefined,
     covered: overlay.visible,
   });
@@ -171,7 +171,9 @@ export function IconButtonPressable({
   return (
     <PressableBox
       variant={variant}
-      disabled={isDisabled}
+      disabled={disabled === true}
+      pending={isPending}
+      aria-busy={state === "loading"}
       forceStyle={forceStyle}
       className={styles.frame({ className })}
       style={{ width: diameter, height: diameter }}
@@ -192,7 +194,7 @@ export function IconButtonPressable({
           // A pinned state in a story has to swap the glyph too, the CSS
           // hover/focus/press the swap listens on never firing there.
           active={forceStyle !== undefined}
-          disabled={isDisabled}
+          disabled={disabled === true || isPending}
           size={glyphSize}
           className={styles.icon()}
         />

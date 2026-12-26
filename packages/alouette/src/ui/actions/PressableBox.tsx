@@ -16,6 +16,34 @@ import {
 } from "../containers/Box";
 import { useTonalGroundWarningRef } from "./useTonalGroundWarningRef";
 
+// Last in the compound variants, so tailwind-merge drops the grounds they
+// replace, modifier by modifier.
+const pendingCompoundVariants = [
+  {
+    variant: "tonal",
+    pending: true,
+    className:
+      "bg-interactive-tonal-disabled hover:bg-interactive-tonal-disabled active:bg-interactive-tonal-disabled shadow-none active:shadow-none",
+  },
+  {
+    variant: "filled",
+    pending: true,
+    className:
+      "bg-interactive-filled-disabled hover:bg-interactive-filled-disabled active:bg-interactive-filled-disabled active:shadow-none",
+  },
+  {
+    variant: "outlined",
+    pending: true,
+    className:
+      "border-interactive-outlined-disabled hover:border-interactive-outlined-disabled active:border-interactive-outlined-disabled",
+  },
+  {
+    variant: "soft",
+    pending: true,
+    className: "bg-transparent hover:bg-transparent active:bg-transparent",
+  },
+] as const;
+
 // No `focus:` ground in any variant: a mouse click leaves the focus behind, so
 // a focus ground would keep the button lit after the pointer has left. The
 // keyboard focus is the ring `InteractiveBox` draws on `focus-visible`.
@@ -80,6 +108,9 @@ const pressableBoxVariants = tv({
       press: "translate-y-px",
     },
     raised: { true: "", false: "" },
+    // The disabled look, without `disabled`: each ground, the hover and the
+    // press included, is replaced by the disabled one.
+    pending: { true: "cursor-not-allowed opacity-70", false: "" },
   },
   // A forced `focus` is the keyboard focus: the rest ground under the ring,
   // which `focus-visible` never fires for in a story.
@@ -181,8 +212,12 @@ const pressableBoxVariants = tv({
           forceStyle: "press",
           className: "bg-interactive-soft-active",
         },
+        ...pendingCompoundVariants,
       ]
-    : [{ variant: "tonal", raised: true, className: "shadow-s" }],
+    : [
+        { variant: "tonal", raised: true, className: "shadow-s" },
+        ...pendingCompoundVariants,
+      ],
   defaultVariants: {
     variant: "tonal",
     raised: true,
@@ -230,6 +265,12 @@ export interface PressableBoxProps
    * segment's shadow would fall on its neighbor.
    */
   raised?: boolean;
+  /**
+   * Ignores presses and renders the disabled look, but keeps the pressable
+   * focusable: react-native-web turns `disabled` into the native attribute,
+   * which drops the focus. For a button showing a `state`.
+   */
+  pending?: boolean;
   /** Untyped by react-native; web only in effect. */
   "aria-describedby"?: string;
   ref?: Ref<ComponentRef<typeof RNView>>;
@@ -245,6 +286,7 @@ export function PressableBox({
   variant = "tonal",
   forceStyle,
   raised,
+  pending = false,
   accent,
   href,
   role,
@@ -261,7 +303,7 @@ export function PressableBox({
     (props as { "aria-haspopup"?: unknown })["aria-haspopup"] !== undefined;
   const warningRef = useTonalGroundWarningRef(ref, {
     variant,
-    disabled: props.disabled === true,
+    disabled: props.disabled === true || pending,
     forced: forceStyle !== undefined,
   });
   // Spread, not written as a prop: react-native's Pressable types have no
@@ -276,15 +318,16 @@ export function PressableBox({
         role={role ?? (href === undefined ? "button" : "link")}
         className={pressableBoxVariants({
           variant,
-          withPressEffect: !props.disabled,
+          withPressEffect: !props.disabled && !pending,
           className,
           forceStyle,
           raised,
+          pending,
         })}
         {...linkProps}
         {...props}
         onPress={
-          onPress === undefined
+          onPress === undefined || pending
             ? undefined
             : (event) => {
                 if (!isPopupTrigger) reportListGesture();
