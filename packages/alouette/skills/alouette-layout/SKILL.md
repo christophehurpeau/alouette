@@ -291,6 +291,45 @@ function HeroScreen() {
 The top padding is then the larger of the header height and the top inset. A
 nested scope inherits it unless it consumes the top edge.
 
+### A long list under the app's header
+
+A screen that is one long virtualized list cannot sit in `AppLayout` /
+`AppShell`: they are a `ScrollView`, and a vertical list nested in one stops
+virtualizing. `ScreenFlatList` and `ScreenSectionList` take the shell's `header`
+and `footer` instead, scrolled inside the list as the shell scrolls them: the
+header owns the top inset (the list pads the other edges, and on iOS pads by
+hand so the bar's ground bleeds under the status bar), the frame takes the
+`bar` header's ground for a pull past the top, and the footer stays at the
+bottom of a short list. `ListHeaderComponent` / `ListFooterComponent` stay the
+screen's own, between the chrome and the rows. A slot rendering nothing
+(`header={signedIn && <AppHeader />}`) counts as no header. With a `header`,
+`ScreenSectionList` defaults `stickySectionHeadersEnabled` to `false`: the top
+is no longer padded, so a section header stuck there would sit under the status
+bar.
+
+The slots are rendered in the list's content container, so leave it unpadded
+and unboxed — a `page-container` or a `p-m` there would box and pad the header
+too. The rows carry the column themselves, the gaps come from
+`ItemSeparatorComponent`, and the screen's own list header takes its padding
+through `ListHeaderComponentClassName`:
+
+```tsx
+<ScreenFlatList<Contact>
+  header={<AppHeader brand={brand} />}
+  footer={<Footer />}
+  data={contacts}
+  ListHeaderComponentClassName="page-container pt-m pb-xs"
+  ListHeaderComponent={<SectionTitle>Contacts</SectionTitle>}
+  ItemSeparatorComponent={RowSeparator}
+  keyExtractor={(item) => item.id}
+  renderItem={({ item }) => (
+    <View className="page-container">
+      <ContactRow {...item} />
+    </View>
+  )}
+/>
+```
+
 ### Centered single-purpose screens
 
 `ScreenCenterLayout` is the sign-in / splash / empty-state frame: three slots in

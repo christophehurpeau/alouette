@@ -9,14 +9,19 @@ import {
 
 type DefaultSectionT = Record<string, unknown>;
 
-export type SectionListProps<
+export interface SectionListProps<
   ItemT,
   SectionT = DefaultSectionT,
-> = RNSectionListProps<ItemT, SectionT>;
+> extends RNSectionListProps<ItemT, SectionT> {
+  ListHeaderComponentClassName?: string;
+  ListFooterComponentClassName?: string;
+}
 
 interface StyledSectionListProps {
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  ListHeaderComponentStyle?: StyleProp<ViewStyle>;
+  ListFooterComponentStyle?: StyleProp<ViewStyle>;
 }
 
 export const SectionList = styled(
@@ -24,6 +29,8 @@ export const SectionList = styled(
   {
     className: "style",
     contentContainerClassName: "contentContainerStyle",
+    ListHeaderComponentClassName: "ListHeaderComponentStyle",
+    ListFooterComponentClassName: "ListFooterComponentStyle",
   },
 ) as <ItemT, SectionT = DefaultSectionT>(
   props: SectionListProps<ItemT, SectionT>,

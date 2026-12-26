@@ -7,11 +7,16 @@ import {
   type ViewStyle,
 } from "react-native";
 
-export type FlatListProps<ItemT> = RNFlatListProps<ItemT>;
+export interface FlatListProps<ItemT> extends RNFlatListProps<ItemT> {
+  ListHeaderComponentClassName?: string;
+  ListFooterComponentClassName?: string;
+}
 
 interface StyledFlatListProps {
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  ListHeaderComponentStyle?: StyleProp<ViewStyle>;
+  ListFooterComponentStyle?: StyleProp<ViewStyle>;
   columnWrapperStyle?: StyleProp<ViewStyle>;
 }
 
@@ -21,5 +26,7 @@ export const FlatList = styled(
     className: "style",
     contentContainerClassName: "contentContainerStyle",
     columnWrapperClassName: "columnWrapperStyle",
+    ListHeaderComponentClassName: "ListHeaderComponentStyle",
+    ListFooterComponentClassName: "ListFooterComponentStyle",
   },
 ) as <ItemT>(props: FlatListProps<ItemT>) => ReactNode;

@@ -10,6 +10,7 @@ import { tv } from "../../core/tv";
 import { useScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
 import { ScrollView } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
+import { edgesBelowHeader, hasChrome } from "./screenChrome";
 
 // One tree at every width, switched by breakpoint classes rather than by
 // rendering another layout, so crossing the breakpoint (a tablet rotating, a
@@ -147,10 +148,11 @@ export function AppSidebarLayout({
   className,
   "aria-label": ariaLabel,
 }: AppSidebarLayoutProps): ReactNode {
+  const withHeader = hasChrome(header);
   const styles = appSidebarLayoutVariants({
     fill,
     sidebarBreakpoint,
-    withHeader: header !== undefined,
+    withHeader,
   });
   const { width } = useWindowDimensions();
   const withSidebar = width >= sidebarBreakpointWidths[sidebarBreakpoint];
@@ -165,11 +167,7 @@ export function AppSidebarLayout({
     withSidebar ? unconsumedEdges : [],
   );
   const contentPadding = useScreenSafeAreaPadding(
-    withSidebar
-      ? []
-      : unconsumedEdges.filter(
-          (edge) => !(header !== undefined && edge === "top"),
-        ),
+    withSidebar ? [] : edgesBelowHeader(unconsumedEdges, withHeader),
   );
 
   return (
@@ -187,9 +185,9 @@ export function AppSidebarLayout({
             contentContainerClassName={styles.content()}
             contentContainerStyle={contentPadding}
           >
-            {header === undefined ? null : (
+            {withHeader ? (
               <View className={styles.header()}>{header}</View>
-            )}
+            ) : null}
             <SafeAreaScope consumedEdges={allSafeAreaEdges}>
               <View role="main" className={styles.main()}>
                 {children}
