@@ -448,6 +448,11 @@ the page — and it declares every safe-area edge consumed for its body. A neste
 scroll container gives a second scrollable inside the first and pads insets that
 are already applied.
 
+A screen that is one long list is the exception that leaves the shell: a list
+nested in it stops virtualizing, so that route renders a `ScreenFlatList` /
+`ScreenSectionList` carrying the shell's `header` and `footer` itself
+(alouette-layout/SKILL.md).
+
 Source: packages/alouette/src/ui/layout/AppLayout.tsx
 
 ### MEDIUM An AppLayout per route to give one section a sidebar

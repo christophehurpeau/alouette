@@ -25,6 +25,8 @@ sources:
   - packages/alouette/src/ui/layout/ScreenScrollView.tsx
   - packages/alouette/src/ui/layout/ScreenFlatList.tsx
   - packages/alouette/src/ui/layout/ScreenSectionList.tsx
+  - packages/alouette/src/ui/layout/useScreenListSlots.tsx
+  - packages/alouette/src/ui/layout/screenChrome.ts
   - packages/alouette/src/core/SafeAreaEdgesContext.tsx
   - packages/alouette/src/core/resolveScreenSafeAreaPadding.ts
   - packages/alouette/src/core/useScreenSafeAreaPadding.ts
@@ -290,6 +292,16 @@ function HeroScreen() {
 
 The top padding is then the larger of the header height and the top inset. A
 nested scope inherits it unless it consumes the top edge.
+
+### A long list under the app's header
+
+A screen that is one long virtualized list never goes inside `AppLayout` /
+`AppShell`, which are a `ScrollView`: the nested list stops virtualizing.
+`ScreenFlatList` and `ScreenSectionList` take the shell's `header` and `footer`
+instead, scrolled with the rows. The slots sit in the list's content container,
+so leave it unpadded and give the rows their column (`page-container`). The
+safe-area split, the grounds, the screen's own list header and the sticky
+section headers: [references/long-list-screen.md](references/long-list-screen.md).
 
 ### Centered single-purpose screens
 

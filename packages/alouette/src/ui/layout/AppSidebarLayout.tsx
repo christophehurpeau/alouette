@@ -10,6 +10,12 @@ import { tv } from "../../core/tv";
 import { useScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
 import { ScrollView } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
+import {
+  edgesBelowHeader,
+  hasChrome,
+  headerConsumedEdges,
+  useHeaderOwnsTopInset,
+} from "./screenChrome";
 
 // One tree at every width, switched by breakpoint classes rather than by
 // rendering another layout, so crossing the breakpoint (a tablet rotating, a
@@ -147,13 +153,15 @@ export function AppSidebarLayout({
   className,
   "aria-label": ariaLabel,
 }: AppSidebarLayoutProps): ReactNode {
+  const withHeader = hasChrome(header);
   const styles = appSidebarLayoutVariants({
     fill,
     sidebarBreakpoint,
-    withHeader: header !== undefined,
+    withHeader,
   });
   const { width } = useWindowDimensions();
   const withSidebar = width >= sidebarBreakpointWidths[sidebarBreakpoint];
+  const headerOwnsTopInset = useHeaderOwnsTopInset(withHeader);
   const consumedEdges = useConsumedSafeAreaEdges();
   const unconsumedEdges = allSafeAreaEdges.filter(
     (edge) => !consumedEdges.includes(edge),
@@ -165,11 +173,7 @@ export function AppSidebarLayout({
     withSidebar ? unconsumedEdges : [],
   );
   const contentPadding = useScreenSafeAreaPadding(
-    withSidebar
-      ? []
-      : unconsumedEdges.filter(
-          (edge) => !(header !== undefined && edge === "top"),
-        ),
+    withSidebar ? [] : edgesBelowHeader(unconsumedEdges, headerOwnsTopInset),
   );
 
   return (
@@ -187,9 +191,15 @@ export function AppSidebarLayout({
             contentContainerClassName={styles.content()}
             contentContainerStyle={contentPadding}
           >
-            {header === undefined ? null : (
-              <View className={styles.header()}>{header}</View>
-            )}
+            {withHeader ? (
+              <View className={styles.header()}>
+                <SafeAreaScope
+                  consumedEdges={headerConsumedEdges(headerOwnsTopInset)}
+                >
+                  {header}
+                </SafeAreaScope>
+              </View>
+            ) : null}
             <SafeAreaScope consumedEdges={allSafeAreaEdges}>
               <View role="main" className={styles.main()}>
                 {children}

@@ -5,6 +5,7 @@ import { ChartBarRegularIcon } from "alouette-icons/phosphor-icons/ChartBar";
 import { GearRegularIcon } from "alouette-icons/phosphor-icons/Gear";
 import { HouseRegularIcon } from "alouette-icons/phosphor-icons/House";
 import { type ReactNode, useState } from "react";
+import { SafeAreaScope } from "../../core/SafeAreaEdgesContext";
 import { Box } from "../containers/Box";
 import { NavBar } from "../navigation/NavBar";
 import { NavBarItem } from "../navigation/NavBarItem";
@@ -280,6 +281,21 @@ export const TestsAppShellStory: ThisStory = {
         </DemoFrame>
       </Story.Section>
 
+      <Story.Section title="Under a transparent native header">
+        <DemoFrame>
+          <SafeAreaScope topOverlayHeight={48}>
+            <AppShell
+              aria-label="Shell under a native header"
+              header={<DemoHeader route="/home" onRouteChange={() => {}} />}
+            >
+              <AppShellMain>
+                <DemoScreen title="Under a native header" rows={2} />
+              </AppShellMain>
+            </AppShell>
+          </SafeAreaScope>
+        </DemoFrame>
+      </Story.Section>
+
       <Story.Section title="Filled shell">
         <DemoFrame>
           <AppShell
@@ -383,5 +399,15 @@ export const TestsAppShellStory: ThisStory = {
       0,
     );
     await expect(output.scrollHeight).toBeGreaterThan(output.clientHeight);
+
+    // Under a transparent native header, the shell clears that header and the
+    // app header below it pads nothing more.
+    const underNativeHeader = canvas.getByLabelText(
+      "Shell under a native header",
+    );
+    await expect(
+      within(underNativeHeader).getByRole("banner").getBoundingClientRect()
+        .top - underNativeHeader.getBoundingClientRect().top,
+    ).toBeCloseTo(48, 0);
   },
 };
