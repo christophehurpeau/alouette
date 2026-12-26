@@ -21,6 +21,9 @@ const appSidebarVariants = tv({
     frame: "w-[280px] flex-1 gap-sm py-m",
     top: "gap-sm px-sm",
     brandRow: "flex-row items-center justify-between gap-xs pl-m",
+    // Shrinks so a long brand title truncates inside the column instead of
+    // pushing the actions out of it.
+    brand: "shrink",
     actions: "flex-row items-center gap-xxs",
     body: "flex-1 mr-xxs border-y border-transparent transition-colors duration-fast ease-in",
     bodyContent: "gap-m py-xxs pl-sm pr-xs",
@@ -33,7 +36,10 @@ const appSidebarVariants = tv({
 });
 
 export interface AppSidebarProps {
-  /** Start of the top row — typically an `AppHeaderBrand`. */
+  /**
+   * Start of the top row — typically an `AppHeaderBrand`, whose title is cut
+   * to one line when longer than the column leaves it.
+   */
   brand?: ReactNode;
   /** End of the top row — `soft` `IconButton`s (search, notifications). */
   actions?: ReactNode;
@@ -77,7 +83,7 @@ export function AppSidebar({
         <View className={styles.top()}>
           {withTopRow ? (
             <View className={styles.brandRow()}>
-              <View>{brand}</View>
+              <View className={styles.brand()}>{brand}</View>
               {actions === undefined ? null : (
                 <View className={styles.actions()}>{actions}</View>
               )}

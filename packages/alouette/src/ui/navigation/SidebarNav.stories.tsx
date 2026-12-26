@@ -23,6 +23,7 @@ import {
 import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { Button } from "../actions/Button";
+import { DensityScope } from "../containers/DensityScope";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { SidebarNav } from "./SidebarNav";
@@ -293,6 +294,14 @@ export const VariantsSidebarNavStory: ThisStory = {
           <CountSidebarNav label="Counts" />
         </SidebarFrame>
       </Story.Section>
+
+      <Story.Section title="Compact density">
+        <DensityScope density="compact">
+          <SidebarFrame>
+            <DemoSidebarNav label="Compact" />
+          </SidebarFrame>
+        </DensityScope>
+      </Story.Section>
     </Story>
   ),
 };
@@ -305,6 +314,13 @@ export const TestsSidebarNavStory: ThisStory = {
         <SidebarFrame>
           <DemoSidebarNav label="Tested" />
         </SidebarFrame>
+      </Story.Section>
+      <Story.Section title="Compact density">
+        <DensityScope density="compact">
+          <SidebarFrame>
+            <DemoSidebarNav label="Compact rows" />
+          </SidebarFrame>
+        </DensityScope>
       </Story.Section>
     </Story>
   ),
@@ -334,18 +350,36 @@ export const TestsSidebarNavStory: ThisStory = {
     await expect(dashboard).not.toHaveAttribute("aria-current");
     await expect(window.location.href).toBe(href);
 
-    // A row takes the focus ring of the library's pressables on keyboard focus.
+    // A row is a soft pressable, so it rings inside its edge on keyboard focus
+    // like every soft one — and its label brightens as it does on hover.
+    const equipment = nav.getByRole("link", { name: "Equipment" });
+    const labelColor = (name: string): string =>
+      getComputedStyle(nav.getByText(name)).color;
+    const mutedColor = labelColor("Sightings");
     await userEvent.tab();
-    const focused = document.activeElement as HTMLElement;
-    await expect(nav.getAllByRole("link")).toContain(focused);
-    await expect(getComputedStyle(focused).outlineWidth).toBe("2px");
-    await expect(getComputedStyle(focused).outlineOffset).toBe("2px");
+    await expect(document.activeElement).toBe(equipment);
+    await expect(getComputedStyle(equipment).outlineWidth).toBe("2px");
+    await expect(getComputedStyle(equipment).outlineOffset).toBe("-2px");
+    await waitFor(() => expect(labelColor("Equipment")).not.toBe(mutedColor));
 
-    // Every row is a 44px touch target.
+    // The current row takes the same inset ring, over its raised chip.
+    await userEvent.tab({ shift: true });
+    await expect(document.activeElement).toBe(observers);
+    await expect(getComputedStyle(observers).outlineWidth).toBe("2px");
+    await expect(getComputedStyle(observers).outlineOffset).toBe("-2px");
+    await waitFor(() => expect(labelColor("Equipment")).toBe(mutedColor));
+
+    // Every row is a 44px touch target, and a control: compact, it is 36px.
     for (const link of nav.getAllByRole("link")) {
       await expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(
         44,
       );
+    }
+    const compact = within(
+      canvas.getByRole("navigation", { name: "Compact rows" }),
+    );
+    for (const link of compact.getAllByRole("link")) {
+      await expect(link.getBoundingClientRect().height).toBe(36);
     }
 
     // A disabled row drops its href and is never selected.

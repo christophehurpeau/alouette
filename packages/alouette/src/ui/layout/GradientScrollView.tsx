@@ -19,8 +19,10 @@ function GradientScrollViewInner({
 }: GradientScrollViewInnerProps): ReactNode {
   return (
     <RNScrollView {...scrollViewProps}>
-      <View className="absolute left-0 right-0 top-[-600] height-[600] bg-screen-gradient-start" />
-      <View className="absolute left-0 right-0 bottom-[-600] height-[600] bg-screen-gradient-end" />
+      {/* Bands past each end of the content, in the gradient's end colors, so
+          an overscroll bounce keeps showing the gradient instead of a gap. */}
+      <View className="absolute inset-x-0 -top-[600px] h-[600px] bg-screen-gradient-start" />
+      <View className="absolute inset-x-0 -bottom-[600px] h-[600px] bg-screen-gradient-end" />
       <GradientBackground />
       {children}
     </RNScrollView>

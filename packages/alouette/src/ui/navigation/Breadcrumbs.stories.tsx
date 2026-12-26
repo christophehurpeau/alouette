@@ -5,6 +5,7 @@ import { FolderRegularIcon } from "alouette-icons/phosphor-icons/Folder";
 import { HouseRegularIcon } from "alouette-icons/phosphor-icons/House";
 import { type ReactNode, useState } from "react";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
+import { DensityScope } from "../containers/DensityScope";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
@@ -71,6 +72,35 @@ function LongLabelsBreadcrumbs({
         label="Communauté de communes Vitry, Champagne et Der"
       />
       <BreadcrumbItem label="Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson" />
+    </Breadcrumbs>
+  );
+}
+
+interface ConditionalBreadcrumbsProps {
+  "aria-label": string;
+  folder?: string;
+  report?: string;
+}
+
+/**
+ * Crumbs rendered only when their part of the path exists: an absent one
+ * leaves `undefined` (`folder`) or `false` (`report`) among the children.
+ */
+function ConditionalBreadcrumbs({
+  "aria-label": ariaLabel,
+  folder,
+  report,
+}: ConditionalBreadcrumbsProps): ReactNode {
+  return (
+    <Breadcrumbs aria-label={ariaLabel}>
+      <BreadcrumbItem href="/" label="Home" />
+      {folder ? (
+        <BreadcrumbItem href={`/library/${folder}`} label={folder} />
+      ) : undefined}
+      <BreadcrumbItem href="/library" label="Library" />
+      {report !== undefined && (
+        <BreadcrumbItem href={`/library/${report}`} label={report} />
+      )}
     </Breadcrumbs>
   );
 }
@@ -159,6 +189,29 @@ export const BreadcrumbsVariantsStory: ThisStory = {
         </View>
       </Story.Section>
 
+      <Story.Section title="Conditional crumbs">
+        <Text className="text-sm text-muted">
+          An absent crumb leaves no gap: the trail ends on the last one
+          rendered.
+        </Text>
+        <ConditionalBreadcrumbs aria-label="Without the last crumb" />
+        <ConditionalBreadcrumbs
+          aria-label="With every crumb"
+          folder="Archive"
+          report="Q3"
+        />
+      </Story.Section>
+
+      <Story.Section title="Compact density">
+        <DensityScope density="compact">
+          <Breadcrumbs aria-label="Compact">
+            <BreadcrumbItem href="/" label="Home" icon={<HouseRegularIcon />} />
+            <BreadcrumbItem href="/library" label="Library" />
+            <BreadcrumbItem href="/library/reports" label="Reports" />
+          </Breadcrumbs>
+        </DensityScope>
+      </Story.Section>
+
       <Story.Section title="Accents">
         {neutralAndAccents.map((accent) => (
           <AccentBreadcrumbs key={accent} accent={accent} />
@@ -210,10 +263,67 @@ export const BreadcrumbsTestsStory: ThisStory = {
           <LongLabelsBreadcrumbs aria-label="Long trail" />
         </View>
       </Story.Section>
+      <Story.Section title="Conditional crumbs">
+        <ConditionalBreadcrumbs aria-label="Absent last crumb" />
+        <ConditionalBreadcrumbs aria-label="Absent middle crumb" report="Q3" />
+      </Story.Section>
+      <Story.Section title="Compact density">
+        <DensityScope density="compact">
+          <Breadcrumbs aria-label="Compact trail">
+            <BreadcrumbItem href="/" label="Home" icon={<HouseRegularIcon />} />
+            <BreadcrumbItem href="/library" label="Library" />
+            <BreadcrumbItem href="/library/reports" label="Reports" />
+          </Breadcrumbs>
+        </DensityScope>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+
+    // The WAI-ARIA breadcrumb: a list inside the landmark, one item a crumb.
+    // An absent crumb is no item at all, and the last one rendered is the
+    // current page — no separator after it, no link.
+    const absentLast = canvas.getByRole("navigation", {
+      name: "Absent last crumb",
+    });
+    const absentLastCanvas = within(absentLast);
+    await expect(
+      within(absentLastCanvas.getByRole("list")).getAllByRole("listitem"),
+    ).toHaveLength(2);
+    await expect(absentLastCanvas.getByText("Library")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(
+      absentLastCanvas.queryByRole("link", { name: "Library" }),
+    ).toBeNull();
+    await expect(absentLast.querySelectorAll("svg")).toHaveLength(1);
+
+    const absentMiddle = canvas.getByRole("navigation", {
+      name: "Absent middle crumb",
+    });
+    const absentMiddleCanvas = within(absentMiddle);
+    const middleItems = absentMiddleCanvas.getAllByRole("listitem");
+    await expect(middleItems).toHaveLength(3);
+    for (const item of middleItems) {
+      await expect(item.textContent).not.toBe("");
+    }
+    await expect(absentMiddle.querySelectorAll("svg")).toHaveLength(2);
+    await expect(absentMiddleCanvas.getByText("Q3")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    // Each crumb is a control: its tap target follows the density.
+    const compact = within(
+      canvas.getByRole("navigation", { name: "Compact trail" }),
+    );
+    for (const name of ["Home", "Library"]) {
+      await expect(
+        compact.getByRole("link", { name }).getBoundingClientRect().height,
+      ).toBe(36);
+    }
 
     const longTrailElement = canvas.getByRole("navigation", {
       name: "Long trail",

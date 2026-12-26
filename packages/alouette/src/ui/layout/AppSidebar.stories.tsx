@@ -87,6 +87,16 @@ function DemoBrand(): ReactNode {
   );
 }
 
+function LongBrand(): ReactNode {
+  return (
+    <AppHeaderBrand
+      href="/"
+      brandLogo={<BrandLogo icon={<BirdRegularIcon />} />}
+      title="Alouette Field Ornithology Observatory"
+    />
+  );
+}
+
 function DemoActions(): ReactNode {
   return (
     <>
@@ -346,6 +356,17 @@ export const VariantsAppSidebarStory: ThisStory = {
         </SidebarFrame>
       </Story.Section>
 
+      <Story.Section title="Long brand title">
+        <Text className="text-sm text-muted">
+          Cut to one line, so the actions keep their place in the column
+        </Text>
+        <SidebarFrame>
+          <AppSidebar brand={<LongBrand />} actions={<DemoActions />}>
+            <DemoNav label="Long brand" />
+          </AppSidebar>
+        </SidebarFrame>
+      </Story.Section>
+
       <Story.Section title="Width">
         <Text className="text-sm text-muted">
           A narrower rail through className
@@ -386,6 +407,19 @@ export const TestsAppSidebarStory: ThisStory = {
             <DemoLongNav label="Tested long" />
           </AppSidebar>
         </SidebarFrame>
+      </Story.Section>
+      <Story.Section title="Long brand title">
+        <View
+          role="region"
+          aria-label="Long brand sidebar"
+          className="self-start"
+        >
+          <SidebarFrame>
+            <AppSidebar brand={<LongBrand />} actions={<DemoActions />}>
+              <DemoNav label="Tested long brand" />
+            </AppSidebar>
+          </SidebarFrame>
+        </View>
       </Story.Section>
     </Story>
   ),
@@ -475,6 +509,32 @@ export const TestsAppSidebarStory: ThisStory = {
     await waitFor(async () => {
       await expect(body.queryByRole("menu")).toBe(null);
     });
+
+    // A brand title longer than the column is cut to one line: the actions
+    // keep their place beside it, inside the column.
+    const longBrandSidebar = canvas.getByRole("region", {
+      name: "Long brand sidebar",
+    });
+    const longBrandCanvas = within(longBrandSidebar);
+    const titleBox = longBrandCanvas
+      .getByText("Alouette Field Ornithology Observatory")
+      .getBoundingClientRect();
+    const notificationsBox = longBrandCanvas
+      .getByRole("button", { name: "Notifications" })
+      .getBoundingClientRect();
+    const searchBox = longBrandCanvas
+      .getByRole("button", { name: "Search" })
+      .getBoundingClientRect();
+    await expect(titleBox.right).toBeLessThanOrEqual(notificationsBox.left);
+    await expect(titleBox.height).toBeLessThan(40);
+    // The region hugs the 280px column.
+    await expect(longBrandSidebar.getBoundingClientRect().width).toBe(280);
+    await expect(searchBox.right).toBeLessThanOrEqual(
+      longBrandSidebar.getBoundingClientRect().right,
+    );
+    await expect(Math.abs(searchBox.top - notificationsBox.top)).toBeLessThan(
+      1,
+    );
 
     // The top and the footer frame the scrolling navigation.
     const nav = canvas.getByRole("navigation", { name: "Tested" });

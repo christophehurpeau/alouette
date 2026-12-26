@@ -9,6 +9,9 @@ const appHeaderBrandVariants = tv({
   slots: {
     // The header slot aligns the brand.
     frame: "flex-row items-center gap-sm",
+    // The text column shrinks, so a title longer than the room it is given (a
+    // sidebar's column) is cut to one line rather than overflowing it.
+    text: "shrink",
     title: "font-heading-bold text-xl",
     subtitle: "text-muted text-sm",
   },
@@ -19,8 +22,11 @@ const appHeaderBrandVariants = tv({
       // header's gutter and the mark stays flush with the content edge — a linked brand lands exactly
       // where a display-only one does. The trailing padding is kept: it only
       // extends the hit area towards the navigation, where nothing lines up.
+      // The title alone is shorter than a touch target, so the control height
+      // is the floor, as on every other pressable of the bar.
       true: {
-        frame: "rounded-sm py-xxs px-xs md:px-sm -ml-xs md:-ml-sm",
+        frame:
+          "rounded-sm min-h-control-md py-xxs px-xs md:px-sm -ml-xs md:-ml-sm",
       },
       false: {},
     },
@@ -62,10 +68,14 @@ export function AppHeaderBrand({
   const content = (
     <>
       {brandLogo}
-      <View>
-        <Text className={styles.title()}>{title}</Text>
+      <View className={styles.text()}>
+        <Text numberOfLines={1} className={styles.title()}>
+          {title}
+        </Text>
         {subtitle ? (
-          <Text className={styles.subtitle()}>{subtitle}</Text>
+          <Text numberOfLines={1} className={styles.subtitle()}>
+            {subtitle}
+          </Text>
         ) : null}
       </View>
     </>

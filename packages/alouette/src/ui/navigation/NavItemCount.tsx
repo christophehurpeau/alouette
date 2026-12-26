@@ -37,11 +37,13 @@ export function navItemAccessibleName(
 // The ground is the accent's ink rather than its fill: `accent` clears 3:1
 // against every chip and bar in both modes, where the filled ground sinks into
 // a dark selected chip. A disabled item's count turns gray with its label.
+// The pill is a `Badge` of size `sm` in shape (its `px-xs` around `text-xs`
+// digits), at a fixed height so one digit makes a circle.
 // Both are hidden from assistive tech: the item's accessible name already
 // carries the count, so it would be announced twice.
 const navItemCountVariants = tv({
   slots: {
-    pill: "shrink-0 self-center flex-center h-[22px] min-w-[22px] px-[6px] rounded-full",
+    pill: "shrink-0 self-center flex-center h-[22px] min-w-[22px] px-xs rounded-full",
     digits: "font-body-bold text-xs text-screen text-trim-cap",
     dot: "size-[8px] rounded-full",
   },

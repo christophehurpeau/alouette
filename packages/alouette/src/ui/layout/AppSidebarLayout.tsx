@@ -133,6 +133,11 @@ export interface AppSidebarLayoutProps {
   fill?: boolean;
   /** The screen itself, in a `main` landmark. */
   children?: ReactNode;
+  /**
+   * Names the sidebar's `complementary` landmark, which holds what the
+   * `sidebar` carries beside the navigation (the brand, the account) from
+   * `sidebarBreakpoint`.
+   */
   "aria-label"?: string;
   className?: string;
 }
@@ -177,13 +182,18 @@ export function AppSidebarLayout({
   );
 
   return (
-    <View
-      aria-label={ariaLabel}
-      className={styles.frame({ className })}
-      style={framePadding}
-    >
+    <View className={styles.frame({ className })} style={framePadding}>
       <SafeAreaScope consumedEdges={withSidebar ? allSafeAreaEdges : []}>
-        <View className={styles.sidebar()}>{sidebar}</View>
+        {/* A landmark of its own, so the brand and the account it holds
+            beside the navigation are not left outside every landmark. Hidden
+            below the breakpoint, it leaves the tree with the column. */}
+        <View
+          role="complementary"
+          aria-label={ariaLabel}
+          className={styles.sidebar()}
+        >
+          {sidebar}
+        </View>
         <View className={styles.panel()}>
           <ScrollView
             scrollEnabled={!fill}

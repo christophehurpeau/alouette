@@ -15,6 +15,7 @@ import {
 } from "alouette-icons/phosphor-icons/House";
 import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { DensityScope } from "../containers/DensityScope";
 import { Badge } from "../data/Badge";
 import { AppHeader } from "../layout/AppHeader";
 import { AppHeaderBrand } from "../layout/AppHeaderBrand";
@@ -261,6 +262,12 @@ export const VariantsHeaderNavStory: ThisStory = {
         </Text>
         <HeaderedNav withBadges label="Badged" />
       </Story.Section>
+
+      <Story.Section title="Compact density">
+        <DensityScope density="compact">
+          <DestinationsNav label="Compact" />
+        </DensityScope>
+      </Story.Section>
     </Story>
   ),
 };
@@ -329,6 +336,11 @@ export const TestsHeaderNavStory: ThisStory = {
         <HeaderedNav label="Composed" />
         <HeaderedNav withBadges label="Badged" />
       </Story.Section>
+      <Story.Section title="Compact density">
+        <DensityScope density="compact">
+          <DestinationsNav label="Compact destinations" />
+        </DensityScope>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -368,7 +380,8 @@ export const TestsHeaderNavStory: ThisStory = {
 
     // The underline is the current-page marker: painted on the current
     // destination, transparent (but laid out) on the others, and inset by the
-    // item's own padding so it spans the label rather than the hover fill.
+    // item's own padding so it spans the label rather than the hover fill —
+    // and lifted clear of the rounded corners the pressable clips.
     const underlineOf = (item: Element): Element => {
       const underline = item.lastElementChild;
       if (!underline) throw new Error("expected an underline in the item");
@@ -384,9 +397,18 @@ export const TestsHeaderNavStory: ThisStory = {
     await expect(homeUnderlineBox.height).toBe(2);
     await expect(homeUnderlineBox.width).toBeLessThan(homeBox.width);
     await expect(homeUnderlineBox.left).toBeGreaterThan(homeBox.left);
-    await expect(
-      Math.abs(homeUnderlineBox.bottom - homeBox.bottom),
-    ).toBeLessThan(1);
+    const radius = Number.parseFloat(
+      getComputedStyle(home).borderTopLeftRadius,
+    );
+    const lift = homeBox.bottom - homeUnderlineBox.bottom;
+    // The pressable's own corner, at the height of the underline's lowest row.
+    const cornerInset =
+      radius - Math.sqrt(radius ** 2 - Math.max(radius - lift, 0) ** 2);
+    await expect(radius).toBe(16);
+    await expect(lift).toBe(4);
+    await expect(homeUnderlineBox.left - homeBox.left).toBeGreaterThanOrEqual(
+      cornerInset,
+    );
 
     reports.click();
 
@@ -459,17 +481,24 @@ export const TestsHeaderNavStory: ThisStory = {
     ).not.toBeNull();
 
     const [reportsRest, reportsActive] = iconLayers(activeReports);
+    const labelColor = (name: string): string =>
+      getComputedStyle(activeCanvas.getByText(name)).color;
+    const mutedColor = labelColor("Business Reports");
     // Focus is the one of hover/focus/press a test can actually trigger, so it
-    // stands for the rule set; the other two are asserted as classes.
+    // stands for the rule set; the other two are asserted as classes. The
+    // keyboard focus brightens the label to the current destination's ink.
     activeReports.focus();
     await waitFor(async () => {
       await expect(getComputedStyle(reportsActive).opacity).toBe("1");
       await expect(getComputedStyle(reportsRest).opacity).toBe("0");
+      await expect(labelColor("Business Reports")).toBe(labelColor("Home"));
     });
+    await expect(labelColor("Business Reports")).not.toBe(mutedColor);
     activeReports.blur();
-    await waitFor(() =>
-      expect(getComputedStyle(reportsActive).opacity).toBe("0"),
-    );
+    await waitFor(async () => {
+      await expect(getComputedStyle(reportsActive).opacity).toBe("0");
+      await expect(labelColor("Business Reports")).toBe(mutedColor);
+    });
     await expect(reportsActive).toHaveClass("group-hover:opacity-100");
     await expect(reportsActive).toHaveClass("group-active:opacity-100");
 
@@ -505,6 +534,15 @@ export const TestsHeaderNavStory: ThisStory = {
     await userEvent.tab();
     await expect(document.activeElement).toBe(home);
     await expect(getComputedStyle(home).outlineWidth).toBe("2px");
+
+    // Each destination is a control: compact, the row is 36px.
+    const compact = canvas.getByRole("navigation", {
+      name: "Compact destinations",
+    });
+    await expect(compact.getBoundingClientRect().height).toBe(36);
+    for (const item of within(compact).getAllByRole("link")) {
+      await expect(item.getBoundingClientRect().height).toBe(36);
+    }
 
     // In a header the navigation sits next to the brand, not centered: the
     // free space is all on the other side of it.

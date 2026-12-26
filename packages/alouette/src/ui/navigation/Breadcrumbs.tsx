@@ -1,5 +1,5 @@
 import { CaretRightRegularIcon } from "alouette-icons/phosphor-icons/CaretRight";
-import { Children, type ReactNode, useMemo } from "react";
+import { Children, type ReactNode, isValidElement, useMemo } from "react";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { Box } from "../containers/Box";
@@ -11,10 +11,13 @@ import {
 } from "./BreadcrumbsContext";
 
 // The trail has no ground of its own — it labels the page rather than framing
-// it — and wraps rather than overflowing on a narrow screen.
+// it — and wraps rather than overflowing on a narrow screen. It is the WAI-ARIA
+// breadcrumb: a navigation landmark around a list, one item per crumb, which
+// react-native-web renders as `nav > ul > li`.
 const breadcrumbsVariants = tv({
   slots: {
-    frame: "flex-row flex-wrap items-center",
+    frame: "",
+    list: "flex-row flex-wrap items-center",
     // The separator follows its crumb in one row, so a wrap never leaves it
     // alone at the start of a line.
     crumb: "flex-row items-center max-w-full",
@@ -74,7 +77,11 @@ export function Breadcrumbs({
   className,
 }: BreadcrumbsProps): ReactNode {
   const styles = breadcrumbsVariants();
-  const lastIndex = Children.count(children) - 1;
+  // A conditional crumb (`{project && <BreadcrumbItem … />}`) leaves a false or
+  // a null among the children, which `Children.count` would count: the last
+  // real crumb would lose its current-page mark and keep a dangling separator.
+  const crumbs = Children.toArray(children).filter(isValidElement);
+  const lastIndex = crumbs.length - 1;
 
   return (
     <Box
@@ -83,20 +90,27 @@ export function Breadcrumbs({
       accent={accent}
       className={styles.frame({ className })}
     >
-      {Children.map(children, (child, index) => (
-        <BreadcrumbSlot
-          current={index === lastIndex}
-          disabled={disabled}
-          onNavigate={onNavigate}
-        >
-          <View className={styles.crumb()}>
-            {child}
-            {index < lastIndex ? (
-              <Icon icon={separator} size={16} className={styles.separator()} />
-            ) : null}
-          </View>
-        </BreadcrumbSlot>
-      ))}
+      <View role="list" className={styles.list()}>
+        {crumbs.map((crumb, index) => (
+          <BreadcrumbSlot
+            key={crumb.key}
+            current={index === lastIndex}
+            disabled={disabled}
+            onNavigate={onNavigate}
+          >
+            <View role="listitem" className={styles.crumb()}>
+              {crumb}
+              {index < lastIndex ? (
+                <Icon
+                  icon={separator}
+                  size={16}
+                  className={styles.separator()}
+                />
+              ) : null}
+            </View>
+          </BreadcrumbSlot>
+        ))}
+      </View>
     </Box>
   );
 }
