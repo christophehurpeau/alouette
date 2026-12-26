@@ -455,12 +455,11 @@ ${Object.keys(animationDurationsMs)
 @utility font-black      { font-weight: 100; letter-spacing: -0.1em; }
 
 /* text-base-size-only — the body size without the line-height text-base
-   pairs with it. A single-line native TextInput must not carry a line-height:
-   iOS pins the field's line box to min == max == that height and leaves the
-   extra leading above the glyphs, so the value renders below the middle of the
-   box while the placeholder — drawn without those attributes — stays centered.
-   Web needs no such thing (an <input> centers its text whatever the
-   line-height is), so pair it as \`web:text-base native:text-base-size-only\`. */
+   pairs with it. A single-line TextInput must not carry a line-height: iOS pins
+   the field's line box to min == max == that height and leaves the extra
+   leading above the glyphs, so the value renders below the middle of the box
+   while the placeholder — drawn without those attributes — stays centered, and
+   a browser rounds the half-leading, which lifts the text 1px off the center. */
 @utility text-base-size-only {
   font-size: var(--text-base);
 }

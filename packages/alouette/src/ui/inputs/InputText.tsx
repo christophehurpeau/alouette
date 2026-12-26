@@ -30,7 +30,7 @@ const slotPointerEvents = Platform.OS === "web" ? undefined : "box-none";
 const inputVariants = tv({
   slots: {
     input: [
-      "bg-highlight text-sharp",
+      "bg-highlight font-body text-sharp",
       "border",
       "transition-[border-color,background-color,outline-color] duration-fast ease-in",
       "outline-interactive-outlined-pressable", // to have proper outline color transition
@@ -52,22 +52,21 @@ const inputVariants = tv({
   },
   variants: {
     multiline: {
-      // Centering the text of a single-line field is per-platform. iOS
-      // centers the line itself, but only without a line-height —
-      // `text-base-size-only` is `text-base` minus the 1.4 line-height the
-      // scale pairs with it, which iOS would turn into leading above the
-      // glyphs (the value then sits ~3pt low while the placeholder, drawn
-      // without those attributes, stays centered). Android lays the text out
+      // A single-line field centers its text only without a line-height:
+      // `text-base-size-only` is `text-base` minus the 1.4 one the scale pairs
+      // with it. iOS would turn it into leading above the glyphs (the value
+      // then sits ~3pt low while the placeholder, drawn without those
+      // attributes, stays centered), and a browser rounds the half-leading of
+      // 22.4px, which lifts Sora 1px off the center. Android lays the text out
       // from the top of the box — `min-h-control-md` makes it taller than the
       // line — until `align-middle` sets its gravity (RN maps the style
       // `verticalAlign` to `textAlignVertical`); on web that would be a real
-      // `vertical-align` on the `<input>`, hence the platform scope. Web
-      // keeps the scale: an `<input>` centers its text whatever the
-      // line-height is. Centered on every platform, the line needs no
-      // vertical padding, which a compact field has no room for.
+      // `vertical-align` on the `<input>`, hence the platform scope. Centered
+      // on every platform, the line needs no vertical padding, which a compact
+      // field has no room for.
       false: {
         input:
-          "web:text-base native:text-base-size-only android:align-middle min-h-control-md rounded-md py-0",
+          "text-base-size-only android:align-middle min-h-control-md rounded-md py-0",
         startSlot: "inset-y-0",
         endSlot: "inset-y-0",
       },
@@ -75,8 +74,8 @@ const inputVariants = tv({
       // lines, and the text belongs at the top of the box.
       true: {
         input: "text-base min-h-[80px] resize-y rounded-xs py-xs",
-        startSlot: "top-0 h-control-md",
-        endSlot: "top-0 h-control-md",
+        startSlot: "top-xs h-[24px]",
+        endSlot: "top-xs h-[24px]",
       },
     },
     withStartSlot: {
