@@ -87,6 +87,29 @@ it("blocks duplicate presses before loading, loads pending work, and clears its 
   expect(result.current.buttonState).toBeUndefined();
 });
 
+it("clears a failure when a retry returns synchronously", async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  let fails = true;
+  const onSucceeded = vi.fn();
+  const { result } = renderHook(() =>
+    usePressAsync(() => (fails ? Promise.reject(new Error("Offline")) : null)),
+  );
+  await act(async () => {
+    result.current.handlePress({});
+    await Promise.resolve();
+  });
+  expect(result.current.buttonState).toBe("failed");
+
+  fails = false;
+  act(() => {
+    result.current.handlePress({}, onSucceeded);
+  });
+  expect(result.current.buttonState).toBeUndefined();
+  expect(result.current.error).toBeNull();
+  expect(onSucceeded).toHaveBeenCalledTimes(1);
+});
+
 it("cleans up the loading timer and does not schedule more timers after unmount", async () => {
   vi.useFakeTimers();
   let resolve!: () => void;
