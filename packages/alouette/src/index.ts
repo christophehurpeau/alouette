@@ -23,6 +23,8 @@ export type {
 } from "./core/AlouetteConfig";
 export { useCurrentMode, useCurrentTheme } from "./core/ThemeContext";
 export { useReducedMotion } from "./core/ReducedMotionContext";
+export { tv } from "./core/tv";
+export { twMerge } from "./core/twMerge";
 export { useDensity } from "./core/DensityContext";
 export type { Density } from "./controlSizes";
 export { controlHeightsPx } from "./controlSizes";
@@ -143,6 +145,7 @@ export type { ExternalLinkTextProps } from "./ui/actions/ExternalLinkText";
 export { ExternalLinkText } from "./ui/actions/ExternalLinkText";
 export type { ActionHandle, UseActionOptions } from "./ui/actions/useAction";
 export { useAction } from "./ui/actions/useAction";
+export type { ActionOutcome } from "./ui/actions/usePressAsync";
 export type { ActionProps } from "./ui/actions/Action";
 export { Action } from "./ui/actions/Action";
 export type { ActionErrorMessageProps } from "./ui/actions/ActionErrorMessage";

@@ -84,6 +84,49 @@ const archive = useAction(() => archiveDraft(id), {
 
 Source: packages/alouette/src/ui/actions/Action.tsx; ui/actions/useAction.ts; ui/actions/ActionErrorMessage.tsx; ui/actions/IconButton.tsx; ui/actions/MenuItem.tsx; ui/actions/PressableListItem.tsx
 
+## An answer that is not a success
+
+A promise that resolves is a success, a rejection a failure. When the call
+resolves with its refusals (`{ status: "invalid", error }`), `useAction`'s
+`outcomeOf` reads the outcome from the answer: `"success"`, `"failed"`, or
+`"neutral"` for an answer that is neither (a conflict the user has to resolve),
+which shows no icon. A menu item closes its menu on a success only.
+
+```tsx
+const [refusal, setRefusal] = useState<string | null>(null);
+const save = useAction(
+  async () => {
+    const result = await saveName(name);
+    setRefusal(result.status === "invalid" ? result.error : null);
+    return result;
+  },
+  {
+    expectedDurationMs: 100,
+    outcomeOf: ({ status }) => (status === "invalid" ? "failed" : "success"),
+  },
+);
+
+<InputText
+  aria-label="Name"
+  value={name}
+  onChangeText={(next) => {
+    setName(next);
+    setRefusal(null);
+    save.reset();
+  }}
+/>
+<Button action={save} text="Save" />
+{refusal === null ? null : <ErrorMessage>{refusal}</ErrorMessage>}
+<ActionErrorMessage action={save} errorToMessage={toMessage} />
+```
+
+A refusal has no `error`, so `ActionErrorMessage` shows rejections only: render
+the refusal from the answer. `reset()` clears the state and the error at once,
+when the user changes what they were about; it does nothing while the promise is
+pending. Throwing the refusal instead logs it as an unexpected error.
+
+Source: packages/alouette/src/ui/actions/usePressAsync.ts; ui/actions/useAction.ts
+
 ## The pending state
 
 The spinner appears one tick after the press, so a promise that settles before

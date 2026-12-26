@@ -2,6 +2,7 @@
 {
   "files": [],
   "references": [
+    { "path": "packages/alouette-editor/tsconfig.json" },
     { "path": "packages/alouette-icons/tsconfig.json" },
     { "path": "packages/alouette/tsconfig.json" },
     { "path": "packages/expo-demo-app/tsconfig.json" },

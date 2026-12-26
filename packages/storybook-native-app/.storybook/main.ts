@@ -1,7 +1,10 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 
 const config: StorybookConfig = {
-  stories: ["../../alouette/src/**/*.stories.@(ts|tsx)"],
+  stories: [
+    "../../alouette/src/**/*.stories.@(ts|tsx)",
+    "../../alouette-editor/src/**/*.stories.@(ts|tsx)",
+  ],
   addons: ["@storybook/addon-docs"],
   framework: {
     name: "@storybook/react-vite",

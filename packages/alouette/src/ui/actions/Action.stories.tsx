@@ -3,6 +3,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArchiveRegularIcon } from "alouette-icons/phosphor-icons/Archive";
 import { ArrowClockwiseRegularIcon } from "alouette-icons/phosphor-icons/ArrowClockwise";
 import type { ReactNode } from "react";
+import { useState } from "react";
+import { ErrorMessage } from "../feedback/Message";
+import { InputText } from "../inputs/InputText";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
@@ -51,7 +54,10 @@ const rerequest = useAction(() => rerequestReview(login), {
 
 <IconButton action={rerequest} icon={<ArrowClockwiseRegularIcon />} aria-label="Re-request a review" />
 <ActionErrorMessage action={rerequest} errorToMessage={toMessage} />
-~~~`,
+~~~
+
+When the promise resolves with its refusals, \`outcomeOf\` reads the outcome from
+the answer, and \`reset\` clears it once it is no longer true.`,
       },
     },
   },
@@ -119,6 +125,45 @@ function ReviewerRow({ login }: ReviewerRowProps): ReactNode {
         />
       </View>
       <ActionErrorMessage action={rerequest} errorToMessage={toMessage} />
+    </View>
+  );
+}
+
+interface RenameAnswer {
+  status: "conflict" | "invalid" | "saved";
+}
+
+function RenameRow({ status }: RenameAnswer): ReactNode {
+  const [name, setName] = useState("main");
+  const [refused, setRefused] = useState(false);
+  const rename = useAction(
+    async (): Promise<RenameAnswer> => {
+      await delay(500);
+      setRefused(status === "invalid");
+      return { status };
+    },
+    {
+      expectedDurationMs: 100,
+      outcomeOf: (answer) => {
+        if (answer.status === "conflict") return "neutral";
+        return answer.status === "invalid" ? "failed" : "success";
+      },
+    },
+  );
+
+  return (
+    <View className="gap-xs">
+      <InputText
+        aria-label="Branch name"
+        value={name}
+        onChangeText={(next) => {
+          setName(next);
+          setRefused(false);
+          rename.reset();
+        }}
+      />
+      <Button action={rename} text="Rename" />
+      {refused ? <ErrorMessage>This name is taken</ErrorMessage> : null}
     </View>
   );
 }
@@ -218,6 +263,14 @@ export const ActionVariantsStory: ThisStory = {
       <Story.Section title="Error placed by the caller (useAction)">
         <ReviewerRow login="octocat" />
       </Story.Section>
+
+      <Story.Section title="Refusal read from the answer (outcomeOf)">
+        <RenameRow status="invalid" />
+      </Story.Section>
+
+      <Story.Section title="Neutral answer (outcomeOf)">
+        <RenameRow status="conflict" />
+      </Story.Section>
     </Story>
   ),
 };
@@ -244,5 +297,32 @@ export const ErrorPlacedByTheCaller: ThisStory = {
     await expect(canvas.getByRole("alert")).toHaveTextContent(
       "octocat cannot be requested for a review",
     );
+  },
+};
+
+const failedIconOf = (button: HTMLElement): Element | null =>
+  button.querySelector('[data-theme$="_danger"]');
+
+export const RefusalReadFromTheAnswer: ThisStory = {
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="outcomeOf + reset">
+        <RenameRow status="invalid" />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Rename" });
+
+    await userEvent.click(button);
+    await expect(
+      await canvas.findByText("This name is taken"),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(failedIconOf(button)).not.toBeNull());
+
+    await userEvent.type(canvas.getByLabelText("Branch name"), "-2");
+    await expect(canvas.queryByText("This name is taken")).toBeNull();
+    await waitFor(() => expect(failedIconOf(button)).toBeNull());
   },
 };

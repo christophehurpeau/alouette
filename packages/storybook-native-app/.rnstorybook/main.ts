@@ -1,7 +1,10 @@
 import type { StorybookConfig } from "@storybook/react-native";
 
 const main: StorybookConfig = {
-  stories: ["../../alouette/src/**/*.stories.@(ts|tsx)"],
+  stories: [
+    "../../alouette/src/**/*.stories.@(ts|tsx)",
+    "../../alouette-editor/src/**/*.stories.@(ts|tsx)",
+  ],
   deviceAddons: ["@storybook/addon-docs", "@storybook/addon-ondevice-notes"],
 };
 
