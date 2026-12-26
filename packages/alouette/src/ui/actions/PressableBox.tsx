@@ -276,6 +276,20 @@ export interface PressableBoxProps
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
 
+// react-native's `role` wins over `accessibilityRole`, so a default `role`
+// would hide a native-only role (`togglebutton`) the web `Role` type lacks.
+function resolveRole({
+  role,
+  accessibilityRole,
+  href,
+}: Pick<
+  PressableBoxProps,
+  "role" | "accessibilityRole" | "href"
+>): PressableBoxProps["role"] {
+  if (role !== undefined || accessibilityRole !== undefined) return role;
+  return href === undefined ? "button" : "link";
+}
+
 /**
  * `InteractiveBox` with a material: the `variant`'s `interactive-*` states, an
  * accent scope, and a `link` role when it has an `href`.
@@ -315,7 +329,11 @@ export function PressableBox({
       <InteractiveBox
         ref={warningRef}
         withFocusVisibleOutline={withFocusVisibleOutline}
-        role={role ?? (href === undefined ? "button" : "link")}
+        role={resolveRole({
+          role,
+          accessibilityRole: props.accessibilityRole,
+          href,
+        })}
         className={pressableBoxVariants({
           variant,
           withPressEffect: !props.disabled && !pending,

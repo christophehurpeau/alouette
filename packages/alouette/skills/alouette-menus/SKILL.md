@@ -8,12 +8,14 @@ description: >
   picks which of several alternative actions the button runs without running
   it (a merge method), and ActionSplitButton the same button running an async
   action, with its pending, success and failure states; options that run as
-  soon as they are picked are a Menu instead. Load when adding an overflow or "more" menu, a dropdown of actions,
-  a kebab button, a context menu of a row, or a button with a choice of
-  methods.
+  soon as they are picked are a Menu instead. FilterMenuChip is the trigger
+  of a filter's menu in a row of filters, its label over the chosen value. Load when adding an overflow or "more" menu, a dropdown of actions,
+  a kebab button, a context menu of a row, a button with a choice of
+  methods, or a row of filter chips.
 sources:
   - packages/alouette/src/ui/actions/Menu.tsx
   - packages/alouette/src/ui/actions/MenuItem.tsx
+  - packages/alouette/src/ui/actions/FilterMenuChip.tsx
   - packages/alouette/src/ui/actions/SplitButton.tsx
   - packages/alouette/src/ui/actions/SplitButtonOption.tsx
   - packages/alouette/src/ui/actions/ActionSplitButton.tsx
@@ -85,6 +87,53 @@ The account menu of an application header is already built on it:
 (alouette-app-shell/SKILL.md).
 
 Source: packages/alouette/src/ui/actions/Menu.tsx; ui/actions/MenuItem.tsx
+
+## FilterMenuChip — the trigger of a filter's menu
+
+A row of filters (author, repository, checks) is a `FilterMenuChip` per
+filter, each opening a `Menu` of `checked` `MenuItem`s. The chip shows the
+filter's `label` on top and the chosen `value` below it, bold and truncated on
+one line, or the `placeholder` while none is set, so every chip of the row has
+the same height and the default is said out loud. A trailing caret says it
+opens a list. It is `tonal`, neutral without a value and accented with one —
+the material of `ToggleButton`.
+
+```tsx
+import { FilterMenuChip, Menu, MenuItem } from "alouette";
+
+<Menu
+  label="Author"
+  align="start"
+  render={(trigger) => (
+    <FilterMenuChip
+      {...trigger}
+      label="Author"
+      value={author}
+      placeholder="Any"
+    />
+  )}
+>
+  <MenuItem
+    checked={author === undefined}
+    label="Any author"
+    onPress={() => setAuthor(undefined)}
+  />
+  <MenuItem
+    checked={author === "alice"}
+    label="alice"
+    onPress={() => setAuthor("alice")}
+  />
+</Menu>;
+```
+
+Never a `Button` whose label is rewritten to `Author: alice`: the value is cut
+first, and nothing says it opens a list. It is a menu button named
+"Author: alice", never a toggle with `aria-pressed`. The chip is the 44px
+control only (`md`; two lines need it), and the row's "Clear all" is a neutral
+`soft` `Button` after the chips. Clearing one filter is its menu's
+"Any" row, not a remove button inside the chip.
+
+Source: packages/alouette/src/ui/actions/FilterMenuChip.tsx
 
 ## SplitButton — one button, a choice of which action it runs
 
