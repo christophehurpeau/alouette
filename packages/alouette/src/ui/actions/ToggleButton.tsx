@@ -15,6 +15,7 @@ export interface ToggleButtonProps extends Omit<
   | "action"
   | "onPress"
   | "role"
+  | "href"
 > {
   pressed?: boolean;
   defaultPressed?: boolean;

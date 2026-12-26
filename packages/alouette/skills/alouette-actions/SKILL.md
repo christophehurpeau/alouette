@@ -2,20 +2,19 @@
 name: alouette-actions
 description: >
   Everything the user presses. Button and IconButton are the actions;
-  ActionButton is the one to reach for when pressing starts an async operation
-  — it runs the promise and shows its pending, success and failure states;
-  Action does it for any pressable. DecisionBar ends a decision
-  (a dialog footer, a form's Cancel and Save) and owns their order. The
-  secondary action beside a primary one is a neutral soft text button, never a
-  second tonal one. ToggleButton is a button that stays pressed (a reaction,
-  a favorite). ExternalLinkButton and InternalLinkButton are link-shaped
-  buttons; LinkText and ExternalLinkText the links inside a sentence.
-  PressableBox and PressableListItem are the bases of a custom pressable card
-  or row: nothing becomes interactive by being wrapped. A disabled button says why with
-  disabledReason, TooltipIconButton shows an icon-only button's label on
-  hover, and Tooltip describes any other element. Menus of actions
-  are alouette-menus. Load when adding buttons, an async action, dialog or form
-  actions, text links, a tooltip, or a custom pressable card or list row.
+  ActionButton runs an async press and shows its pending, success and failure
+  states; Action does it for any pressable. DecisionBar ends a decision (a
+  dialog footer, a form's Cancel and Save) and owns their order. The secondary
+  action is a neutral soft text button, never a second tonal one. ToggleButton
+  stays pressed (a reaction, a favorite). ExternalLinkButton and
+  InternalLinkButton are link-shaped buttons; LinkText and ExternalLinkText
+  the links inside a sentence. PressableBox and PressableListItem are the
+  bases of a custom pressable card or row: nothing becomes interactive by
+  being wrapped. A disabled button says why with disabledReason,
+  TooltipIconButton shows an icon-only button's label on hover, and Tooltip
+  describes any other element. Menus of actions are alouette-menus. Load for
+  buttons, an async action, dialog or form actions, text links, a tooltip, a
+  toggle, or a custom pressable card or list row.
 sources:
   - packages/alouette/src/ui/actions/Button.tsx
   - packages/alouette/src/ui/actions/ActionButton.tsx
@@ -233,43 +232,9 @@ import {
 />;
 ```
 
-### A button that stays pressed
-
-`ToggleButton` keeps its state between presses: a reaction with its count, a
-favorite star, an on/off chip. Never a `Button` switching `variant` or `accent`
-on its own state — it gains a ground and a shadow when pressed and announces
-nothing. The toggle wears `tonal` in every state, neutral released and
-accented pressed, and a pressed toggle keeps its `activeIcon` (the fill twin)
-so the state is not told by color alone. Web announces it with
-`aria-pressed`, native as a `togglebutton` with the `checked` state.
-
-```tsx
-import { ToggleButton } from "alouette";
-import {
-  StarFillIcon,
-  StarRegularIcon,
-} from "alouette-icons/phosphor-icons/Star";
-
-<ToggleButton
-  text="Favorite"
-  icon={<StarRegularIcon />}
-  activeIcon={<StarFillIcon />}
-  pressed={favorite}
-  onPressedChange={setFavorite}
-/>;
-
-{
-  /* an emoji is no label: name the toggle with its count */
-}
-<ToggleButton size="sm" text="❤️" count={4} aria-label="Like, 4" />;
-```
-
-`pressed` / `defaultPressed` / `onPressedChange`, `accent` (the pressed one),
-`size` and `disabledReason` as on `Button`. Toggles are independent, so a row
-of them is a `<View className="flex-row flex-wrap gap-xs">`, never a group
-component. A choice between options is a `RadioButtonGroup` or a
-`CheckboxGroup` (alouette-inputs), and a filter that opens a list of values is
-a `FilterMenuChip` (alouette-menus).
+A button that stays pressed keeps its `activeIcon` while pressed: it is a
+`ToggleButton`, never a `Button` switching `variant` or `accent` on its own
+state ([references/toggle-button.md](references/toggle-button.md)).
 
 ### Pressable surfaces
 
@@ -331,10 +296,9 @@ new tab), see alouette-external-links/SKILL.md.
 
 ### Menu of secondary actions
 
-Secondary, rare or destructive actions go behind one trigger in a `Menu` of
-`MenuItem`s rather than in a row of buttons, and one button choosing which of
-several alternative actions it runs is a `SplitButton`: both are
-alouette-menus/SKILL.md.
+Secondary, rare or destructive actions go in a `Menu` rather than a row of
+buttons; alternative actions behind one button are a `SplitButton`
+(alouette-menus/SKILL.md).
 
 ### Decision bar
 

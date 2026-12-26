@@ -69,7 +69,10 @@ const filterMenuChipVariants = tv({
 });
 
 export interface FilterMenuChipProps extends MenuTriggerParams {
-  /** What the filter is on ("Author"), always shown on the first line. */
+  /**
+   * What the filter is on ("Author"), on the first line. A long value is cut
+   * first; the label only past the chip's max width, so keep it a word or two.
+   */
   label: string;
   /**
    * The value the filter is set to ("alice"), on the second line. Set, the

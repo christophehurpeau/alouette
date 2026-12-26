@@ -25,7 +25,7 @@ export default {
     docs: {
       description: {
         component: `### Anatomy
-Two lines in one control height: the filter's \`label\` on top, never truncated, and its \`value\` below, bold, truncated on one line. With no value set, the second line is the \`placeholder\` ("Any", "All authors"), so every chip of a row has the same height and the default is said out loud. A trailing caret says it opens a list.
+Two lines in one control height: the filter's \`label\` on top and its \`value\` below, bold, truncated on one line — the value is cut first, the label (a word or two) only past the chip's max width. With no value set, the second line is the \`placeholder\` ("Any", "All authors"), so every chip of a row has the same height and the default is said out loud. A trailing caret says it opens a list.
 
 ### Material
 \`tonal\`, neutral with no value and accented with one — the same family as \`ToggleButton\`.
