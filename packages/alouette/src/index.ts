@@ -145,6 +145,7 @@ export type { ExternalLinkTextProps } from "./ui/actions/ExternalLinkText";
 export { ExternalLinkText } from "./ui/actions/ExternalLinkText";
 export type { ActionHandle, UseActionOptions } from "./ui/actions/useAction";
 export { useAction } from "./ui/actions/useAction";
+export type { ActionOutcome } from "./ui/actions/usePressAsync";
 export type { ActionProps } from "./ui/actions/Action";
 export { Action } from "./ui/actions/Action";
 export type { ActionErrorMessageProps } from "./ui/actions/ActionErrorMessage";
