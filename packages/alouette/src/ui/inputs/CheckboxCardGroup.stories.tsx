@@ -185,6 +185,20 @@ export const AccentVariantsCheckboxCardGroupStory: ThisStory = {
       <CheckboxCardGroupVariant accent="danger" variant="outlined" />
       <CheckboxCardGroupVariant accent="success" variant="tonal" />
       <CheckboxCardGroupVariant accent="success" variant="outlined" />
+      <Story.Section withSurface title="Invalid">
+        <Story.SubSection title="tonal">
+          <CheckboxCardGroup invalid defaultValues={["email"]}>
+            <CheckboxCard value="email" label="Checked" />
+            <CheckboxCard value="push" label="Unchecked" />
+          </CheckboxCardGroup>
+        </Story.SubSection>
+        <Story.SubSection title="outlined">
+          <CheckboxCardGroup invalid variant="outlined">
+            <CheckboxCard value="email" label="Unchecked" />
+            <CheckboxCard value="push" label="Unchecked" />
+          </CheckboxCardGroup>
+        </Story.SubSection>
+      </Story.Section>
     </Story>
   ),
 };
@@ -231,6 +245,10 @@ export const TestsCheckboxCardGroupStory: ThisStory = {
     await expect(email.getBoundingClientRect().height).toBeGreaterThanOrEqual(
       44,
     );
+    // The label names the card and its description describes it: under the
+    // checkbox role, the card's own text is not read.
+    await expect(email).toHaveAccessibleDescription("A summary in your inbox");
+    await expect(fax).not.toHaveAttribute("aria-describedby");
 
     // The box is the accent's interactive foreground, checked or not: the
     // unchecked card drops to the neutral theme, its box keeps the accent.

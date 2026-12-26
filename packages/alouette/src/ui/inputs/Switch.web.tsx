@@ -3,64 +3,87 @@ import { View } from "react-native";
 import type { Accent } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { useControllableChecked } from "../../core/useControllableChecked";
-import { AccentScope } from "../containers/AccentScope";
 import { InteractiveBoxHitSlop } from "../containers/Box";
+import { StableAccentScope } from "../containers/StableAccentScope";
 
-const PRESSABLE_HEIGHT = 44;
-const TRACK_HEIGHT = 36;
-const TRACK_WIDTH = 58;
-const THUMB_PADDING = TRACK_HEIGHT * 0.1;
-const THUMB_SIZE = TRACK_HEIGHT * 0.8;
-const TRAVEL_X = TRACK_WIDTH - THUMB_SIZE - THUMB_PADDING * 2;
-
-const trackVariants = tv({
-  // react-native-web renders role="switch" as a div, which has no `:disabled`.
-  base: [
-    "h-[36px] w-[58px]", // TRACK_HEIGHT x TRACK_WIDTH
-    "relative rounded-full overflow-hidden shadow-lowered pointer-events-auto",
-    "transition-[background-color] duration-fast ease-in",
-    "aria-disabled:bg-disabled-interactive-muted",
-  ].join(" "),
+// The 58x36 track sits in a pressable of the control height, which a compact
+// scope shrinks to the track. Its thumb is 80% of the track (28.8px), inset by
+// 10% (3.6px), and travels the rest of the width: 58 - 28.8 - 2 * 3.6 = 22px.
+const switchVariants = tv({
+  slots: {
+    pressable: "h-control-md w-[58px]",
+    track:
+      "relative h-[36px] w-[58px] rounded-full overflow-hidden shadow-lowered pointer-events-auto transition-[background-color] duration-fast ease-in",
+    thumb:
+      "absolute left-[3.6px] top-[3.6px] size-[28.8px] rounded-full transition-transform duration-fast ease-in",
+  },
   variants: {
     checked: {
-      false: "bg-lowered",
-      true: "bg-enabled",
+      false: {},
+      true: { thumb: "translate-x-[22px]" },
+    },
+    // One disabled track whatever the state: the thumb's position tells it.
+    disabled: {
+      false: { thumb: "bg-highlight shadow-s" },
+      true: {
+        track: "bg-disabled-interactive-muted",
+        thumb: "bg-disabled-interactive",
+      },
     },
     // The track has no hover or press material; a forced focus is the
     // keyboard focus, the ring `InteractiveBoxHitSlop` draws on focus-visible.
     forceStyle: process.env.EXPO_PUBLIC_STORYBOOK_ENABLED
-      ? { hover: "", focus: "focus-ring", press: "" }
-      : { hover: "", focus: "", press: "" },
+      ? { hover: {}, focus: { track: "focus-ring" }, press: {} }
+      : { hover: {}, focus: {}, press: {} },
   },
-});
-
-const thumbVariants = tv({
-  base: [
-    "absolute rounded-full shadow-s aria-disabled:shadow-none",
-    "transition-transform duration-fast ease-in",
-    "bg-highlight aria-disabled:bg-disabled-interactive",
-  ].join(" "),
+  compoundVariants: [
+    { disabled: false, checked: false, class: { track: "bg-lowered" } },
+    { disabled: false, checked: true, class: { track: "bg-enabled" } },
+  ],
+  defaultVariants: { checked: false, disabled: false },
 });
 
 export interface SwitchProps {
   accent?: Accent;
   checked?: boolean;
   disabled?: boolean;
+  /**
+   * The switch is in error: it takes the danger accent and it is
+   * `aria-invalid`. From `FormItem`'s render params, next to `describedBy`.
+   */
+  invalid?: boolean;
   forceStyle?: "focus" | "hover" | "press";
   onValueChange?: (value: boolean) => void;
+  /** Accessible name, for a switch no visible label names. */
+  "aria-label"?: string;
+  /** The visible label naming the switch, `FormItem`'s `labelId`. */
   "aria-labelledby"?: string;
+  /**
+   * react-native's types have no `aria-describedby` / `aria-required`, but
+   * react-native-web forwards both and native ignores unknown props.
+   */
+  "aria-describedby"?: string;
+  "aria-required"?: boolean;
   testID?: string;
 }
 
 function SwitchInner({
   checked,
   disabled,
+  invalid,
   forceStyle,
   onValueChange,
   ...props
 }: Omit<SwitchProps, "accent">): ReactNode {
   const [value, setValue] = useControllableChecked({ checked, onValueChange });
+  const styles = switchVariants({
+    checked: value,
+    disabled: disabled === true,
+    forceStyle,
+  });
+  const ariaInvalidProps = { "aria-invalid": invalid === true };
 
+  // react-native-web renders role="switch" as a div, which has no `:disabled`.
   return (
     <InteractiveBoxHitSlop
       withFocusVisibleOutline
@@ -68,37 +91,28 @@ function SwitchInner({
       aria-checked={value}
       aria-disabled={disabled === true}
       disabled={disabled}
-      style={{ height: PRESSABLE_HEIGHT, width: TRACK_WIDTH }}
+      className={styles.pressable()}
       onPress={() => {
         setValue(!value);
       }}
+      {...ariaInvalidProps}
       {...props}
     >
-      <View
-        aria-disabled={disabled === true}
-        className={trackVariants({ checked: value, forceStyle })}
-        style={{ width: TRACK_WIDTH, height: TRACK_HEIGHT }}
-      >
-        <View
-          aria-disabled={disabled === true}
-          className={thumbVariants()}
-          style={{
-            width: THUMB_SIZE,
-            height: THUMB_SIZE,
-            top: THUMB_PADDING,
-            left: THUMB_PADDING,
-            transform: [{ translateX: value ? TRAVEL_X : 0 }],
-          }}
-        />
+      {/* The hit slop styles its child as the interactive box: the dimmed,
+          not-allowed state comes from its `aria-disabled:` classes. */}
+      <View aria-disabled={disabled === true} className={styles.track()}>
+        <View className={styles.thumb()} />
       </View>
     </InteractiveBoxHitSlop>
   );
 }
 
 export function Switch({ accent, ...rest }: SwitchProps): ReactNode {
+  // Stable: `invalid` toggles while the form is edited, and a plain
+  // AccentScope would remount the switch (and drop its focus) with it.
   return (
-    <AccentScope accent={accent}>
+    <StableAccentScope accent={rest.invalid ? "danger" : accent}>
       <SwitchInner {...rest} />
-    </AccentScope>
+    </StableAccentScope>
   );
 }

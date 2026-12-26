@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { tv } from "../../core/tv";
 import { PressableBox } from "../actions/PressableBox";
 import { DefaultAccentScope } from "../containers/DefaultAccentScope";
@@ -75,6 +75,12 @@ export interface CheckboxCardProps {
   icon?: SVGIconElement;
   disabled?: boolean;
   className?: string;
+  /**
+   * Describes the card beyond its own `description`, which it is already
+   * described by. Untyped by react-native: react-native-web forwards it,
+   * native ignores it.
+   */
+  "aria-describedby"?: string;
 }
 
 export function CheckboxCard({
@@ -84,6 +90,7 @@ export function CheckboxCard({
   icon,
   disabled,
   className,
+  "aria-describedby": ariaDescribedby,
 }: CheckboxCardProps): ReactNode {
   const { values, onToggle, disabled: groupDisabled } = useCheckboxContext();
   const { layout, variant } = useCheckboxCardGroupAppearance();
@@ -96,6 +103,16 @@ export function CheckboxCard({
     disabled: isDisabled,
   });
 
+  const descriptionId = useId();
+  // The label names the card, so the description would go unread without it:
+  // the card's own content is presentational under its role.
+  const describedByProps = {
+    "aria-describedby":
+      [ariaDescribedby, description ? descriptionId : undefined]
+        .filter(Boolean)
+        .join(" ") || undefined,
+  };
+
   return (
     <DefaultAccentScope>
       <SelectionAccentScope selected={selected}>
@@ -105,6 +122,7 @@ export function CheckboxCard({
           aria-checked={selected}
           aria-disabled={isDisabled}
           aria-label={label}
+          {...describedByProps}
           disabled={isDisabled}
           className={styles.frame({ className })}
           onPress={() => {
@@ -119,7 +137,9 @@ export function CheckboxCard({
           <View className="flex-1 gap-xxs">
             <Text className={styles.label()}>{label}</Text>
             {description ? (
-              <Text className={styles.description()}>{description}</Text>
+              <Text nativeID={descriptionId} className={styles.description()}>
+                {description}
+              </Text>
             ) : null}
           </View>
           <CheckboxIndicator selected={selected} disabled={isDisabled} />

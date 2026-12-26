@@ -5,6 +5,9 @@ import { Icon } from "../primitives/Icon";
 import { View } from "../primitives/View";
 import { SelectionIndicatorAccentScope } from "./SelectionAccentScope";
 
+// `rounded-[6px]` is off the radius scale on purpose: its smallest step
+// (`rounded-xs`, 8px) bends 73% of each half-side of a 22px box, close to the
+// radio ring's circle, and the corners are what tells the two apart by shape.
 const checkboxIndicatorVariants = tv({
   slots: {
     box: "size-[22px] rounded-[6px] border-2 items-center justify-center transition-[border-color,background-color] duration-fast ease-in",

@@ -281,12 +281,23 @@ under the field with full keyboard navigation, while native opens a sheet holdin
 the editable input (a `Modal` resigns the keyboard behind it, so the field left in
 the layout is a read-only trigger).
 
+Inside a `FormField`, bind it as `ref={field.ref}` `value={field.value}`
+`onValueChange={field.onChange}` `onBlur={field.onBlur}`, plus `FormItem`'s
+`aria-labelledby` / `aria-describedby` / `aria-required` / `invalid`. `onBlur`
+is called when the field is left (the sheet closing on native), so the form's
+default validation on touch runs before a submit.
+
 ## Single-select groups
 
 Three families share one API: the group owns the value (`value`, `defaultValue`,
 `onValueChange`, plus `accent` and `disabled`), children are composed rather than
 passed as an options array, and a child's own `disabled` affects only that
 option. Label the group via `aria-labelledby`.
+
+On web each group is one Tab stop — its checked option, else its first enabled
+one — and the arrow keys move between the enabled options, wrapping, checking
+the one they land on as a press would (an option's own `onPress` runs). Native
+leaves it to the screen reader.
 
 - `RadioGroup` + `Radio` — circle-dot list, for longer or self-evident options.
   The group is as wide as its widest option and every row stretches to it, so
@@ -308,7 +319,8 @@ option. Label the group via `aria-labelledby`.
   which replaces the group's `onValueChange` and therefore requires a controlled
   group.
 - `RadioCardGroup` + `RadioCard` — cards with `icon`, `label`, `description` and
-  a radio indicator, for options that need explaining. Group `variant` is the
+  a radio indicator, for options that need explaining. `label` names the card and
+  `description` is its accessible description. Group `variant` is the
   card material, `PressableBox`'s `"tonal"` (default) or `"outlined"`: every
   card shares it, the selected card takes the accent and
   the others `accent="neutral"` — with `tonal`, white cards around a pale
@@ -351,7 +363,8 @@ in or out. Roles are `group` + `checkbox`/`aria-checked`; label the group with
 - `CheckboxGroup` + `Checkbox` — square-check list, sized like `RadioGroup`
   (as wide as its widest row, `className="self-stretch"` to fill).
 - `CheckboxCardGroup` + `CheckboxCard` — the cards, same `layout` and `variant`
-  as `RadioCardGroup`: every checked card takes the accent.
+  as `RadioCardGroup`: every checked card takes the accent, and `description`
+  is the card's accessible description.
 
 A `Checkbox` rendered outside a `CheckboxGroup` is a standalone boolean:
 `checked`, `defaultChecked`, `onValueChange(checked)` and its own `accent`; its
@@ -445,8 +458,42 @@ no accessible name, the state is announced through the name instead
 overridable (`lightLabel`, `darkLabel`, `systemLabel`, `aria-label`) for i18n.
 
 `label` is each option's accessible name — required even when a description
-carries the detail. Inside a form, render any of the three from a `FormField`
-`render` prop: `value={field.value}` + `onValueChange={field.onChange}` +
-`aria-labelledby={labelId}` (no `ref`, they are not focusable text). Since
-`field.value` is typed from `name`, a `"day" | "week"` union field arrives as
-that union, not as a widened `string`.
+carries the detail.
+
+## In a form
+
+Render any group from a `FormField` `render` prop and wire `FormItem`'s state to
+the group, not to its options: `value={field.value}` +
+`onValueChange={field.onChange}` (`values` / `onValuesChange` for checkboxes) +
+`aria-labelledby={labelId}` + `aria-describedby={describedBy}` +
+`invalid={invalid}`, plus `aria-required={required}` on the three radio groups
+(ARIA allows it on a `radiogroup`, not on the `group` of checkboxes). No `ref`:
+they are not focusable text. `invalid` puts the options under the danger accent
+and the group in `aria-invalid`. Since `field.value` is typed from `name`, a
+`"day" | "week"` union field arrives as that union, not as a widened `string`.
+
+A standalone `Checkbox` (accepting terms) and a `Switch` take the same
+`invalid`, `aria-describedby` and `aria-required` themselves. The checkbox keeps
+its own `label` as its name, so it skips `labelId`; the switch has no label of
+its own and takes `aria-labelledby={labelId}` (or an `aria-label` outside a
+form). An option's own `aria-describedby` (`Radio`, `RadioCard`,
+`CheckboxCard`) describes that option only.
+
+```tsx
+<FormField
+  required="Accept the terms to continue."
+  control={control}
+  name="terms"
+  label="Terms"
+  render={({ field, describedBy, invalid, required }) => (
+    <Checkbox
+      label="I accept the terms"
+      checked={field.value}
+      onValueChange={field.onChange}
+      aria-describedby={describedBy}
+      aria-required={required}
+      invalid={invalid}
+    />
+  )}
+/>
+```

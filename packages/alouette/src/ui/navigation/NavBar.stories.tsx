@@ -440,6 +440,26 @@ export const TestsNavBarStory: ThisStory = {
             <NavBarItem href="/settings" label="Settings" />
           </NavBar>
         </View>
+        <View className="w-[320px]">
+          <NavBar stretch aria-label="Stretched narrow" defaultValue="/home">
+            <NavBarItem href="/home" label="Home" icon={<HouseRegularIcon />} />
+            <NavBarItem
+              href="/reports"
+              label="Business Reports"
+              icon={<ChartBarRegularIcon />}
+            />
+            <NavBarItem
+              href="/settings"
+              label="Settings"
+              icon={<GearRegularIcon />}
+            />
+            <NavBarItem
+              href="/notifications"
+              label="Notifications"
+              icon={<GearRegularIcon />}
+            />
+          </NavBar>
+        </View>
       </Story.Section>
       <Story.Section title="Icon">
         <IconNavBar />
@@ -546,6 +566,18 @@ export const TestsNavBarStory: ThisStory = {
     await expect(lastStretched.getBoundingClientRect().right).toBeGreaterThan(
       stretchedBox.right - 16,
     );
+
+    // Narrower than its labels (a phone): every destination stays inside the
+    // bar, the longer labels truncating.
+    const narrow = canvas.getByRole("navigation", { name: "Stretched narrow" });
+    const narrowBox = narrow.getBoundingClientRect();
+    await expect(narrowBox.width).toBe(320);
+    await expect(narrowBox.height).toBe(44);
+    for (const item of within(narrow).getAllByRole("link")) {
+      await expect(item.getBoundingClientRect().right).toBeLessThanOrEqual(
+        narrowBox.right,
+      );
+    }
 
     const iconRow = canvas.getByRole("navigation", { name: "Icon row" });
     const iconRowCanvas = within(iconRow);

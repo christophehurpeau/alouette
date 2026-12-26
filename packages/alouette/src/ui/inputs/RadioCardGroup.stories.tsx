@@ -1,4 +1,4 @@
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { GlobeRegularIcon } from "alouette-icons/phosphor-icons/Globe";
 import { LockRegularIcon } from "alouette-icons/phosphor-icons/Lock";
@@ -178,6 +178,20 @@ export const VariantsRadioCardGroupStory: ThisStory = {
       <RadioCardGroupVariant accent="danger" variant="outlined" />
       <RadioCardGroupVariant accent="success" variant="tonal" />
       <RadioCardGroupVariant accent="success" variant="outlined" />
+      <Story.Section withSurface title="Invalid">
+        <Story.SubSection title="tonal">
+          <RadioCardGroup invalid defaultValue="public">
+            <RadioCard value="public" label="Selected" />
+            <RadioCard value="private" label="Unselected" />
+          </RadioCardGroup>
+        </Story.SubSection>
+        <Story.SubSection title="outlined">
+          <RadioCardGroup invalid variant="outlined">
+            <RadioCard value="public" label="No selection" />
+            <RadioCard value="private" label="No selection" />
+          </RadioCardGroup>
+        </Story.SubSection>
+      </Story.Section>
     </Story>
   ),
 };
@@ -221,6 +235,11 @@ export const TestsRadioCardGroupStory: ThisStory = {
     await expect(group).toBeInTheDocument();
     await expect(publicCard).toHaveAttribute("aria-checked", "true");
     await expect(sharedCard).toHaveAttribute("aria-checked", "false");
+    // The label names the card and its description describes it: under the
+    // radio role, the card's own text is not read.
+    await expect(publicCard).toHaveAccessibleDescription(
+      "Accessible à quiconque a ton lien",
+    );
     await expect(
       publicCard.getBoundingClientRect().height,
     ).toBeGreaterThanOrEqual(44);
@@ -253,6 +272,22 @@ export const TestsRadioCardGroupStory: ThisStory = {
       expect(sharedCard).toHaveAttribute("aria-checked", "true"),
     );
     await expect(publicCard).toHaveAttribute("aria-checked", "false");
+
+    // One Tab stop, on the checked card; the arrows move and check, wrapping.
+    const privateCard = canvas.getByRole("radio", { name: "Privé" });
+    await expect(publicCard).toHaveAttribute("tabindex", "-1");
+    await expect(sharedCard).toHaveAttribute("tabindex", "0");
+    sharedCard.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(privateCard).toHaveFocus();
+    await waitFor(() =>
+      expect(privateCard).toHaveAttribute("aria-checked", "true"),
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(publicCard).toHaveFocus();
+    await waitFor(() =>
+      expect(publicCard).toHaveAttribute("aria-checked", "true"),
+    );
   },
 };
 

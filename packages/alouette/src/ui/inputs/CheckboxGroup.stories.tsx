@@ -4,6 +4,9 @@ import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { ExternalLinkText } from "../actions/ExternalLinkText";
 import { InteractiveBox } from "../containers/Box";
+import { Form } from "../forms/Form";
+import { FormField } from "../forms/FormField";
+import { FormSubmitButton } from "../forms/FormSubmitButton";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { CheckboxIndicator } from "../selection/CheckboxIndicator";
@@ -81,6 +84,21 @@ function StandaloneCheckboxVariant({ accent }: { accent?: Accent }): ReactNode {
   );
 }
 
+function LongLabelCheckboxes(): ReactNode {
+  return (
+    <View className="w-[320px] gap-xs">
+      <CheckboxGroup aria-label="Notify me" defaultValues={["reviews"]}>
+        <Checkbox
+          value="reviews"
+          label="When someone requests my review on a pull request of a repository I watch"
+        />
+        <Checkbox value="mentions" label="Mentions" />
+      </CheckboxGroup>
+      <Checkbox label="I have read and accept the terms of service and the privacy policy" />
+    </View>
+  );
+}
+
 export const VariantsCheckboxGroupStory: ThisStory = {
   name: "CheckboxGroup Variants",
   render: () => (
@@ -95,6 +113,23 @@ export const VariantsCheckboxGroupStory: ThisStory = {
         <StandaloneCheckboxVariant />
         <StandaloneCheckboxVariant accent="brand" />
         <StandaloneCheckboxVariant accent="danger" />
+      </Story.Section>
+      <Story.Section title="Invalid">
+        <Story.SubSection withSurface title="Standalone">
+          <Checkbox invalid label="Unchecked" />
+          <Checkbox invalid defaultChecked accent="brand" label="Checked" />
+        </Story.SubSection>
+        <Story.SubSection withSurface title="Group">
+          <CheckboxGroup invalid defaultValues={["week"]}>
+            <Checkbox value="day" label="Day" />
+            <Checkbox value="week" label="Week" />
+          </CheckboxGroup>
+        </Story.SubSection>
+      </Story.Section>
+      <Story.Section title="Long label">
+        <Story.SubSection withSurface title="In a 320px frame">
+          <LongLabelCheckboxes />
+        </Story.SubSection>
       </Story.Section>
     </Story>
   ),
@@ -185,6 +220,9 @@ export const TestsCheckboxGroupStory: ThisStory = {
     await expect(getComputedStyle(day).backgroundColor).toBe(
       "rgba(0, 0, 0, 0)",
     );
+    // The row wears the `soft` material, so it is ringed inside its edge.
+    await expect(getComputedStyle(day).outlineWidth).toBe("2px");
+    await expect(getComputedStyle(day).outlineOffset).toBe("-2px");
     await waitFor(() =>
       expect(getComputedStyle(dayBox).backgroundColor).not.toBe(restBoxColor),
     );
@@ -261,6 +299,139 @@ export const TestsStandaloneCheckboxStory: ThisStory = {
     await expect(locked).toHaveAttribute("aria-checked", "true");
     locked.click();
     await expect(locked).toHaveAttribute("aria-checked", "true");
+  },
+};
+
+export const LongLabelCheckboxGroupStory: ThisStory = {
+  name: "Checkbox Long Label Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Long label">
+        <LongLabelCheckboxes />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const reviews = canvas.getByRole("checkbox", { name: /^When someone/ });
+    const mentions = canvas.getByRole("checkbox", { name: "Mentions" });
+    const terms = canvas.getByRole("checkbox", { name: /^I have read/ });
+
+    // The labels wrap inside their rows instead of running past the frame.
+    for (const row of [reviews, terms]) {
+      await expect(row.getBoundingClientRect().width).toBeLessThanOrEqual(320);
+      await expect(row.getBoundingClientRect().height).toBeGreaterThan(
+        mentions.getBoundingClientRect().height,
+      );
+    }
+  },
+};
+
+interface TermsValues {
+  channels: string[];
+  terms: boolean;
+}
+
+function TermsForm(): ReactNode {
+  return (
+    <Form<TermsValues>
+      defaultValues={{ channels: [], terms: false }}
+      render={({ control, submit, submission }) => (
+        <View className="items-start gap-l">
+          <FormField
+            required="Pick at least one channel."
+            control={control}
+            name="channels"
+            label="Channels"
+            render={({ field, labelId, describedBy, invalid }) => (
+              <CheckboxGroup
+                values={field.value}
+                aria-labelledby={labelId}
+                aria-describedby={describedBy}
+                invalid={invalid}
+                onValuesChange={field.onChange}
+              >
+                <Checkbox value="email" label="Email" />
+                <Checkbox value="sms" label="SMS" />
+              </CheckboxGroup>
+            )}
+          />
+          <FormField
+            required="Accept the terms to continue."
+            control={control}
+            name="terms"
+            label="Terms"
+            render={({ field, describedBy, invalid, required }) => (
+              <Checkbox
+                label="I accept the terms"
+                checked={field.value}
+                aria-describedby={describedBy}
+                aria-required={required}
+                invalid={invalid}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+          <FormSubmitButton
+            expectedDurationMs={1000}
+            label="Sign up"
+            errorToMessage={() => "Please fix the errors above."}
+            submission={submission}
+            onPress={submit}
+          />
+        </View>
+      )}
+      onSubmit={() => {}}
+    />
+  );
+}
+
+export const FormCheckboxStory: ThisStory = {
+  name: "Checkbox Form Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Required">
+        <TermsForm />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const channels = canvas.getByRole("group", { name: "Channels" });
+    const terms = canvas.getByRole("checkbox", { name: "I accept the terms" });
+    const getBoxBorderColor = (): string => {
+      const box = [...terms.querySelectorAll("div")].find(
+        (element) => getComputedStyle(element).borderTopWidth === "2px",
+      );
+      if (!box) throw new Error("No checkbox box in the row");
+      return getComputedStyle(box).borderTopColor;
+    };
+    const restBoxColor = getBoxBorderColor();
+
+    await expect(terms).toHaveAttribute("aria-required", "true");
+    await expect(terms).toHaveAttribute("aria-invalid", "false");
+    await expect(terms).not.toHaveAttribute("aria-describedby");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Sign up" }));
+
+    // The error reaches the checkbox: aria-invalid, the message as its
+    // description, and the danger accent on its box.
+    const message = await canvas.findByText("Accept the terms to continue.");
+    await expect(terms).toHaveAttribute("aria-invalid", "true");
+    await expect(terms).toHaveAccessibleDescription(
+      "Accept the terms to continue.",
+    );
+    await expect(terms).toHaveAttribute("aria-describedby", message.id);
+    await waitFor(() => expect(getBoxBorderColor()).not.toBe(restBoxColor));
+    await expect(channels).toHaveAttribute("aria-invalid", "true");
+    await expect(channels).toHaveAttribute(
+      "aria-describedby",
+      canvas.getByText("Pick at least one channel.").id,
+    );
+
+    await userEvent.click(terms);
+    await waitFor(() => expect(terms).toHaveAttribute("aria-invalid", "false"));
+    await expect(terms).not.toHaveAttribute("aria-describedby");
   },
 };
 

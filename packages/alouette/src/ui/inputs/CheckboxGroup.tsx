@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { twMerge } from "../../core/twMerge";
-import { AccentScope } from "../containers/AccentScope";
+import { StableAccentScope } from "../containers/StableAccentScope";
 import { View } from "../primitives/View";
 import {
   type MultiSelectionGroupProps,
@@ -21,6 +21,7 @@ export function CheckboxGroup({
   onValuesChange,
   accent,
   disabled,
+  invalid,
   className,
   children,
   ...props
@@ -32,17 +33,22 @@ export function CheckboxGroup({
     disabled,
   });
 
+  const ariaInvalidProps = { "aria-invalid": invalid === true };
+
+  // Stable: `invalid` toggles while the form is edited, and a plain
+  // AccentScope would remount the options (and drop their focus) with it.
   return (
-    <AccentScope accent={accent}>
+    <StableAccentScope accent={invalid ? "danger" : accent}>
       <CheckboxContextProvider value={context}>
         <View
           role="group"
+          {...ariaInvalidProps}
           className={twMerge("self-start", className)}
           {...props}
         >
           {children}
         </View>
       </CheckboxContextProvider>
-    </AccentScope>
+    </StableAccentScope>
   );
 }

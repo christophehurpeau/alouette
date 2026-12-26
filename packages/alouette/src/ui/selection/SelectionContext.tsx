@@ -36,6 +36,24 @@ export interface SelectionGroupProps {
   children: ReactNode;
 }
 
+/**
+ * A single-select group that is a form field (RadioGroup, RadioButtonGroup,
+ * RadioCardGroup): what it mirrors from `FormItem`'s render params.
+ */
+export interface SelectionFieldProps {
+  /**
+   * The group is in error: its options take the danger accent and it is
+   * `aria-invalid`. From `FormItem`'s render params, next to `describedBy`.
+   */
+  invalid?: boolean;
+  /**
+   * react-native's types have no `aria-describedby` / `aria-required`, but
+   * react-native-web forwards both and native ignores unknown props.
+   */
+  "aria-describedby"?: string;
+  "aria-required"?: boolean;
+}
+
 export interface SelectionContext {
   SelectionContextProvider: Provider<SelectionContextValue | undefined>;
   useSelection: () => SelectionContextValue;
