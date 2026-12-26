@@ -14,11 +14,6 @@ import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
 
-// Above react-native-web's `Modal`, which positions its own portal at
-// `zIndex: 9999` — a popover inside a Modal/AlertDialog would otherwise open
-// behind the dialog it belongs to.
-const aboveModalClassName = "z-[10000]";
-
 type PopoverSide = NonNullable<PopoverProps["side"]>;
 type PopoverAlign = NonNullable<PopoverProps["align"]>;
 type PopoverWidth = NonNullable<PopoverProps["width"]>;
@@ -27,18 +22,27 @@ function isLateral(side: PopoverSide): side is "left" | "right" {
   return side === "left" || side === "right";
 }
 
-// The box sits against the side of the anchor it opens on, as long as the
-// anchor across that side, and the panel is laid out inside it: a flex item
-// longer than its line overflows away from the edge it is justified against —
-// `justify-end` therefore pins the panel's far edge (right below or above the
-// anchor, bottom beside it) to the anchor's. A `content` panel is `shrink-0`,
-// or it would shrink to the line down to its min-content width and wrap a
-// tooltip after every word. Beside the anchor, the box itself takes the
+// Anchored, the box sits against the side of the anchor it opens on, as long
+// as the anchor across that side, and the panel is laid out inside it: a flex
+// item longer than its line overflows away from the edge it is justified
+// against — `justify-end` therefore pins the panel's far edge (right below or
+// above the anchor, bottom beside it) to the anchor's. A `content` panel is
+// `shrink-0`, or it would shrink to the line down to its min-content width and
+// wrap a tooltip after every word. Beside the anchor, the box itself takes the
 // panel's width, which the translate of a `left` box is a percentage of.
-const anchoredPopoverVariants = tv({
+//
+// Without an anchor, the overlay fill is click-through, so a press outside the
+// content still reaches the page and closes the popover.
+//
+// `z-[10000]`: above react-native-web's `Modal`, which positions its own portal
+// at `zIndex: 9999` — a popover inside a Modal/AlertDialog would otherwise open
+// behind the dialog it belongs to.
+const popoverVariants = tv({
   slots: {
-    box: `absolute flex ${aboveModalClassName}`,
+    box: "absolute flex z-[10000]",
     panel: "",
+    overlay: "pointer-events-none fixed inset-0 flex flex-col px-xl z-[10000]",
+    overlayContent: "pointer-events-auto",
   },
   variants: {
     side: {
@@ -55,6 +59,10 @@ const anchoredPopoverVariants = tv({
       anchor: { panel: "w-full" },
       content: { panel: "w-max shrink-0" },
       atLeastAnchor: { panel: "w-max shrink-0" },
+    },
+    placement: {
+      top: { overlay: "justify-start pt-xl" },
+      center: { overlay: "justify-center" },
     },
   },
   compoundVariants: [
@@ -235,6 +243,39 @@ function panelStyleFor({
   };
 }
 
+// react-native-web's `Modal` closes on the `keyup` of Escape, listening on the
+// document (`ModalContent`): the keyup of an Escape that closed a popover
+// inside a dialog would close the dialog as well. It is stopped on `window`,
+// in the capture phase, before it reaches the document. Shared by every open
+// popover: a keyup is swallowed once, however many of them saw the keydown.
+let pendingEscapeKeyUp: AbortController | undefined;
+
+function swallowNextEscapeKeyUp(): void {
+  if (pendingEscapeKeyUp) return;
+  const controller = new AbortController();
+  pendingEscapeKeyUp = controller;
+  controller.signal.addEventListener("abort", () => {
+    pendingEscapeKeyUp = undefined;
+  });
+  window.addEventListener(
+    "keyup",
+    (event) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      controller.abort();
+    },
+    { capture: true, signal: controller.signal },
+  );
+  // The key may be released in another window, which no keyup reports.
+  window.addEventListener(
+    "blur",
+    () => {
+      controller.abort();
+    },
+    { signal: controller.signal },
+  );
+}
+
 export function Popover({
   open,
   onClose,
@@ -305,6 +346,20 @@ export function Popover({
 
   useEffect(() => {
     if (!open) return undefined;
+    // On `window` in the capture phase: the owner may close the popover on
+    // this very keydown (downshift does), which unmounts it before the
+    // event reaches a document listener.
+    const onKeyDownCapture = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") swallowNextEscapeKeyUp();
+    };
+    window.addEventListener("keydown", onKeyDownCapture, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDownCapture, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") onClose("escape");
     };
@@ -333,20 +388,23 @@ export function Popover({
       <PortalAccentScope accent={accent}>{children}</PortalAccentScope>
     </PortalClickBoundary>
   );
+  const styles = popoverVariants({ side, align, width, placement });
+  // A name is only announced on an element with a role: a labelled popover is
+  // a non-modal dialog, its content kept in the page's flow of focus.
+  const role = ariaLabel === undefined ? undefined : "dialog";
 
   if (!anchorRef) {
     // Nothing to measure against: present the overlay native renders, rather
-    // than rendering nothing at all. The fill is click-through, so a press
-    // outside the content still reaches the page and closes the popover.
+    // than rendering nothing at all.
     return createPortal(
-      <div
-        ref={contentRef}
-        aria-label={ariaLabel}
-        className={`pointer-events-none fixed inset-0 flex flex-col px-xl ${aboveModalClassName} ${
-          placement === "top" ? "justify-start pt-xl" : "justify-center"
-        }`}
-      >
-        <div className="pointer-events-auto">{content}</div>
+      <div ref={contentRef} className={styles.overlay()}>
+        <div
+          role={role}
+          aria-label={ariaLabel}
+          className={styles.overlayContent()}
+        >
+          {content}
+        </div>
       </div>,
       document.body,
     );
@@ -354,7 +412,6 @@ export function Popover({
 
   if (!position) return null;
 
-  const styles = anchoredPopoverVariants({ side, align, width });
   const anchoredContent = (
     <PopoverAvailableHeightContext value={availableHeightFor(side, position)}>
       {content}
@@ -367,6 +424,7 @@ export function Popover({
   return createPortal(
     <div
       ref={contentRef}
+      role={role}
       aria-label={ariaLabel}
       className={styles.box()}
       style={boxStyleFor(side, width, position)}

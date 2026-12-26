@@ -229,6 +229,14 @@ export const EditableSectionVariantsStory: ThisStory = {
       <Story.Section title="Disabled">
         <EventSection disabled />
       </Story.Section>
+
+      <Story.Section title="Heading level 3">
+        <EventSection
+          titleLevel={3}
+          title="Nested section"
+          editAriaLabel="Edit nested section"
+        />
+      </Story.Section>
     </Story>
   ),
 };
@@ -245,6 +253,13 @@ export const EditableSectionTestsStory: ThisStory = {
           disabled
           title="Locked section"
           editAriaLabel="Edit locked section"
+        />
+      </Story.Section>
+      <Story.Section title="Heading level">
+        <EventSection
+          titleLevel={3}
+          title="Nested section"
+          editAriaLabel="Edit nested section"
         />
       </Story.Section>
       {/* The size only moves the surface's padding — from 8px at surface-xxs
@@ -282,6 +297,16 @@ export const EditableSectionTestsStory: ThisStory = {
     const region = canvas.getByRole("region", { name: "Event details" });
     await expect(
       within(region).getByText("An evening of readings in the old library."),
+    ).toBeVisible();
+    // The title is the section's heading, at the level the caller picks.
+    await expect(
+      within(region).getByRole("heading", { level: 2, name: "Event details" }),
+    ).toBeVisible();
+    await expect(
+      within(canvas.getByRole("region", { name: "Nested section" })).getByRole(
+        "heading",
+        { level: 3, name: "Nested section" },
+      ),
     ).toBeVisible();
     // The badge is centered on the title's line box: a Badge's own
     // `self-start` would otherwise pin it to the top of the row.

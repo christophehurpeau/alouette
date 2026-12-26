@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { QuestionRegularIcon } from "alouette-icons/phosphor-icons/Question";
 import { TrashRegularIcon } from "alouette-icons/phosphor-icons/Trash";
 import { type ReactNode, useState } from "react";
+import { animationDurationsMs } from "../../animationDurationsMs";
 import type { Accent } from "../../core/AlouetteConfig";
 import { Button } from "../actions/Button";
 import { FormItem } from "../forms/FormItem";
@@ -33,7 +34,6 @@ interface AlertDialogDemoProps {
   accent?: AlertDialogProps["accent"];
   icon?: AlertDialogProps["icon"];
   size?: AlertDialogProps["size"];
-  testID?: string;
   onConfirm?: () => void;
   onCancel?: () => void;
   onClose?: () => void;
@@ -95,18 +95,21 @@ function AlertDialogDemo({
   );
 }
 
-// Opens one of the usage wrappers; the icon is baked into the component, the
-// accent is passed independently to show the two are decoupled.
+// Opens one of the usage wrappers, which bakes in the icon and defaults the
+// accent; the trigger takes the accent the dialog is expected to default to,
+// and `accent` overrides the dialog's.
 function UsageDemo({
   Dialog,
   triggerLabel,
+  triggerAccent,
   accent,
   title,
   children,
 }: {
   Dialog: (props: AlertDialogUsageProps) => ReactNode;
   triggerLabel: string;
-  accent: Accent;
+  triggerAccent: Accent;
+  accent?: Accent;
   title: string;
   children: ReactNode;
 }): ReactNode {
@@ -117,7 +120,7 @@ function UsageDemo({
   return (
     <>
       <Button
-        accent={accent}
+        accent={triggerAccent}
         text={triggerLabel}
         onPress={() => {
           setVisible(true);
@@ -162,7 +165,6 @@ interface AsyncAlertDialogDemoProps {
   children: ReactNode;
   /** Resolving closes the dialog; rejecting keeps it open with the message. */
   onConfirm: () => Promise<void>;
-  testID?: string;
 }
 
 // Async counterpart of AlertDialogDemo: the dialog stays open until the promise
@@ -173,7 +175,6 @@ function AsyncAlertDialogDemo({
   confirmText,
   children,
   onConfirm,
-  testID,
 }: AsyncAlertDialogDemoProps): ReactNode {
   const [visible, setVisible] = useState(false);
   const close = () => {
@@ -193,7 +194,6 @@ function AsyncAlertDialogDemo({
         title={title}
         confirmText={confirmText}
         errorToMessage={errorToMessage}
-        testID={testID}
         onConfirm={async () => {
           await onConfirm();
           close();
@@ -447,10 +447,10 @@ export const Variants: ThisStory = {
 
       <Story.Section title="Usages">
         <StoryGrid.Row flexWrap>
-          <StoryGrid.Col title="QuestionAlertDialog">
+          <StoryGrid.Col title="QuestionAlertDialog (danger)">
             <UsageDemo
               Dialog={QuestionAlertDialog}
-              accent="brand"
+              triggerAccent="danger"
               title="Leave without saving?"
               triggerLabel="Question"
             >
@@ -458,21 +458,33 @@ export const Variants: ThisStory = {
             </UsageDemo>
           </StoryGrid.Col>
 
-          <StoryGrid.Col title="WarningAlertDialog">
+          <StoryGrid.Col title="QuestionAlertDialog, accent brand">
             <UsageDemo
-              Dialog={WarningAlertDialog}
-              accent="danger"
-              title="Delete project"
-              triggerLabel="Warning"
+              Dialog={QuestionAlertDialog}
+              triggerAccent="brand"
+              accent="brand"
+              title="Switch to the new editor?"
+              triggerLabel="Question (brand)"
             >
-              This permanently removes the project and all of its data.
+              You can switch back from the settings.
             </UsageDemo>
           </StoryGrid.Col>
 
-          <StoryGrid.Col title="InfoAlertDialog">
+          <StoryGrid.Col title="WarningAlertDialog (warning)">
+            <UsageDemo
+              Dialog={WarningAlertDialog}
+              triggerAccent="warning"
+              title="Archive project"
+              triggerLabel="Warning"
+            >
+              Archived projects are read-only until restored.
+            </UsageDemo>
+          </StoryGrid.Col>
+
+          <StoryGrid.Col title="InfoAlertDialog (info)">
             <UsageDemo
               Dialog={InfoAlertDialog}
-              accent="info"
+              triggerAccent="info"
               title="Maintenance scheduled"
               triggerLabel="Info"
             >
@@ -480,10 +492,10 @@ export const Variants: ThisStory = {
             </UsageDemo>
           </StoryGrid.Col>
 
-          <StoryGrid.Col title="SuccessAlertDialog">
+          <StoryGrid.Col title="SuccessAlertDialog (success)">
             <UsageDemo
               Dialog={SuccessAlertDialog}
-              accent="success"
+              triggerAccent="success"
               title="Payment received"
               triggerLabel="Success"
             >
@@ -564,6 +576,41 @@ export const Variants: ThisStory = {
   ),
 };
 
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+/**
+ * Opens the dialog and waits until react-native-web has faded it in and made
+ * it active: only then does it trap the focus, which leaves the trigger, and
+ * listen to Escape.
+ */
+async function openAlertDialog(trigger: HTMLElement): Promise<HTMLElement> {
+  await userEvent.click(trigger);
+  await waitFor(async () => {
+    await expect(trigger).not.toHaveFocus();
+  });
+  return screen.getByRole("alertdialog");
+}
+
+async function expectAlertDialogClosed(timeout?: number): Promise<void> {
+  // The panel fades out before react-native-web's Modal unmounts it.
+  await waitFor(
+    async () => {
+      await expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    },
+    { timeout },
+  );
+}
+
+/** Long enough for a dialog Escape had closed to have faded out. */
+async function expectStillOpen(dialog: HTMLElement): Promise<void> {
+  await wait(animationDurationsMs.fade * 2);
+  await expect(screen.getByRole("alertdialog")).toBe(dialog);
+}
+
 export const Tests: StoryObj<typeof AlertDialog> = {
   name: "AlertDialog Tests",
   render: () => (
@@ -574,7 +621,6 @@ export const Tests: StoryObj<typeof AlertDialog> = {
           title="Delete project"
           triggerLabel="Open confirm"
           confirmText="Delete"
-          testID="test-confirm"
           onConfirm={fn()}
           onCancel={fn()}
         >
@@ -621,7 +667,7 @@ export const Tests: StoryObj<typeof AlertDialog> = {
           title="Delete project"
           triggerLabel="Open async confirm"
           confirmText="Delete"
-          onConfirm={() => delay(400)}
+          onConfirm={() => delay(1500)}
         >
           The dialog is locked while the request runs.
         </AsyncAlertDialogDemo>
@@ -639,157 +685,234 @@ export const Tests: StoryObj<typeof AlertDialog> = {
       <Story.Section title="With content">
         <ContentAlertDialogDemo triggerLabel="Open with content" />
       </Story.Section>
+      <Story.Section title="Preset default accents">
+        <StoryGrid.Row flexWrap>
+          <UsageDemo
+            Dialog={QuestionAlertDialog}
+            triggerAccent="danger"
+            title="Question preset"
+            triggerLabel="Open question preset"
+          >
+            Danger by default.
+          </UsageDemo>
+          <UsageDemo
+            Dialog={WarningAlertDialog}
+            triggerAccent="warning"
+            title="Warning preset"
+            triggerLabel="Open warning preset"
+          >
+            Warning by default.
+          </UsageDemo>
+          <UsageDemo
+            Dialog={InfoAlertDialog}
+            triggerAccent="info"
+            title="Info preset"
+            triggerLabel="Open info preset"
+          >
+            Info by default.
+          </UsageDemo>
+          <UsageDemo
+            Dialog={SuccessAlertDialog}
+            triggerAccent="success"
+            title="Success preset"
+            triggerLabel="Open success preset"
+          >
+            Success by default.
+          </UsageDemo>
+          <UsageDemo
+            Dialog={InfoAlertDialog}
+            triggerAccent="brand"
+            accent="brand"
+            title="Overridden preset"
+            triggerLabel="Open overridden preset"
+          >
+            The caller's accent wins.
+          </UsageDemo>
+        </StoryGrid.Row>
+      </Story.Section>
     </Story>
   ),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
 
-    // Confirm variant: labelled, described, dismissible via confirm and cancel.
-    await userEvent.click(canvas.getByRole("button", { name: "Open confirm" }));
-    const dialog = await screen.findByRole("alertdialog");
-    await expect(dialog).toHaveAttribute("aria-modal", "true");
-    await expect(dialog).toHaveAccessibleName("Delete project");
-    await expect(dialog).toHaveAccessibleDescription(
-      "This action cannot be undone.",
-    );
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Delete" }),
-    );
-    await waitFor(async () => {
-      await expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    });
-
-    // Cancel as primary: Cancel takes a filled ground and the confirm drops to
-    // soft (no ground at rest), without the buttons trading places.
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Open cancel primary" }),
-    );
-    const cancelPrimary = await screen.findByRole("alertdialog");
-    const cancelButton = within(cancelPrimary).getByRole("button", {
-      name: "Cancel",
-    });
-    const deleteButton = within(cancelPrimary).getByRole("button", {
-      name: "Delete",
-    });
-    await expect(
-      within(cancelPrimary)
-        .getAllByRole("button")
-        .map((button) => button.textContent),
-    ).toEqual(["Cancel", "Delete"]);
-    await expect(getComputedStyle(cancelButton).backgroundColor).not.toBe(
-      "rgba(0, 0, 0, 0)",
-    );
-    await expect(getComputedStyle(deleteButton).backgroundColor).toBe(
-      "rgba(0, 0, 0, 0)",
-    );
-    await userEvent.click(cancelButton);
-    await waitFor(async () => {
-      await expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    });
-
-    // Alert variant: a single acknowledge action.
-    await userEvent.click(canvas.getByRole("button", { name: "Open alert" }));
-    const alert = await screen.findByRole("alertdialog");
-    await expect(alert).toHaveAccessibleName("Session expired");
-    await expect(
-      within(alert).queryByRole("button", { name: "Cancel" }),
-    ).not.toBeInTheDocument();
-    await userEvent.click(within(alert).getByRole("button", { name: "OK" }));
-    await waitFor(async () => {
-      await expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    });
-
-    // Required variant: Escape does not dismiss; only the action closes it.
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Open required" }),
-    );
-    const required = await screen.findByRole("alertdialog");
-    await expect(required).toHaveAccessibleName("Terms updated");
-    await userEvent.keyboard("{Escape}");
-    await expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-    await userEvent.click(
-      within(required).getByRole("button", { name: "Accept" }),
-    );
-    await waitFor(async () => {
-      await expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    });
-
-    // Async confirm: pending locks Cancel and the Escape dismissal, and the
-    // dialog closes once the caller closes it on resolve.
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Open async confirm" }),
-    );
-    const asyncDialog = await screen.findByRole("alertdialog");
-    await userEvent.click(
-      within(asyncDialog).getByRole("button", { name: "Delete" }),
-    );
-    await waitFor(async () => {
-      await expect(
-        within(asyncDialog).getByRole("button", { name: "Cancel" }),
-      ).toHaveAttribute("aria-disabled", "true");
-    });
-    await userEvent.keyboard("{Escape}");
-    await expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-    await waitFor(
+    await step(
+      "confirm: labelled, described, closed by its actions",
       async () => {
-        await expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+        const dialog = await openAlertDialog(
+          canvas.getByRole("button", { name: "Open confirm" }),
+        );
+        await expect(dialog).toHaveAttribute("aria-modal", "true");
+        await expect(dialog).toHaveAccessibleName("Delete project");
+        await expect(dialog).toHaveAccessibleDescription(
+          "This action cannot be undone.",
+        );
+        await expect(
+          within(dialog).getByRole("heading", {
+            level: 2,
+            name: "Delete project",
+          }),
+        ).toBeVisible();
+        await expect(within(dialog).getByRole("paragraph")).toHaveTextContent(
+          "This action cannot be undone.",
+        );
+        await userEvent.click(
+          within(dialog).getByRole("button", { name: "Delete" }),
+        );
+        await expectAlertDialogClosed();
       },
-      { timeout: 2000 },
     );
 
-    // A rejection keeps the dialog open, shows the message full width, and
-    // hands the buttons back so the action can be retried.
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Open failing confirm" }),
-    );
-    const failingDialog = await screen.findByRole("alertdialog");
-    await userEvent.click(
-      within(failingDialog).getByRole("button", { name: "Delete" }),
-    );
-    await waitFor(async () => {
+    await step("confirm: Escape cancels", async () => {
+      await openAlertDialog(
+        canvas.getByRole("button", { name: "Open confirm" }),
+      );
+      await userEvent.keyboard("{Escape}");
+      await expectAlertDialogClosed();
+    });
+
+    await step("cancel as primary action", async () => {
+      // Cancel takes a filled ground and the confirm drops to soft (no ground
+      // at rest), without the buttons trading places.
+      const cancelPrimary = await openAlertDialog(
+        canvas.getByRole("button", { name: "Open cancel primary" }),
+      );
+      const cancelButton = within(cancelPrimary).getByRole("button", {
+        name: "Cancel",
+      });
+      const deleteButton = within(cancelPrimary).getByRole("button", {
+        name: "Delete",
+      });
       await expect(
-        within(failingDialog).getByText("Network unreachable"),
-      ).toBeVisible();
-    });
-    await expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-    await expect(
-      within(failingDialog).getByRole("button", { name: "Cancel" }),
-    ).not.toHaveAttribute("aria-disabled", "true");
-    const message = within(failingDialog).getByRole("alert");
-    const confirmButton = within(failingDialog).getByRole("button", {
-      name: "Delete",
-    });
-    await expect(message.getBoundingClientRect().width).toBeGreaterThan(
-      confirmButton.getBoundingClientRect().width,
-    );
-    await userEvent.click(
-      within(failingDialog).getByRole("button", { name: "Cancel" }),
-    );
-    await waitFor(async () => {
-      await expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+        within(cancelPrimary)
+          .getAllByRole("button")
+          .map((button) => button.textContent),
+      ).toEqual(["Cancel", "Delete"]);
+      await expect(getComputedStyle(cancelButton).backgroundColor).not.toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+      await expect(getComputedStyle(deleteButton).backgroundColor).toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+      await userEvent.click(cancelButton);
+      await expectAlertDialogClosed();
     });
 
-    // Content: a field under the description, never part of it, which the
-    // caller reads to enable the confirm.
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Open with content" }),
-    );
-    const contentDialog = await screen.findByRole("alertdialog");
-    await expect(contentDialog).toHaveAccessibleDescription(
-      "#42 goes into main.",
-    );
-    const field = within(contentDialog).getByLabelText("Commit message");
-    await expect(field).toHaveValue("Add dark mode (#42)");
-    const mergeButton = within(contentDialog).getByRole("button", {
-      name: "Squash and merge",
+    await step("alert: a single acknowledge action", async () => {
+      const alert = await openAlertDialog(
+        canvas.getByRole("button", { name: "Open alert" }),
+      );
+      await expect(alert).toHaveAccessibleName("Session expired");
+      await expect(
+        within(alert).queryByRole("button", { name: "Cancel" }),
+      ).not.toBeInTheDocument();
+      await userEvent.click(within(alert).getByRole("button", { name: "OK" }));
+      await expectAlertDialogClosed();
     });
-    await userEvent.clear(field);
-    await expect(mergeButton).toHaveAttribute("aria-disabled", "true");
-    await userEvent.type(field, "Add dark mode");
-    await expect(mergeButton).not.toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(mergeButton);
-    await waitFor(async () => {
-      await expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    await step("required: Escape does not dismiss", async () => {
+      const required = await openAlertDialog(
+        canvas.getByRole("button", { name: "Open required" }),
+      );
+      await expect(required).toHaveAccessibleName("Terms updated");
+      await userEvent.keyboard("{Escape}");
+      await expectStillOpen(required);
+      await userEvent.click(
+        within(required).getByRole("button", { name: "Accept" }),
+      );
+      await expectAlertDialogClosed();
     });
+
+    await step("async: pending locks Cancel and Escape", async () => {
+      const asyncDialog = await openAlertDialog(
+        canvas.getByRole("button", { name: "Open async confirm" }),
+      );
+      await userEvent.click(
+        within(asyncDialog).getByRole("button", { name: "Delete" }),
+      );
+      await waitFor(async () => {
+        await expect(
+          within(asyncDialog).getByRole("button", { name: "Cancel" }),
+        ).toHaveAttribute("aria-disabled", "true");
+      });
+      await userEvent.keyboard("{Escape}");
+      await expectStillOpen(asyncDialog);
+      // Closed by the caller once the promise resolves.
+      await expectAlertDialogClosed(3000);
+    });
+
+    await step("async failure: shown in place, retryable", async () => {
+      const failingDialog = await openAlertDialog(
+        canvas.getByRole("button", { name: "Open failing confirm" }),
+      );
+      await userEvent.click(
+        within(failingDialog).getByRole("button", { name: "Delete" }),
+      );
+      await waitFor(async () => {
+        await expect(
+          within(failingDialog).getByText("Network unreachable"),
+        ).toBeVisible();
+      });
+      await expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+      await expect(
+        within(failingDialog).getByRole("button", { name: "Cancel" }),
+      ).not.toHaveAttribute("aria-disabled", "true");
+      const message = within(failingDialog).getByRole("alert");
+      const confirmButton = within(failingDialog).getByRole("button", {
+        name: "Delete",
+      });
+      await expect(message.getBoundingClientRect().width).toBeGreaterThan(
+        confirmButton.getBoundingClientRect().width,
+      );
+      await userEvent.click(
+        within(failingDialog).getByRole("button", { name: "Cancel" }),
+      );
+      await expectAlertDialogClosed();
+    });
+
+    await step("content: a field outside the description", async () => {
+      const contentDialog = await openAlertDialog(
+        canvas.getByRole("button", { name: "Open with content" }),
+      );
+      await expect(contentDialog).toHaveAccessibleDescription(
+        "#42 goes into main.",
+      );
+      const field = within(contentDialog).getByLabelText("Commit message");
+      await expect(field).toHaveValue("Add dark mode (#42)");
+      const mergeButton = within(contentDialog).getByRole("button", {
+        name: "Squash and merge",
+      });
+      await userEvent.clear(field);
+      await expect(mergeButton).toHaveAttribute("aria-disabled", "true");
+      await userEvent.type(field, "Add dark mode");
+      await expect(mergeButton).not.toHaveAttribute("aria-disabled", "true");
+      await userEvent.click(mergeButton);
+      await expectAlertDialogClosed();
+    });
+
+    // Each trigger wears the accent its preset is expected to take: the
+    // confirm buttons are the same tonal ground.
+    for (const preset of [
+      "question",
+      "warning",
+      "info",
+      "success",
+      "overridden",
+    ]) {
+      await step(`${preset} preset accent`, async () => {
+        const trigger = canvas.getByRole("button", {
+          name: `Open ${preset} preset`,
+        });
+        const dialog = await openAlertDialog(trigger);
+        await expect(
+          getComputedStyle(
+            within(dialog).getByRole("button", { name: "Confirm" }),
+          ).backgroundColor,
+        ).toBe(getComputedStyle(trigger).backgroundColor);
+        await userEvent.click(
+          within(dialog).getByRole("button", { name: "Cancel" }),
+        );
+        await expectAlertDialogClosed();
+      });
+    }
   },
 };

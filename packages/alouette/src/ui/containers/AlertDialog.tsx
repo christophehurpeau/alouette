@@ -10,7 +10,7 @@ import { CollapsibleErrorMessage } from "../actions/CollapsibleErrorMessage";
 import { DecisionBar } from "../actions/DecisionBar";
 import { usePressAsync } from "../actions/usePressAsync";
 import type { SVGIconElement } from "../primitives/Icon";
-import { Text } from "../primitives/Text";
+import { Paragraph } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Modal, type ModalProps } from "./Modal";
 
@@ -50,11 +50,14 @@ interface AlertDialogBaseProps extends Pick<ModalProps, "size" | "testID"> {
    * What the decision needs besides its description — the fields completing
    * what is confirmed (a commit message), a list of the items affected.
    * Rendered under the description, outside it: `children` is wrapped in a
-   * `Text` and announced as the dialog's description, which a field must not
+   * `Paragraph` and announced as the dialog's description, which a field must not
    * be.
    */
   content?: ReactNode;
-  /** Themes the icon and the primary button. Defaults to "danger". */
+  /**
+   * Themes the icon and the primary button. Defaults to "danger"; the presets
+   * default to their own meaning ("warning" for {@link WarningAlertDialog}…).
+   */
   accent?: Accent;
   /**
    * Icon shown in the header, signalling the nature of the dialog. Prefer a
@@ -302,9 +305,9 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
   });
   const description =
     children === undefined ? null : (
-      <Text nativeID={descriptionId} className="text-base text-muted">
+      <Paragraph nativeID={descriptionId} className="text-base text-muted">
         {children}
-      </Text>
+      </Paragraph>
     );
 
   return (
@@ -339,18 +342,42 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
 
 export type AlertDialogUsageProps = DistributiveOmit<AlertDialogProps, "icon">;
 
-export function QuestionAlertDialog(props: AlertDialogUsageProps): ReactNode {
-  return <AlertDialog {...props} icon={<QuestionRegularIcon />} />;
+/**
+ * Asks before an action, typically a destructive one: "danger" by default.
+ * Pass another `accent` for a question that risks nothing ("success" for a
+ * merge, "brand" for a choice).
+ */
+export function QuestionAlertDialog({
+  accent = "danger",
+  ...props
+}: AlertDialogUsageProps): ReactNode {
+  return (
+    <AlertDialog {...props} accent={accent} icon={<QuestionRegularIcon />} />
+  );
 }
 
-export function WarningAlertDialog(props: AlertDialogUsageProps): ReactNode {
-  return <AlertDialog {...props} icon={<WarningRegularIcon />} />;
+/** Warns of a consequence: "warning" by default. */
+export function WarningAlertDialog({
+  accent = "warning",
+  ...props
+}: AlertDialogUsageProps): ReactNode {
+  return (
+    <AlertDialog {...props} accent={accent} icon={<WarningRegularIcon />} />
+  );
 }
 
-export function InfoAlertDialog(props: AlertDialogUsageProps): ReactNode {
-  return <AlertDialog {...props} icon={<InfoRegularIcon />} />;
+/** Informs: "info" by default. */
+export function InfoAlertDialog({
+  accent = "info",
+  ...props
+}: AlertDialogUsageProps): ReactNode {
+  return <AlertDialog {...props} accent={accent} icon={<InfoRegularIcon />} />;
 }
 
-export function SuccessAlertDialog(props: AlertDialogUsageProps): ReactNode {
-  return <AlertDialog {...props} icon={<CheckRegularIcon />} />;
+/** Reports a success: "success" by default. */
+export function SuccessAlertDialog({
+  accent = "success",
+  ...props
+}: AlertDialogUsageProps): ReactNode {
+  return <AlertDialog {...props} accent={accent} icon={<CheckRegularIcon />} />;
 }

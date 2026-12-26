@@ -2,7 +2,8 @@ import { type ReactNode, useSyncExternalStore } from "react";
 import { animationDurationsMs } from "../../animationDurationsMs";
 import type { Accent } from "../../core/AlouetteConfig";
 import {
-  PendingUpdatesNotice,
+  PendingUpdatesPill,
+  PendingUpdatesRegion,
   formatPendingUpdates,
 } from "./PendingUpdatesNotice";
 import { PresenceOne } from "./Presence";
@@ -34,21 +35,25 @@ export function ListHoldNotice({
     store.getSummary,
     store.getSummary,
   );
+  // The region stays outside the presence, which remounts the pill each time
+  // it appears.
   return (
-    <PresenceOne
-      activeKey={summary.count > 0 ? "pending" : "none"}
-      exitDurationMs={animationDurationsMs.fade}
-      enterClassName="animate-fade-in"
-      exitClassName="animate-fade-out"
-      className="mt-xs"
-    >
-      <PendingUpdatesNotice
-        count={summary.count}
-        urgent={summary.urgent}
-        label={formatNotice(summary)}
-        accent={urgentAccent}
-        onApply={store.flush}
-      />
-    </PresenceOne>
+    <PendingUpdatesRegion>
+      <PresenceOne
+        activeKey={summary.count > 0 ? "pending" : "none"}
+        exitDurationMs={animationDurationsMs.fade}
+        enterClassName="animate-fade-in"
+        exitClassName="animate-fade-out"
+        className="mt-xs"
+      >
+        <PendingUpdatesPill
+          count={summary.count}
+          urgent={summary.urgent}
+          label={formatNotice(summary)}
+          accent={urgentAccent}
+          onApply={store.flush}
+        />
+      </PresenceOne>
+    </PendingUpdatesRegion>
   );
 }

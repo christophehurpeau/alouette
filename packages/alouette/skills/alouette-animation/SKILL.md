@@ -123,6 +123,8 @@ import { PresenceList, InfoMessage, animationDurationsMs } from "alouette";
 
 `PresenceOne` swaps a single child and merges the animation classes onto it via
 `cloneElement` (no wrapper); `PresenceList` wraps each child in its own `View`.
+The exiting child of a `PresenceOne` is the one last rendered under the old
+key: a count that kept changing while shown fades out on its latest value.
 
 ### Reduced motion
 
