@@ -57,6 +57,24 @@ function AccentBreadcrumbs({ accent }: { accent: AccentOrNeutral }): ReactNode {
   );
 }
 
+function LongLabelsBreadcrumbs({
+  "aria-label": ariaLabel,
+}: {
+  "aria-label": string;
+}): ReactNode {
+  return (
+    <Breadcrumbs aria-label={ariaLabel}>
+      <BreadcrumbItem href="/" label="France" />
+      <BreadcrumbItem href="/department/51" label="Marne" />
+      <BreadcrumbItem
+        href="/epci/200040442"
+        label="Communauté de communes Vitry, Champagne et Der"
+      />
+      <BreadcrumbItem label="Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson" />
+    </Breadcrumbs>
+  );
+}
+
 export const BreadcrumbsVariantsStory: ThisStory = {
   name: "Breadcrumbs Variants",
   render: () => (
@@ -135,6 +153,12 @@ export const BreadcrumbsVariantsStory: ThisStory = {
         </View>
       </Story.Section>
 
+      <Story.Section title="Long labels">
+        <View className="w-[320px]">
+          <LongLabelsBreadcrumbs aria-label="Long labels" />
+        </View>
+      </Story.Section>
+
       <Story.Section title="Accents">
         {neutralAndAccents.map((accent) => (
           <AccentBreadcrumbs key={accent} accent={accent} />
@@ -181,10 +205,60 @@ export const BreadcrumbsTestsStory: ThisStory = {
       <Story.Section title="Routing">
         <BreadcrumbsRouterDemo />
       </Story.Section>
+      <Story.Section title="Long labels">
+        <View className="w-[320px]">
+          <LongLabelsBreadcrumbs aria-label="Long trail" />
+        </View>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+
+    const longTrailElement = canvas.getByRole("navigation", {
+      name: "Long trail",
+    });
+    const longTrail = within(longTrailElement);
+    const trailRight = longTrailElement.getBoundingClientRect().right;
+    const separatorGap = (crumb: HTMLElement, label: string): number => {
+      const separator = crumb.nextElementSibling;
+      if (separator?.tagName.toLowerCase() !== "svg") {
+        throw new Error(`no separator after "${label}"`);
+      }
+      return (
+        separator.getBoundingClientRect().left -
+        within(crumb).getByText(label).getBoundingClientRect().right
+      );
+    };
+    const shortLabel = "France";
+    const longLabel = "Communauté de communes Vitry, Champagne et Der";
+    const shortCrumb = longTrail.getByRole("link", { name: shortLabel });
+    const longCrumb = longTrail.getByRole("link", { name: longLabel });
+    const lineHeight = within(shortCrumb)
+      .getByText(shortLabel)
+      .getBoundingClientRect().height;
+
+    // An ancestor longer than the trail is cut to one line, inside the trail,
+    // and its separator follows the ellipsis as closely as a short label.
+    await expect(
+      within(longCrumb).getByText(longLabel).getBoundingClientRect().height,
+    ).toBeCloseTo(lineHeight, 0);
+    await expect(longCrumb.getBoundingClientRect().right).toBeLessThanOrEqual(
+      trailRight,
+    );
+    await expect(
+      Math.abs(
+        separatorGap(longCrumb, longLabel) -
+          separatorGap(shortCrumb, shortLabel),
+      ),
+    ).toBeLessThanOrEqual(1);
+
+    // The current page wraps inside the trail.
+    const pageRect = longTrail
+      .getByText("Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson")
+      .getBoundingClientRect();
+    await expect(pageRect.height).toBeGreaterThan(lineHeight);
+    await expect(pageRect.right).toBeLessThanOrEqual(trailRight);
 
     const trail = canvas.getByRole("navigation", { name: "Trail" });
     const trailCanvas = within(trail);

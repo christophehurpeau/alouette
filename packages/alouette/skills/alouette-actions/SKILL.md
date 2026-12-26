@@ -273,7 +273,8 @@ native routes from `onPress`; `icon` is leading), `ExternalLinkText` leaves the
 app behind a leading external-link arrow (`icon={null}` drops it). `size` is
 `"sm" | "md"` on both. Inside a `Text` or `Paragraph` either one renders as a
 nested `Text`, so it wraps with the sentence and sits on its baseline on both
-platforms; on its own line it is a pressable row carrying the focus ring. Primary
+platforms; on its own line it is a pressable row carrying the focus ring, whose
+label wraps unless `numberOfLines` cuts it with an ellipsis. Primary
 navigation between screens is a `NavBar`, not a text link
 (alouette-navigation/SKILL.md); for full external-link control (in-app browser vs
 new tab), see alouette-external-links/SKILL.md.
