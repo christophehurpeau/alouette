@@ -7,6 +7,7 @@ import {
   WarningMessage,
 } from "alouette";
 import type { ReactNode } from "react";
+import { Platform } from "react-native";
 import type { EditableFileOutcome } from "./editableFileState";
 
 /** The texts of `EditableFile`, beside those of its editor. */
@@ -16,6 +17,8 @@ export interface EditableFileLabels {
   saved: string;
   savedWithWarnings: string;
   conflict: string;
+  /** Reads the comparison the editor shows, which native has not. */
+  conflictDiff: string;
   conflictDetails: string;
   discardEdits: string;
   keepEdits: string;
@@ -63,6 +66,7 @@ function NoticeMessage({
         }
       >
         <Text className="font-body-bold">{labels.conflict}</Text>
+        {Platform.OS === "web" ? `\n${labels.conflictDiff}` : null}
         {`\n${labels.conflictDetails}`}
       </WarningMessage>
     );

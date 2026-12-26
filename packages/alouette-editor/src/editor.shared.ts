@@ -45,6 +45,12 @@ export interface EditorBaseProps extends EditorAnnotationProps {
    * its screen. The parent gives it a bounded height.
    */
   fill?: boolean;
+  /**
+   * Another version of the text, to show in place how `value` differs from it:
+   * the lines only that version has, marked −, and those only `value` has,
+   * marked +. Long unchanged runs are folded. Web only.
+   */
+  compareTo?: string;
   /** ⌘S / Ctrl+S in the editor; unset, the key is the browser's. */
   onSaveShortcut?: () => void;
   ref?: Ref<EditorHandle>;

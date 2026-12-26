@@ -8,11 +8,11 @@ description: >
   with Save, Revert and the refused, warned and changed-meanwhile outcomes;
   highlightCode colors a rendered code block as the editors do. Both editors
   mark passages and offer an action on a selection, for comments anchored to
-  the text. Web only: native gets a plain TextArea. A short text without
-  markdown is a TextArea (alouette-inputs), a code block nobody edits a
-  CodeBlock (alouette-data). Load when adding a markdown or code editor, a
-  file or config editing screen, a comment box with markdown, line numbers, or
-  syntax highlighting.
+  the text, and show a diff with another version of it. Web only: native gets a
+  plain TextArea. A short text without markdown is a TextArea
+  (alouette-inputs), a code block nobody edits a CodeBlock (alouette-data).
+  Load when adding a markdown or code editor, a file or config editing screen,
+  a comment box with markdown, line numbers, syntax highlighting, or a diff.
 sources:
   - packages/alouette-editor/src/index.ts
   - packages/alouette-editor/src/editor.shared.ts
@@ -130,6 +130,25 @@ parent must have a bounded height (`min-h-0 flex-1` in a column).
 `conflict` when they differ: it is what keeps a save from overwriting someone
 else's. Answer `invalid` for a refusal the user can fix; throw for a failure,
 worded by `errorToMessage`.
+
+On a conflict the editor shows what the file holds now against the draft, and
+the notice offers to keep the edits or to discard them.
+
+## Two versions compared
+
+`compareTo` is another version of the text. The editor marks in place the lines
+only that version has (−) and those only `value` has (+), and folds the rest. It
+stays editable. `EditableFile` sets it during a conflict.
+
+```tsx
+<CodeEditor
+  readOnly
+  aria-label="Changes"
+  language="json"
+  value={proposed}
+  compareTo={current}
+/>
+```
 
 ## Comments anchored to the text
 

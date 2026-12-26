@@ -140,6 +140,17 @@ export const CodeEditorVariantsStory: ThisStory = {
           activeHighlightId="2"
         />
       </Story.Section>
+      <Story.Section title="Compared to another version">
+        <Controlled
+          lineNumbers
+          aria-label="Compared to another version"
+          language="typescript"
+          compareTo={longCode}
+          value={longCode
+            .replace("value12 = 12", "value12 = 1200")
+            .replace("const value30 = 30;\n", "")}
+        />
+      </Story.Section>
       <Story.Section title="Fill, scrolling in its parent">
         <View className="h-[200px]">
           <Controlled

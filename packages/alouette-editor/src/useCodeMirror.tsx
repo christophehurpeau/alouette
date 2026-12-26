@@ -22,6 +22,7 @@ import {
   saveShortcut,
 } from "./codemirror/baseExtensions";
 import { changeBetween } from "./codemirror/changeBetween";
+import { comparison } from "./codemirror/comparison";
 import { setHighlights } from "./codemirror/highlights";
 import {
   lineBreakOf,
@@ -49,6 +50,8 @@ const definedAttributes = (
 
 /** What the props choose, replaced in the live view when they change. */
 const configuration = new Compartment();
+/** Apart: its state is only read when it is added, so it is taken out and put back. */
+const comparisonConfiguration = new Compartment();
 
 interface UseCodeMirrorResult {
   /** On the element CodeMirror is mounted in. */
@@ -76,6 +79,7 @@ export function useCodeMirror(
     invalid = false,
     autoFocus = false,
     cursor = null,
+    compareTo,
     onSaveShortcut,
     ref,
     "aria-label": ariaLabel,
@@ -160,6 +164,7 @@ export function useCodeMirror(
       extensions: [
         saveShortcut(() => emitSave()),
         configuration.of(initial.configured),
+        comparisonConfiguration.of([]),
         baseExtensions,
         reportTyping((doc) => {
           emitChange(doc);
@@ -193,6 +198,20 @@ export function useCodeMirror(
       effects: setHighlights.of(highlightsValue),
     });
   }, [view, text, highlightsValue]);
+
+  // after the effect applying `value`, for the unchanged lines to be folded by it
+  useEffect(() => {
+    if (view === null || compareTo === undefined) return undefined;
+    const compare = (extension: Extension): void => {
+      view.dispatch({
+        effects: comparisonConfiguration.reconfigure(extension),
+      });
+    };
+    compare(comparison(withoutCarriageReturns(compareTo)));
+    return () => {
+      compare([]);
+    };
+  }, [view, compareTo]);
 
   // after the effect applying `value`, whose offsets the highlights are in
   const selectionAction = useEditorAnnotations(

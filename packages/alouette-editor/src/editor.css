@@ -676,4 +676,74 @@
   .alouette-editor .cm-editor .cm-highlight-active {
     background: color-mix(in srgb, var(--editor-highlight) 45%, transparent);
   }
+
+  /* `compareTo`: a removed line and an added one, told apart by the sign in the
+     gutter too, and what differs in them underlined */
+  .alouette-editor .cm-editor .cm-changedLine {
+    background: color-mix(in srgb, var(--editor-diff-added) 8%, transparent);
+  }
+
+  .alouette-editor .cm-editor .cm-insertedLine {
+    text-decoration: none;
+  }
+
+  .alouette-editor .cm-editor .cm-deletedChunk {
+    padding: 0 var(--spacing-xxs);
+    background: color-mix(in srgb, var(--editor-diff-removed) 8%, transparent);
+  }
+
+  .alouette-editor-text .cm-editor .cm-deletedChunk {
+    padding: 0;
+  }
+
+  .alouette-editor-fill .cm-editor .cm-deletedChunk {
+    padding: 0 var(--spacing-sm) 0 var(--spacing-xxs);
+  }
+
+  .alouette-editor .cm-editor .cm-changedText {
+    background: linear-gradient(
+        var(--editor-diff-added),
+        var(--editor-diff-added)
+      )
+      bottom / 100% 1px no-repeat;
+  }
+
+  .alouette-editor .cm-editor .cm-deletedChunk .cm-deletedText {
+    background: linear-gradient(
+        var(--editor-diff-removed),
+        var(--editor-diff-removed)
+      )
+      bottom / 100% 1px no-repeat;
+  }
+
+  .alouette-editor .cm-editor .cm-changeGutter {
+    width: auto;
+    padding: 0;
+    font-size: var(--editor-font-size);
+  }
+
+  .alouette-editor .cm-editor .cm-changeGutter .cm-gutterElement {
+    min-width: 2ch;
+    background: transparent;
+    line-height: var(--editor-line-height);
+    text-align: center;
+  }
+
+  .alouette-editor .cm-editor .cm-changedLineGutter::before {
+    color: var(--editor-diff-added);
+    content: "+";
+  }
+
+  .alouette-editor .cm-editor .cm-deletedLineGutter::before {
+    color: var(--editor-diff-removed);
+    content: "−";
+  }
+
+  .alouette-editor .cm-editor .cm-collapsedLines {
+    padding: var(--spacing-xxs) var(--spacing-xs);
+    background: color-mix(in srgb, var(--color-muted) 7%, transparent);
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+  }
 }

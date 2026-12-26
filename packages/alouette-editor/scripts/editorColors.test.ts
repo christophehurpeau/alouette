@@ -47,11 +47,21 @@ describe.each([
     it.each(inks.filter(([name]) => name !== "highlight"))(
       "%s %s is readable, on its wash too",
       (name, ink) => {
-        const washed = name.startsWith("alert")
+        const washed = /^(?:alert|diff)-/u.test(name)
           ? wash(ink, 0.12, ground)
           : wash(color("muted"), 0.1, ground);
         expect(getContrastRatio(ink, ground)).toBeGreaterThanOrEqual(4.5);
         expect(getContrastRatio(ink, washed)).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    it.each(inks.filter(([name]) => name.startsWith("token-")))(
+      "%s %s is readable on an added line",
+      (_name, ink) => {
+        const added = Object.fromEntries(inks)["diff-added"]!;
+        expect(
+          getContrastRatio(ink, wash(added, 0.08, ground)),
+        ).toBeGreaterThanOrEqual(4.5);
       },
     );
   });

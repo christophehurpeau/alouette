@@ -69,7 +69,8 @@ export interface EditableFileProps {
   /**
    * With `fill`: shown in the editor's place, given the draft, e.g. the draft's
    * diff. The draft is this component's state, not the editor's, so unsaved
-   * edits survive the editor being swapped out and come back with it.
+   * edits survive the editor being swapped out and come back with it. During a
+   * conflict the editor takes its place, to show what the two versions differ by.
    */
   renderView?: (draft: string) => ReactNode;
   /** Translates the actions and the notices. Defaults to English. */
@@ -84,6 +85,8 @@ const defaultLabels: EditableFileLabels = {
   saved: "Saved.",
   savedWithWarnings: "Saved, with warnings:",
   conflict: "The file changed since it was opened.",
+  conflictDiff:
+    "Lines marked − are what it holds now, lines marked + are yours.",
   conflictDetails:
     "Keep your edits, and the next save replaces it, or discard them to open what it holds now.",
   discardEdits: "Discard my edits",
@@ -136,7 +139,8 @@ const answered = (result: EditableFileSaveResult): EditableFileAction => {
 /**
  * One file edited as the text it is, with the outcome of a save told where it
  * happens: a refusal as the caller worded it, warnings (the file is saved), or a
- * conflict to resolve, when the file changed meanwhile.
+ * conflict to resolve, when the file changed meanwhile: the editor then shows how
+ * the draft differs from what the file holds, for the choice to be an informed one.
  *
  * `source` changing with no unsaved edit is adopted; with some, it is a conflict,
  * as a refused save would be: a refetch never eats what is being typed, and Save
@@ -200,6 +204,7 @@ export function EditableFile({
     fill,
     cursor,
     value: draft,
+    compareTo: outcome.kind === "conflict" ? outcome.source : undefined,
     onChange: edit,
     onSaveShortcut: () => {
       if (savable) saveAction.press(undefined);
@@ -264,7 +269,9 @@ export function EditableFile({
         {notice}
         {/* p-0: `surface` pads, and the editor insets itself */}
         <Box className="surface min-h-0 flex-1 p-0">
-          {renderView === undefined ? editor : renderView(draft)}
+          {renderView === undefined || outcome.kind === "conflict"
+            ? editor
+            : renderView(draft)}
         </Box>
       </View>
     );

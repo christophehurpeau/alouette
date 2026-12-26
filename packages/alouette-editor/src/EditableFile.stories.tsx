@@ -49,6 +49,8 @@ function Notice({ outcome }: { outcome: EditableFileOutcome }): ReactNode {
         saved: "Saved.",
         savedWithWarnings: "Saved, with warnings:",
         conflict: "The file changed since it was opened.",
+        conflictDiff:
+          "Lines marked − are what it holds now, lines marked + are yours.",
         conflictDetails:
           "Keep your edits, and the next save replaces it, or discard them to open what it holds now.",
         discardEdits: "Discard my edits",
@@ -168,8 +170,10 @@ export const EditableFileVariantsStory: ThisStory = {
   ),
 };
 
-const editorOf = (canvasElement: HTMLElement): HTMLElement =>
-  within(canvasElement).getByRole("textbox", { name: "config.json" });
+const editorOf = (
+  canvasElement: HTMLElement,
+  name = "config.json",
+): HTMLElement => within(canvasElement).getByRole("textbox", { name });
 
 const pressSave = async (canvasElement: HTMLElement): Promise<void> => {
   await userEvent.click(
@@ -196,6 +200,14 @@ const expectSaveIcon = (
       .filter((accent) => accent === "danger" || accent === "success");
     await expect(accents).toEqual(expected === null ? [] : [expected]);
   });
+
+const removedLinesOf = (
+  canvasElement: HTMLElement,
+  name?: string,
+): (string | null)[] =>
+  [...editorOf(canvasElement, name).querySelectorAll(".cm-deletedLine")].map(
+    (line) => line.textContent,
+  );
 
 export const EditableFileRefusedStory: ThisStory = {
   name: "EditableFile Refused",
@@ -317,6 +329,54 @@ export const EditableFileConflictStory: ThisStory = {
     ).toBeVisible();
     await expectSaveDisabled(canvasElement);
     await expectSaveIcon(canvasElement, null);
+    // the editor shows what the file holds now beside the draft
+    await expect(removedLinesOf(canvasElement)).toEqual(['  "projects": {}']);
+  },
+};
+
+const template =
+  "# Review\n\nCheck the **tests** first, then the names.\n\n- [ ] Tests\n- [ ] Names\n";
+
+export const EditableFileFillConflictStory: ThisStory = {
+  name: "EditableFile Conflict In Another View",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Conflict in another view">
+        <View className="h-[480px]">
+          <EditableFile
+            fill
+            lineNumbers
+            language="markdown"
+            aria-label="template.md"
+            path="template.md"
+            source={template}
+            initialValue={template.replace("the names", "the wording")}
+            errorToMessage={errorToMessage}
+            expectedSaveDurationMs={100}
+            renderView={() => <Text className="p-m">Another view</Text>}
+            onSave={() =>
+              Promise.resolve({
+                status: "conflict",
+                source: `${template}- [ ] Screenshots\n`,
+              })
+            }
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("Another view")).toBeVisible();
+    await pressSave(canvasElement);
+    // the editor takes the place of the view, to show the two versions
+    await waitFor(async () => {
+      await expect(removedLinesOf(canvasElement, "template.md")).toEqual([
+        "Check the **tests** first, then the names.",
+        "- [ ] Screenshots",
+      ]);
+    });
+    await expect(canvas.queryByText("Another view")).toBeNull();
   },
 };
 
@@ -426,7 +486,13 @@ export const EditableFileResolvedStory: ThisStory = {
       await userEvent.click(await canvas.findByRole("button", { name }));
     };
     await press("Change it on disk");
+    await waitFor(async () => {
+      await expect(removedLinesOf(canvasElement)).toHaveLength(1);
+    });
     await press("Keep my edits");
+    await waitFor(async () => {
+      await expect(removedLinesOf(canvasElement)).toEqual([]);
+    });
     await expect(editorOf(canvasElement)).toHaveTextContent("/home/ada/web");
     // the draft is now unsaved against the outside change, which Revert opens
     await press("Revert");
@@ -463,6 +529,15 @@ export const EditableFileDiscardedStory: ThisStory = {
     });
     await expect(editorOf(canvasElement)).not.toHaveTextContent("storefront");
     await expectSaveDisabled(canvasElement);
+
+    // discarded by mistake: undo brings the edits back
+    await userEvent.click(editorOf(canvasElement));
+    await userEvent.keyboard("{Control>}z{/Control}{Meta>}z{/Meta}");
+    await waitFor(async () => {
+      await expect(editorOf(canvasElement)).toHaveTextContent(
+        '"web": "/home/ada/web"',
+      );
+    });
   },
 };
 
