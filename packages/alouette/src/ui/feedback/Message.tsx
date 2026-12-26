@@ -133,9 +133,11 @@ export function Message({
             icon={<XRegularIcon />}
             size={size === "lg" ? "md" : "sm"}
             variant="soft"
-            // The target reaches into the frame's padding, so a dismissible
-            // message is no taller than one without the button.
-            className="-my-xs"
+            // The target reaches into the frame's padding: a dismissible
+            // message is no taller than one without the button, and the glyph,
+            // inset in its target, lines up with the padding as the leading
+            // icon does on the other side.
+            className="-my-xs -mr-xs"
             // The frame is overflow-hidden: an outer ring would be clipped.
             withFocusVisibleOutline="inset"
             aria-label={dismissIconAriaLabel}

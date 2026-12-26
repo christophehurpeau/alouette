@@ -130,7 +130,9 @@ export const Variants: ThisStory = {
       </Story.Section>
 
       <Story.Section withSurface title="Narrow container">
-        <View className="w-55 gap-xs" aria-label="Narrow messages">
+        {/* The content width of a 320px phone, the narrowest a banner meets:
+            narrower, the 168px around an lg message's text break its words. */}
+        <View className="w-[288px] gap-xs" aria-label="Narrow messages">
           {SIZES.map((size) => (
             <Message
               key={size}
