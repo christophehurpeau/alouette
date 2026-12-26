@@ -17,22 +17,22 @@ export interface EditableFileLabels {
   savedWithWarnings: string;
   conflict: string;
   conflictDetails: string;
-  reload: string;
-  keepEditing: string;
+  discardEdits: string;
+  keepEdits: string;
 }
 
 interface EditableFileNoticeProps {
   outcome: EditableFileOutcome;
   labels: EditableFileLabels;
-  onReload: () => void;
-  onKeepEditing: () => void;
+  onDiscardEdits: () => void;
+  onKeepEdits: () => void;
 }
 
 function NoticeMessage({
   outcome,
   labels,
-  onReload,
-  onKeepEditing,
+  onDiscardEdits,
+  onKeepEdits,
 }: EditableFileNoticeProps): ReactNode {
   if (outcome.kind === "failed") {
     return <ErrorMessage>{outcome.message}</ErrorMessage>;
@@ -50,15 +50,15 @@ function NoticeMessage({
       <WarningMessage
         actions={
           <DecisionBar
-            dismissText={labels.keepEditing}
+            dismissText={labels.keepEdits}
             primary={
               <Button
                 accent="neutral"
-                text={labels.reload}
-                onPress={onReload}
+                text={labels.discardEdits}
+                onPress={onDiscardEdits}
               />
             }
-            onDismiss={onKeepEditing}
+            onDismiss={onKeepEdits}
           />
         }
       >

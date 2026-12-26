@@ -92,9 +92,9 @@ describe("the file changing", () => {
 });
 
 describe("resolving a conflict", () => {
-  it("reloads what the file holds", () => {
+  it("discards the draft for what the file holds", () => {
     expect(
-      run([edited, changed("theirs"), { type: "reloaded" }]),
+      run([edited, changed("theirs"), { type: "editsDiscarded" }]),
     ).toMatchObject({
       base: "theirs",
       draft: "theirs",
@@ -104,7 +104,7 @@ describe("resolving a conflict", () => {
 
   it("keeps the draft, the next save replacing what the file holds", () => {
     expect(
-      run([edited, changed("theirs"), { type: "editingKept" }]),
+      run([edited, changed("theirs"), { type: "editsKept" }]),
     ).toMatchObject({
       base: "theirs",
       draft: "mine",
@@ -121,7 +121,6 @@ describe("a save", () => {
       draft: "mine\n",
       submitted: null,
       outcome: { kind: "saved" },
-      settled: true,
     });
   });
 
@@ -147,20 +146,20 @@ describe("a save", () => {
       draft: "mine",
       submitted: null,
       outcome: { kind: "failed", message: "refused" },
-      settled: true,
     });
     expect(
       editableFileReducer(failed, { type: "edited", draft: "mine!" }),
-    ).toMatchObject({ outcome: { kind: "none" }, settled: false });
+    ).toMatchObject({ outcome: { kind: "none" } });
   });
 
-  it("answered with a conflict shows no outcome on the button", () => {
+  it("answered with a conflict changes neither text", () => {
     expect(
       run([edited, submitted, { type: "conflicted", source: "theirs" }]),
     ).toMatchObject({
+      base: "base",
+      draft: "mine",
       submitted: null,
       outcome: { kind: "conflict", source: "theirs" },
-      settled: false,
     });
   });
 });

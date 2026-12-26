@@ -50,12 +50,12 @@ function Notice({ outcome }: { outcome: EditableFileOutcome }): ReactNode {
         savedWithWarnings: "Saved, with warnings:",
         conflict: "The file changed since it was opened.",
         conflictDetails:
-          "Reload to drop your edits and open what it holds now, or keep editing: the next save replaces it.",
-        reload: "Reload",
-        keepEditing: "Keep editing",
+          "Discard your edits to open what it holds now, or keep them: the next save replaces it.",
+        discardEdits: "Discard my edits",
+        keepEdits: "Keep my edits",
       }}
-      onReload={fn()}
-      onKeepEditing={fn()}
+      onDiscardEdits={fn()}
+      onKeepEdits={fn()}
     />
   );
 }
@@ -310,9 +310,11 @@ export const EditableFileConflictStory: ThisStory = {
     await pressSave(canvasElement);
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole("button", { name: "Keep editing" }),
+      await canvas.findByRole("button", { name: "Keep my edits" }),
     ).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Reload" })).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Discard my edits" }),
+    ).toBeVisible();
     await expectSaveDisabled(canvasElement);
     await expectSaveIcon(canvasElement, null);
   },
@@ -424,7 +426,7 @@ export const EditableFileResolvedStory: ThisStory = {
       await userEvent.click(await canvas.findByRole("button", { name }));
     };
     await press("Change it on disk");
-    await press("Keep editing");
+    await press("Keep my edits");
     await expect(editorOf(canvasElement)).toHaveTextContent("/home/ada/web");
     // the draft is now unsaved against the outside change, which Revert opens
     await press("Revert");
@@ -435,11 +437,11 @@ export const EditableFileResolvedStory: ThisStory = {
   },
 };
 
-export const EditableFileReloadedStory: ThisStory = {
-  name: "EditableFile Conflict Reloaded",
+export const EditableFileDiscardedStory: ThisStory = {
+  name: "EditableFile Conflict Discarded",
   render: () => (
     <Story noDarkMode>
-      <Story.Section title="Conflict reloaded">
+      <Story.Section title="Conflict discarded">
         <ConfigFile
           initialValue={edited}
           onSave={() =>
@@ -452,7 +454,9 @@ export const EditableFileReloadedStory: ThisStory = {
   play: async ({ canvasElement }) => {
     await pressSave(canvasElement);
     await userEvent.click(
-      await within(canvasElement).findByRole("button", { name: "Reload" }),
+      await within(canvasElement).findByRole("button", {
+        name: "Discard my edits",
+      }),
     );
     await waitFor(async () => {
       await expect(editorOf(canvasElement)).toHaveTextContent('"projects": {}');

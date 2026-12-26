@@ -5,18 +5,19 @@ import {
   DecisionBar,
   Text,
   View,
-  settledDisplayDurationMs,
   tv,
+  useAction,
 } from "alouette";
+import type { ActionOutcome } from "alouette";
 import type { ReactNode } from "react";
-import { useEffect, useReducer, useRef } from "react";
+import { useReducer } from "react";
 import { CodeEditor } from "./CodeEditor";
 import type { EditableFileLabels } from "./EditableFileNotice";
 import { EditableFileNotice } from "./EditableFileNotice";
 import { MarkdownEditor } from "./MarkdownEditor";
 import type { MarkdownEditorLabels } from "./MarkdownEditor.shared";
 import type { CodeLanguage } from "./codeLanguage";
-import type { EditableFileState } from "./editableFileState";
+import type { EditableFileAction } from "./editableFileState";
 import {
   editableFileReducer,
   initialEditableFileState,
@@ -84,9 +85,9 @@ const defaultLabels: EditableFileLabels = {
   savedWithWarnings: "Saved, with warnings:",
   conflict: "The file changed since it was opened.",
   conflictDetails:
-    "Reload to drop your edits and open what it holds now, or keep editing: the next save replaces it.",
-  reload: "Reload",
-  keepEditing: "Keep editing",
+    "Discard your edits to open what it holds now, or keep them: the next save replaces it.",
+  discardEdits: "Discard my edits",
+  keepEdits: "Keep my edits",
 };
 
 const editableFileVariants = tv({
@@ -108,14 +109,28 @@ const editableFileVariants = tv({
   },
 });
 
-const saveButtonState = ({
-  submitted,
-  settled,
-  outcome,
-}: EditableFileState): "failed" | "loading" | "success" | undefined => {
-  if (submitted !== null) return "loading";
-  if (!settled) return undefined;
-  return outcome.kind === "failed" ? "failed" : "success";
+/** What Save shows: a conflict is neither saved nor failed, its notice tells it. */
+const saveOutcomes: Record<EditableFileSaveResult["status"], ActionOutcome> = {
+  conflict: "neutral",
+  invalid: "failed",
+  saved: "success",
+};
+
+const answered = (result: EditableFileSaveResult): EditableFileAction => {
+  switch (result.status) {
+    case "conflict":
+      return { type: "conflicted", source: result.source };
+    case "invalid":
+      return { type: "failed", message: result.error };
+    case "saved":
+      return {
+        type: "saved",
+        source: result.source,
+        warnings: result.warnings,
+      };
+    default:
+      throw new Error(`Unhandled result: ${JSON.stringify(result)}`);
+  }
 };
 
 /**
@@ -152,49 +167,31 @@ export function EditableFile({
   );
   if (source !== state.source) dispatch({ type: "sourceChanged", source });
 
-  const { base, draft, outcome, settled } = state;
+  const { base, draft, outcome } = state;
   const dirty = draft !== base;
   const savable = dirty && outcome.kind !== "conflict";
 
-  useEffect(() => {
-    if (!settled) return undefined;
-    const timer = setTimeout(() => {
-      dispatch({ type: "settledTimeout" });
-    }, settledDisplayDurationMs);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [settled]);
-
-  const submit = async (): Promise<void> => {
-    const result = await onSave(draft, base);
-    if (result.status === "saved") {
-      const { source: written, warnings } = result;
-      dispatch({ type: "saved", source: written, warnings });
-    } else if (result.status === "invalid") {
-      dispatch({ type: "failed", message: result.error });
-    } else {
-      dispatch({ type: "conflicted", source: result.source });
-    }
-  };
-
-  // A `Button` rather than an `ActionButton`, which would show a success for any
-  // answer, a refusal included, and know nothing of ⌘S. A second save while one
-  // runs is dropped.
-  const savingRef = useRef(false);
-  const save = (): void => {
-    if (!savable || savingRef.current) return;
-    savingRef.current = true;
-    dispatch({ type: "submitted" });
-    submit()
-      .catch((error: unknown) => {
-        // oxlint-disable-next-line no-console -- as `ActionButton`: the notice only shows its wording
-        console.error("Unexpected error caught in EditableFile", error);
+  const saveAction = useAction<unknown, Promise<EditableFileSaveResult>>(
+    async () => {
+      dispatch({ type: "submitted" });
+      try {
+        const result = await onSave(draft, base);
+        dispatch(answered(result));
+        return result;
+      } catch (error) {
         dispatch({ type: "failed", message: errorToMessage(error) });
-      })
-      .finally(() => {
-        savingRef.current = false;
-      });
+        throw error;
+      }
+    },
+    {
+      expectedDurationMs: expectedSaveDurationMs,
+      outcomeOf: ({ status }) => saveOutcomes[status],
+    },
+  );
+
+  const edit = (next: string): void => {
+    dispatch({ type: "edited", draft: next });
+    saveAction.reset();
   };
 
   const editorProps = {
@@ -203,10 +200,10 @@ export function EditableFile({
     fill,
     cursor,
     value: draft,
-    onChange: (next: string) => {
-      dispatch({ type: "edited", draft: next });
+    onChange: edit,
+    onSaveShortcut: () => {
+      if (savable) saveAction.press(undefined);
     },
-    onSaveShortcut: save,
   };
   const editor =
     language === "markdown" ? (
@@ -224,11 +221,11 @@ export function EditableFile({
     <EditableFileNotice
       outcome={outcome}
       labels={labels}
-      onReload={() => {
-        dispatch({ type: "reloaded" });
+      onDiscardEdits={() => {
+        dispatch({ type: "editsDiscarded" });
       }}
-      onKeepEditing={() => {
-        dispatch({ type: "editingKept" });
+      onKeepEdits={() => {
+        dispatch({ type: "editsKept" });
       }}
     />
   );
@@ -243,18 +240,12 @@ export function EditableFile({
         className={styles.actions()}
         dismissText={labels.revert}
         primary={
-          <Button
-            expectedDurationMs={expectedSaveDurationMs}
-            text={labels.save}
-            disabled={!savable}
-            state={saveButtonState(state)}
-            onPress={save}
-          />
+          <Button action={saveAction} text={labels.save} disabled={!savable} />
         }
         onDismiss={
           savable
             ? () => {
-                dispatch({ type: "edited", draft: base });
+                edit(base);
               }
             : undefined
         }

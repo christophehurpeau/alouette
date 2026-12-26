@@ -152,7 +152,6 @@ export type { ActionErrorMessageProps } from "./ui/actions/ActionErrorMessage";
 export { ActionErrorMessage } from "./ui/actions/ActionErrorMessage";
 export type { ActionButtonProps } from "./ui/actions/ActionButton";
 export { ActionButton } from "./ui/actions/ActionButton";
-export { settledDisplayDurationMs } from "./ui/actions/usePressAsync";
 export type { DecisionBarProps } from "./ui/actions/DecisionBar";
 export { DecisionBar } from "./ui/actions/DecisionBar";
 export type { IconButtonProps } from "./ui/actions/IconButton";

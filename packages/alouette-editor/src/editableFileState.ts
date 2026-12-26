@@ -15,18 +15,15 @@ export interface EditableFileState {
   /** the text of the save in flight */
   submitted: string | null;
   outcome: EditableFileOutcome;
-  /** the outcome is recent: the Save button shows it */
-  settled: boolean;
 }
 
 export type EditableFileAction =
   | { type: "conflicted"; source: string }
   | { type: "edited"; draft: string }
-  | { type: "editingKept" }
+  | { type: "editsDiscarded" }
+  | { type: "editsKept" }
   | { type: "failed"; message: string }
-  | { type: "reloaded" }
   | { type: "saved"; source: string; warnings: string[] }
-  | { type: "settledTimeout" }
   | { type: "sourceChanged"; source: string }
   | { type: "submitted" };
 
@@ -44,7 +41,6 @@ export const initialEditableFileState = ({
   draft: initialValue ?? source,
   submitted: null,
   outcome: none,
-  settled: false,
 });
 
 const withoutConflict = (outcome: EditableFileOutcome): EditableFileOutcome =>
@@ -84,12 +80,11 @@ export const editableFileReducer = (
         draft: action.draft,
         // a conflict is not answered by typing
         outcome: state.outcome.kind === "conflict" ? state.outcome : none,
-        settled: false,
       };
     case "sourceChanged":
       return onSourceChanged(state, action.source);
     case "submitted":
-      return { ...state, submitted: state.draft, settled: false };
+      return { ...state, submitted: state.draft };
     case "saved":
       // not `source`: a caller leaving it as it was changed nothing
       return {
@@ -99,14 +94,12 @@ export const editableFileReducer = (
         draft: state.draft === state.submitted ? action.source : state.draft,
         submitted: null,
         outcome: { kind: "saved", warnings: action.warnings },
-        settled: true,
       };
     case "failed":
       return {
         ...state,
         submitted: null,
         outcome: { kind: "failed", message: action.message },
-        settled: true,
       };
     case "conflicted":
       return {
@@ -114,7 +107,7 @@ export const editableFileReducer = (
         submitted: null,
         outcome: { kind: "conflict", source: action.source },
       };
-    case "reloaded":
+    case "editsDiscarded":
       return state.outcome.kind === "conflict"
         ? {
             ...state,
@@ -123,12 +116,10 @@ export const editableFileReducer = (
             outcome: none,
           }
         : state;
-    case "editingKept":
+    case "editsKept":
       return state.outcome.kind === "conflict"
         ? { ...state, base: state.outcome.source, outcome: none }
         : state;
-    case "settledTimeout":
-      return { ...state, settled: false };
     default:
       throw new Error(`Unhandled action: ${JSON.stringify(action)}`);
   }
