@@ -50,15 +50,15 @@ function NoticeMessage({
       <WarningMessage
         actions={
           <DecisionBar
-            dismissText={labels.keepEdits}
+            dismissText={labels.discardEdits}
             primary={
               <Button
                 accent="neutral"
-                text={labels.discardEdits}
-                onPress={onDiscardEdits}
+                text={labels.keepEdits}
+                onPress={onKeepEdits}
               />
             }
-            onDismiss={onKeepEdits}
+            onDismiss={onDiscardEdits}
           />
         }
       >

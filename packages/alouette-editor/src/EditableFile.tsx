@@ -85,7 +85,7 @@ const defaultLabels: EditableFileLabels = {
   savedWithWarnings: "Saved, with warnings:",
   conflict: "The file changed since it was opened.",
   conflictDetails:
-    "Discard your edits to open what it holds now, or keep them: the next save replaces it.",
+    "Keep your edits, and the next save replaces it, or discard them to open what it holds now.",
   discardEdits: "Discard my edits",
   keepEdits: "Keep my edits",
 };
