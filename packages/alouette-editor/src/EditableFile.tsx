@@ -1,5 +1,4 @@
 import {
-  ActionButton,
   Box,
   Button,
   Code,
@@ -9,7 +8,7 @@ import {
   WarningMessage,
 } from "alouette";
 import type { ReactNode } from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CodeEditor } from "./CodeEditor";
 import { MarkdownEditor } from "./MarkdownEditor";
 import type { CodeLanguage } from "./codeLanguage";
@@ -63,6 +62,9 @@ export interface EditableFileProps {
   renderView?: (draft: string) => ReactNode;
 }
 
+/** as `ActionButton`'s */
+const settledDisplayDurationMs = 4000;
+
 type Notice =
   | { kind: "conflict"; source: string }
   | { kind: "invalid"; error: string }
@@ -102,6 +104,8 @@ export function EditableFile({
   const [base, setBase] = useState(source);
   const [draft, setDraft] = useState(initialValue ?? source);
   const [notice, setNotice] = useState<Notice>({ kind: "none" });
+  // how the last save ended, shown in the button for a moment, as `ActionButton`
+  const [settled, setSettled] = useState<"failed" | "success" | null>(null);
   // the text a save in flight wrote: read back before its answer, it is no outside change
   const [inFlight, setInFlight] = useState<string | null>(null);
 
@@ -120,41 +124,61 @@ export function EditableFile({
   const dirty = draft !== base;
   const savable = dirty && notice.kind !== "conflict";
 
-  const save = async (): Promise<void> => {
-    const submitted = draft;
-    setInFlight(submitted);
-    try {
-      const result = await onSave(submitted, base);
-      if (result.status === "saved") {
-        // not `lastSource`: a caller leaving `source` as it was changed nothing
-        setBase(result.source);
-        // typed while saving: kept, and unsaved against what was saved
-        setDraft((current) =>
-          current === submitted ? result.source : current,
-        );
-        setNotice({ kind: "saved", warnings: result.warnings });
-      } else if (result.status === "invalid") {
-        setNotice({ kind: "invalid", error: result.error });
-      } else {
-        setNotice({ kind: "conflict", source: result.source });
-      }
-    } finally {
-      setInFlight(null);
+  useEffect(() => {
+    if (settled === null) return undefined;
+    const timer = setTimeout(() => {
+      setSettled(null);
+    }, settledDisplayDurationMs);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [settled]);
+
+  /** a new draft answers what the last save said, except a conflict to resolve */
+  const edit = (next: string): void => {
+    setDraft(next);
+    setSettled(null);
+    setNotice((current) =>
+      current.kind === "conflict" ? current : { kind: "none" },
+    );
+  };
+
+  const submit = async (submitted: string): Promise<void> => {
+    const result = await onSave(submitted, base);
+    if (result.status === "saved") {
+      // not `lastSource`: a caller leaving `source` as it was changed nothing
+      setBase(result.source);
+      // typed while saving: kept, and unsaved against what was saved
+      setDraft((current) => (current === submitted ? result.source : current));
+      setNotice({ kind: "saved", warnings: result.warnings });
+      setSettled("success");
+    } else if (result.status === "invalid") {
+      setNotice({ kind: "invalid", error: result.error });
+      setSettled("failed");
+    } else {
+      setNotice({ kind: "conflict", source: result.source });
     }
   };
 
-  // ⌘S: the button's save, without its pending state; a failure is shown as a
-  // refusal would be, and a second press while one runs is dropped
+  // `ActionButton` would show a success for any answer, a refusal included, and
+  // know nothing of ⌘S: both go through here. A second save while one runs is
+  // dropped.
   const savingRef = useRef(false);
-  const saveFromShortcut = (): void => {
+  const save = (): void => {
     if (!savable || savingRef.current) return;
     savingRef.current = true;
-    save()
+    setInFlight(draft);
+    setSettled(null);
+    submit(draft)
       .catch((error: unknown) => {
+        // oxlint-disable-next-line no-console -- as `ActionButton`: the notice only shows its wording
+        console.error("Unexpected error caught in EditableFile", error);
         setNotice({ kind: "invalid", error: errorToMessage(error) });
+        setSettled("failed");
       })
       .finally(() => {
         savingRef.current = false;
+        setInFlight(null);
       });
   };
 
@@ -173,13 +197,8 @@ export function EditableFile({
         lineNumbers={lineNumbers}
         fill={fill}
         value={draft}
-        onSaveShortcut={saveFromShortcut}
-        onChange={(next) => {
-          setDraft(next);
-          setNotice((current) =>
-            current.kind === "conflict" ? current : { kind: "none" },
-          );
-        }}
+        onSaveShortcut={save}
+        onChange={edit}
       />
     ) : (
       <CodeEditor
@@ -189,20 +208,17 @@ export function EditableFile({
         fill={fill}
         value={draft}
         cursor={cursor}
-        onSaveShortcut={saveFromShortcut}
-        onChange={(next) => {
-          setDraft(next);
-          setNotice((current) =>
-            current.kind === "conflict" ? current : { kind: "none" },
-          );
-        }}
+        onSaveShortcut={save}
+        onChange={edit}
       />
     );
 
   const notices = (
     <>
       {notice.kind === "invalid" ? (
-        <ErrorMessage>{notice.error}</ErrorMessage>
+        <View role="alert">
+          <ErrorMessage>{notice.error}</ErrorMessage>
+        </View>
       ) : null}
 
       {notice.kind === "saved" && notice.warnings.length > 0 ? (
@@ -268,17 +284,16 @@ export function EditableFile({
           accent="neutral"
           variant="soft"
           onPress={() => {
-            setDraft(base);
-            setNotice({ kind: "none" });
+            edit(base);
           }}
         />
       ) : null}
-      <ActionButton
+      <Button
         expectedDurationMs={100}
         text="Save"
         accent="brand"
         disabled={!savable}
-        errorToMessage={errorToMessage}
+        state={inFlight === null ? (settled ?? undefined) : "loading"}
         onPress={save}
       />
     </>

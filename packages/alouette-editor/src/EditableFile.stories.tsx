@@ -133,6 +133,19 @@ const expectSaveDisabled = (canvasElement: HTMLElement): Promise<void> =>
     ).toHaveAttribute("aria-disabled", "true");
   });
 
+/** the icon the button shows for a moment once the save has ended */
+const expectSaveIcon = (
+  canvasElement: HTMLElement,
+  expected: "danger" | "success" | null,
+): Promise<void> =>
+  waitFor(async () => {
+    const button = within(canvasElement).getByRole("button", { name: "Save" });
+    const accents = [...button.querySelectorAll<HTMLElement>("[data-theme]")]
+      .map((element) => element.dataset.theme?.split("_")[1])
+      .filter((accent) => accent === "danger" || accent === "success");
+    await expect(accents).toEqual(expected === null ? [] : [expected]);
+  });
+
 export const EditableFileRefusedStory: ThisStory = {
   name: "EditableFile Refused",
   render: () => (
@@ -157,6 +170,42 @@ export const EditableFileRefusedStory: ThisStory = {
         'projects["web"] is not a directory',
       ),
     ).toBeVisible();
+    await expectSaveIcon(canvasElement, "danger");
+  },
+};
+
+export const EditableFileFailedStory: ThisStory = {
+  name: "EditableFile Failed Then Edited",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Failed, then edited">
+        <ConfigFile
+          initialValue={edited}
+          onSave={() => Promise.reject(new Error("The server is unreachable"))}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await pressSave(canvasElement);
+    await expect(
+      await canvas.findByText("The server is unreachable"),
+    ).toBeVisible();
+    await expectSaveIcon(canvasElement, "danger");
+
+    // typing drops the error, and Save is available at once
+    const content = canvasElement.querySelector(".cm-content");
+    if (content === null) throw new Error("no editor content");
+    await userEvent.click(content);
+    await userEvent.keyboard(" ");
+    await waitFor(async () => {
+      await expect(canvas.queryByText("The server is unreachable")).toBeNull();
+    });
+    await expectSaveIcon(canvasElement, null);
+    await expect(
+      canvas.getByRole("button", { name: "Save" }),
+    ).not.toHaveAttribute("aria-disabled", "true");
   },
 };
 
@@ -190,6 +239,7 @@ export const EditableFileWarningsStory: ThisStory = {
     await expect(canvasElement.querySelector(".cm-content")).toHaveTextContent(
       '"web": "/home/ada/web"',
     );
+    await expectSaveIcon(canvasElement, "success");
   },
 };
 
@@ -215,6 +265,7 @@ export const EditableFileConflictStory: ThisStory = {
     ).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Reload" })).toBeVisible();
     await expectSaveDisabled(canvasElement);
+    await expectSaveIcon(canvasElement, null);
   },
 };
 
