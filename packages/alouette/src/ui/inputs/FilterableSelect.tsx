@@ -25,6 +25,7 @@ import {
   type ComboboxItemProps,
   ComboboxListbox,
   type ComboboxMenuProps,
+  comboboxInputChangeProps,
   defaultFilterOption,
 } from "./ComboboxListbox";
 import { InputText } from "./InputText";
@@ -282,11 +283,6 @@ function FilterableSelectPanel<TOption extends SelectOption>({
         }
         return changes;
       },
-      onInputValueChange: ({ type, inputValue }) => {
-        // A pick writes the label into the input too; the filter only
-        // follows what is typed.
-        if (type === stateChangeTypes.InputChange) setFilter(inputValue);
-      },
       // With several values downshift holds none, so each pick is a change,
       // the same option twice in a row included.
       onSelectedItemChange: ({ selectedItem }) => {
@@ -310,6 +306,8 @@ function FilterableSelectPanel<TOption extends SelectOption>({
 
   const filterInputProps = useFilterInputProps({
     inputProps: getInputProps({
+      // Only what is typed: a pick writes the label into the input too.
+      ...comboboxInputChangeProps(setFilter),
       "aria-label": ariaLabel,
       // Overrides the id downshift points at by default: this combobox
       // renders no label element of its own, so that id would dangle.

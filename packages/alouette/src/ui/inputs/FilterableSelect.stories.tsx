@@ -586,6 +586,15 @@ export const FilterableSelectTestsStory: ThisStory = {
     await expect(trigger).toHaveTextContent("christophehurpeau/billing");
     await userEvent.clear(filter);
 
+    // A letter typed inside the filter stays where it was typed.
+    await userEvent.type(filter, "wp");
+    await userEvent.type(filter, "eb-a", {
+      initialSelectionStart: 1,
+      initialSelectionEnd: 1,
+    });
+    await expect(filter).toHaveValue("web-ap");
+    await userEvent.clear(filter);
+
     // Typing narrows the list and moves the cursor to the first match, which
     // Enter picks: the panel closes and the trigger takes the focus back.
     await userEvent.type(filter, "web");
