@@ -190,7 +190,7 @@ importers:
         specifier: ^6.7.6
         version: 6.7.6
       '@codemirror/view':
-        specifier: ^6.44.0
+        specifier: ^6.44.4
         version: 6.44.4
       '@lezer/common':
         specifier: ^1.5.7
