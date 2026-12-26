@@ -3,7 +3,7 @@ import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import type { DecorationSet } from "@codemirror/view";
 import { buildMarkdownDecorations } from "./decorations.ts";
-import { markdownLanguage } from "./extensions.ts";
+import { markdownLanguage } from "./markdownExtensions.ts";
 
 /**
  * Decorations are asserted as `{text, class}` over a plain `EditorState`: no

@@ -13,9 +13,7 @@
  *
  * The nodes whose class depends on context (`Task`, `TableCell`,
  * `TableDelimiter`, `LinkLabel`, `LinkTitle`) are absent on purpose and handled
- * in `decorations.ts`. Ported from vscode-extension-markdown-beautiful-editor
- * (`src/shared/nodeClassMap.ts`), without math, footnotes and definition lists,
- * whose grammars are not installed here.
+ * in `decorations.ts`.
  */
 export type NodeDecorationLayer = "line" | "mark" | "syntax";
 

@@ -22,8 +22,7 @@ import { tags } from "@lezer/highlight";
  * the theme.
  *
  * Coarse on purpose — a parent tag catches its children, so a language emitting
- * a tag nobody listed still lands somewhere sensible. Ported from
- * vscode-extension-markdown-beautiful-editor (`src/webview/cm/codeHighlight.ts`).
+ * a tag nobody listed still lands somewhere sensible.
  */
 export const codeTokenStyles: TagStyle[] = [
   { tag: tags.comment, class: "tok-comment" },

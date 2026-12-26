@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highlightCode } from "./highlightCode.ts";
+import { highlightCode } from "./highlightCode.web.ts";
 
 const colored = (language: string, code: string): [string, string][] =>
   (highlightCode(language, code) ?? [])
@@ -15,15 +15,15 @@ describe("highlightCode", () => {
 
   it("colors by the editor's roles, through the language's aliases", () => {
     expect(colored("typescript", "const n: number = 42; // why")).toEqual([
-      ["const", "text-(color:--md-tok-keyword)"],
-      ["number", "text-(color:--md-tok-type)"],
-      ["=", "text-(color:--md-tok-keyword)"],
-      ["42", "text-(color:--md-tok-constant)"],
-      ["// why", "italic text-(color:--md-tok-comment)"],
+      ["const", "text-(color:--editor-token-keyword)"],
+      ["number", "text-(color:--editor-token-type)"],
+      ["=", "text-(color:--editor-token-keyword)"],
+      ["42", "text-(color:--editor-token-constant)"],
+      ["// why", "italic text-(color:--editor-token-comment)"],
     ]);
     expect(colored("json", '{ "a": true }')).toEqual([
-      ['"a"', "text-(color:--md-tok-property)"],
-      ["true", "text-(color:--md-tok-constant)"],
+      ['"a"', "text-(color:--editor-token-property)"],
+      ["true", "text-(color:--editor-token-constant)"],
     ]);
   });
 

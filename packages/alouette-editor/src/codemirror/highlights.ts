@@ -93,25 +93,6 @@ export const highlightsOf = (state: EditorState): EditorHighlight[] => {
   return found;
 };
 
-/** The innermost passage over `pos`: the shortest, when they overlap. */
-export const highlightAt = (
-  state: EditorState,
-  pos: number,
-): EditorHighlight | null => {
-  let best: EditorHighlight | null = null;
-  const set = state.field(highlightField, false);
-  if (set === undefined) return null;
-  const cursor = set.iter(pos);
-  while (cursor.value !== null && cursor.from <= pos) {
-    const { from, to, value } = cursor;
-    if (to >= pos && (best === null || to - from < best.to - best.from)) {
-      best = { id: idOf(value), from, to };
-    }
-    cursor.next();
-  }
-  return best;
-};
-
 interface HighlightExtensionOptions {
   onPress: (id: string) => void;
   /** after a change to the document moved or dropped a passage */
@@ -132,11 +113,14 @@ export const highlightExtension = ({
     click(event, view) {
       const selection = view.dom.ownerDocument.getSelection();
       if (selection !== null && !selection.isCollapsed) return false;
-      const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
-      if (pos === null) return false;
-      const highlight = highlightAt(view.state, pos);
-      if (highlight === null) return false;
-      onPress(highlight.id);
+      // the element, not `posAtCoords`: that one answers the nearest position,
+      // so a click in the void after a line would press its last passage
+      const id =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>("[data-highlight-id]")?.dataset
+              .highlightId
+          : undefined;
+      if (id !== undefined) onPress(id);
       return false;
     },
   }),

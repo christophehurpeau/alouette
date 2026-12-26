@@ -3,7 +3,7 @@ import { CompletionContext } from "@codemirror/autocomplete";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { emojiCompletionSource, emojiMatches } from "./emojiCompletion.ts";
-import { markdownLanguage } from "./extensions.ts";
+import { markdownLanguage } from "./markdownExtensions.ts";
 
 /** `|` marks the cursor. */
 const complete = (docWithCursor: string) => {

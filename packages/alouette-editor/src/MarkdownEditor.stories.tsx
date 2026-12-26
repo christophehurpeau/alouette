@@ -1,6 +1,14 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Story, Text, View } from "alouette";
+import {
+  Button,
+  Form,
+  FormField,
+  FormSubmitButton,
+  Story,
+  Text,
+  View,
+} from "alouette";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { MarkdownEditor } from "./MarkdownEditor";
@@ -125,6 +133,8 @@ export default {
     emoji: { control: "boolean" },
     lineNumbers: { control: "boolean" },
     readOnly: { control: "boolean" },
+    disabled: { control: "boolean" },
+    invalid: { control: "boolean" },
   },
 } satisfies Meta<typeof MarkdownEditor>;
 
@@ -151,6 +161,17 @@ export const MarkdownEditorVariantsStory: ThisStory = {
       <Story.Section title="Compact, for a comment">
         <Controlled compact emoji aria-label="Comment" value="" />
       </Story.Section>
+      <Story.Section title="Invalid">
+        <Controlled compact invalid aria-label="Invalid" value="Too short" />
+      </Story.Section>
+      <Story.Section title="Disabled">
+        <Controlled
+          compact
+          disabled
+          aria-label="Disabled"
+          value="Some **bold** text"
+        />
+      </Story.Section>
       <Story.Section title="Line numbers">
         <Controlled lineNumbers aria-label="Line numbers" value={sample} />
       </Story.Section>
@@ -168,6 +189,15 @@ export const MarkdownEditorVariantsStory: ThisStory = {
           <Controlled fill lineNumbers aria-label="Fill" value={sample} />
         </View>
       </Story.Section>
+      <Story.Section title="Fill, without line numbers">
+        <View className="h-[280px]">
+          <Controlled
+            fill
+            aria-label="Fill without line numbers"
+            value={sample}
+          />
+        </View>
+      </Story.Section>
       <Story.Section title="Narrow frame">
         <View className="w-[320px]">
           <Controlled aria-label="Narrow" value={longContent} />
@@ -177,11 +207,11 @@ export const MarkdownEditorVariantsStory: ThisStory = {
   ),
 };
 
-const contentOf = (canvasElement: HTMLElement): HTMLElement => {
-  const content = canvasElement.querySelector<HTMLElement>(".cm-content");
-  if (content === null) throw new Error("no editor content");
-  return content;
-};
+/** The text of the document, a line per `.cm-line`: the DOM has no line breaks. */
+const documentOf = (editor: HTMLElement): string =>
+  [...editor.querySelectorAll(".cm-line")]
+    .map((line) => line.textContent)
+    .join("\n");
 
 const selectContents = (node: Node): void => {
   const range = document.createRange();
@@ -196,24 +226,185 @@ export const MarkdownEditorFormatStory: ThisStory = {
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Format from the toolbar">
-        <Controlled aria-label="Markdown" value="a title" />
+        <Controlled aria-label="Markdown" value={"one\ntwo"} />
       </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await waitFor(async () => {
-      await expect(contentOf(canvasElement)).toHaveTextContent("a title");
-    });
-    await userEvent.click(canvas.getByRole("button", { name: "Heading 2" }));
-    await waitFor(async () => {
-      await expect(contentOf(canvasElement).textContent).toBe("## a title");
-    });
-    await expect(
-      canvasElement.querySelector(".cm-line.md-h2"),
-    ).toBeInTheDocument();
+    const editor = await canvas.findByRole("textbox", { name: "Markdown" });
+    const press = (name: string): Promise<void> =>
+      userEvent.click(canvas.getByRole("button", { name }));
+
+    await userEvent.click(editor);
+    await userEvent.keyboard("{Control>}a{/Control}{Meta>}a{/Meta}");
+    await press("Bullet list");
+    await expect(documentOf(editor)).toBe("- one\n- two");
     // the editor takes the focus back, so typing goes on
-    await expect(contentOf(canvasElement)).toHaveFocus();
+    await expect(editor).toHaveFocus();
+    await press("Numbered list");
+    await expect(documentOf(editor)).toBe("1. one\n2. two");
+    await press("Numbered list");
+    await expect(documentOf(editor)).toBe("one\ntwo");
+    await press("Code block");
+    await expect(documentOf(editor)).toBe("```\none\ntwo\n```");
+    await press("Code block");
+    await expect(documentOf(editor)).toBe("one\ntwo");
+  },
+};
+
+export const MarkdownEditorSearchStory: ThisStory = {
+  name: "MarkdownEditor Search",
+  render: () => (
+    <Story>
+      <Story.Section title="Search">
+        <Controlled compact aria-label="Searched" value={steps} />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const editors = await canvas.findAllByRole("textbox", { name: "Searched" });
+    for (const [index, editor] of editors.entries()) {
+      await userEvent.click(editor);
+      await userEvent.keyboard("{Control>}f{/Control}{Meta>}f{/Meta}");
+      const fields = await canvas.findAllByRole("textbox", { name: "Find" });
+      const field = fields[index]!;
+      await userEvent.type(field, "hello");
+      const { color, backgroundColor } = getComputedStyle(field);
+      await expect(color).not.toBe(backgroundColor);
+    }
+    await waitFor(async () => {
+      await expect(
+        canvasElement.querySelectorAll(".cm-searchMatch"),
+      ).toHaveLength(4);
+    });
+  },
+};
+
+function Reconfigured(): ReactNode {
+  const [value, setValue] = useState("draft");
+  const [reviewing, setReviewing] = useState(false);
+  return (
+    <View className="gap-xs">
+      <Button
+        text="Toggle review"
+        onPress={() => {
+          setReviewing(!reviewing);
+        }}
+      />
+      <MarkdownEditor
+        compact
+        aria-label={value === "draft" ? "Saved" : "Unsaved"}
+        readOnly={reviewing}
+        lineNumbers={reviewing}
+        value={value}
+        onChange={setValue}
+      />
+    </View>
+  );
+}
+
+/** A name that follows what is typed must not cost the focus, nor a review the undo history. */
+export const MarkdownEditorReconfiguredStory: ThisStory = {
+  name: "MarkdownEditor Reconfigured In Place",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Reconfigured in place">
+        <Reconfigured />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", { name: "Saved" });
+    await userEvent.click(editor);
+    await userEvent.keyboard("{End}");
+    await userEvent.keyboard("ed");
+    await waitFor(async () => {
+      await expect(editor).toHaveAccessibleName("Unsaved");
+    });
+    await expect(editor).toHaveFocus();
+    await expect(documentOf(editor)).toBe("drafted");
+
+    const toggle = canvas.getByRole("button", { name: "Toggle review" });
+    await userEvent.click(toggle);
+    await waitFor(async () => {
+      await expect(editor).toHaveAttribute("aria-readonly", "true");
+    });
+    // the keyboard still reaches a text that is not contenteditable
+    editor.focus();
+    await expect(editor).toHaveFocus();
+
+    await userEvent.click(toggle);
+    await waitFor(async () => {
+      await expect(editor).toHaveAttribute("contenteditable", "true");
+    });
+    await userEvent.click(editor);
+    await userEvent.keyboard("{Control>}z{/Control}{Meta>}z{/Meta}");
+    await waitFor(async () => {
+      await expect(documentOf(editor)).toBe("draft");
+    });
+  },
+};
+
+const onSubmit = fn();
+
+export const MarkdownEditorInFormStory: ThisStory = {
+  name: "MarkdownEditor In A Form",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="In a form">
+        <Form<{ description: string }>
+          defaultValues={{ description: "" }}
+          render={({ control, submit }) => (
+            <View className="gap-m">
+              <FormField
+                control={control}
+                name="description"
+                label="Description"
+                required="Describe the change"
+                render={({
+                  field,
+                  labelId,
+                  describedBy,
+                  invalid,
+                  required,
+                }) => (
+                  <MarkdownEditor
+                    {...field}
+                    compact
+                    aria-labelledby={labelId}
+                    aria-describedby={describedBy}
+                    aria-required={required}
+                    invalid={invalid}
+                  />
+                )}
+              />
+              <FormSubmitButton
+                label="Publish"
+                expectedDurationMs={100}
+                errorToMessage={() => "Fix the errors above."}
+                onPress={submit}
+              />
+            </View>
+          )}
+          onSubmit={onSubmit}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    onSubmit.mockClear();
+    const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", { name: /Description/ });
+    await expect(editor).toHaveAttribute("aria-required", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
+    await waitFor(async () => {
+      await expect(editor).toHaveAttribute("aria-invalid", "true");
+    });
+    await expect(editor).toHaveAccessibleDescription(/Describe the change/);
+    await expect(onSubmit).not.toHaveBeenCalled();
   },
 };
 
@@ -241,19 +432,29 @@ export const MarkdownEditorAnnotateStory: ThisStory = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", { name: "Plan" });
     await waitFor(async () => {
-      await expect(markedPassages(canvasElement)).toBe(2);
+      await expect(markedPassages(editor)).toBe(2);
     });
-    const line = [
-      ...contentOf(canvasElement).querySelectorAll(".cm-line"),
-    ].find((element) => element.textContent.startsWith("2."));
+    const line = [...editor.querySelectorAll(".cm-line")].find((element) =>
+      element.textContent.startsWith("2."),
+    );
     if (line === undefined) throw new Error("no second step");
     selectContents(line);
 
     await userEvent.click(await canvas.findByText("Comment"));
     await waitFor(async () => {
-      await expect(markedPassages(canvasElement)).toBe(3);
+      await expect(markedPassages(editor)).toBe(3);
     });
     await expect(canvas.getByText("active: 3")).toBeVisible();
+
+    document.getSelection()?.removeAllRanges();
+    const first = editor.querySelector('[data-highlight-id="1"]');
+    if (first === null) throw new Error("no first passage");
+    await userEvent.click(first);
+    await expect(await canvas.findByText("active: 1")).toBeVisible();
+    // the void after the last word is the line's, not the passage ending there
+    await userEvent.click(line);
+    await expect(canvas.getByText("active: 1")).toBeVisible();
   },
 };

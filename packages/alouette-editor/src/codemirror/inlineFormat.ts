@@ -1,8 +1,7 @@
 /**
  * Toggling bold, italic, code, strikethrough or a link over a selection inside
  * one line, as a pure string transform: the editor turns its selection into
- * offsets and applies the returned splice. Ported from
- * vscode-extension-markdown-beautiful-editor (`src/shared/inlineFormat.ts`).
+ * offsets and applies the returned splice.
  */
 export type InlineFormat =
   | "bold"

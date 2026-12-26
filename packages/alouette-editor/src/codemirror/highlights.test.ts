@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EditorState } from "@codemirror/state";
 import type { EditorHighlight } from "./highlights.ts";
-import {
-  highlightAt,
-  highlightField,
-  highlightsOf,
-  setHighlights,
-} from "./highlights.ts";
+import { highlightField, highlightsOf, setHighlights } from "./highlights.ts";
 
 /**
  * Asserted over a plain `EditorState`, like the markdown decorations: which
@@ -98,12 +93,5 @@ describe("highlights", () => {
       changes: { from: 14, to: 27 },
     }).state;
     expect(highlightsOf(state)).toEqual([]);
-  });
-
-  it("finds the innermost passage over a position", () => {
-    const state = withHighlights([{ id: "outer", from: 10, to: 40 }, hello]);
-    expect(highlightAt(state, 20)?.id).toBe("a");
-    expect(highlightAt(state, 12)?.id).toBe("outer");
-    expect(highlightAt(state, 2)).toBeNull();
   });
 });

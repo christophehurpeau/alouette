@@ -1,6 +1,6 @@
-import { expect, fn, userEvent, waitFor } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Story, View } from "alouette";
+import { Story, Text, View } from "alouette";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { CodeEditor } from "./CodeEditor";
@@ -49,6 +49,8 @@ export default {
     language: { control: "select", options: Object.keys(samples) },
     lineNumbers: { control: "boolean" },
     readOnly: { control: "boolean" },
+    disabled: { control: "boolean" },
+    invalid: { control: "boolean" },
   },
 } satisfies Meta<typeof CodeEditor>;
 
@@ -94,6 +96,34 @@ export const CodeEditorVariantsStory: ThisStory = {
         <CodeEditor
           readOnly
           aria-label="Read only"
+          language="json"
+          value={samples.json}
+        />
+      </Story.Section>
+      <Story.Section title="Read only, fill">
+        <View className="h-[120px]">
+          <CodeEditor
+            fill
+            lineNumbers
+            readOnly
+            aria-label="Read only, fill"
+            language="json"
+            value={samples.json}
+          />
+        </View>
+      </Story.Section>
+      <Story.Section title="Invalid">
+        <Controlled
+          invalid
+          aria-label="Invalid"
+          language="json"
+          value='{ "name": }'
+        />
+      </Story.Section>
+      <Story.Section title="Disabled">
+        <Controlled
+          disabled
+          aria-label="Disabled"
           language="json"
           value={samples.json}
         />
@@ -156,12 +186,9 @@ export const CodeEditorTypingStory: ThisStory = {
   play: async ({ canvasElement }) => {
     onChange.mockClear();
     onSaveShortcut.mockClear();
-    const content = await waitFor(() => {
-      const element = canvasElement.querySelector<HTMLElement>(".cm-content");
-      if (element === null) throw new Error("no editor content");
-      return element;
-    });
-    await userEvent.click(content);
+    await userEvent.click(
+      await within(canvasElement).findByRole("textbox", { name: "Code" }),
+    );
     // `[[` types one bracket, which the editor closes
     await userEvent.keyboard("[[");
     await waitFor(async () => {
@@ -171,5 +198,50 @@ export const CodeEditorTypingStory: ThisStory = {
     await waitFor(async () => {
       await expect(onSaveShortcut).toHaveBeenCalledTimes(1);
     });
+  },
+};
+
+/** An app that renders each `value` late, as a slow screen or a remote store does. */
+function LateValue(): ReactNode {
+  const [value, setValue] = useState("one\r\n");
+  return (
+    <View className="gap-xs">
+      <CodeEditor
+        aria-label="Code"
+        language="plain"
+        value={value}
+        cursor={4}
+        onChange={(next) => {
+          setTimeout(() => {
+            setValue(next);
+          }, 30);
+        }}
+      />
+      <Text className="font-mono text-sm">{JSON.stringify(value)}</Text>
+    </View>
+  );
+}
+
+export const CodeEditorLateValueStory: ThisStory = {
+  name: "CodeEditor Typing Ahead Of Its Value",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Typing ahead of its value">
+        <LateValue />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", { name: "Code" });
+    await waitFor(async () => {
+      await expect(editor).toHaveFocus();
+    });
+    await userEvent.keyboard("typed ahead");
+    // nothing typed is lost, and the file keeps its line breaks
+    await expect(
+      await canvas.findByText(JSON.stringify("one\r\ntyped ahead")),
+    ).toBeVisible();
+    await expect(editor.querySelectorAll(".cm-line")).toHaveLength(2);
   },
 };

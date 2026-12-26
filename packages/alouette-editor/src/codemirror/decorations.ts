@@ -14,9 +14,6 @@ import { nodeClassEntry } from "./nodeClasses";
  * classes, never a replace or a widget**: the markdown stays visible and is
  * edited as the text it is, so what is saved is byte for byte what was typed
  * and a file under git takes no diff it did not ask for.
- *
- * Ported from vscode-extension-markdown-beautiful-editor
- * (`src/webview/cm/decorations.ts`), whose header documents each special case.
  */
 export interface MarkdownDecorationSets {
   lines: DecorationSet;

@@ -8,8 +8,7 @@ import type {
 } from "@lezer/markdown";
 
 /**
- * A leading `---` … `---` block, parsed as yaml. **Every template starts with
- * one.** Without this, the opening `---` is a horizontal rule, the yaml below
+ * A leading `---` … `---` block, parsed as yaml. Without this, the opening `---` is a horizontal rule, the yaml below
  * it becomes the title of a setext heading closed by the second `---`, and the
  * whole block renders as one H2.
  *
@@ -18,9 +17,6 @@ import type {
  * ahead than one line nor give a line back, so a block missing its closing
  * fence runs to the end of the document; the blank-line rule keeps a document
  * that opens on a horizontal rule from being swallowed that way.
- *
- * Ported from vscode-extension-markdown-beautiful-editor
- * (`src/webview/cm/lang/frontmatter.ts`).
  */
 const isFence = (text: string): boolean => /^---[ \t]*$/u.test(text);
 

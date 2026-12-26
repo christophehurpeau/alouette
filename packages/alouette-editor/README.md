@@ -63,13 +63,17 @@ import {
 />;
 ```
 
-`readOnly`, `language` and `lineNumbers` are read when the editor mounts:
-changing one remounts it, and the undo history with it.
+Both take the props of a field (`invalid`, `disabled`, `aria-labelledby`,
+`aria-describedby`, `aria-required`, `onBlur`, `ref`), so they render in a
+`FormField`. Any prop can change without losing the focus, the selection or the
+undo history.
+
+`MarkdownEditor` and `EditableFile` take `labels`, in English by default.
 
 ## Colors
 
-The code tokens and the alerts are inked from alouette's default palette, by the
-`--md-tok-*` and `--md-alert-*` variables of
+The code tokens, the alerts, the links and the highlights are inked from
+alouette's default palette, by the `--editor-*` variables of
 [`editor-colors.css`](src/editor-colors.css). An app with its own palette
 redeclares them under `.light`, `.dark` and, in a `prefers-color-scheme: dark`
 media query, `.system`.

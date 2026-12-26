@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import { ensureSyntaxTree } from "@codemirror/language";
 import type { StateCommand, Transaction } from "@codemirror/state";
 import { EditorSelection, EditorState } from "@codemirror/state";
-import { setLineType, toggleInlineFormat } from "./commands.ts";
-import { changeBetween, markdownLanguage } from "./extensions.ts";
+import {
+  setLineType,
+  toggleCodeBlock,
+  toggleInlineFormat,
+} from "./commands.ts";
+import { markdownLanguage } from "./markdownExtensions.ts";
 
 const run = (
   doc: string,
@@ -75,32 +79,88 @@ describe("setLineType", () => {
     ).toEqual({ doc: "# item\nnext", selected: "" });
   });
 
-  it("does nothing when the line already is that type", () => {
+  it("takes the line back to a paragraph when it already is that type", () => {
     expect(
       run(
         "> quote",
         EditorSelection.create([EditorSelection.cursor(1)]),
         setLineType("quote"),
       ),
-    ).toBeNull();
+    ).toEqual({ doc: "quote", selected: "" });
+  });
+
+  it("formats every selected line, numbering a list and skipping blanks", () => {
+    const doc = "one\ntwo\n\nthree\nfour";
+    const threeLines = EditorSelection.create([EditorSelection.range(1, 12)]);
+    expect(run(doc, threeLines, setLineType("ol"))?.doc).toBe(
+      "1. one\n2. two\n\n3. three\nfour",
+    );
+    expect(run(doc, threeLines, setLineType("ul"))?.doc).toBe(
+      "- one\n- two\n\n- three\nfour",
+    );
+  });
+
+  it("leaves out a line the selection only reaches the start of", () => {
+    expect(
+      run(
+        "one\ntwo",
+        EditorSelection.create([EditorSelection.range(0, 4)]),
+        setLineType("ul"),
+      ),
+    ).toEqual({ doc: "- one\ntwo", selected: "one\n" });
+  });
+
+  it("makes mixed lines the same type rather than undoing some", () => {
+    expect(
+      run(
+        "- one\ntwo",
+        EditorSelection.create([EditorSelection.range(0, 9)]),
+        setLineType("ul"),
+      )?.doc,
+    ).toBe("- one\n- two");
   });
 });
 
-describe("changeBetween", () => {
-  it("is the span between the common prefix and suffix", () => {
-    expect(changeBetween("hello world", "hello brave world")).toEqual({
-      from: 6,
-      to: 6,
-      insert: "brave ",
+describe("toggleCodeBlock", () => {
+  it("fences the selected lines and keeps the selection on them", () => {
+    expect(
+      run(
+        "before\none\ntwo",
+        EditorSelection.create([EditorSelection.range(7, 14)]),
+        toggleCodeBlock,
+      ),
+    ).toEqual({ doc: "before\n```\none\ntwo\n```", selected: "one\ntwo" });
+  });
+
+  it("drops the fences of the block the cursor is in", () => {
+    expect(
+      run(
+        "a\n\n```ts\nfoo\n```\n\nb",
+        EditorSelection.create([EditorSelection.cursor(10)]),
+        toggleCodeBlock,
+      )?.doc,
+    ).toBe("a\n\nfoo\n\nb");
+  });
+
+  it("drops the fences of an empty block, and of one never closed", () => {
+    const cursor = EditorSelection.create([EditorSelection.cursor(2)]);
+    expect(run("```\n```", cursor, toggleCodeBlock)?.doc).toBe("");
+    expect(run("```\nfoo", cursor, toggleCodeBlock)?.doc).toBe("foo");
+  });
+});
+
+describe("a read-only editor", () => {
+  it("runs no formatting command", () => {
+    const state = EditorState.create({
+      doc: "text",
+      selection: { anchor: 0, head: 4 },
+      extensions: [markdownLanguage(), EditorState.readOnly.of(true)],
     });
-    expect(changeBetween("aXb", "ab")).toEqual({ from: 1, to: 2, insert: "" });
-  });
-
-  it("is null when nothing changed", () => {
-    expect(changeBetween("same", "same")).toBeNull();
-  });
-
-  it("does not let the prefix and suffix overlap on a repeated character", () => {
-    expect(changeBetween("aa", "aaa")).toEqual({ from: 2, to: 2, insert: "a" });
+    const dispatch = (): void => {
+      throw new Error("dispatched");
+    };
+    expect(setLineType("h1")({ state, dispatch })).toBe(false);
+    expect(toggleCodeBlock({ state, dispatch })).toBe(false);
+    expect(toggleInlineFormat("bold")({ state, dispatch })).toBe(false);
   });
 });

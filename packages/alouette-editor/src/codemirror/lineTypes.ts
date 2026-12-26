@@ -1,23 +1,23 @@
-/**
- * Turning a line into a heading, a list item, a quote or a fence, as a pure
- * string transform: strip whatever prefix the line has, then apply the new
- * one. Ported from vscode-extension-markdown-beautiful-editor
- * (`src/shared/lineTypes.ts`).
- */
-export type LineType =
-  | "code"
-  | "h1"
-  | "h2"
-  | "h3"
-  | "ol"
-  | "paragraph"
-  | "quote"
-  | "task"
-  | "ul";
+/** What a line of markdown is, by the prefix it starts with. */
+export type LineType = "h1" | "h2" | "h3" | "ol" | "quote" | "task" | "ul";
+
+const linePatterns: Record<LineType, RegExp> = {
+  h1: /^#\s/u,
+  h2: /^##\s/u,
+  h3: /^###\s/u,
+  ol: /^\d+\.\s/u,
+  quote: /^>/u,
+  task: /^[-*+]\s\[[ x]\]\s/iu,
+  ul: /^[-*+]\s(?!\[[ x]\]\s)/iu,
+};
+
+export const isLineType = (line: string, type: LineType): boolean =>
+  linePatterns[type].test(line);
 
 /**
- * Most specific first. These consume the separator space too, so what is left
- * is the bare content.
+ * The bare content of a line, whatever its type. Always the end of the line:
+ * only what precedes it is removed, the separator space included. Most specific
+ * prefix first.
  */
 export const stripLinePrefix = (line: string): string =>
   line
@@ -26,30 +26,18 @@ export const stripLinePrefix = (line: string): string =>
     .replace(/^[-*+]\s\[[ x]\]\s/iu, "")
     .replace(/^[-*+]\s/u, "")
     .replace(/^\d+\.\s/u, "")
-    .replace(/^>+\s?/u, "")
-    .replace(/^```\w*\s*/u, "");
+    .replace(/^>+\s?/u, "");
 
-export const applyLinePrefix = (content: string, type: LineType): string => {
-  switch (type) {
-    case "paragraph":
-      return content;
-    case "h1":
-      return `# ${content}`;
-    case "h2":
-      return `## ${content}`;
-    case "h3":
-      return `### ${content}`;
-    case "ul":
-      return `- ${content}`;
-    case "ol":
-      return `1. ${content}`;
-    case "task":
-      return `- [ ] ${content}`;
-    case "quote":
-      return `> ${content}`;
-    case "code":
-      return `\`\`\`\n${content}\n\`\`\``;
-    default:
-      return content;
-  }
+const linePrefixes: Record<LineType, (index: number) => string> = {
+  h1: () => "# ",
+  h2: () => "## ",
+  h3: () => "### ",
+  ol: (index) => `${String(index + 1)}. `,
+  quote: () => "> ",
+  task: () => "- [ ] ",
+  ul: () => "- ",
 };
+
+/** `index` is the line's rank among those formatted together: it numbers a list. */
+export const linePrefix = (type: LineType, index: number): string =>
+  linePrefixes[type](index);

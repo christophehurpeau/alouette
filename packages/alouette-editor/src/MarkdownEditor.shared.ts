@@ -1,26 +1,28 @@
-import type { EditorAnnotationProps } from "./useEditorAnnotations";
+import type { EditorBaseProps } from "./editor.shared";
 
-export interface MarkdownEditorProps extends EditorAnnotationProps {
-  value: string;
-  /** omitted for a read-only editor */
-  onChange?: (value: string) => void;
-  readOnly?: boolean;
-  "aria-label": string;
-  /** on the column holding the toolbar and the editor, which stretches to fill it */
-  className?: string;
-  /** a few lines high when empty, for a comment rather than a file */
+/** The names of the toolbar and of its buttons, without their shortcut. */
+export interface MarkdownEditorLabels {
+  toolbar: string;
+  heading1: string;
+  heading2: string;
+  heading3: string;
+  bulletList: string;
+  numberedList: string;
+  taskList: string;
+  quote: string;
+  codeBlock: string;
+  bold: string;
+  italic: string;
+  strikethrough: string;
+  inlineCode: string;
+  link: string;
+}
+
+export interface MarkdownEditorProps extends EditorBaseProps {
+  /** A few lines high when empty, for a comment rather than a document. */
   compact?: boolean;
-  /** completes GitHub's `:shortcode:` emoji */
+  /** Completes `:shortcode:` emoji, inserted as the shortcode. */
   emoji?: boolean;
-  /** read at mount, like `readOnly` */
-  autoFocus?: boolean;
-  /** numbers the lines in a gutter; read at mount, like `readOnly` */
-  lineNumbers?: boolean;
-  /**
-   * Takes the height of its parent and scrolls inside, rather than growing
-   * with its content for the page to scroll (`CodeEditor`'s `fill`).
-   */
-  fill?: boolean;
-  /** ⌘S / Ctrl+S in the editor; unset, the key is the browser's */
-  onSaveShortcut?: () => void;
+  /** Translates the toolbar. Defaults to English. */
+  labels?: Partial<MarkdownEditorLabels>;
 }

@@ -238,7 +238,7 @@ export function useEditorAnnotations(
   return (
     <div
       role="presentation"
-      className="markdown-editor-selection-action"
+      className="absolute z-10"
       style={{
         top: placed.top,
         left: placed.left ?? undefined,

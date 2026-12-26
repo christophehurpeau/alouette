@@ -1,25 +1,14 @@
-import { TextArea } from "alouette";
+import { twMerge } from "alouette";
 import type { ReactNode } from "react";
 import type { CodeEditorProps } from "./CodeEditor.shared";
+import { MarkdownEditor } from "./MarkdownEditor";
 
-const noop = (): void => undefined;
-
-/** CodeMirror needs a DOM, so native platforms get a plain `TextArea`. */
 export function CodeEditor({
-  value,
-  onChange,
-  readOnly = false,
-  "aria-label": ariaLabel,
-  autoFocus = false,
+  language,
+  className,
+  ...props
 }: CodeEditorProps): ReactNode {
   return (
-    <TextArea
-      aria-label={ariaLabel}
-      // oxlint-disable-next-line jsx-a11y/no-autofocus -- forwarded from the caller, as on web
-      autoFocus={autoFocus}
-      disabled={readOnly}
-      value={value}
-      onChangeText={onChange ?? noop}
-    />
+    <MarkdownEditor {...props} className={twMerge("font-mono", className)} />
   );
 }

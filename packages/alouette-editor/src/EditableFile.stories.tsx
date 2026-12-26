@@ -1,10 +1,12 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Button, Story, Text, View } from "alouette";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import type { EditableFileProps, EditableFileSaveResult } from "./EditableFile";
 import { EditableFile } from "./EditableFile";
+import { EditableFileNotice } from "./EditableFileNotice";
+import type { EditableFileOutcome } from "./editableFileState";
 
 type ThisStory = StoryObj<typeof EditableFile>;
 
@@ -30,8 +32,30 @@ function ConfigFile(props: Partial<EditableFileProps>): ReactNode {
       path="/home/ada/config.json"
       source={config}
       errorToMessage={errorToMessage}
+      expectedSaveDurationMs={100}
       onSave={save}
       {...props}
+    />
+  );
+}
+
+function Notice({ outcome }: { outcome: EditableFileOutcome }): ReactNode {
+  return (
+    <EditableFileNotice
+      outcome={outcome}
+      labels={{
+        save: "Save",
+        revert: "Revert",
+        saved: "Saved.",
+        savedWithWarnings: "Saved, with warnings:",
+        conflict: "The file changed since it was opened.",
+        conflictDetails:
+          "Reload to drop your edits and open what it holds now, or keep editing: the next save replaces it.",
+        reload: "Reload",
+        keepEditing: "Keep editing",
+      }}
+      onReload={fn()}
+      onKeepEditing={fn()}
     />
   );
 }
@@ -57,6 +81,7 @@ export const EditableFilePreviewStory: ThisStory = {
     language: "json",
     source: config,
     errorToMessage,
+    expectedSaveDurationMs: 100,
     onSave: save,
   },
   render: (args) => <EditableFile {...args} />,
@@ -82,6 +107,7 @@ export const EditableFileVariantsStory: ThisStory = {
           path="template.md"
           source={"---\nname: Review\n---\n# Review\n\nSome **bold** text.\n"}
           errorToMessage={errorToMessage}
+          expectedSaveDurationMs={100}
           onSave={save}
         />
       </Story.Section>
@@ -108,6 +134,28 @@ export const EditableFileVariantsStory: ThisStory = {
           />
         </View>
       </Story.Section>
+      <Story.Section title="Notice: refused">
+        <Notice
+          outcome={{
+            kind: "failed",
+            message: 'projects["web"] is not a directory',
+          }}
+        />
+      </Story.Section>
+      <Story.Section title="Notice: saved with warnings">
+        <Notice
+          outcome={{
+            kind: "saved",
+            warnings: [
+              "web: /home/ada/web does not exist",
+              "storefront: no package.json",
+            ],
+          }}
+        />
+      </Story.Section>
+      <Story.Section title="Notice: conflict">
+        <Notice outcome={{ kind: "conflict", source: outside }} />
+      </Story.Section>
       <Story.Section title="Narrow frame">
         <View className="w-[320px]">
           <ConfigFile
@@ -119,6 +167,9 @@ export const EditableFileVariantsStory: ThisStory = {
     </Story>
   ),
 };
+
+const editorOf = (canvasElement: HTMLElement): HTMLElement =>
+  within(canvasElement).getByRole("textbox", { name: "config.json" });
 
 const pressSave = async (canvasElement: HTMLElement): Promise<void> => {
   await userEvent.click(
@@ -195,9 +246,7 @@ export const EditableFileFailedStory: ThisStory = {
     await expectSaveIcon(canvasElement, "danger");
 
     // typing drops the error, and Save is available at once
-    const content = canvasElement.querySelector(".cm-content");
-    if (content === null) throw new Error("no editor content");
-    await userEvent.click(content);
+    await userEvent.click(editorOf(canvasElement));
     await userEvent.keyboard(" ");
     await waitFor(async () => {
       await expect(canvas.queryByText("The server is unreachable")).toBeNull();
@@ -236,7 +285,7 @@ export const EditableFileWarningsStory: ThisStory = {
     ).toBeVisible();
     await expectSaveDisabled(canvasElement);
     // the caller's `source` is still the one before the save: the edit stays
-    await expect(canvasElement.querySelector(".cm-content")).toHaveTextContent(
+    await expect(editorOf(canvasElement)).toHaveTextContent(
       '"web": "/home/ada/web"',
     );
     await expectSaveIcon(canvasElement, "success");
@@ -300,7 +349,7 @@ export const EditableFileRefetchedStory: ThisStory = {
       await canvas.findByRole("button", { name: "Change it on disk" }),
     );
     await expect(
-      await canvas.findByText("The file changed on disk since it was opened."),
+      await canvas.findByText("The file changed since it was opened."),
     ).toBeVisible();
     await expectSaveDisabled(canvasElement);
   },
@@ -351,11 +400,103 @@ export const EditableFileReadBackStory: ThisStory = {
     await pressSave(canvasElement);
     await expectSaveDisabled(canvasElement);
     await expect(
-      canvas.queryByText("The file changed on disk since it was opened."),
+      canvas.queryByText("The file changed since it was opened."),
     ).toBeNull();
     await userEvent.click(
       canvas.getByRole("button", { name: "Answer the save" }),
     );
     await expect(await canvas.findByText("Saved.")).toBeVisible();
+  },
+};
+
+export const EditableFileResolvedStory: ThisStory = {
+  name: "EditableFile Conflict Resolved",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Conflict resolved">
+        <RefetchedCase />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const press = async (name: string): Promise<void> => {
+      await userEvent.click(await canvas.findByRole("button", { name }));
+    };
+    await press("Change it on disk");
+    await press("Keep editing");
+    await expect(editorOf(canvasElement)).toHaveTextContent("/home/ada/web");
+    // the draft is now unsaved against the outside change, which Revert opens
+    await press("Revert");
+    await waitFor(async () => {
+      await expect(editorOf(canvasElement)).toHaveTextContent('"projects": {}');
+    });
+    await expectSaveDisabled(canvasElement);
+  },
+};
+
+export const EditableFileReloadedStory: ThisStory = {
+  name: "EditableFile Conflict Reloaded",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Conflict reloaded">
+        <ConfigFile
+          initialValue={edited}
+          onSave={() =>
+            Promise.resolve({ status: "conflict", source: outside })
+          }
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    await pressSave(canvasElement);
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: "Reload" }),
+    );
+    await waitFor(async () => {
+      await expect(editorOf(canvasElement)).toHaveTextContent('"projects": {}');
+    });
+    await expect(editorOf(canvasElement)).not.toHaveTextContent("storefront");
+    await expectSaveDisabled(canvasElement);
+  },
+};
+
+const saveMarkdown = fn(save);
+
+export const EditableFileShortcutStory: ThisStory = {
+  name: "EditableFile Typing At The Cursor And Saving",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Typing at the cursor and saving">
+        <EditableFile
+          language="markdown"
+          aria-label="notes.md"
+          source="Hello world"
+          cursor={5}
+          errorToMessage={errorToMessage}
+          expectedSaveDurationMs={100}
+          onSave={saveMarkdown}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    saveMarkdown.mockClear();
+    const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", { name: "notes.md" });
+    await waitFor(async () => {
+      await expect(editor).toHaveFocus();
+    });
+    await userEvent.keyboard(", big");
+    await waitFor(async () => {
+      await expect(editor).toHaveTextContent("Hello, big world");
+    });
+    await userEvent.keyboard("{Control>}s{/Control}{Meta>}s{/Meta}");
+    await expect(await canvas.findByText("Saved.")).toBeVisible();
+    await expect(saveMarkdown).toHaveBeenCalledExactlyOnceWith(
+      "Hello, big world",
+      "Hello world",
+    );
   },
 };

@@ -5,9 +5,7 @@ import type { SyntaxNodeRef } from "@lezer/common";
  * GitHub alerts (`> [!NOTE]` … `> [!CAUTION]`) are ordinary blockquotes to
  * CommonMark, so they are read off a `Blockquote` node's first line rather than
  * parsed by a block parser of their own, which would have to reimplement
- * blockquote continuation and nesting. Ported from
- * vscode-extension-markdown-beautiful-editor (`src/shared/alerts.ts`,
- * `src/webview/cm/decorations/alerts.ts`).
+ * blockquote continuation and nesting.
  */
 export type AlertType = "caution" | "important" | "note" | "tip" | "warning";
 

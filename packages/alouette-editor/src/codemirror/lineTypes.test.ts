@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyLinePrefix, stripLinePrefix } from "./lineTypes.ts";
+import type { LineType } from "./lineTypes.ts";
+import { isLineType, linePrefix, stripLinePrefix } from "./lineTypes.ts";
 
 describe("stripLinePrefix", () => {
   it("leaves the bare content of any line type", () => {
@@ -8,19 +9,19 @@ describe("stripLinePrefix", () => {
     expect(stripLinePrefix("- item")).toBe("item");
     expect(stripLinePrefix("12. item")).toBe("item");
     expect(stripLinePrefix(">> quoted")).toBe("quoted");
+    expect(stripLinePrefix("---")).toBe("");
     expect(stripLinePrefix("plain")).toBe("plain");
   });
 });
 
-describe("applyLinePrefix", () => {
-  it("turns bare content into the requested line type", () => {
-    expect(applyLinePrefix("Title", "h2")).toBe("## Title");
-    expect(applyLinePrefix("todo", "task")).toBe("- [ ] todo");
-    expect(applyLinePrefix("x", "code")).toBe("```\nx\n```");
-    expect(applyLinePrefix("text", "paragraph")).toBe("text");
-  });
+describe("isLineType", () => {
+  const types: LineType[] = ["h1", "h2", "h3", "ol", "quote", "task", "ul"];
 
-  it("converts one line type to another through the bare content", () => {
-    expect(applyLinePrefix(stripLinePrefix("- item"), "ol")).toBe("1. item");
+  it.each(types)("recognizes the prefix of %s, and no other type", (type) => {
+    const line = `${linePrefix(type, 0)}text`;
+    expect(types.filter((candidate) => isLineType(line, candidate))).toEqual([
+      type,
+    ]);
+    expect(stripLinePrefix(line)).toBe("text");
   });
 });

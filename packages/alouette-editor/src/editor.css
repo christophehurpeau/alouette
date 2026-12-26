@@ -1,18 +1,15 @@
 /*
- * The editors' look, ported from vscode-extension-markdown-beautiful-editor
- * (src/styles/md-inline.css, md-block.css, md-alerts.css, code-tokens.css) with
- * every --vscode-* colour rewritten as an alouette token, so the light and dark
- * themes reach it through the same .light/.dark/.system ancestor as the rest of
- * the app.
+ * What CodeMirror renders in the editors: its own elements, and the classes of
+ * the markdown and code decorations. The frame around it is styled by
+ * `editorVariants.ts`.
  *
  * Import it once, from the app's css entry, after alouette's.
  *
- * Everything is scoped under .markdown-editor: the md-* classes are generic
+ * Everything is scoped under .alouette-editor: the md-* classes are generic
  * names and must not reach anything else on the page.
  *
- * Two rules carried over from the extension, both because CodeMirror measures
- * line boxes with getBoundingClientRect():
- * - never a margin on a .cm-line — it sits outside the measured box, so clicks
+ * CodeMirror measures line boxes with getBoundingClientRect(), hence two rules:
+ * - never a margin on a .cm-line: it sits outside the measured box, so clicks
  *   in the gap resolve to a neighbouring line; vertical space is padding;
  * - line-level rules are scoped to .cm-line.
  */
@@ -22,87 +19,43 @@
 /* CodeMirror is web only: react-native-css cannot evaluate this query, so it
    drops the whole block from the native bundle, as alouette's own theme blocks */
 @supports (display: contents) {
-  /* set under an info accent scope: the custom property keeps the info ink once
-   the current theme is restored below it (see EditorInkScope) */
-  .markdown-editor-link-ink {
-    display: contents;
-    --md-link: var(--color-accent);
-  }
-
-  /* the same, for marked passages (`highlights`) */
-  .markdown-editor-highlight-ink {
-    display: contents;
-    --md-highlight: var(--color-accent);
-  }
-
-  .markdown-editor {
-    --md-code-bg: color-mix(in srgb, var(--color-muted) 14%, transparent);
-    --md-code-block-bg: color-mix(in srgb, var(--color-muted) 10%, transparent);
-    --md-frontmatter-bg: color-mix(in srgb, var(--color-muted) 7%, transparent);
-    --md-quote-bg: color-mix(in srgb, var(--color-muted) 6%, transparent);
-
-    /* the --md-tok-* and --md-alert-* colors are generated, in editor-colors.css */
+  .alouette-editor {
+    --editor-code-bg: color-mix(in srgb, var(--color-muted) 14%, transparent);
+    --editor-code-block-bg: color-mix(
+      in srgb,
+      var(--color-muted) 10%,
+      transparent
+    );
+    --editor-frontmatter-bg: color-mix(
+      in srgb,
+      var(--color-muted) 7%,
+      transparent
+    );
+    --editor-quote-bg: color-mix(in srgb, var(--color-muted) 6%, transparent);
 
     /* the type, as variables: the gutter sizes its rows from them (see gutter) */
-    --md-font-size: var(--text-base, 1rem);
-    --md-line-height: 1.7;
+    --editor-font-size: var(--text-base);
+    --editor-line-height: 1.7;
 
-    /* fills a column the caller grew; the editor still sizes to its content, and
-     the page scrolls a long one */
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-    min-height: 240px;
-    border: 1px solid var(--color-interactive-outlined-pressable);
-    border-radius: 8px;
-    background: var(--color-highlight);
-    color: var(--color-sharp);
     font-family: var(--font-body);
-    font-size: var(--md-font-size);
-    line-height: var(--md-line-height);
-    transition: border-color 150ms ease-in;
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
   }
 
-  /* positions the selection's action bubble (`selectionAction`) */
-  .markdown-editor {
-    position: relative;
-  }
+  .alouette-editor-code {
+    --editor-font-size: var(--text-sm);
+    --editor-line-height: 1.5;
 
-  .markdown-editor:hover {
-    border-color: var(--color-interactive-outlined-hover);
-  }
-
-  .markdown-editor:focus-within {
-    border-color: var(--color-interactive-outlined-focus);
-  }
-
-  .markdown-editor-readonly {
-    min-height: 0;
-    border: none;
-    background: transparent;
-  }
-
-  .markdown-editor-compact {
-    min-height: 96px;
-  }
-
-  /* the code editor shares the frame, the palette and the shell; only the type
-   and the height differ */
-  .markdown-editor-code {
-    --md-font-size: 0.875rem;
-    --md-line-height: 1.5;
-
-    min-height: 160px;
     font-family: var(--font-mono);
   }
 
-  .markdown-editor-code .cm-editor .cm-line {
+  .alouette-editor-code .cm-editor .cm-line {
     padding: 0;
   }
 
   /* shell */
 
-  .markdown-editor .cm-editor {
+  .alouette-editor .cm-editor {
     flex-grow: 1;
     background: transparent;
     font-family: inherit;
@@ -110,177 +63,252 @@
 
   /* the frame's `:focus-within` border is the focus indicator; the browser's own
    ring on the contenteditable would be a second one, in the system's accent */
-  .markdown-editor .cm-editor.cm-focused,
-  .markdown-editor .cm-content:focus-visible {
+  .alouette-editor .cm-editor.cm-focused,
+  .alouette-editor .cm-content:focus-visible {
     outline: none;
   }
 
-  .markdown-editor .cm-scroller {
+  .alouette-editor .cm-scroller {
     font-family: inherit;
     line-height: inherit;
   }
 
-  /* fill: the editor is the pane, not a field in it — no frame of its own, its
-   column's whole height, and CodeMirror's scroller scrolling inside, so the
-   header, the toolbar and the gutter stay put and a long file never scrolls
-   the page */
-  .markdown-editor-fill {
-    flex-basis: 0;
-    min-height: 0;
-    border: none;
-    border-radius: 0;
-    /* the text on the highlight ground, the toolbar above it on the surface's:
-     the two grounds part them, no separator */
-    background: var(--color-highlight);
-  }
-
-  .markdown-editor-fill .cm-editor {
+  /* fill: CodeMirror's scroller scrolls inside, so the toolbar and the gutter
+     stay put and a long text never scrolls the page */
+  .alouette-editor-fill .cm-editor {
     height: 100%;
     min-height: 0;
   }
 
-  .markdown-editor-fill .cm-scroller {
+  .alouette-editor-fill .cm-scroller {
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--color-border-muted) transparent;
   }
 
-  /* gutter (`lineNumberGutter`). Every rule goes through .cm-editor: CodeMirror's
-   base theme (`.ͼ2 .cm-gutters`, a grey fill and border) is injected after
-   this sheet and wins a two-class tie. The numbers are mono, smaller and
-   muted, on the editor's own ground: their ink and the space after them set
-   them off, no separator. A row's line height is the line's own (`--md-*`),
+  /* Every rule overriding CodeMirror's base theme (`.ͼ2 .cm-gutters`) goes
+   through .cm-editor, to win over its two classes wherever its sheet is.
+
+   gutter (`lineNumberGutter`): the numbers are mono, smaller and muted, on the editor's own ground: their ink and the space after them set
+   them off, no separator. A row's line height is the line's own (`--editor-*`),
    so the number sits on the text rather than at the top of a taller box. */
-  .markdown-editor .cm-editor .cm-gutters {
+  .alouette-editor .cm-editor .cm-gutters {
     border-right: none;
     background: transparent;
     color: var(--color-muted);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
   }
 
-  .markdown-editor .cm-editor .cm-lineNumbers .cm-gutterElement {
+  .alouette-editor .cm-editor .cm-lineNumbers .cm-gutterElement {
     min-width: 3ch;
-    padding: 0 12px 0 16px;
-    line-height: calc(var(--md-font-size) * var(--md-line-height));
+    padding: 0 var(--spacing-sm) 0 var(--spacing-m);
+    line-height: calc(var(--editor-font-size) * var(--editor-line-height));
   }
 
-  .markdown-editor .cm-editor .cm-gutterElement.cm-activeLineGutter {
+  .alouette-editor .cm-editor .cm-gutterElement.cm-activeLineGutter {
     background: transparent;
     color: var(--color-sharp);
   }
 
   /* a heading's number takes its line's padding and line height (`headingGutter`,
    the sizes of .md-h1 to .md-h6 below) */
-  .markdown-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h1 {
-    padding-top: calc(var(--md-font-size) * 1.75 * 0.5);
-    line-height: calc(var(--md-font-size) * 1.75 * var(--md-line-height));
+  .alouette-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h1 {
+    padding-top: calc(var(--editor-font-size) * 1.75 * 0.5);
+    line-height: calc(
+      var(--editor-font-size) * 1.75 * var(--editor-line-height)
+    );
   }
 
-  .markdown-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h2 {
-    padding-top: calc(var(--md-font-size) * 1.45 * 0.4);
-    line-height: calc(var(--md-font-size) * 1.45 * var(--md-line-height));
+  .alouette-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h2 {
+    padding-top: calc(var(--editor-font-size) * 1.45 * 0.4);
+    line-height: calc(
+      var(--editor-font-size) * 1.45 * var(--editor-line-height)
+    );
   }
 
-  .markdown-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h3 {
-    padding-top: calc(var(--md-font-size) * 1.25 * 0.3);
-    line-height: calc(var(--md-font-size) * 1.25 * var(--md-line-height));
+  .alouette-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h3 {
+    padding-top: calc(var(--editor-font-size) * 1.25 * 0.3);
+    line-height: calc(
+      var(--editor-font-size) * 1.25 * var(--editor-line-height)
+    );
   }
 
-  .markdown-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h4 {
-    padding-top: calc(var(--md-font-size) * 1.1 * 0.2);
-    line-height: calc(var(--md-font-size) * 1.1 * var(--md-line-height));
+  .alouette-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h4 {
+    padding-top: calc(var(--editor-font-size) * 1.1 * 0.2);
+    line-height: calc(
+      var(--editor-font-size) * 1.1 * var(--editor-line-height)
+    );
   }
 
-  .markdown-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h5 {
-    padding-top: calc(var(--md-font-size) * 0.15);
+  .alouette-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h5 {
+    padding-top: calc(var(--editor-font-size) * 0.15);
   }
 
-  .markdown-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h6 {
-    padding-top: calc(var(--md-font-size) * 0.1);
+  .alouette-editor .cm-editor .cm-lineNumbers .cm-gutterElement.md-gutter-h6 {
+    padding-top: calc(var(--editor-font-size) * 0.1);
   }
 
-  /* Through .cm-editor: CodeMirror injects its base theme as `.ͼ1 .cm-content`
-   and `.ͼ1 .cm-line` after this sheet, and a two-class rule loses that tie.
-   The inset is on the content rather than the lines, so a block's background
+  /* The inset is on the content rather than the lines, so a block's background
    (frontmatter, a fence, a quote) keeps a gap from the border on every side. */
-  .markdown-editor .cm-editor .cm-content {
+  .alouette-editor .cm-editor .cm-content {
     padding: 10px;
     caret-color: var(--color-accent);
   }
 
-  .markdown-editor-readonly .cm-editor .cm-content {
+  .alouette-editor-text .cm-editor .cm-content {
     padding: 0;
   }
 
-  .markdown-editor .cm-editor .cm-line {
-    padding: 0 4px;
+  .alouette-editor .cm-editor .cm-line {
+    padding: 0 var(--spacing-xxs);
   }
 
-  .markdown-editor-readonly .cm-editor .cm-line {
+  .alouette-editor-text .cm-editor .cm-line {
     padding: 0;
   }
 
-  /* fill: the surface around it is the margin, the gutter's numbers the left
-   edge — the text starts a few pixels after them, the first line just under
-   the toolbar, as in an IDE */
-  .markdown-editor-fill .cm-editor .cm-content {
-    padding: 4px 0;
+  /* fill: the text starts just under the toolbar, in line with its glyphs */
+  .alouette-editor-fill .cm-editor .cm-content {
+    padding: var(--spacing-xxs) 0;
   }
 
-  .markdown-editor-fill .cm-editor .cm-line {
-    padding: 0 12px 0 4px;
+  .alouette-editor-fill .cm-editor .cm-line {
+    padding: 0 var(--spacing-sm);
   }
 
-  /* a fixed width up to four digits, so the toolbar above can line up with the
-   text by a constant rather than a measure: 52px of gutter plus the line's
-   4px is where the text starts (MarkdownEditor's inset toolbar) */
-  .markdown-editor-fill .cm-editor .cm-lineNumbers .cm-gutterElement {
+  .alouette-editor-fill .cm-editor .cm-gutters ~ .cm-content .cm-line {
+    padding-left: var(--spacing-xxs);
+  }
+
+  /* a fixed width up to four digits, so the toolbar above lines up with the
+     text by a constant rather than a measure (`editorVariants`) */
+  .alouette-editor-fill .cm-editor .cm-lineNumbers .cm-gutterElement {
     box-sizing: border-box;
     min-width: 52px;
-    padding-right: 8px;
-    padding-left: 12px;
+    padding-right: var(--spacing-xs);
+    padding-left: var(--spacing-sm);
   }
 
-  .markdown-editor .cm-cursor,
-  .markdown-editor .cm-dropCursor {
+  .alouette-editor .cm-cursor,
+  .alouette-editor .cm-dropCursor {
     border-left-color: var(--color-accent);
   }
 
-  .markdown-editor .cm-selectionBackground,
-  .markdown-editor .cm-focused .cm-selectionBackground,
-  .markdown-editor .cm-content ::selection {
+  .alouette-editor .cm-selectionBackground,
+  .alouette-editor .cm-focused .cm-selectionBackground,
+  .alouette-editor .cm-content ::selection {
     background: var(--color-selection) !important;
   }
 
-  .markdown-editor .cm-selectionMatch {
+  .alouette-editor .cm-selectionMatch {
     background: color-mix(in srgb, var(--color-accent) 18%, transparent);
   }
 
-  .markdown-editor .cm-panels {
-    background: var(--color-surface);
-    color: var(--color-sharp);
-    border-color: var(--color-border-muted);
+  .alouette-editor .cm-editor.cm-focused .cm-matchingBracket {
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
   }
 
-  .markdown-editor .cm-tooltip.cm-tooltip-autocomplete {
+  /* the matches of a search, inked as the marked passages (`highlights`) */
+  .alouette-editor .cm-editor .cm-searchMatch {
+    background: color-mix(in srgb, var(--editor-highlight) 22%, transparent);
+  }
+
+  .alouette-editor .cm-editor .cm-searchMatch-selected {
+    background: color-mix(in srgb, var(--editor-highlight) 45%, transparent);
+  }
+
+  /* the search panel: CodeMirror's own markup, in the look of `InputText` and
+     of a tonal `Button` */
+  .alouette-editor .cm-editor .cm-panels {
+    border-color: var(--color-border-muted);
+    border-top-left-radius: calc(var(--radius-xs) - 1px);
+    border-top-right-radius: calc(var(--radius-xs) - 1px);
+    background: var(--color-surface);
+    color: var(--color-sharp);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+  }
+
+  .alouette-editor .cm-editor .cm-panel.cm-search {
+    padding: var(--spacing-xs) var(--spacing-xl) var(--spacing-xs)
+      var(--spacing-xs);
+  }
+
+  .alouette-editor .cm-editor .cm-panel.cm-search label {
+    font-size: inherit;
+  }
+
+  .alouette-editor .cm-editor .cm-panel.cm-search [type="checkbox"] {
+    accent-color: var(--color-interactive-filled-pressable);
+  }
+
+  .alouette-editor .cm-editor .cm-textfield {
+    border: 1px solid var(--color-interactive-outlined-pressable);
+    border-radius: var(--radius-xs);
+    background: var(--color-highlight);
+    color: var(--color-sharp);
+    font-size: inherit;
+    padding: var(--spacing-xxs) var(--spacing-xs);
+  }
+
+  .alouette-editor .cm-editor .cm-textfield::placeholder {
+    color: var(--color-form-placeholder);
+  }
+
+  .alouette-editor .cm-editor .cm-textfield:focus {
+    border-color: var(--color-interactive-outlined-focus);
+    outline: 1px solid var(--color-interactive-outlined-focus);
+  }
+
+  .alouette-editor .cm-editor .cm-button {
+    border: none;
+    border-radius: var(--radius-xs);
+    background: var(--color-interactive-tonal-pressable);
+    box-shadow: var(--shadow-s);
+    color: var(--color-on-tonal);
+    font-size: inherit;
+    padding: var(--spacing-xxs) var(--spacing-xs);
+  }
+
+  .alouette-editor .cm-editor .cm-button:hover {
+    background: var(--color-interactive-tonal-hover);
+  }
+
+  .alouette-editor .cm-editor .cm-button:active {
+    background: var(--color-interactive-tonal-active);
+  }
+
+  .alouette-editor .cm-editor .cm-button:focus-visible,
+  .alouette-editor .cm-editor .cm-panel.cm-search [name="close"]:focus-visible {
+    outline: 1px solid var(--color-interactive-outlined-focus);
+  }
+
+  .alouette-editor .cm-editor .cm-panel.cm-search [name="close"] {
+    top: var(--spacing-xxs);
+    right: var(--spacing-xs);
+    color: inherit;
+    font-size: var(--text-lg);
+  }
+
+  .alouette-editor .cm-tooltip.cm-tooltip-autocomplete {
     background: var(--color-surface);
     color: var(--color-sharp);
     border: 1px solid var(--color-border-muted);
-    border-radius: 8px;
+    border-radius: var(--radius-xs);
     overflow: hidden;
   }
 
-  .markdown-editor .cm-tooltip.cm-tooltip-autocomplete > ul {
+  .alouette-editor .cm-tooltip.cm-tooltip-autocomplete > ul {
     font-family: var(--font-body);
   }
 
-  .markdown-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
-    padding: 2px 8px;
+  .alouette-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+    padding: 2px var(--spacing-xs);
   }
 
-  .markdown-editor
+  .alouette-editor
     .cm-tooltip.cm-tooltip-autocomplete
     > ul
     > li[aria-selected] {
@@ -290,7 +318,7 @@
 
   /* inline */
 
-  .markdown-editor .md-syntax {
+  .alouette-editor .md-syntax {
     color: var(--color-muted);
     font-family: inherit;
     font-style: normal;
@@ -300,24 +328,24 @@
    the weight goes with it, as alouette's font-* utilities do: an app that has
    not loaded that family falls back to a font whose bold is a weight.
    font-synthesis: none keeps an already bold face from being thickened. */
-  .markdown-editor .md-bold {
+  .alouette-editor .md-bold {
     font-family: var(--font-body-bold);
     font-weight: 700;
     font-synthesis: none;
   }
 
-  .markdown-editor .md-bold .md-syntax {
+  .alouette-editor .md-bold .md-syntax {
     font-family: var(--font-body);
     font-weight: 400;
   }
 
-  .markdown-editor .md-italic {
+  .alouette-editor .md-italic {
     font-style: italic;
   }
 
   /* box-decoration-break keeps a rounded chip on each fragment of a wrapped span */
-  .markdown-editor .md-code {
-    background: var(--md-code-bg);
+  .alouette-editor .md-code {
+    background: var(--editor-code-bg);
     padding: 2px 0.25em;
     border-radius: 5px;
     box-decoration-break: clone;
@@ -326,198 +354,198 @@
     font-size: 0.9em;
   }
 
-  .markdown-editor .md-code-info {
+  .alouette-editor .md-code-info {
     color: var(--color-muted);
     font-family: var(--font-mono);
   }
 
   /* the strike is on the text between the ~~, never on the delimiters */
-  .markdown-editor .md-strike {
+  .alouette-editor .md-strike {
     opacity: 0.7;
   }
 
-  .markdown-editor .md-strike-text {
+  .alouette-editor .md-strike-text {
     text-decoration: line-through;
   }
 
-  .markdown-editor .md-task-checked,
-  .markdown-editor .md-task-parent-checked {
+  .alouette-editor .md-task-checked,
+  .alouette-editor .md-task-parent-checked {
     text-decoration: line-through;
     opacity: 0.7;
   }
 
-  .markdown-editor .md-table {
+  .alouette-editor .md-table {
     font-family: var(--font-mono);
     font-size: 0.9em;
   }
 
-  .markdown-editor .md-table-cell {
+  .alouette-editor .md-table-cell {
     display: inline-block;
     white-space: nowrap;
     padding: 0 6px;
     vertical-align: top;
   }
 
-  .markdown-editor .md-col-center {
+  .alouette-editor .md-col-center {
     text-align: center;
   }
 
-  .markdown-editor .md-col-right {
+  .alouette-editor .md-col-right {
     text-align: right;
   }
 
-  .markdown-editor .md-table-sep {
+  .alouette-editor .md-table-sep {
     color: var(--color-muted);
   }
 
-  .markdown-editor .md-link .md-text,
-  .markdown-editor .md-autolink .md-url,
-  .markdown-editor .md-link-def .md-ref,
-  .markdown-editor .md-image .md-alt {
-    color: var(--md-link, var(--color-accent));
+  .alouette-editor .md-link .md-text,
+  .alouette-editor .md-autolink .md-url,
+  .alouette-editor .md-link-def .md-ref,
+  .alouette-editor .md-image .md-alt {
+    color: var(--editor-link);
     text-decoration: underline;
   }
 
-  .markdown-editor .md-link .md-url,
-  .markdown-editor .md-image .md-url,
-  .markdown-editor .md-link-def .md-url,
-  .markdown-editor .md-ref-link .md-ref {
+  .alouette-editor .md-link .md-url,
+  .alouette-editor .md-image .md-url,
+  .alouette-editor .md-link-def .md-url,
+  .alouette-editor .md-ref-link .md-ref {
     color: var(--color-muted);
     font-size: 0.9em;
   }
 
-  .markdown-editor .md-link-title,
-  .markdown-editor .md-link-def-title {
+  .alouette-editor .md-link-title,
+  .alouette-editor .md-link-def-title {
     color: var(--color-muted);
     font-style: italic;
   }
 
   /* lines */
 
-  .markdown-editor .cm-line.md-heading {
+  .alouette-editor .cm-line.md-heading {
     font-family: var(--font-heading-bold);
     font-weight: 700;
     font-synthesis: none;
   }
 
-  .markdown-editor .cm-line.md-heading .md-syntax {
+  .alouette-editor .cm-line.md-heading .md-syntax {
     font-family: var(--font-heading);
     font-weight: 400;
   }
 
-  .markdown-editor .cm-line.md-h1 {
+  .alouette-editor .cm-line.md-h1 {
     font-size: 1.75em;
     padding-top: 0.5em;
     padding-bottom: 0.25em;
   }
 
-  .markdown-editor .cm-line.md-h2 {
+  .alouette-editor .cm-line.md-h2 {
     font-size: 1.45em;
     padding-top: 0.4em;
     padding-bottom: 0.2em;
   }
 
-  .markdown-editor .cm-line.md-h3 {
+  .alouette-editor .cm-line.md-h3 {
     font-size: 1.25em;
     padding-top: 0.3em;
     padding-bottom: 0.15em;
   }
 
-  .markdown-editor .cm-line.md-h4 {
+  .alouette-editor .cm-line.md-h4 {
     font-size: 1.1em;
     padding-top: 0.2em;
   }
 
-  .markdown-editor .cm-line.md-h5 {
+  .alouette-editor .cm-line.md-h5 {
     font-size: 1em;
     padding-top: 0.15em;
   }
 
-  .markdown-editor .cm-line.md-h6 {
+  .alouette-editor .cm-line.md-h6 {
     font-size: 1em;
     color: var(--color-muted);
     padding-top: 0.1em;
   }
 
   /* the ===/--- line under a setext title is its syntax, not a second heading line */
-  .markdown-editor .cm-line.md-setext-title {
+  .alouette-editor .cm-line.md-setext-title {
     padding-bottom: 0;
   }
 
-  .markdown-editor .cm-line.md-setext-underline {
+  .alouette-editor .cm-line.md-setext-underline {
     padding-bottom: 0.3em;
   }
 
-  .markdown-editor .cm-line.md-blockquote {
-    background: var(--md-quote-bg);
+  .alouette-editor .cm-line.md-blockquote {
+    background: var(--editor-quote-bg);
     border-left: 4px solid var(--color-border-muted);
     color: var(--color-muted);
-    padding-left: 12px;
+    padding-left: var(--spacing-sm);
   }
 
-  .markdown-editor .cm-line.blockquote-first.md-blockquote {
+  .alouette-editor .cm-line.blockquote-first.md-blockquote {
     border-top-right-radius: 6px;
     padding-top: 6px;
   }
 
-  .markdown-editor .cm-line.blockquote-last.md-blockquote {
+  .alouette-editor .cm-line.blockquote-last.md-blockquote {
     border-bottom-right-radius: 6px;
     padding-bottom: 6px;
   }
 
-  .markdown-editor .cm-line.md-quote-2 {
+  .alouette-editor .cm-line.md-quote-2 {
     padding-left: 1.5em;
   }
 
-  .markdown-editor .cm-line.md-quote-3 {
+  .alouette-editor .cm-line.md-quote-3 {
     padding-left: 3em;
   }
 
-  .markdown-editor .cm-line.md-code-block {
-    background: var(--md-code-block-bg);
+  .alouette-editor .cm-line.md-code-block {
+    background: var(--editor-code-block-bg);
     font-family: var(--font-mono);
     font-size: 0.9em;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: var(--spacing-m);
+    padding-right: var(--spacing-m);
   }
 
-  .markdown-editor .cm-line.md-code-block-first {
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    padding-top: 8px;
+  .alouette-editor .cm-line.md-code-block-first {
+    border-top-left-radius: var(--radius-xs);
+    border-top-right-radius: var(--radius-xs);
+    padding-top: var(--spacing-xs);
     color: var(--color-muted);
   }
 
-  .markdown-editor .cm-line.md-code-block-last {
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-    padding-bottom: 8px;
+  .alouette-editor .cm-line.md-code-block-last {
+    border-bottom-left-radius: var(--radius-xs);
+    border-bottom-right-radius: var(--radius-xs);
+    padding-bottom: var(--spacing-xs);
     color: var(--color-muted);
   }
 
   /* frontmatter is metadata: the shape of a code block, quieter */
-  .markdown-editor .cm-line.md-frontmatter {
-    background: var(--md-frontmatter-bg);
+  .alouette-editor .cm-line.md-frontmatter {
+    background: var(--editor-frontmatter-bg);
     font-family: var(--font-mono);
     font-size: 0.875em;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: var(--spacing-m);
+    padding-right: var(--spacing-m);
   }
 
-  .markdown-editor .cm-line.md-frontmatter-first {
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    padding-top: 8px;
+  .alouette-editor .cm-line.md-frontmatter-first {
+    border-top-left-radius: var(--radius-xs);
+    border-top-right-radius: var(--radius-xs);
+    padding-top: var(--spacing-xs);
   }
 
-  .markdown-editor .cm-line.md-frontmatter-last {
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-    padding-bottom: 8px;
+  .alouette-editor .cm-line.md-frontmatter-last {
+    border-bottom-left-radius: var(--radius-xs);
+    border-bottom-right-radius: var(--radius-xs);
+    padding-bottom: var(--spacing-xs);
   }
 
   /* the rule is drawn either side of the literal ---, which stays visible */
-  .markdown-editor .cm-line.md-hr {
+  .alouette-editor .cm-line.md-hr {
     display: flex;
     align-items: center;
     color: var(--color-muted);
@@ -525,133 +553,127 @@
     padding-bottom: 0.5em;
   }
 
-  .markdown-editor .cm-line.md-hr::before,
-  .markdown-editor .cm-line.md-hr::after {
+  .alouette-editor .cm-line.md-hr::before,
+  .alouette-editor .cm-line.md-hr::after {
     content: "";
     flex: 1;
     height: 1px;
     background: var(--color-border-muted);
   }
 
-  .markdown-editor .cm-line.md-hr::before {
+  .alouette-editor .cm-line.md-hr::before {
     margin-right: 1em;
   }
 
-  .markdown-editor .cm-line.md-hr::after {
+  .alouette-editor .cm-line.md-hr::after {
     margin-left: 1em;
   }
 
-  .markdown-editor .md-hr-text {
+  .alouette-editor .md-hr-text {
     letter-spacing: 0.2em;
     flex-shrink: 0;
   }
 
   /* GitHub alerts: each type sets only its accent, the bar, wash and label derive from it */
 
-  .markdown-editor .cm-line.md-alert,
-  .markdown-editor .cm-line.md-alert-content {
-    --md-alert-accent: var(--color-border-muted);
-    background: color-mix(in srgb, var(--md-alert-accent) 12%, transparent);
-    border-left: 4px solid var(--md-alert-accent);
+  .alouette-editor .cm-line.md-alert,
+  .alouette-editor .cm-line.md-alert-content {
+    --alert-accent: var(--color-border-muted);
+    background: color-mix(in srgb, var(--alert-accent) 12%, transparent);
+    border-left: 4px solid var(--alert-accent);
     color: var(--color-sharp);
   }
 
-  .markdown-editor .cm-line.alert-first {
-    padding-top: 8px;
+  .alouette-editor .cm-line.alert-first {
+    padding-top: var(--spacing-xs);
     border-top-right-radius: 6px;
   }
 
-  .markdown-editor .cm-line.alert-last {
-    padding-bottom: 8px;
+  .alouette-editor .cm-line.alert-last {
+    padding-bottom: var(--spacing-xs);
     border-bottom-right-radius: 6px;
   }
 
-  .markdown-editor .md-alert-type {
+  .alouette-editor .md-alert-type {
     font-family: var(--font-body-bold);
     font-weight: 700;
     font-synthesis: none;
     letter-spacing: 0.02em;
-    color: var(--md-alert-accent);
+    color: var(--alert-accent);
   }
 
   /* markdown reads `[!NOTE]` as a link's text */
-  .markdown-editor .cm-line.md-alert .md-link .md-text {
+  .alouette-editor .cm-line.md-alert .md-link .md-text {
     text-decoration: none;
   }
 
-  .markdown-editor .cm-line.md-alert-note {
-    --md-alert-accent: var(--md-alert-note);
+  .alouette-editor .cm-line.md-alert-note {
+    --alert-accent: var(--editor-alert-note);
   }
 
-  .markdown-editor .cm-line.md-alert-tip {
-    --md-alert-accent: var(--md-alert-tip);
+  .alouette-editor .cm-line.md-alert-tip {
+    --alert-accent: var(--editor-alert-tip);
   }
 
-  .markdown-editor .cm-line.md-alert-important {
-    --md-alert-accent: var(--md-alert-important);
+  .alouette-editor .cm-line.md-alert-important {
+    --alert-accent: var(--editor-alert-important);
   }
 
-  .markdown-editor .cm-line.md-alert-warning {
-    --md-alert-accent: var(--md-alert-warning);
+  .alouette-editor .cm-line.md-alert-warning {
+    --alert-accent: var(--editor-alert-warning);
   }
 
-  .markdown-editor .cm-line.md-alert-caution {
-    --md-alert-accent: var(--md-alert-caution);
+  .alouette-editor .cm-line.md-alert-caution {
+    --alert-accent: var(--editor-alert-caution);
   }
 
   /* code tokens, in fences and in the frontmatter's yaml */
 
-  .markdown-editor .cm-line .tok-comment {
-    color: var(--md-tok-comment);
+  .alouette-editor .cm-line .tok-comment {
+    color: var(--editor-token-comment);
     font-style: italic;
   }
 
-  .markdown-editor .cm-line .tok-keyword,
-  .markdown-editor .cm-line .tok-operator {
-    color: var(--md-tok-keyword);
+  .alouette-editor .cm-line .tok-keyword,
+  .alouette-editor .cm-line .tok-operator {
+    color: var(--editor-token-keyword);
   }
 
-  .markdown-editor .cm-line .tok-string {
-    color: var(--md-tok-string);
+  .alouette-editor .cm-line .tok-string {
+    color: var(--editor-token-string);
   }
 
-  .markdown-editor .cm-line .tok-constant {
-    color: var(--md-tok-constant);
+  .alouette-editor .cm-line .tok-constant {
+    color: var(--editor-token-constant);
   }
 
-  .markdown-editor .cm-line .tok-property {
-    color: var(--md-tok-property);
+  .alouette-editor .cm-line .tok-property {
+    color: var(--editor-token-property);
   }
 
-  .markdown-editor .cm-line .tok-type {
-    color: var(--md-tok-type);
+  .alouette-editor .cm-line .tok-type {
+    color: var(--editor-token-type);
   }
 
-  .markdown-editor .cm-line .tok-function {
-    color: var(--md-tok-function);
+  .alouette-editor .cm-line .tok-function {
+    color: var(--editor-token-function);
   }
 
-  .markdown-editor .cm-line .tok-invalid {
-    color: var(--md-tok-invalid);
+  .alouette-editor .cm-line .tok-invalid {
+    color: var(--editor-token-invalid);
     text-decoration: underline wavy;
   }
 
   /* marked passages (`highlights`): a highlighter's stroke under the text, the
    active one stronger. A background, never a border or padding: CodeMirror
    measures the line boxes, and a mark must not change them. */
-  .markdown-editor .cm-editor .cm-highlight {
-    background: color-mix(in srgb, var(--md-highlight) 22%, transparent);
+  .alouette-editor .cm-editor .cm-highlight {
+    background: color-mix(in srgb, var(--editor-highlight) 22%, transparent);
     border-radius: 2px;
     cursor: pointer;
   }
 
-  .markdown-editor .cm-editor .cm-highlight-active {
-    background: color-mix(in srgb, var(--md-highlight) 45%, transparent);
-  }
-
-  /* the selection's action bubble, placed in px by the editor */
-  .markdown-editor-selection-action {
-    position: absolute;
-    z-index: 10;
+  .alouette-editor .cm-editor .cm-highlight-active {
+    background: color-mix(in srgb, var(--editor-highlight) 45%, transparent);
   }
 }
