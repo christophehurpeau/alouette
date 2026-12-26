@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.2.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.1.0...alouette%4027.2.0) (2026-12-26)
+
+### Features
+
+* **alouette:** header and footer slots on ScreenFlatList and ScreenSectionList ([#581](https://github.com/christophehurpeau/alouette/issues/581))
+* **alouette:** icon, ref and onSubmit on InputTextAutocomplete ([#592](https://github.com/christophehurpeau/alouette/issues/592))
+
+### Bug Fixes
+
+* **alouette:** set fields in the body font, centered on their icon ([#593](https://github.com/christophehurpeau/alouette/issues/593))
+
 ## [27.1.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.0.0...alouette%4027.1.0) (2026-12-26)
 
 ### Features
