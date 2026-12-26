@@ -58,7 +58,8 @@ others, never both (a development warning says so). `Button`, `IconButton`,
 it; a `SplitButton`'s action receives the selected value, so its `Action` is
 `Action<string>`. `IconButton` also takes `state` and `expectedDurationMs` by
 hand, as `Button` does: the spinner, then the success or failure icon, take the
-glyph's place.
+place of the glyph, or of a `Button`'s label and icon, the button keeping its
+width and its accessible name.
 
 A `PressableListItem` shows the state in its caret's place. A `MenuItem` shows it
 in its icon's place (at the end of a row without one) and keeps the menu open

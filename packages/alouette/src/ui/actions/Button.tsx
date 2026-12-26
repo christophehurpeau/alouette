@@ -17,6 +17,7 @@ import type { CircularProgressSize } from "../feedback/CircularProgress";
 import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
+import { View } from "../primitives/View";
 import {
   type ButtonState,
   ButtonStateOverlay,
@@ -64,6 +65,7 @@ const buttonVariants = tv({
   slots: {
     frame: "flex-row flex-center relative",
     text: "font-body-bold text-center shrink transition-opacity duration-fade",
+    glyph: "shrink-0 transition-opacity duration-fade",
     icon: "",
     // The failure icon, over the live ground a failed button keeps.
     stateIcon: "",
@@ -90,9 +92,12 @@ const buttonVariants = tv({
       soft: {},
     },
     disabled: { true: {}, false: {} },
-    dimmed: {
-      true: { text: "opacity-30", icon: "opacity-30" },
-      false: {},
+    // The state's spinner or icon takes the label's place, as IconButton's
+    // takes its glyph's. The glyph's opacity sits on a View: Icon drops its
+    // className on native.
+    covered: {
+      true: { text: "opacity-0", glyph: "opacity-0" },
+      false: { text: "opacity-100", glyph: "opacity-100" },
     },
   },
   compoundVariants: [
@@ -272,7 +277,7 @@ export function ButtonPressable({
     size,
     variant,
     disabled: isDisabled || isPending,
-    dimmed: overlay.visible,
+    covered: overlay.visible,
   });
 
   return (
@@ -296,16 +301,18 @@ export function ButtonPressable({
         failedIconClassName={styles.stateIcon()}
       />
       {icon ? (
-        <InteractiveIcon
-          icon={icon}
-          activeIcon={activeIcon}
-          // A pinned state in a story has to swap the glyph too, the CSS
-          // hover/focus/press the swap listens on never firing there.
-          active={iconActive || forceStyle !== undefined}
-          disabled={isDisabled || isPending}
-          className={styles.icon()}
-          size={iconSize}
-        />
+        <View className={styles.glyph()}>
+          <InteractiveIcon
+            icon={icon}
+            activeIcon={activeIcon}
+            // A pinned state in a story has to swap the glyph too, the CSS
+            // hover/focus/press the swap listens on never firing there.
+            active={iconActive || forceStyle !== undefined}
+            disabled={isDisabled || isPending}
+            className={styles.icon()}
+            size={iconSize}
+          />
+        </View>
       ) : null}
       <Text aria-disabled={isDisabled} className={styles.text()}>
         {text}
