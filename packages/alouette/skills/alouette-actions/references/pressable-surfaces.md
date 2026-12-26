@@ -37,7 +37,8 @@ handler. On web a `role="button"` row is a `<button>`, so actions nest a button
 in a button: pass `role="listitem"` (inside a `role="list"`) or `"menuitem"` for
 valid markup. `href` makes the row a real `<a>` — only on a row with no
 `actions` and no link in its children, which would nest inside the anchor.
-The row has no outer margin, so it lines up with the content around it: the
+`disabled` takes the row out of the tab order with the disabled look and caret,
+and drops its `href` (a link row stays a `link`). The row has no outer margin, so it lines up with the content around it: the
 list holding the rows spaces them (`<View className="gap-xs">`).
 
 ```tsx
@@ -60,8 +61,10 @@ can anchor a `Popover` or a `Menu`.
 `href` makes it a link: react-native-web renders a real `<a>` (native ignores it
 and routes from `onPress` — expo Router's `<Link asChild>` injects both), and the
 default `role` becomes `"link"` instead of `"button"`. Every pressable built on
-it inherits this — `Button`, `IconButton`, `AppHeaderSignIn` — and a component
-needing another role passes its own (`MenuItem` stays a `menuitem`).
+it inherits this — `Button`, `IconButton`, `InternalLinkButton`,
+`AppHeaderSignIn` — and a component needing another role passes its own
+(`MenuItem` stays a `menuitem`). A disabled one, or a button whose `state` is
+`loading`, drops the `href`: nothing would cancel the navigation.
 
 ```tsx
 <PressableBox href="/login">

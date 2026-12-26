@@ -1,6 +1,7 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckRegularIcon } from "alouette-icons/phosphor-icons/Check";
+import { type ReactNode, useRef } from "react";
 import { Story } from "../story-components/Story";
 import { ActionButton } from "./ActionButton";
 
@@ -66,7 +67,7 @@ export const ActionButtonPreviewStory: ThisStory = {
 export const ActionButtonVariantsStory: ThisStory = {
   name: "ActionButton Variants",
   render: () => (
-    <Story documentation="Click a button below to see it in action: the spinner replaces the icon while pending, re-presses are ignored until it settles, and a rejection flips the accent to danger.">
+    <Story documentation="Click a button below to see it in action: the spinner replaces the icon while pending, re-presses are ignored while it runs, and a rejection flips the accent to danger.">
       <Story.Section title="Resolves">
         <ActionButton
           expectedDurationMs={1000}
@@ -198,5 +199,137 @@ export const ActionButtonKeepsFocusStory: ThisStory = {
     await expect(button).toHaveFocus();
     await waitFor(() => expect(button).toHaveAttribute("aria-busy", "false"));
     await expect(button).toHaveFocus();
+  },
+};
+
+// A failure shows for a while under the button, which takes the next press at
+// once: a retry is never ignored, and the focus stays on the button.
+export const ActionButtonRetriesStory: ThisStory = {
+  name: "ActionButton Retries",
+  args: {
+    onPress: fn(() => rejectAfter(300, "The server is unreachable")),
+  },
+  render: (args) => (
+    <Story noDarkMode>
+      <Story.Section title="Retry after a failure">
+        <ActionButton
+          text="Save"
+          expectedDurationMs={100}
+          errorToMessage={(error) =>
+            error instanceof Error ? error.message : "Unknown error"
+          }
+          onPress={args.onPress}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Save" });
+
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(
+      await canvas.findByText("The server is unreachable"),
+    ).toBeInTheDocument();
+    await expect(button).toHaveAttribute("aria-busy", "false");
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPress).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    await expect(button).toHaveFocus();
+    // Settled before the story unmounts: a rejection after that is rethrown.
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "false"));
+  },
+};
+
+// A quick action pressed twice runs once: the success shows for a while and
+// the button ignores presses meanwhile, still holding the focus.
+export const ActionButtonDoublePressStory: ThisStory = {
+  name: "ActionButton Double Press",
+  args: {
+    onPress: fn(() => delay(150)),
+  },
+  render: (args) => (
+    <Story noDarkMode>
+      <Story.Section title="Quick success">
+        <ActionButton
+          text="Create"
+          expectedDurationMs={100}
+          errorToMessage={() => "Unknown error"}
+          onPress={args.onPress}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Create" });
+
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "false"));
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPress).toHaveBeenCalledTimes(1);
+    await expect(button).toHaveFocus();
+  },
+};
+
+function FailsOnceActionButton(): ReactNode {
+  const pressCount = useRef(0);
+  return (
+    <ActionButton
+      text="Save"
+      expectedDurationMs={100}
+      errorToMessage={(error) =>
+        error instanceof Error ? error.message : "Unknown error"
+      }
+      onPress={() => {
+        pressCount.current += 1;
+        return pressCount.current === 1
+          ? rejectAfter(100, "The server is unreachable")
+          : delay(1000);
+      }}
+    />
+  );
+}
+
+// The failure unfolds under the button and folds away on the retry, with the
+// collapse keyframes; with no failure, its live region is out of the flow.
+export const ActionButtonErrorMotionStory: ThisStory = {
+  name: "ActionButton Error Motion",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Fails, then retried">
+        <FailsOnceActionButton />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Save" });
+    const region = canvas.getByRole("alert");
+    await expect(getComputedStyle(region).position).toBe("absolute");
+
+    await userEvent.click(button);
+    const message = await canvas.findByText("The server is unreachable");
+    const frame = region.firstElementChild;
+    if (!(frame instanceof HTMLElement)) {
+      throw new TypeError("expected the message frame");
+    }
+    await expect(getComputedStyle(region).position).not.toBe("absolute");
+    await expect(getComputedStyle(frame).animationName).toBe("collapse-in");
+
+    // The retry clears the error: the message stays while it folds away.
+    await userEvent.click(button);
+    await expect(message).toBeInTheDocument();
+    await expect(getComputedStyle(frame).animationName).toBe("collapse-out");
+    await waitFor(() => expect(message).not.toBeInTheDocument(), {
+      timeout: 2000,
+    });
+    await expect(getComputedStyle(region).position).toBe("absolute");
   },
 };

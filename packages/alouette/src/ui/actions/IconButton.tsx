@@ -12,6 +12,7 @@ import { View } from "../primitives/View";
 import {
   type ButtonState,
   ButtonStateOverlay,
+  isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
 import { DisabledReasonTooltip } from "./DisabledReasonTooltip";
@@ -103,7 +104,7 @@ export interface IconButtonProps extends Omit<
    * or any number for a custom diameter (px).
    */
   size?: number | "md" | "sm";
-  /** When "fill", the icon takes 80% of the button; default uses 50%. */
+  /** When "fill", the icon takes 80% of the button; default uses 55%. */
   iconSize?: "fill";
   "aria-label": string;
   /** As on `Button`: the spinner, then the outcome, take the glyph's place. */
@@ -160,7 +161,7 @@ export function IconButtonPressable({
   const diameter =
     typeof size === "number" ? size : controlHeightsPx[density][size];
   const glyphSize = diameter * (iconSize === "fill" ? 0.8 : 0.55);
-  const isPending = state != null;
+  const isPending = isButtonStatePending(state);
   const styles = iconButtonVariants({
     variant,
     disabled: disabled === true || isPending,

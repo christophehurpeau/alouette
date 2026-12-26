@@ -303,10 +303,10 @@ buttons; alternative actions behind one button are a `SplitButton`
 ### Decision bar
 
 The actions ending a decision — a `Modal` footer, an inline form's Cancel and
-Save, a reply box — are a `DecisionBar`, never a hand-built row. It
-right-aligns them in one order whatever the call site's: the dismiss action,
-`alternative`, then `primary`. A lone "Close" is a `DecisionBar` with only a
-`primary`.
+Save, a reply box — are a `DecisionBar`, never a hand-built row. It right-aligns
+them in one order whatever the call site's: dismiss, `alternative`, `primary`;
+too narrow, the wrapped action fills its line. A lone "Close" is a
+`DecisionBar` with only a `primary`.
 
 ```tsx
 import { ActionButton, DecisionBar } from "alouette";

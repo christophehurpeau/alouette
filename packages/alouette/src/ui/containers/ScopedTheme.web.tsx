@@ -1,13 +1,21 @@
-import type { ReactNode } from "react";
+import { type ReactNode, use } from "react";
 import { ThemeContext } from "../../core/ThemeContext";
+import { TextAncestorContext } from "../primitives/TextAncestorContext";
 import type { ScopedThemeProps } from "./ScopedTheme";
 
 export function ScopedTheme({ theme, children }: ScopedThemeProps): ReactNode {
+  // Inside a text (an accented nested Text, an inline link) the scope is
+  // phrasing content: a <div> there is invalid, and auto-closes a <p>.
+  const Element = use(TextAncestorContext) ? "span" : "div";
   return (
     <ThemeContext value={theme}>
-      <div data-theme={theme} className={theme} style={{ display: "contents" }}>
+      <Element
+        data-theme={theme}
+        className={theme}
+        style={{ display: "contents" }}
+      >
         {children}
-      </div>
+      </Element>
     </ThemeContext>
   );
 }

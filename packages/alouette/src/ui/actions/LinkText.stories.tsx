@@ -162,6 +162,14 @@ export const LinkTextVariantsStory: ThisStory = {
             , sorted by date, with the drafts kept apart until they are
             reviewed.
           </Paragraph>
+          <Paragraph className="text-base">
+            {"Drafts stay in the "}
+            <LinkText text="review queue" onPress={fn()} />
+            {" until approved, and the "}
+            <LinkText disabled href="/archive" text="archive" />
+            {" opens once the quarter closes, beside the "}
+            <LinkText accent="danger" href="/trash" text="deleted files" />.
+          </Paragraph>
         </View>
       </Story.Section>
 
@@ -173,6 +181,53 @@ export const LinkTextVariantsStory: ThisStory = {
       </Story.Section>
     </Story>
   ),
+};
+
+// Inside a <p>, every link is phrasing content: an <a> with an href, a <span>
+// without one (disabled, routed from `onPress`), and the accent's theme scope a
+// <span> too. A <div> would be invalid there, and the parser closes the <p>.
+export const LinkTextInParagraphStory: ThisStory = {
+  name: "LinkText In Paragraph",
+  args: { onPress: fn() },
+  render: (args) => (
+    <Story noDarkMode>
+      <Story.Section title="In a text flow">
+        <Paragraph className="text-base">
+          {"Drafts stay in the "}
+          <LinkText text="review queue" onPress={args.onPress} />
+          {" until approved, and the "}
+          <LinkText disabled href="/archive" text="archive" />
+          {" opens once the quarter closes, beside the "}
+          <LinkText accent="danger" href="/trash" text="deleted files" />.
+        </Paragraph>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const queue = canvas.getByRole("link", { name: "review queue" });
+    const paragraph = queue.closest("p");
+    if (!paragraph) throw new Error("expected the link inside a <p>");
+    await expect(paragraph.querySelector("div")).toBeNull();
+
+    const deleted = canvas.getByRole("link", { name: "deleted files" });
+    await expect(deleted.tagName).toBe("A");
+    await expect(canvas.getByRole("link", { name: "archive" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+
+    // Still a link to the keyboard: a tab stop (the disabled one is not),
+    // ringed, activated by Enter.
+    deleted.focus();
+    await userEvent.tab({ shift: true });
+    await expect(queue).toHaveFocus();
+    await expect(getComputedStyle(queue).outlineWidth).toBe("2px");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPress).toHaveBeenCalledOnce();
+    await userEvent.click(queue);
+    await expect(args.onPress).toHaveBeenCalledTimes(2);
+  },
 };
 
 export const LinkTextTestsStory: ThisStory = {

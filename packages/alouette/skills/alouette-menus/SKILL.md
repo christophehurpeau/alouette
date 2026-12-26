@@ -63,6 +63,13 @@ the label; `checked` makes the rows a set of choices (`menuitemradio`), and the
 menu then opens on the checked one. `activeIcon` swaps the glyph on hover,
 focus and press, as on a `Button`.
 
+On web the menu follows the menu-button keyboard pattern: the first item (the
+checked one in a set) takes the focus on open, the arrows, Home and End move it,
+and the row holding it wears the hover fill — on keyboard focus only, so a menu
+opened with the mouse lights nothing. Escape closes it back onto the trigger;
+Tab and Shift+Tab close it and move on to the control after or before the
+trigger, never through the items.
+
 An item whose action returns a promise takes `action` (from `useAction`)
 instead of `onPress`: the menu stays open while it runs, the spinner in the
 icon's place, and closes once it resolves; a failure leaves it open, its
@@ -168,14 +175,15 @@ import { SplitButton, SplitButtonOption } from "alouette";
 - `variant` is `tonal`, `filled` or `outlined` — no `soft`, a text button has no
   ground to split. `size`, `accent`, `icon`, `disabled` and `state` are
   `Button`'s (`icon` leads the main button whichever option is selected); the
-  caret is disabled while `state` is set, so a running action cannot be swapped.
+  caret is disabled while `state` is `loading`, so a running action cannot be
+  swapped.
 - The rows are `MenuItem`s with `checked`, so the menu opens on the checked one
   and the arrows move between the enabled ones.
 
 When the action returns a promise, use `ActionSplitButton`, the `SplitButton`
 counterpart of `ActionButton`: the main button runs the promise with the
 selected `value` and shows its pending, success and failure states, the caret
-stays disabled until the result has shown, and a rejection is rendered under the
+stays disabled while it runs, and a rejection is rendered under the
 group through the required `errorToMessage` (`errorMessageVariant="flat"` inside
 a raised surface). `expectedDurationMs` is required, chosen as for
 `ActionButton` (alouette-actions/references/async-actions.md). It owns `state`:

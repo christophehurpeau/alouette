@@ -39,7 +39,7 @@ export default {
 - The caret opens a menu of checkable rows (\`MenuItem\` with \`checked\`); picking one selects it (\`onValueChange\`) and closes the menu, without running it. The menu opens on the checked row
 - \`value\` (controlled) or \`defaultValue\` is required and must name one of the options: it is the main button's label
 - \`variant\`: tonal | filled | outlined — no \`soft\`, a text button has no ground to split
-- \`size\`, \`accent\`, \`icon\`, \`disabled\` and \`state\` are the \`Button\` ones; the caret is disabled while \`state\` is set. \`icon\` leads the main button whichever option is selected
+- \`size\`, \`accent\`, \`icon\`, \`disabled\` and \`state\` are the \`Button\` ones; the caret is disabled while \`state\` is \`loading\`. \`icon\` leads the main button whichever option is selected
 - An async \`onPress\` is \`ActionSplitButton\`, which derives \`state\` from its promise and renders its rejection
 - Children are \`SplitButtonOption\`s only: they also render as the main button's label`,
       },

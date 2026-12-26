@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import { Box } from "../containers/Box";
@@ -349,6 +349,19 @@ export const Variants: ThisStory = {
       <Story.Section title="Async action">
         <AsyncRows />
       </Story.Section>
+      <Story.Section title="Disabled">
+        <View className="gap-xs">
+          <PressableListItem disabled onPress={() => {}}>
+            <Text>Archived project</Text>
+          </PressableListItem>
+          <PressableListItem disabled variant="filled" onPress={() => {}}>
+            <Text className="text-on-accent">Archived project, filled</Text>
+          </PressableListItem>
+          <PressableListItem disabled variant="outlined" onPress={() => {}}>
+            <Text>Archived project, outlined</Text>
+          </PressableListItem>
+        </View>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -472,6 +485,41 @@ export const Variants: ThisStory = {
     // The handler owns the navigation.
     await userEvent.click(link);
     await expect(canvas.getAllByText("prevented:true")[0]).toBeTruthy();
+  },
+};
+
+export const Disabled: ThisStory = {
+  args: { onPress: fn() },
+  render: (args) => (
+    <Story noDarkMode>
+      <Story.Section title="Disabled rows">
+        <View className="gap-xs">
+          <PressableListItem disabled onPress={args.onPress}>
+            <Text>Archived project</Text>
+          </PressableListItem>
+          <PressableListItem
+            disabled
+            href="/projects/archived"
+            onPress={args.onPress}
+          >
+            <Text>Archived link</Text>
+          </PressableListItem>
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = canvas.getByRole("button", { name: "Archived project" });
+    await expect(row).toBeDisabled();
+    await userEvent.click(row);
+    await expect(args.onPress).not.toHaveBeenCalled();
+
+    // A disabled Pressable never sees the press that would cancel the
+    // navigation, so the href goes with it.
+    const link = canvas.getByRole("link", { name: "Archived link" });
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).not.toHaveAttribute("href");
   },
 };
 

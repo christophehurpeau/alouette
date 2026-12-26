@@ -68,7 +68,7 @@ export default {
 - Use it for actions that are secondary, rare or destructive; a primary action stays a \`Button\` in the bar
 - An item runs its \`onPress\` and closes the menu; with \`action\` (from \`useAction\`) the menu stays open while the promise runs and closes once it resolves, and the caller places the \`ActionErrorMessage\` under the trigger; \`accent\` colours its label and icon, \`href\` makes it a real link on web, \`activeIcon\` swaps the glyph while the row is hovered, focused or pressed
 - \`header\` renders outside the \`menu\` element, because a menu owns menu items only
-- The first item takes focus on open; arrows and Home/End move between items, the pointer moves it as it goes over a row, Escape closes and returns focus to the trigger`,
+- The first item takes focus on open; arrows and Home/End move between items, the pointer moves it as it goes over a row, Escape closes and returns focus to the trigger, Tab and Shift+Tab close and move on from the trigger`,
       },
     },
   },
@@ -103,6 +103,17 @@ function AccountMenu(): ReactNode {
       />
     </Menu>
   );
+}
+
+// Resolves a color value (a token's hex) the way the computed styles report
+// it, for comparing a ground with a token.
+function toRgb(color: string, root: HTMLElement): string {
+  const probe = document.createElement("span");
+  probe.style.color = color;
+  root.append(probe);
+  const resolved = getComputedStyle(probe).color;
+  probe.remove();
+  return resolved;
 }
 
 function delay(ms: number): Promise<void> {
@@ -448,6 +459,19 @@ export const TestsMenuStory: ThisStory = {
     await waitFor(() => expect(rename).toHaveFocus());
     await userEvent.keyboard("{ArrowDown}");
     await expect(open).toHaveFocus();
+    // The row holding the keyboard focus wears the soft hover ground, the
+    // others none: without it, the arrows would move an invisible cursor.
+    const softHover = toRgb(
+      getComputedStyle(open).getPropertyValue("--color-interactive-soft-hover"),
+      menu,
+    );
+    await waitFor(() =>
+      expect(getComputedStyle(open).backgroundColor).toBe(softHover),
+    );
+    await expect(
+      getComputedStyle(within(menu).getByRole("menuitem", { name: "Delete" }))
+        .backgroundColor,
+    ).toBe("rgba(0, 0, 0, 0)");
     await userEvent.keyboard("{End}");
     await expect(
       within(menu).getByRole("menuitem", { name: "Delete" }),
@@ -488,6 +512,57 @@ export const TestsMenuStory: ThisStory = {
       expect(canvas.getByText("last action: rename")).toBeTruthy(),
     );
     await expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  },
+};
+
+/**
+ * Tab and Shift+Tab leave the open menu as they would leave its trigger: the
+ * menu closes and the focus goes on to the control after (or before) it, never
+ * through the items.
+ */
+export const TabMenuStory: ThisStory = {
+  name: "Menu Tab",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Between two controls">
+        <View className="flex-row gap-m items-center">
+          <Button size="sm" accent="neutral" text="Before" onPress={fn()} />
+          <AccountMenu />
+          <Button size="sm" accent="neutral" text="After" onPress={fn()} />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Account" });
+
+    await userEvent.click(trigger);
+    const menu = await screen.findByRole("menu", { name: "Account" });
+    await waitFor(() =>
+      expect(
+        within(menu).getByRole("menuitem", { name: "Profile" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{Tab}");
+    await waitFor(() =>
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+    );
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
+
+    await userEvent.click(trigger);
+    const reopened = await screen.findByRole("menu", { name: "Account" });
+    await waitFor(() =>
+      expect(
+        within(reopened).getByRole("menuitem", { name: "Profile" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    await waitFor(() =>
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+    );
+    await expect(canvas.getByRole("button", { name: "Before" })).toHaveFocus();
   },
 };
 

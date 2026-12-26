@@ -20,6 +20,7 @@ import { Text } from "../primitives/Text";
 import {
   type ButtonState,
   ButtonStateOverlay,
+  isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
 import {
@@ -194,6 +195,23 @@ function isButtonDisabled({
   return disabled === true || hasDisabledReason(disabledReason);
 }
 
+interface LinkButtonHrefParams extends IsButtonDisabledParams {
+  href: string;
+  state?: ButtonState;
+}
+
+// A Pressable that ignores the press never sees the one that would cancel the
+// navigation, so the href has to go with it.
+function linkButtonHref({
+  href,
+  state,
+  ...disabledParams
+}: LinkButtonHrefParams): string | undefined {
+  return isButtonDisabled(disabledParams) || isButtonStatePending(state)
+    ? undefined
+    : href;
+}
+
 /**
  * Internal: `Button` without its tooltip and action, plus what `ToggleButton`
  * adds on the same frame. Not exported from the package.
@@ -229,7 +247,7 @@ export function ButtonPressable({
   const overlay = useButtonStateOverlay(state);
 
   const isDisabled = isButtonDisabled({ disabled });
-  const isPending = state != null;
+  const isPending = isButtonStatePending(state);
   const { iconSize, terminalIconSize, spinnerSize } =
     buttonSizeMetrics[density][size];
   const styles = buttonVariants({
@@ -332,12 +350,8 @@ export function ExternalLinkButton({
   return (
     <ExternalLink
       as={Button}
-      // A disabled Pressable never sees the press that would cancel the
-      // navigation, so the href has to go with it — ExternalLink drops a falsy
-      // one on both platforms.
-      href={
-        isButtonDisabled(buttonProps) || buttonProps.state != null ? "" : href
-      }
+      // ExternalLink drops a falsy href on both platforms.
+      href={linkButtonHref({ ...buttonProps, href }) ?? ""}
       openLinkBehavior={openLinkBehavior}
       role="link"
       onPress={onPress ?? undefined}
@@ -350,9 +364,22 @@ export interface InternalLinkButtonProps extends Omit<ButtonProps, "action"> {
   href: string;
 }
 
+/**
+ * A button-shaped link to an in-app destination. react-native-web renders a
+ * real `<a href>`; native ignores the href and routes from `onPress`, which
+ * expo Router's `<Link asChild>` injects alongside it. An `onPress` that
+ * navigates on web must call `event.preventDefault()`, as routers do, or the
+ * browser follows the href too.
+ */
 export function InternalLinkButton({
-  href: _href,
+  href,
   ...buttonProps
 }: InternalLinkButtonProps): ReactNode {
-  return <Button {...buttonProps} role="link" />;
+  return (
+    <Button
+      {...buttonProps}
+      href={linkButtonHref({ ...buttonProps, href })}
+      role="link"
+    />
+  );
 }

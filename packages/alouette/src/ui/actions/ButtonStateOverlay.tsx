@@ -14,6 +14,15 @@ import { View } from "../primitives/View";
 
 export type ButtonState = "failed" | "loading" | "success";
 
+/**
+ * Whether a button showing `state` ignores presses: while its action runs, and
+ * while its success shows, so a double press on a quick action runs it once. A
+ * failure takes the next press at once, a retry.
+ */
+export function isButtonStatePending(state: ButtonState | undefined): boolean {
+  return state === "loading" || state === "success";
+}
+
 // Pace of the spinner for a `loading` state whose caller gave no
 // `expectedDurationMs` — a pressable driven by a store. The lowest order of
 // magnitude, as for any unknown duration.
@@ -107,6 +116,8 @@ export function ButtonStateOverlay({
     <View className="absolute inset-0 flex-center">
       {showSpinner || terminalState === undefined ? (
         <IndeterminateCircularProgress
+          // The button itself announces the busy state.
+          aria-hidden
           loading={state === "loading"}
           expectedDurationMs={expectedDurationMs ?? unknownLoadingDurationMs}
           accent={accent}

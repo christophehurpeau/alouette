@@ -131,6 +131,35 @@ it("cleans up the loading timer and does not schedule more timers after unmount"
   expect(vi.getTimerCount()).toBe(0);
 });
 
+it("rethrows a rejection settling after unmount, so it is not swallowed", async () => {
+  vi.useFakeTimers();
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  let reject!: (error: Error) => void;
+  const pending = new Promise<void>((_resolve, rejectPromise) => {
+    reject = rejectPromise;
+  });
+  // The promise the hook's handlers return: rejecting is what surfaces as an
+  // unhandled rejection, caught here so the test run stays clean.
+  let handled!: Promise<unknown>;
+  const then = pending.then.bind(pending);
+  vi.spyOn(pending, "then").mockImplementation((onFulfilled, onRejected) => {
+    handled = then(onFulfilled, onRejected);
+    return handled;
+  });
+  const { result, unmount } = renderHook(() => usePressAsync(() => pending));
+  await act(async () => {
+    result.current.handlePress({});
+    await Promise.resolve();
+  });
+  unmount();
+
+  const error = new Error("Offline");
+  const rethrown = expect(handled).rejects.toBe(error);
+  reject(error);
+  await rethrown;
+  expect(consoleError).not.toHaveBeenCalled();
+});
+
 it("passes the argument handlePress receives to onPress", async () => {
   vi.useFakeTimers();
   const onPress = vi.fn((value: string) => Promise.resolve(value));

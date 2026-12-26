@@ -60,7 +60,7 @@ export function Citation({
         <ExternalLinkText
           href={href}
           openLinkBehavior={openLinkBehavior}
-          size="sm"
+          size={size === "sm" ? "xs" : "sm"}
           text={children}
         />
       )}

@@ -138,11 +138,13 @@ export function usePressAsync<T, TResult = unknown>(
         settle(outcomeOf?.(answer) ?? "success");
       },
       (caughtError: unknown) => {
-        if (!finishPending()) return;
         const normalizedError =
           caughtError instanceof Error
             ? caughtError
             : new Error(String(caughtError));
+        // Unmounted, nothing is left to show it: rethrown, it surfaces as an
+        // unhandled rejection instead of vanishing.
+        if (!finishPending()) throw normalizedError;
         // oxlint-disable-next-line no-console
         console.error(
           "Unexpected error caught in usePressAsync",

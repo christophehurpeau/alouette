@@ -33,7 +33,7 @@ const splitButtonVariants = tv({
     size: {
       sm: { caret: "pl-xxs pr-xs min-w-control-sm min-h-control-sm" },
       md: { caret: "pl-xxs pr-xs min-w-control-md min-h-control-md" },
-      lg: { caret: "pl-xs pr-sm min-w-[48px] min-h-control-lg" },
+      lg: { caret: "pl-xs pr-sm min-w-control-lg min-h-control-lg" },
     },
     // The divider is the caret's left border. An outlined caret leans on the
     // main button's right border instead: two side by side would double it.
@@ -107,7 +107,10 @@ interface SplitButtonBaseProps {
   /** Defaults to the inherited accent, or `brand` outside an accent scope. */
   accent?: AccentOrNeutral;
   disabled?: boolean;
-  /** The main button's state; the caret is disabled while it is set. */
+  /**
+   * The main button's state; the caret is disabled while it is `loading`, so
+   * a running action cannot be swapped.
+   */
   state?: ButtonState;
   /** Paces the main button's spinner — see Button's. */
   expectedDurationMs?: number;
@@ -177,7 +180,7 @@ export function SplitButton({
     [value, onSelect],
   );
 
-  const isCaretDisabled = disabled === true || state != null;
+  const isCaretDisabled = disabled === true || state === "loading";
   const styles = splitButtonVariants({
     size,
     variant,

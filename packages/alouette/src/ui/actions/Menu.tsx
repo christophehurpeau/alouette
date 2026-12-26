@@ -58,6 +58,7 @@ export interface MenuProps {
 }
 
 interface MenuPanelProps {
+  ref: Ref<ComponentRef<typeof RNView>>;
   side: NonNullable<PopoverProps["side"]>;
   header: ReactNode;
   children: ReactNode;
@@ -67,10 +68,11 @@ interface MenuPanelProps {
 // opens on: the panel is capped to it and the items scroll, the header
 // staying in place. The panel and the surface shrink to the cap — a View does
 // not by default — and the ScrollView takes what the header leaves.
-function MenuPanel({ side, header, children }: MenuPanelProps): ReactNode {
+function MenuPanel({ ref, side, header, children }: MenuPanelProps): ReactNode {
   const availableHeight = usePopoverAvailableHeight();
   return (
     <View
+      ref={ref}
       className={side === "top" ? "pb-xxs" : "pt-xxs"}
       style={
         availableHeight === undefined
@@ -105,6 +107,7 @@ export function Menu({
   children,
 }: MenuProps): ReactNode {
   const triggerRef = useRef<ComponentRef<typeof RNView>>(null);
+  const panelRef = useRef<ComponentRef<typeof RNView>>(null);
   const [menuNode, setMenuNode] = useState<ComponentRef<typeof RNView> | null>(
     null,
   );
@@ -124,7 +127,7 @@ export function Menu({
     setOpenState(!open);
   }, [open, setOpenState]);
 
-  useMenuKeyboard({ menuNode, triggerRef });
+  useMenuKeyboard({ menuNode, panelRef, triggerRef, close });
 
   const contextValue = useMemo(() => ({ close }), [close]);
 
@@ -146,7 +149,7 @@ export function Menu({
         accent={accent ?? "neutral"}
         onClose={close}
       >
-        <MenuPanel side={side} header={header}>
+        <MenuPanel ref={panelRef} side={side} header={header}>
           <MenuContextProvider value={contextValue}>
             <View ref={setMenuNode} role="menu" aria-label={label}>
               {children}
