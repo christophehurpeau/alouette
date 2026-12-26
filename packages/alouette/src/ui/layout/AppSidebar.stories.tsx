@@ -510,6 +510,14 @@ export const TestsAppSidebarStory: ThisStory = {
       await expect(body.queryByRole("menu")).toBe(null);
     });
 
+    // A product name fits beside the actions, uncut: the column takes a
+    // smaller brand title than a header does.
+    const [productName] = canvas.getAllByText("Alouette");
+    if (!productName) throw new Error("Expected the full sidebar's brand");
+    await expect(productName.scrollWidth).toBeLessThanOrEqual(
+      productName.clientWidth,
+    );
+
     // A brand title longer than the column is cut to one line: the actions
     // keep their place beside it, inside the column.
     const longBrandSidebar = canvas.getByRole("region", {

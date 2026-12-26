@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, createContext, use } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { tv } from "../../core/tv";
 import { PressableBox } from "../actions/PressableBox";
@@ -12,10 +12,16 @@ const appHeaderBrandVariants = tv({
     // The text column shrinks, so a title longer than the room it is given (a
     // sidebar's column) is cut to one line rather than overflowing it.
     text: "shrink",
-    title: "font-heading-bold text-xl",
+    title: "font-heading-bold",
     subtitle: "text-muted text-sm",
   },
   variants: {
+    // A sidebar's column, narrower than a bar and holding actions beside the
+    // brand, takes a smaller title, so a product name fits beside them.
+    placement: {
+      header: { title: "text-xl" },
+      sidebar: { title: "text-lg" },
+    },
     interactive: {
       // A pressable needs room for its hover fill and focus outline. `-ml-xs`
       // pulls that leading padding back out, so the fill bleeds into the
@@ -31,8 +37,14 @@ const appHeaderBrandVariants = tv({
       false: {},
     },
   },
-  defaultVariants: { interactive: false },
+  defaultVariants: { interactive: false, placement: "header" },
 });
+
+type AppHeaderBrandPlacement = "header" | "sidebar";
+
+/** Internal: set by `AppSidebar` around its `brand`. */
+export const AppHeaderBrandPlacementContext =
+  createContext<AppHeaderBrandPlacement>("header");
 
 export interface AppHeaderBrandProps {
   title: ReactNode;
@@ -64,7 +76,8 @@ export function AppHeaderBrand({
   ...props
 }: AppHeaderBrandProps): ReactNode {
   const interactive = href !== undefined || onPress !== undefined;
-  const styles = appHeaderBrandVariants({ interactive });
+  const placement = use(AppHeaderBrandPlacementContext);
+  const styles = appHeaderBrandVariants({ interactive, placement });
   const content = (
     <>
       {brandLogo}

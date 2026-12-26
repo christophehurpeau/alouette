@@ -141,8 +141,9 @@ affordance.
 
 The slot components: `AppHeaderBrand` (`title`, optional `subtitle` and
 `brandLogo`; given `href` or `onPress` it becomes a real pressable, at least a
-control tall, instead of a row wrapped in a link; its title and subtitle are cut
-to one line where the room is short, as in an `AppSidebar`), `BrandLogo` (an icon on an accent disc;
+control tall, instead of a row wrapped in a link; its title is smaller in an
+`AppSidebar`'s column, and title and subtitle are cut to one line where the room
+is short), `BrandLogo` (an icon on an accent disc;
 `accent="neutral"` over a ground of its own accent, such as a `transparent`
 header's hero, where the accented disc fades in dark mode),
 `AppHeaderActions` (spaces the end-slot controls) and `AppHeaderAccount` — the
@@ -180,7 +181,10 @@ pushes the actions onto a line of their own, orphaned under the brand. Below
 `sm` it leaves the bar (`hidden sm:flex`) for the `AppHeaderAccount` menu's
 `header` (`sm:hidden`), both bound to the one preference — only the visible one
 is exposed. Signed out, the bar keeps the one `AppHeaderSignIn`: the picker and
-a secondary "Sign up" come back from `sm`.
+a secondary "Sign up" come back from `sm`. The navigation line has no room for
+labels either: four labeled destinations of a stretched `NavBar` cut to a letter
+each, so below `sm` it is `variant="icon"`, the labels staying the accessible
+names (a `NavBar` per breakpoint, `sm:hidden` and `hidden sm:flex`).
 
 ```tsx
 <AppHeader

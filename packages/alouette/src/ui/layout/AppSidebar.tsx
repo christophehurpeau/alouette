@@ -3,6 +3,7 @@ import { tv } from "../../core/tv";
 import { useScrollEndState } from "../../core/useScrollEndState";
 import { ScrollView } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
+import { AppHeaderBrandPlacementContext } from "./AppHeaderBrand";
 
 // The top and the bottom are pinned and only the body scrolls, so the brand,
 // the selects and the account stay in reach of a long navigation.
@@ -37,8 +38,9 @@ const appSidebarVariants = tv({
 
 export interface AppSidebarProps {
   /**
-   * Start of the top row — typically an `AppHeaderBrand`, whose title is cut
-   * to one line when longer than the column leaves it.
+   * Start of the top row — typically an `AppHeaderBrand`, whose title takes a
+   * smaller size than in a header and is cut to one line when still longer
+   * than the column leaves it.
    */
   brand?: ReactNode;
   /** End of the top row — `soft` `IconButton`s (search, notifications). */
@@ -83,7 +85,11 @@ export function AppSidebar({
         <View className={styles.top()}>
           {withTopRow ? (
             <View className={styles.brandRow()}>
-              <View className={styles.brand()}>{brand}</View>
+              <View className={styles.brand()}>
+                <AppHeaderBrandPlacementContext value="sidebar">
+                  {brand}
+                </AppHeaderBrandPlacementContext>
+              </View>
               {actions === undefined ? null : (
                 <View className={styles.actions()}>{actions}</View>
               )}

@@ -21,7 +21,7 @@ import { ScopedTheme } from "../containers/ScopedTheme";
 import { ColorModePicker } from "../inputs/ColorModePicker";
 import { HeaderNav } from "../navigation/HeaderNav";
 import { HeaderNavItem } from "../navigation/HeaderNavItem";
-import { NavBar } from "../navigation/NavBar";
+import { NavBar, type NavBarProps } from "../navigation/NavBar";
 import { NavBarItem } from "../navigation/NavBarItem";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
@@ -97,11 +97,12 @@ export default {
 
 interface DemoNavProps {
   label: string;
+  variant?: NavBarProps["variant"];
 }
 
-function DemoNav({ label }: DemoNavProps): ReactNode {
+function DemoNav({ label, variant }: DemoNavProps): ReactNode {
   return (
-    <NavBar stretch aria-label={label} defaultValue="/home">
+    <NavBar stretch variant={variant} aria-label={label} defaultValue="/home">
       <NavBarItem href="/home" label="Home" icon={<HouseRegularIcon />} />
       <NavBarItem
         href="/reports"
@@ -980,7 +981,8 @@ export const TestsAppHeaderStory: ThisStory = {
 /**
  * A 375px phone: the bar holds the brand and the session on one line, the
  * navigation on the next — the picker and the secondary action leave it, rather
- * than wrapping onto a line of their own under the brand.
+ * than wrapping onto a line of their own under the brand. Four labeled
+ * destinations do not fit the width either, so the navigation is icon-only.
  */
 export const PhoneAppHeaderStory: ThisStory = {
   name: "AppHeader Phone",
@@ -1003,14 +1005,14 @@ export const PhoneAppHeaderStory: ThisStory = {
         brand={<DemoBrand />}
         actions={<LoggedInActions />}
       >
-        <DemoNav label="Signed in phone navigation" />
+        <DemoNav variant="icon" label="Signed in phone navigation" />
       </AppHeader>
       <AppHeader
         aria-label="Signed out phone header"
         brand={<DemoBrand />}
         actions={<LoggedOutActions />}
       >
-        <DemoNav label="Signed out phone navigation" />
+        <DemoNav variant="icon" label="Signed out phone navigation" />
       </AppHeader>
     </View>
   ),

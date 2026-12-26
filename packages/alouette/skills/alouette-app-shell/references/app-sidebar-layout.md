@@ -103,8 +103,9 @@ import {
   and the account it holds beside the navigation are inside one.
 - `AppSidebar` pins `brand` + `actions` (one row) and `header` at the top,
   `footer` at the bottom, and scrolls only `children`. Its width is 280px;
-  `className` overrides it. A brand title longer than the row leaves is cut to
-  one line.
+  `className` overrides it. An `AppHeaderBrand` there takes a smaller title
+  (`text-lg`, `text-xl` in a header), so a product name fits beside the
+  actions; one longer than the row leaves is cut to one line.
 - What the navigation applies to (a team, a site) is a `Select`
   `variant="tonal"` with a leading `icon` in `header` — a pill lifted off the
   sidebar rather than a form field (alouette-inputs/SKILL.md).
