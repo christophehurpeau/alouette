@@ -125,7 +125,9 @@ const reducedMotionVariables = {
 // A chip is the visible part of a segmented item, inset in its `md` tap target
 // with room left for the focus ring (2px offset + 2px width) the bar would
 // otherwise clip. `inset` is the vertical padding of a label that may wrap:
-// small enough that a single line still fits the height.
+// small enough that a single line still fits the height. `floating` is the room
+// a FloatingActionButton takes at the end of the content it floats over: its
+// `lg` height, the `m` under it and `xs` of air above it.
 const controlSizesPx = {
   comfortable: {
     sm: 38,
@@ -135,6 +137,7 @@ const controlSizesPx = {
     "chip-icon": 36,
     "chip-stacked": 40,
     inset: 8,
+    floating: 76,
   },
   compact: {
     sm: 32,
@@ -144,6 +147,7 @@ const controlSizesPx = {
     "chip-icon": 28,
     "chip-stacked": 32,
     inset: 4,
+    floating: 68,
   },
 } as const;
 

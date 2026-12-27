@@ -4,7 +4,8 @@ description: >
   Everything the user presses: Button, IconButton, ActionButton for an async
   press (pending, success and failure states), Action for any other pressable,
   DecisionBar for the actions ending a decision (a dialog footer, a form's
-  Cancel and Save), ToggleButton for one that stays pressed, link buttons and
+  Cancel and Save), ToggleButton for one that stays pressed,
+  FloatingActionButton for the main action of a phone screen, link buttons and
   inline text links, Tooltip, and PressableBox / PressableListItem for a
   custom pressable card or row. Load for buttons, an async action, dialog or
   form actions, text links, a tooltip, a disabled button with a reason, a
@@ -20,6 +21,7 @@ sources:
   - packages/alouette/src/ui/actions/ActionErrorMessage.tsx
   - packages/alouette/src/ui/actions/DecisionBar.tsx
   - packages/alouette/src/ui/actions/IconButton.tsx
+  - packages/alouette/src/ui/actions/FloatingActionButton.tsx
   - packages/alouette/src/ui/actions/ToggleButton.tsx
   - packages/alouette/src/ui/actions/TooltipIconButton.tsx
   - packages/alouette/src/ui/actions/PressableBox.tsx
@@ -152,6 +154,14 @@ import { RowsRegularIcon } from "alouette-icons/phosphor-icons/Rows";
   onPress={showUnified}
 />;
 ```
+
+### Floating action button
+
+The one primary action of a phone screen, over its scrolled content, is a
+`FloatingActionButton`, never a `Button` with `absolute`. It goes after the scroll
+container, and the content ends with an `h-control-floating` view so the last row
+is not left under it:
+[references/floating-action-button.md](references/floating-action-button.md).
 
 ### Disabled with a reason
 
