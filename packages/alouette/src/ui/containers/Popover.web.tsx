@@ -16,6 +16,7 @@ import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
 import { PortalHostContext } from "./PortalHostContext";
+import { swallowNextEscapeKeyUp } from "./swallowNextEscapeKeyUp";
 import { enterAnimationClassName, useExitGhost } from "./useExitGhost";
 
 type PopoverSide = NonNullable<PopoverProps["side"]>;
@@ -283,39 +284,6 @@ function panelStyleFor({
         : undefined,
     translate: isLateral(side) ? `0 ${offset}px` : `${offset}px 0`,
   };
-}
-
-// react-native-web's `Modal` closes on the `keyup` of Escape, listening on the
-// document (`ModalContent`): the keyup of an Escape that closed a popover
-// inside a dialog would close the dialog as well. It is stopped on `window`,
-// in the capture phase, before it reaches the document. Shared by every open
-// popover: a keyup is swallowed once, however many of them saw the keydown.
-let pendingEscapeKeyUp: AbortController | undefined;
-
-function swallowNextEscapeKeyUp(): void {
-  if (pendingEscapeKeyUp) return;
-  const controller = new AbortController();
-  pendingEscapeKeyUp = controller;
-  controller.signal.addEventListener("abort", () => {
-    pendingEscapeKeyUp = undefined;
-  });
-  window.addEventListener(
-    "keyup",
-    (event) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      controller.abort();
-    },
-    { capture: true, signal: controller.signal },
-  );
-  // The key may be released in another window, which no keyup reports.
-  window.addEventListener(
-    "blur",
-    () => {
-      controller.abort();
-    },
-    { signal: controller.signal },
-  );
 }
 
 export function Popover({
