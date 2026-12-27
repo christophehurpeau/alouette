@@ -103,10 +103,10 @@ const modalVariants = tv({
     withFooter: {
       true: { scrollContent: "pb-0" },
     },
-    // A title too long for one line beside the actions takes the whole width, and
-    // they go under it with the close button.
+    // A title too long for one line beside the actions takes the whole width
+    // under them: reversed, the wrap leaves the close button in its corner.
     withHeaderActions: {
-      true: { header: "flex-wrap" },
+      true: { header: "flex-wrap-reverse" },
     },
     // Moves only: the modal around it already fades.
     animated: {

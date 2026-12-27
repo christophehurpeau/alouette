@@ -272,7 +272,7 @@ export const Variants: ThisStory = {
             onClose={fn()}
           >
             <Paragraph>
-              A title too long to sit beside the actions goes above them.
+              A title too long to sit beside the actions goes under them.
             </Paragraph>
           </ModalPanel>
         </StoryGrid.Col>
@@ -588,13 +588,13 @@ export const HeaderActionsTests: StoryObj<typeof Modal> = {
     refresh.mockClear();
     const canvas = within(canvasElement);
 
-    await step("without room, the actions go under the title", async () => {
+    await step("without room, the title goes under the actions", async () => {
       const panel = canvas.getByRole("dialog", { name: "Narrow changes" });
       const title = within(panel).getByRole("heading");
       const action = within(panel).getByRole("button", { name: "Refresh" });
       const close = within(panel).getByRole("button", { name: "Close" });
-      await expect(action.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-        title.getBoundingClientRect().bottom,
+      await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        action.getBoundingClientRect().bottom,
       );
       await expect(close.getBoundingClientRect().top).toBeCloseTo(
         action.getBoundingClientRect().top,
