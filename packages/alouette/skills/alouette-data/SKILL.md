@@ -2,14 +2,18 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  Avatar, Bullet, DescriptionList (read-only label and value pairs),
+  EditableItem and EditableSection (a value behind an edit button), Code and
+  CodeBlock, Blockquote and Citation, Disclosure (collapsible content). Load
+  when showing a status chip, an icon list, an avatar, the details of an order,
+  an account or a record, a value or section with an edit affordance, code, a
+  quote, collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
+  - packages/alouette/src/ui/data/DescriptionList.tsx
+  - packages/alouette/src/ui/data/DescriptionItem.tsx
+  - packages/alouette/src/ui/data/DescriptionList.stories.tsx
   - packages/alouette/src/ui/data/EditableItem.tsx
   - packages/alouette/src/ui/data/EditableItem.stories.tsx
   - packages/alouette/src/ui/containers/EditableSection.tsx
@@ -159,6 +163,47 @@ When to `wrap`, `variant`, `BlockquoteFrame` and `Citation`'s link:
 `Disclosure` shows or hides its children under a caret row. Its `label` is
 inline text naming the trigger (nested `Text` and `Code` runs, **never a link**).
 A markdown `<details>`: [references/disclosure.md](references/disclosure.md).
+
+## DescriptionList
+
+`DescriptionList` shows the details of one record as label and value pairs, read
+only. A value with its own edit button is an `EditableItem`; several records
+compared on the same fields are a table.
+
+```tsx
+import {
+  Badge,
+  DescriptionItem,
+  DescriptionList,
+  ExternalLinkText,
+  Text,
+} from "alouette";
+
+<DescriptionList divided layout="inline">
+  <DescriptionItem label="Order">#2048</DescriptionItem>
+  <DescriptionItem label="Status">
+    <Badge accent="success">Paid</Badge>
+  </DescriptionItem>
+  <DescriptionItem label="Invoice">
+    <Text className="text-base">
+      <ExternalLinkText href={invoice.url} text={invoice.number} />
+    </Text>
+  </DescriptionItem>
+  <DescriptionItem label="Phone">{customer.phone}</DescriptionItem>
+</DescriptionList>;
+```
+
+- `layout`: `stacked` (the default, label above value), `inline` (labels in one
+  column of `labelWidth` pixels, 160 by default) or `grid` (stacked pairs in up to
+  `columns` columns, 2 or 3). `inline` stacks by itself in a narrow container: no
+  breakpoint to write.
+- `divided` draws hairlines between the items of a `stacked` or `inline` list.
+- Pass a missing value as is (`null`, `undefined`, `""`): the item shows
+  `emptyValue`, `"None"` by default. Translate it on the list; never pass a dash,
+  which a screen reader reads as "minus" or skips.
+- A string is styled for you. Any other text, a link or a `Code` goes in a
+  `<Text className="text-base">`, with `numberOfLines={1}` to truncate.
+- The list has no ground of its own: put it in a `<Box className="surface">`.
 
 ## EditableItem and EditableSection
 
