@@ -96,8 +96,11 @@ a prefix text.
 ```tsx
 <InputPassword autoComplete="new-password" toggleLabel="Afficher le mot de passe" />
 <InputText placeholder="Search" startSlot={<Icon icon={<MagnifyingGlassRegularIcon />} className="text-muted" />} />
-<InputText endSlot={<IconButton variant="soft" size="sm" icon={<CalendarBlankRegularIcon />} aria-label="Pick a date" onPress={openPicker} />} />
+<InputText endSlot={<IconButton variant="soft" size="sm" icon={<CopyRegularIcon />} aria-label="Copy the link" onPress={copyLink} />} />
 ```
+
+A date, a period or a time is `InputDate`, `InputDateRange` or `InputTime`
+(alouette-date-time/SKILL.md), never an icon button on an `InputText`.
 
 ### TextArea, Switch, disabled
 

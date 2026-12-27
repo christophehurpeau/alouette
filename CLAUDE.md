@@ -731,6 +731,27 @@ are untyped by react-native and web only in effect: declare them on the
 component's props (as `SegmentedItem` does for `aria-current`) and let them
 flow through.
 
+## Dates and times are strings, read through `Intl` `format()` only
+
+`src/ui/inputs/date-time/` holds the pickers (`Calendar`, `RangeCalendar`,
+`TimePicker`) and the fields opening them (`InputDate`, `InputDateRange`,
+`InputTime`), with no date library:
+
+- A value is `YYYY-MM-DD` or `HH:mm`, never a `Date`. The calendar arithmetic
+  is pure functions over those strings, in UTC (`isoDate.ts`, `isoTime.ts`,
+  `dateRange.ts`), unit-tested without React.
+- Hermes documents `Intl.DateTimeFormat`'s `format()` only. The order of a date
+  and the AM / PM labels are read off a formatted sample (`dateText.ts`,
+  `timeText.ts`), never from `formatToParts()`, `resolvedOptions()` or
+  `Intl.Locale`.
+- On web a date and a time are typed (`PickerTextField`, `useTextDraft`); on
+  native the whole field is pressed (`PickerTriggerField`), since a `Modal`
+  resigns the keyboard of the field behind it. `InputDateRange` is pressed on
+  both.
+- A value of a picker is a `PickerCell`: a chip inset by the width of the focus
+  ring in a full-height tap target, so the range band or a scroller never cuts
+  the ring.
+
 ## Never silently swallow unexpected errors
 
 Don't catch-and-log (`console.error`) an error the caller didn't ask to handle — that hides real bugs. Expose an explicit opt-in handler prop; when it's not provided, let the error propagate (e.g. as an unhandled rejection) instead of swallowing it.
