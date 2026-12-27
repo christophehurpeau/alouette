@@ -72,6 +72,30 @@ and `"full"` for what needs the whole screen (a diff, a document, a map). The bo
 scrolls at every size, so no `ScrollView` inside; in `"full"`, a short body fills the
 panel with `grow`. On native, `"full"` needs the app's `SafeAreaProvider`.
 
+`headerActions` holds the controls acting on the content (refresh, a display mode),
+beside the close button: neutral `soft` `IconButton`s, of `size="sm"` in a `"sm"`
+modal. The actions ending the dialog go in `footer`.
+
+```tsx
+<Modal
+  size="full"
+  visible={open}
+  onClose={close}
+  title="Changes"
+  headerActions={
+    <IconButton
+      accent="neutral"
+      variant="soft"
+      icon={<ArrowsClockwiseRegularIcon />}
+      aria-label="Refresh"
+      onPress={refresh}
+    />
+  }
+>
+  {diff}
+</Modal>
+```
+
 The footer always carries one primary action with button material; a neutral
 `soft` button is only ever the secondary action beside it, so a lone "Close" is a
 plain `tonal` `Button`. The actions go in a `DecisionBar` (alouette-actions), which

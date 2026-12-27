@@ -49,6 +49,8 @@ const modalVariants = tv({
     panel: "w-full max-h-full z-10",
     inset: "bg-highlight shadow-l",
     header: "flex-row items-center gap-xs",
+    heading: "shrink grow flex-row items-center gap-xs",
+    headerEnd: "ml-auto shrink-0 flex-row items-center gap-xxs",
     scroll: "",
     scrollContent: "",
     // `sticky` pins it to the bottom of the scroll box on web. The border is
@@ -101,6 +103,11 @@ const modalVariants = tv({
     withFooter: {
       true: { scrollContent: "pb-0" },
     },
+    // A title too long for one line beside the actions takes the whole width, and
+    // they go under it with the close button.
+    withHeaderActions: {
+      true: { header: "flex-wrap" },
+    },
     // Moves only: the modal around it already fades.
     animated: {
       true: { panel: "animate-rise-in" },
@@ -144,6 +151,12 @@ export interface ModalProps {
   title: string;
   /** Accent-tinted icon rendered before the title in the header. */
   icon?: SVGIconElement;
+  /**
+   * Controls acting on the content (refresh, a display mode), before the close
+   * button: `soft` neutral `IconButton`s, of `size="sm"` in a `sm` modal. The
+   * actions ending the dialog go in `footer`.
+   */
+  headerActions?: ReactNode;
   /** Actions row rendered below the body (e.g. Cancel/Confirm buttons). */
   footer?: ReactNode;
   accent?: Accent;
@@ -185,6 +198,7 @@ export function ModalPanel({
   onClose,
   children,
   icon,
+  headerActions,
   footer,
   size = "md",
   title,
@@ -203,6 +217,7 @@ export function ModalPanel({
   const styles = modalVariants({
     size,
     withFooter: footer !== undefined,
+    withHeaderActions: headerActions !== undefined,
     animated,
     stuck: footer !== undefined && !isScrolledToEnd,
     detachedFooter: !supportsStickyPosition,
@@ -225,26 +240,33 @@ export function ModalPanel({
         {/* Header sits outside the scroll box: the title and the close
             button stay put while the body scrolls under them. */}
         <View className={styles.header()}>
-          {icon === undefined ? null : (
-            <Icon icon={icon} size={24} className="text-accent" />
-          )}
-          <Text
-            nativeID={titleId}
-            role="heading"
-            aria-level={2}
-            className="shrink grow font-heading-bold text-xl leading-tight text-sharp"
-          >
-            {title}
-          </Text>
-          {hideCloseButton ? null : (
-            <IconButton
-              icon={<XRegularIcon />}
-              accent="neutral"
-              variant="soft"
-              size={iconSize}
-              aria-label={closeButtonAriaLabel}
-              onPress={onClose}
-            />
+          <View className={styles.heading()}>
+            {icon === undefined ? null : (
+              <Icon icon={icon} size={24} className="text-accent" />
+            )}
+            <Text
+              nativeID={titleId}
+              role="heading"
+              aria-level={2}
+              className="shrink grow font-heading-bold text-xl leading-tight text-sharp"
+            >
+              {title}
+            </Text>
+          </View>
+          {headerActions === undefined && hideCloseButton ? null : (
+            <View className={styles.headerEnd()}>
+              {headerActions}
+              {hideCloseButton ? null : (
+                <IconButton
+                  icon={<XRegularIcon />}
+                  accent="neutral"
+                  variant="soft"
+                  size={iconSize}
+                  aria-label={closeButtonAriaLabel}
+                  onPress={onClose}
+                />
+              )}
+            </View>
           )}
         </View>
 

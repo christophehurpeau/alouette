@@ -1,10 +1,14 @@
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ArrowsClockwiseRegularIcon } from "alouette-icons/phosphor-icons/ArrowsClockwise";
+import { ColumnsRegularIcon } from "alouette-icons/phosphor-icons/Columns";
+import { DownloadSimpleRegularIcon } from "alouette-icons/phosphor-icons/DownloadSimple";
 import { WarningRegularIcon } from "alouette-icons/phosphor-icons/Warning";
 import { type ReactElement, type ReactNode, useState } from "react";
 import { animationDurationsMs } from "../../animationDurationsMs";
 import { Button } from "../actions/Button";
 import { DecisionBar } from "../actions/DecisionBar";
+import { IconButton } from "../actions/IconButton";
 import { Menu } from "../actions/Menu";
 import { MenuItem } from "../actions/MenuItem";
 import { PressableListItem } from "../actions/PressableListItem";
@@ -101,6 +105,45 @@ type ModalSize = Exclude<NonNullable<ModalProps["size"]>, "full">;
 // padding, and the header close-button size together.
 interface SizePanelsProps {
   render: (size: ModalSize) => ReactElement;
+}
+
+interface DemoHeaderActionsProps {
+  size?: "md" | "sm";
+  onRefresh?: () => void;
+}
+
+function DemoHeaderActions({
+  size = "md",
+  onRefresh = fn(),
+}: DemoHeaderActionsProps): ReactNode {
+  return (
+    <>
+      <IconButton
+        accent="neutral"
+        variant="soft"
+        size={size}
+        icon={<ColumnsRegularIcon />}
+        aria-label="Side by side"
+        onPress={fn()}
+      />
+      <IconButton
+        accent="neutral"
+        variant="soft"
+        size={size}
+        icon={<DownloadSimpleRegularIcon />}
+        aria-label="Download"
+        onPress={fn()}
+      />
+      <IconButton
+        accent="neutral"
+        variant="soft"
+        size={size}
+        icon={<ArrowsClockwiseRegularIcon />}
+        aria-label="Refresh"
+        onPress={onRefresh}
+      />
+    </>
+  );
 }
 
 interface FullPanelProps {
@@ -204,6 +247,59 @@ export const Variants: ThisStory = {
             </ModalPanel>
           )}
         />
+      </Story.Section>
+
+      <Story.Section title="With header actions">
+        <SizePanels
+          render={(size) => (
+            <ModalPanel
+              size={size}
+              title="Changes"
+              icon={<WarningRegularIcon />}
+              headerActions={
+                <DemoHeaderActions size={size === "sm" ? "sm" : "md"} />
+              }
+              onClose={fn()}
+            >
+              <Paragraph>They sit before the close button.</Paragraph>
+            </ModalPanel>
+          )}
+        />
+        <StoryGrid.Col title="long title">
+          <ModalPanel
+            title="Changes since the last review of the wetlands survey"
+            headerActions={<DemoHeaderActions />}
+            onClose={fn()}
+          >
+            <Paragraph>
+              A title too long to sit beside the actions goes above them.
+            </Paragraph>
+          </ModalPanel>
+        </StoryGrid.Col>
+        <StoryGrid.Col title="narrow">
+          <View className="w-[320px]">
+            <ModalPanel
+              title="Changes since the last review"
+              icon={<WarningRegularIcon />}
+              headerActions={<DemoHeaderActions />}
+              onClose={fn()}
+            >
+              <Paragraph>
+                The actions keep their size, whatever the width.
+              </Paragraph>
+            </ModalPanel>
+          </View>
+        </StoryGrid.Col>
+        <StoryGrid.Col title="close button hidden">
+          <ModalPanel
+            hideCloseButton
+            title="Changes"
+            headerActions={<DemoHeaderActions />}
+            onClose={fn()}
+          >
+            <Paragraph>The actions alone end the header.</Paragraph>
+          </ModalPanel>
+        </StoryGrid.Col>
       </Story.Section>
 
       <Story.Section title="Close button hidden">
@@ -459,6 +555,79 @@ async function expectDialogClosed(): Promise<void> {
     await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 }
+
+const refresh = fn();
+
+export const HeaderActionsTests: StoryObj<typeof Modal> = {
+  name: "Modal Header Actions Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="In a dialog">
+        <ModalDemo
+          title="Open changes"
+          triggerLabel="Open dialog"
+          headerActions={<DemoHeaderActions onRefresh={refresh} />}
+        >
+          <Paragraph>Body content.</Paragraph>
+        </ModalDemo>
+      </Story.Section>
+      <Story.Section title="Narrow">
+        <View className="w-[320px]">
+          <ModalPanel
+            title="Narrow changes"
+            headerActions={<DemoHeaderActions />}
+            onClose={fn()}
+          >
+            <Paragraph>Body content.</Paragraph>
+          </ModalPanel>
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement, step }) => {
+    refresh.mockClear();
+    const canvas = within(canvasElement);
+
+    await step("without room, the actions go under the title", async () => {
+      const panel = canvas.getByRole("dialog", { name: "Narrow changes" });
+      const title = within(panel).getByRole("heading");
+      const action = within(panel).getByRole("button", { name: "Refresh" });
+      const close = within(panel).getByRole("button", { name: "Close" });
+      await expect(action.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        title.getBoundingClientRect().bottom,
+      );
+      await expect(close.getBoundingClientRect().top).toBeCloseTo(
+        action.getBoundingClientRect().top,
+        0,
+      );
+      await expect(close.getBoundingClientRect().right).toBeLessThanOrEqual(
+        panel.getBoundingClientRect().right,
+      );
+    });
+
+    await step("an action runs and leaves the dialog open", async () => {
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Open dialog" }),
+      );
+      const dialog = await screen.findByRole("dialog", {
+        name: "Open changes",
+      });
+      finishAnimations();
+      const action = within(dialog).getByRole("button", { name: "Refresh" });
+      const close = within(dialog).getByRole("button", { name: "Close" });
+      await expect(action.getBoundingClientRect().right).toBeLessThanOrEqual(
+        close.getBoundingClientRect().left,
+      );
+      await expect(close.getBoundingClientRect().top).toBeCloseTo(
+        action.getBoundingClientRect().top,
+        0,
+      );
+      await userEvent.click(action);
+      await expect(refresh).toHaveBeenCalledTimes(1);
+      await expect(dialog).toBeInTheDocument();
+    });
+  },
+};
 
 export const FullTests: StoryObj<typeof Modal> = {
   name: "Modal Full Tests",
