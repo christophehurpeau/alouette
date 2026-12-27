@@ -46,6 +46,7 @@
     "@react-native-community/slider": "5.2.1",
     "@react-native/metro-config": "0.88.1",
     "alouette": "workspace:*",
+    "alouette-dnd": "workspace:*",
     "alouette-editor": "workspace:*",
     "alouette-files": "workspace:*",
     "alouette-icons": "workspace:*",

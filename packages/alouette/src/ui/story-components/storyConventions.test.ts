@@ -21,9 +21,12 @@ function readStoryExports(source: string): Map<string, string> {
 // Preview and the tests show; the Preview only serves the docs page and the
 // controls, and a test is only played.
 describe.each(
-  globSync("{alouette,alouette-editor,alouette-files}/src/**/*.stories.tsx", {
-    cwd: packagesDir,
-  }).toSorted(),
+  globSync(
+    "{alouette,alouette-dnd,alouette-editor,alouette-files}/src/**/*.stories.tsx",
+    {
+      cwd: packagesDir,
+    },
+  ).toSorted(),
 )("%s", (path) => {
   const storyExports = readStoryExports(
     readFileSync(resolve(packagesDir, path), "utf8"),
