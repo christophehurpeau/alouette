@@ -11,7 +11,14 @@ import type { InputTimeProps } from "./InputTime.shared";
 type ThisStory = StoryObj<typeof InputTime>;
 
 function DemoInputTime(props: Partial<InputTimeProps>): ReactNode {
-  return <InputTime locale="en-GB" aria-label="Start time" {...props} />;
+  return (
+    <InputTime
+      locale="en-GB"
+      minuteStep={5}
+      aria-label="Start time"
+      {...props}
+    />
+  );
 }
 
 export default {
@@ -37,7 +44,7 @@ export const InputTimePreviewStory: ThisStory = {
     layout: "padded",
     chromatic: { disableSnapshot: true },
   },
-  args: { locale: "en-GB", "aria-label": "Start time" },
+  args: { locale: "en-GB", minuteStep: 5, "aria-label": "Start time" },
   render: (args) => <InputTime {...args} />,
 };
 

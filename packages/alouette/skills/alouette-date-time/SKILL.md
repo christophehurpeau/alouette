@@ -35,7 +35,7 @@ import { InputDate, InputDateRange, InputTime } from "alouette";
 
 <InputDate locale={locale} aria-label="Due date" value={dueDate} onValueChange={setDueDate} />
 <InputDateRange locale={locale} aria-label="Stay" value={stay} onValueChange={setStay} />
-<InputTime locale={locale} aria-label="Start time" value={startTime} onValueChange={setStartTime} />
+<InputTime locale={locale} minuteStep={5} aria-label="Start time" value={startTime} onValueChange={setStartTime} />
 ```
 
 ## Values
@@ -62,8 +62,11 @@ it. Pass `today` to a `Calendar` rendered on a server.
 ## What can be chosen
 
 `min` and `max` are included. `isDateDisabled` excludes days between them; a
-range may span such a day, not end on it. `minuteStep` (5) spaces the options
-of a time; a typed time may fall between them.
+range may span such a day, not end on it.
+
+`minuteStep` is required: 1 where the exact minute matters (a train, a log), 5
+or 15 for an appointment. On native no other minute can be chosen; on web one
+can still be typed.
 
 `clearable` adds a "Clear" press to the panel. Set it on an optional field: on
 native, and on `InputDateRange`, there is no text to erase.

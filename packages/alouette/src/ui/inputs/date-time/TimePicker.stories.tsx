@@ -12,7 +12,7 @@ type ThisStory = StoryObj<typeof TimePicker>;
 function DemoTimePicker(props: Partial<TimePickerProps>): ReactNode {
   return (
     <Box className="surface self-start">
-      <TimePicker locale="en-GB" {...props} />
+      <TimePicker locale="en-GB" minuteStep={5} {...props} />
     </Box>
   );
 }
@@ -38,7 +38,12 @@ export const TimePickerPreviewStory: ThisStory = {
     layout: "padded",
     chromatic: { disableSnapshot: true },
   },
-  args: { locale: "en-GB", defaultValue: "14:30", "aria-label": "Start time" },
+  args: {
+    locale: "en-GB",
+    minuteStep: 5,
+    defaultValue: "14:30",
+    "aria-label": "Start time",
+  },
   render: (args) => <TimePicker {...args} />,
 };
 

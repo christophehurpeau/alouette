@@ -30,8 +30,11 @@ export interface TimePickerOptions extends TimeRules {
   locale: string;
   /** Overrides the hour cycle of the locale. */
   hourCycle?: HourCycle;
-  /** Minutes between two options. Defaults to 5. */
-  minuteStep?: number;
+  /**
+   * Minutes between two options: 1 for an exact time, 15 for a slot. Native
+   * offers no other minute; on web `InputTime` takes any typed one.
+   */
+  minuteStep: number;
   /** Defaults to "Hours". */
   hoursLabel?: string;
   /** Defaults to "Minutes". */
@@ -71,7 +74,7 @@ export function TimePicker({
   hourCycle: forcedHourCycle,
   min,
   max,
-  minuteStep = 5,
+  minuteStep,
   hoursLabel = "Hours",
   minutesLabel = "Minutes",
   periodLabel = "AM or PM",
