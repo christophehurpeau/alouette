@@ -16,8 +16,12 @@ import { TextHTwoRegularIcon } from "alouette-icons/phosphor-icons/TextHTwo";
 import { TextItalicRegularIcon } from "alouette-icons/phosphor-icons/TextItalic";
 import { TextStrikethroughRegularIcon } from "alouette-icons/phosphor-icons/TextStrikethrough";
 import type { ReactNode } from "react";
-import type { MarkdownEditorLabels } from "./MarkdownEditor.shared";
+import type {
+  MarkdownEditorLabels,
+  MarkdownEditorProps,
+} from "./MarkdownEditor.shared";
 import {
+  insertBlock,
   setLineType,
   toggleCodeBlock,
   toggleInlineFormat,
@@ -77,6 +81,7 @@ interface FormatToolbarProps {
   view: EditorView | null;
   disabled: boolean;
   labels?: Partial<MarkdownEditorLabels>;
+  renderActions?: MarkdownEditorProps["renderToolbarActions"];
   className: string;
 }
 
@@ -84,6 +89,7 @@ export function FormatToolbar({
   view,
   disabled,
   labels: customLabels,
+  renderActions,
   className,
 }: FormatToolbarProps): ReactNode {
   const labels = { ...defaultLabels, ...customLabels };
@@ -171,6 +177,19 @@ export function FormatToolbar({
         label={withShortcut(labels.link, "K")}
         command={toggleInlineFormat("link")}
       />
+      {renderActions === undefined ? null : (
+        <>
+          <View aria-hidden className="w-sm" />
+          {renderActions({
+            disabled,
+            insertBlock: (text) => {
+              if (view === null) return;
+              insertBlock(text)(view);
+              view.focus();
+            },
+          })}
+        </>
+      )}
     </View>
   );
 }
