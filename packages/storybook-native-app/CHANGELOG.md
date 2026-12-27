@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [17.4.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.3.0...storybook-native-app%4017.4.0) (2026-12-27)
+
+### Features
+
+* **alouette-dnd:** add ReorderableList ([#617](https://github.com/christophehurpeau/alouette/issues/617))
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-dnd
+Version bump for dependency: alouette-editor
+Version bump for dependency: alouette-files
+
+
 ## [17.3.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.2.0...storybook-native-app%4017.3.0) (2026-12-27)
 
 ### Features

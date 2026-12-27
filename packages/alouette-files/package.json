@@ -1,6 +1,6 @@
 {
   "name": "alouette-files",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "File and image pickers for alouette, with a drop zone on web",
   "keywords": [
     "alouette",
