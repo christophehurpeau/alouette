@@ -5,7 +5,7 @@ description: >
   ReorderableList, rows dragged by a handle on web (mouse, touch, keyboard) and
   moved by up and down buttons on every platform. Load when adding drag and
   drop, a sortable or reorderable list, move up and move down buttons, a
-  playlist or a ranking to order, or before installing dnd-kit or another drag
+  ranking or a queue to order, or before installing dnd-kit or another drag
   library. Dropping files is alouette-files.
 sources:
   - packages/alouette-dnd/src/reorderable-list.ts
@@ -34,13 +34,13 @@ the rows are moved by their buttons.
 import { ReorderableList } from "alouette-dnd/reorderable-list";
 
 <ReorderableList
-  aria-label="Playlist"
-  items={pages}
-  getKey={(page) => page.id}
-  getLabel={(page) => page.title}
+  aria-label="Tasks"
+  items={tasks}
+  getKey={(task) => task.id}
+  getLabel={(task) => task.title}
   render={({ item }) => <Text className="font-body-bold">{item.title}</Text>}
-  onReorder={setPages}
-  onRemove={(page) => setPages(pages.filter(({ id }) => id !== page.id))}
+  onReorder={setTasks}
+  onRemove={(task) => setTasks(tasks.filter(({ id }) => id !== task.id))}
 />;
 ```
 
@@ -49,6 +49,8 @@ import { ReorderableList } from "alouette-dnd/reorderable-list";
   out by saving it aside (a draft), not by ignoring the call.
 - `render` is the content of a row only. The list draws the handle, the
   buttons, the separators and, with `onRemove`, the remove button.
+- `withSeparators={false}` leaves out the lines between the rows, for contents
+  with a frame of their own: a field, a card.
 - `renderBelow` puts something under a row on its whole width: a `Message` about
   it.
 - `getLabel` names the row and its controls for a screen reader. For an item
@@ -70,13 +72,13 @@ the only way to move a row with a pointer.
 Wrong:
 
 ```tsx
-<ReorderableList getKey={(food) => String(foods.indexOf(food))} … />
+<ReorderableList getKey={(task) => String(tasks.indexOf(task))} … />
 ```
 
 Correct:
 
 ```tsx
-<ReorderableList getKey={(food) => food.id} … />
+<ReorderableList getKey={(task) => task.id} … />
 ```
 
 A key follows its item: with the index, the fields of the rows swap their state
@@ -87,17 +89,17 @@ and the focus stays behind. Give an item without an id one when the edit starts.
 Wrong:
 
 ```tsx
-<ReorderableList items={foods.filter(isAvoided)} onReorder={setFoods} … />
+<ReorderableList items={tasks.filter(isPending)} onReorder={setTasks} … />
 ```
 
 Correct:
 
 ```tsx
 <ReorderableList
-  items={foods.filter(isAvoided)}
-  onReorder={(avoided) => {
-    const next = [...avoided];
-    setFoods(foods.map((food) => (isAvoided(food) ? next.shift()! : food)));
+  items={tasks.filter(isPending)}
+  onReorder={(pending) => {
+    const next = [...pending];
+    setTasks(tasks.map((task) => (isPending(task) ? next.shift()! : task)));
   }}
   …
 />

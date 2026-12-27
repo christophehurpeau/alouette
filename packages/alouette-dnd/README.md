@@ -37,13 +37,13 @@ In the app's `global.css`, have Tailwind scan the package's source:
 import { ReorderableList } from "alouette-dnd/reorderable-list";
 
 <ReorderableList
-  aria-label="Playlist"
-  items={pages}
-  getKey={(page) => page.id}
-  getLabel={(page) => page.title}
+  aria-label="Tasks"
+  items={tasks}
+  getKey={(task) => task.id}
+  getLabel={(task) => task.title}
   render={({ item }) => <Text>{item.title}</Text>}
-  onReorder={setPages}
-  onRemove={(page) => removePage(page.id)}
+  onReorder={setTasks}
+  onRemove={(task) => removeTask(task.id)}
 />;
 ```
 

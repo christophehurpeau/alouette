@@ -48,6 +48,7 @@ export interface ReorderableRowFrameProps {
   instructionsId: string;
   /** Alone in its list, a row has nowhere to go. */
   canMove: boolean;
+  withSeparators: boolean;
   /** Under the row, on the whole width. */
   below: ReactNode;
   children: ReactNode;

@@ -1,5 +1,5 @@
 import { useSortable } from "@dnd-kit/react/sortable";
-import { IconButton, View } from "alouette";
+import { IconButton, View, tv } from "alouette";
 import { DotsSixVerticalRegularIcon } from "alouette-icons/phosphor-icons/DotsSixVertical";
 import type { ComponentRef, ReactNode, Ref } from "react";
 import type { View as RNView } from "react-native";
@@ -7,6 +7,18 @@ import type { ReorderableRowFrameProps } from "./reorderableList.shared";
 
 // react-native-web's ref is the element itself.
 type ViewRef = Ref<ComponentRef<typeof RNView>>;
+
+// The outline is what parts a lifted row from a ground of its own color, the
+// panel of a dialog.
+const rowVariants = tv({
+  base: "gap-xs py-xs transition-shadow duration-fast ease-standard data-dnd-dragging:rounded-sm data-dnd-dragging:bg-highlight data-dnd-dragging:shadow-l data-dnd-dragging:outline data-dnd-dragging:outline-border-muted",
+  variants: {
+    withSeparators: {
+      true: "border-border-muted not-first:border-t data-dnd-dragging:border-transparent",
+      false: "",
+    },
+  },
+});
 
 /**
  * dnd-kit moves the row in the DOM while it is dragged, ahead of React: what
@@ -19,6 +31,7 @@ export function ReorderableRowFrame({
   dragLabel,
   instructionsId,
   canMove,
+  withSeparators,
   below,
   children,
 }: ReorderableRowFrameProps): ReactNode {
@@ -33,7 +46,7 @@ export function ReorderableRowFrame({
       ref={ref as unknown as ViewRef}
       role="listitem"
       aria-label={label}
-      className="gap-xs py-xs border-border-sharp not-first:border-t transition-shadow duration-fast ease-standard data-dnd-dragging:border-transparent data-dnd-dragging:rounded-sm data-dnd-dragging:bg-highlight data-dnd-dragging:shadow-l"
+      className={rowVariants({ withSeparators })}
     >
       <View className="flex-row items-center gap-xs">
         <IconButton

@@ -33,6 +33,11 @@ export interface ReorderableListProps<Item> {
    * always shows them.
    */
   withMoveButtons?: boolean;
+  /**
+   * `false` leaves out the lines between the rows, for contents with a frame of
+   * their own (a field, a card).
+   */
+  withSeparators?: boolean;
   /** Translates the list, in English by default. */
   labels?: Partial<ReorderableListLabels>;
 }
@@ -59,6 +64,7 @@ export function ReorderableList<Item>({
   onReorder,
   onRemove,
   withMoveButtons = true,
+  withSeparators = true,
   labels: labelsProp,
 }: ReorderableListProps<Item>): ReactNode {
   const labels = { ...defaultReorderableListLabels, ...labelsProp };
@@ -126,6 +132,7 @@ export function ReorderableList<Item>({
               dragLabel={labels.drag(place)}
               instructionsId={instructionsId}
               canMove={count > 1}
+              withSeparators={withSeparators}
               below={renderBelow?.({ item, index })}
             >
               <View className="flex-row flex-wrap items-center gap-xs">
