@@ -9,6 +9,8 @@ export const animationDurationsMs = {
   slide: 600,
   collapse: 400,
   disclose: 250,
+  panel: 200,
+  dismiss: 120,
   progress: 600,
   fade: 300,
   fast: 200,

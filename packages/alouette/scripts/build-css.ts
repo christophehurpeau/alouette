@@ -38,6 +38,8 @@ const animationDurationsMs = {
   slide: 600,
   collapse: 400,
   disclose: 250,
+  panel: 200,
+  dismiss: 120,
   progress: 600,
   fade: 300,
   fast: 200,
@@ -68,6 +70,12 @@ const animateTokens = {
   // with the caret's rotation (`duration-disclose`).
   "disclose-in": `collapse-in ${animationDurationsMs.disclose}ms ${easings.standard}`,
   "disclose-out": `collapse-out ${animationDurationsMs.disclose}ms ${easings.standard} forwards`,
+  // A panel over the page: it grows from its trigger (the element sets the
+  // transform-origin) and leaves faster than it came.
+  "panel-in": `panel-in ${animationDurationsMs.panel}ms ${easings.enter}`,
+  "panel-out": `panel-out ${animationDurationsMs.dismiss}ms ${easings.exit} forwards`,
+  // A dialog, whose modal already fades: the panel only moves into place.
+  "rise-in": `rise-in ${animationDurationsMs.fade}ms ${easings.enter}`,
   // The drawn caret of InputCode: a step, like a real text caret.
   "caret-blink": `caret-blink ${animationDurationsMs.caret}ms step-end infinite`,
   // Tailwind's own pulse, redeclared so reduced motion zeroes it with the rest.
@@ -392,6 +400,37 @@ ${Object.entries(variables)
     height: 0;
     padding-top: 0;
     padding-bottom: 0;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes panel-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    transform: translateY(0) scale(1);
   }
 }
 

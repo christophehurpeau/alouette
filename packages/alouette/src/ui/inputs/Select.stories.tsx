@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { Select } from "./Select";
 import type { SelectProps } from "./Select.shared";
 
@@ -406,6 +407,7 @@ export const MenuWidthStory: ThisStory = {
     const wide = canvas.getByRole("combobox", { name: "Wide frequency" });
     await userEvent.click(wide);
     const wideListbox = await body.findByRole("listbox");
+    finishAnimations();
     await expect(
       wideListbox.parentElement?.getBoundingClientRect().width,
     ).toBeCloseTo(wide.getBoundingClientRect().width, 0);

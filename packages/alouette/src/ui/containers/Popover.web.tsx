@@ -7,12 +7,14 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useReducedMotion } from "../../core/ReducedMotionContext";
 import { tv } from "../../core/tv";
 import { useHoldWhile } from "./ListHoldContext";
 import type { PopoverProps } from "./Popover";
 import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
+import { enterAnimationClassName, useExitGhost } from "./useExitGhost";
 
 type PopoverSide = NonNullable<PopoverProps["side"]>;
 type PopoverAlign = NonNullable<PopoverProps["align"]>;
@@ -34,6 +36,10 @@ function isLateral(side: PopoverSide): side is "left" | "right" {
 // Without an anchor, the overlay fill is click-through, so a press outside the
 // content still reaches the page and closes the popover.
 //
+// The motion is on an element of its own inside the panel, growing from the
+// corner next to the anchor: the box and the panel carry the translates of the
+// placement, and are measured, which a scale would distort.
+//
 // `z-[10000]`: above react-native-web's `Modal`, which positions its own portal
 // at `zIndex: 9999` — a popover inside a Modal/AlertDialog would otherwise open
 // behind the dialog it belongs to.
@@ -43,6 +49,8 @@ const popoverVariants = tv({
     panel: "",
     overlay: "pointer-events-none fixed inset-0 flex flex-col px-xl z-[10000]",
     overlayContent: "pointer-events-auto",
+    motion: "",
+    overlayMotion: "",
   },
   variants: {
     side: {
@@ -50,6 +58,12 @@ const popoverVariants = tv({
       top: { box: "flex-row -translate-y-full" },
       left: { box: "flex-col -translate-x-full" },
       right: { box: "flex-col" },
+    },
+    animated: {
+      true: {
+        motion: enterAnimationClassName,
+        overlayMotion: enterAnimationClassName,
+      },
     },
     align: {
       start: { box: "justify-start" },
@@ -61,7 +75,7 @@ const popoverVariants = tv({
       atLeastAnchor: { panel: "w-max shrink-0" },
     },
     placement: {
-      top: { overlay: "justify-start pt-xl" },
+      top: { overlay: "justify-start pt-xl", overlayMotion: "origin-top" },
       center: { overlay: "justify-center" },
     },
   },
@@ -71,6 +85,17 @@ const popoverVariants = tv({
       width: ["content", "atLeastAnchor"],
       class: { box: "w-max" },
     },
+    { side: "bottom", align: "start", class: { motion: "origin-top-left" } },
+    { side: "bottom", align: "end", class: { motion: "origin-top-right" } },
+    { side: "top", align: "start", class: { motion: "origin-bottom-left" } },
+    { side: "top", align: "end", class: { motion: "origin-bottom-right" } },
+    { side: "left", align: "start", class: { motion: "origin-top-right" } },
+    { side: "left", align: "end", class: { motion: "origin-bottom-right" } },
+    { side: "right", align: "start", class: { motion: "origin-top-left" } },
+    { side: "right", align: "end", class: { motion: "origin-bottom-left" } },
+    // As wide as the anchor, the panel unrolls from the whole edge.
+    { side: "bottom", width: "anchor", class: { motion: "origin-top" } },
+    { side: "top", width: "anchor", class: { motion: "origin-bottom" } },
   ],
 });
 
@@ -289,6 +314,8 @@ export function Popover({
   children,
 }: PopoverProps): ReactNode {
   const contentRef = useRef<HTMLDivElement>(null);
+  const contentRefCallback = useExitGhost(contentRef);
+  const reducedMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<AnchorPosition>();
   const [offset, setOffset] = useState(0);
@@ -388,7 +415,13 @@ export function Popover({
       <PortalAccentScope accent={accent}>{children}</PortalAccentScope>
     </PortalClickBoundary>
   );
-  const styles = popoverVariants({ side, align, width, placement });
+  const styles = popoverVariants({
+    side,
+    align,
+    width,
+    placement,
+    animated: !reducedMotion,
+  });
   // A name is only announced on an element with a role: a labelled popover is
   // a non-modal dialog, its content kept in the page's flow of focus.
   const role = ariaLabel === undefined ? undefined : "dialog";
@@ -397,13 +430,13 @@ export function Popover({
     // Nothing to measure against: present the overlay native renders, rather
     // than rendering nothing at all.
     return createPortal(
-      <div ref={contentRef} className={styles.overlay()}>
+      <div ref={contentRefCallback} className={styles.overlay()}>
         <div
           role={role}
           aria-label={ariaLabel}
           className={styles.overlayContent()}
         >
-          {content}
+          <div className={styles.overlayMotion()}>{content}</div>
         </div>
       </div>,
       document.body,
@@ -414,7 +447,7 @@ export function Popover({
 
   const anchoredContent = (
     <PopoverAvailableHeightContext value={availableHeightFor(side, position)}>
-      {content}
+      <div className={styles.motion()}>{content}</div>
     </PopoverAvailableHeightContext>
   );
 
@@ -423,7 +456,7 @@ export function Popover({
   // anchor's width and has nothing to slide.
   return createPortal(
     <div
-      ref={contentRef}
+      ref={contentRefCallback}
       role={role}
       aria-label={ariaLabel}
       className={styles.box()}

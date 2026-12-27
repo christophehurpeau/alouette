@@ -97,6 +97,7 @@ function PopoverOverlay({
   onOutsidePress,
   children,
 }: PopoverOverlayProps): ReactNode {
+  const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   // The same gap below the content as above it, inside the safe area.
@@ -132,7 +133,7 @@ function PopoverOverlay({
       <View
         role={ariaLabel === undefined ? undefined : "dialog"}
         aria-label={ariaLabel}
-        className="w-full"
+        className={reducedMotion ? "w-full" : "w-full animate-rise-in"}
       >
         <PopoverAvailableHeightContext value={availableHeight}>
           {children}

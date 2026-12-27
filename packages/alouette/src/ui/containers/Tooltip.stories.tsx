@@ -15,6 +15,7 @@ import { Button } from "../actions/Button";
 import { IconButton } from "../actions/IconButton";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { Tooltip } from "./Tooltip";
 
 type ThisStory = StoryObj<typeof Tooltip>;
@@ -167,6 +168,13 @@ export const TooltipVariantsStory: ThisStory = {
   ),
 };
 
+/** At rest, so that it can be measured. */
+async function findTooltip(): Promise<HTMLElement> {
+  const tooltip = await screen.findByRole("tooltip", { hidden: true });
+  finishAnimations();
+  return tooltip;
+}
+
 async function expectInViewport(element: HTMLElement): Promise<void> {
   const rect = element.getBoundingClientRect();
   await expect(rect.top).toBeGreaterThanOrEqual(0);
@@ -210,7 +218,7 @@ export const TooltipNarrowTriggerStory: ThisStory = {
     const button = canvas.getByRole("button", { name: "Deploy" });
 
     await userEvent.hover(button);
-    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltip = await findTooltip();
     await expectBeside(tooltip, button);
     await expectInViewport(tooltip);
     const tooltipRect = tooltip.getBoundingClientRect();
@@ -248,7 +256,7 @@ async function expectCornerTooltip(
 ): Promise<HTMLElement> {
   const button = within(canvasElement).getByRole("button", { name });
   await userEvent.hover(button);
-  const tooltip = await screen.findByRole("tooltip", { hidden: true });
+  const tooltip = await findTooltip();
   const tooltipRect = tooltip.getBoundingClientRect();
   const buttonRect = button.getBoundingClientRect();
   // Opens above: there is no room under a trigger at the bottom.
@@ -319,7 +327,7 @@ export const TooltipPhoneCenterStory: ThisStory = {
     await expect(document.documentElement.clientWidth).toBe(375);
     const button = within(canvasElement).getByRole("button", { name: "Save" });
     await userEvent.hover(button);
-    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltip = await findTooltip();
     const tooltipRect = tooltip.getBoundingClientRect();
     await expect(tooltipRect.bottom).toBeLessThanOrEqual(
       button.getBoundingClientRect().top,
@@ -383,7 +391,7 @@ export const TooltipContentChangeStory: ThisStory = {
     const button = within(canvasElement).getByRole("button", { name: "Share" });
     await userEvent.tab();
     await expect(button).toHaveFocus();
-    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltip = await findTooltip();
     await expect(tooltip).toHaveTextContent("Copy the link");
     await expect(tooltip.getBoundingClientRect().right).toBeCloseTo(
       button.getBoundingClientRect().right,
@@ -448,7 +456,7 @@ export const TooltipInteractionStory: ThisStory = {
     await expect(queryTooltip()).not.toBeInTheDocument();
 
     await userEvent.hover(button);
-    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltip = await findTooltip();
     await expect(tooltip).toHaveTextContent("Archive the project");
     await expectBeside(tooltip, button);
     await expectInViewport(tooltip);
@@ -473,9 +481,7 @@ export const TooltipInteractionStory: ThisStory = {
 
     await userEvent.tab();
     await expect(button).toHaveFocus();
-    await expect(
-      await screen.findByRole("tooltip", { hidden: true }),
-    ).toHaveTextContent("Archive the project");
+    await expect(await findTooltip()).toHaveTextContent("Archive the project");
 
     await userEvent.tab();
     await expect(detailsButton).toHaveFocus();
@@ -488,7 +494,7 @@ export const TooltipInteractionStory: ThisStory = {
 
     // At the right edge, the panel lines up with the trigger's right edge.
     await userEvent.hover(detailsButton);
-    const detailsTooltip = await screen.findByRole("tooltip", { hidden: true });
+    const detailsTooltip = await findTooltip();
     await expectBeside(detailsTooltip, detailsButton);
     await expectInViewport(detailsTooltip);
     const detailsTooltipRect = detailsTooltip.getBoundingClientRect();
@@ -606,7 +612,7 @@ export const TooltipSideLeftStory: ThisStory = {
     const canvas = within(canvasElement);
     const terminal = canvas.getByRole("button", { name: "Terminal" });
     await userEvent.hover(terminal);
-    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltip = await findTooltip();
     await expectOnTheLeft(tooltip, terminal);
     await expect(tooltip.getBoundingClientRect().top).toBeCloseTo(
       terminal.getBoundingClientRect().top,
@@ -617,7 +623,7 @@ export const TooltipSideLeftStory: ThisStory = {
 
     const pullRequest = canvas.getByRole("button", { name: "Pull request" });
     await userEvent.hover(pullRequest);
-    const reason = await screen.findByRole("tooltip", { hidden: true });
+    const reason = await findTooltip();
     await expect(reason).toHaveTextContent(/^No pull request yet/);
     await expectOnTheLeft(reason, pullRequest);
     const reasonRect = reason.getBoundingClientRect();
@@ -672,7 +678,7 @@ export const TooltipSideRightStory: ThisStory = {
   play: async ({ canvasElement }) => {
     const sort = within(canvasElement).getByRole("button", { name: "Sort" });
     await userEvent.hover(sort);
-    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltip = await findTooltip();
     await expectOnTheRight(tooltip, sort);
     await expect(tooltip.getBoundingClientRect().top).toBeCloseTo(
       sort.getBoundingClientRect().top,
@@ -733,14 +739,14 @@ export const TooltipSideFallbackStory: ThisStory = {
     const canvas = within(canvasElement);
     const save = canvas.getByRole("button", { name: "Save" });
     await userEvent.hover(save);
-    const reason = await screen.findByRole("tooltip", { hidden: true });
+    const reason = await findTooltip();
     await expectOnTheLeft(reason, save);
     await expectInViewport(reason);
     await closeTooltip(save);
 
     const filter = canvas.getByRole("button", { name: "Filter" });
     await userEvent.hover(filter);
-    const below = await screen.findByRole("tooltip", { hidden: true });
+    const below = await findTooltip();
     await expect(below.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       filter.getBoundingClientRect().bottom,
     );
@@ -748,7 +754,7 @@ export const TooltipSideFallbackStory: ThisStory = {
 
     const sort = canvas.getByRole("button", { name: "Sort" });
     await userEvent.hover(sort);
-    const above = await screen.findByRole("tooltip", { hidden: true });
+    const above = await findTooltip();
     await expect(above.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       sort.getBoundingClientRect().top,
     );
@@ -796,7 +802,7 @@ export const TooltipSidePhoneStory: ThisStory = {
       name: "Archive",
     });
     await userEvent.hover(button);
-    const tooltip = await screen.findByRole("tooltip", { hidden: true });
+    const tooltip = await findTooltip();
     await expect(tooltip.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       button.getBoundingClientRect().top,
     );

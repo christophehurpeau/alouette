@@ -23,6 +23,7 @@ import { Tabs } from "../navigation/Tabs";
 import { Icon } from "../primitives/Icon";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { DensityScope } from "./DensityScope";
 
 type ThisStory = StoryObj<typeof DensityScope>;
@@ -242,6 +243,7 @@ export const ControlHeights: ThisStory = {
       within(compact).getByRole("button", { name: "More actions" }),
     );
     const menu = await screen.findByRole("menu", { name: "More actions" });
+    finishAnimations();
     for (const item of within(menu).getAllByRole("menuitem")) {
       await expect(heightOf(item)).toBe(36);
     }

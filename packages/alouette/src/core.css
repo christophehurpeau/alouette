@@ -110,6 +110,9 @@
   --animate-collapse-out: collapse-out 400ms cubic-bezier(0.2, 0, 0, 1) forwards;
   --animate-disclose-in: collapse-in 250ms cubic-bezier(0.2, 0, 0, 1);
   --animate-disclose-out: collapse-out 250ms cubic-bezier(0.2, 0, 0, 1) forwards;
+  --animate-panel-in: panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-panel-out: panel-out 120ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-rise-in: rise-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-caret-blink: caret-blink 1000ms step-end infinite;
   --animate-pulse: pulse 2000ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-crawl: crawl 6000ms linear infinite;
@@ -164,6 +167,8 @@
     --motion-duration-slide: 600ms;
     --motion-duration-collapse: 400ms;
     --motion-duration-disclose: 250ms;
+    --motion-duration-panel: 200ms;
+    --motion-duration-dismiss: 120ms;
     --motion-duration-progress: 600ms;
     --motion-duration-fade: 300ms;
     --motion-duration-fast: 200ms;
@@ -183,6 +188,8 @@
     --motion-duration-slide: 0ms;
     --motion-duration-collapse: 0ms;
     --motion-duration-disclose: 0ms;
+    --motion-duration-panel: 0ms;
+    --motion-duration-dismiss: 0ms;
     --motion-duration-progress: 0ms;
     --motion-duration-fade: 0ms;
     --motion-duration-fast: 0ms;
@@ -196,6 +203,9 @@
     --animate-collapse-out: none;
     --animate-disclose-in: none;
     --animate-disclose-out: none;
+    --animate-panel-in: none;
+    --animate-panel-out: none;
+    --animate-rise-in: none;
     --animate-caret-blink: none;
     --animate-pulse: none;
     --animate-crawl: none;
@@ -327,6 +337,37 @@
   }
 }
 
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes panel-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes caret-blink {
   0%,
   100% {
@@ -379,6 +420,12 @@
 }
 @utility duration-disclose {
   transition-duration: var(--motion-duration-disclose);
+}
+@utility duration-panel {
+  transition-duration: var(--motion-duration-panel);
+}
+@utility duration-dismiss {
+  transition-duration: var(--motion-duration-dismiss);
 }
 @utility duration-progress {
   transition-duration: var(--motion-duration-progress);

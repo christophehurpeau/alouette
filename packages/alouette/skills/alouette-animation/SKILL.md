@@ -32,6 +32,10 @@ mechanisms:
   `animate-collapse-in/out`, `animate-fade-in/out`), with durations from
   `animationDurationsMs`.
 
+Overlays are already animated: a `Popover` (so `Menu`, `Select`, `Tooltip`)
+grows from its trigger and fades out faster than it came, a `Modal`'s panel
+rises as the modal fades in. Never wrap their content in a presence.
+
 ## Transitions (state changes)
 
 State-change transitions (`transition-*` + `duration-*` + `ease-*`) are already

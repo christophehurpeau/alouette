@@ -27,6 +27,7 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Separator } from "../stacks/Separator";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { AppHeaderBrand } from "./AppHeaderBrand";
 import { AppSidebar } from "./AppSidebar";
 import { AppSidebarAccount } from "./AppSidebarAccount";
@@ -516,6 +517,7 @@ export const TestsAppSidebarStory: ThisStory = {
     const accountMenu = await body.findByRole("menu", {
       name: "Camille Hurel",
     });
+    finishAnimations();
     await expect(accountMenu.getBoundingClientRect().bottom).toBeLessThan(
       account.getBoundingClientRect().top,
     );

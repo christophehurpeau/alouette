@@ -11,6 +11,7 @@ import { PressableListItem } from "../actions/PressableListItem";
 import { Paragraph } from "../primitives/Text";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { AccentScope } from "./AccentScope";
 import { Modal, ModalPanel, type ModalProps } from "./Modal";
 
@@ -287,6 +288,7 @@ export const ScrollingBodyStory: ThisStory = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Long content" }));
     const panel = await screen.findByRole("dialog");
+    finishAnimations();
 
     const { scrollBox, outsideGutter, insideGutter } = readModalRegions(panel);
     await expect(outsideGutter).toBe("16px");
