@@ -27,8 +27,9 @@ import {
 ```
 
 `pressed` / `defaultPressed` / `onPressedChange`, `accent` (the pressed one),
-`size` and `disabledReason` as on `Button`. Toggles are independent, so a row
-of them is a `<View className="flex-row flex-wrap gap-xs">`, never a group
-component. A choice between options is a `RadioButtonGroup` or a
-`CheckboxGroup` (alouette-inputs), and a filter that opens a list of values is
-a `FilterMenuChip` (alouette-menus).
+`size` and `disabledReason` as on `Button`. Unrelated toggles in a row are a
+`<View className="flex-row flex-wrap gap-xs">`; several toggles setting one list
+of values (bold and italic, weekdays) are a `ToggleButtonGroup`. A choice
+between options is a `RadioButtonGroup` or a `CheckboxGroup`
+(alouette-inputs), and a filter that opens a list of values is a
+`FilterMenuChip` (alouette-menus).

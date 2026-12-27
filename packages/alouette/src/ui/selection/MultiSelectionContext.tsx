@@ -2,11 +2,18 @@ import type { Provider, ReactNode } from "react";
 import { createContext, use, useMemo } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { useControllableValues } from "../../core/useControllableValues";
+import type { SegmentedVariant } from "./SelectionContext";
 
 export interface MultiSelectionContextValue {
   values: readonly string[];
   onToggle: (value: string) => void;
   disabled?: boolean;
+  /** Tighter horizontal padding, for a segmented group holding many options. */
+  compact?: boolean;
+  /** The items of a segmented group share the bar's width, or shrink into it. */
+  stretch?: boolean;
+  /** Set by a segmented group only. */
+  variant?: SegmentedVariant;
 }
 
 export interface MultiSelectionGroupProps {
@@ -60,16 +67,23 @@ export function createMultiSelectionContext(
   };
 }
 
-export type MultiSelectionValueProps = Pick<
+export interface MultiSelectionValueProps extends Pick<
   MultiSelectionGroupProps,
   "defaultValues" | "disabled" | "onValuesChange" | "values"
->;
+> {
+  compact?: boolean;
+  stretch?: boolean;
+  variant?: SegmentedVariant;
+}
 
 export function useMultiSelectionValue({
   values: controlledValues,
   defaultValues,
   onValuesChange,
   disabled,
+  compact,
+  stretch,
+  variant,
 }: MultiSelectionValueProps): MultiSelectionContextValue {
   const [values, onToggle] = useControllableValues({
     values: controlledValues,
@@ -77,7 +91,7 @@ export function useMultiSelectionValue({
     onValuesChange,
   });
   return useMemo(
-    () => ({ values, onToggle, disabled }),
-    [values, onToggle, disabled],
+    () => ({ values, onToggle, disabled, compact, stretch, variant }),
+    [values, onToggle, disabled, compact, stretch, variant],
   );
 }

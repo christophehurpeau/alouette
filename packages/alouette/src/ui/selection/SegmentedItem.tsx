@@ -81,6 +81,8 @@ const segmentedItemVariants = tv({
     },
     // Tightens the label's padding; an icon chip has none.
     compact: { true: {}, false: {} },
+    // A selected item another press deselects keeps the hover and press border.
+    deselectable: { true: {}, false: {} },
     // A stacked item spans the bar's width, so the chip stretches with it
     // instead of shrinking to its own label, and stands taller: a rail reads
     // as rows, not as chips floating in a column.
@@ -107,6 +109,7 @@ const segmentedItemVariants = tv({
   },
   defaultVariants: {
     compact: false,
+    deselectable: false,
     orientation: "horizontal",
     stretch: false,
     variant: "segmented",
@@ -191,6 +194,15 @@ const segmentedItemVariants = tv({
     },
     {
       selected: true,
+      deselectable: true,
+      disabled: false,
+      class: {
+        segment:
+          "group-hover:border-interactive-outlined-hover group-active:border-interactive-outlined-active",
+      },
+    },
+    {
+      selected: true,
       disabled: true,
       class: {
         foreground: "text-disabled-sharp group-hover:text-disabled-sharp",
@@ -236,6 +248,8 @@ export interface SegmentedItemProps extends Omit<
    */
   dot?: ReactNode;
   selected: boolean;
+  /** Pressing the selected item deselects it: it still answers the pointer. */
+  deselectable?: boolean;
   /** Tighter horizontal padding, set by a compact group. */
   compact?: boolean;
   /** Set by a vertical group: the item stretches to the bar's width. */
@@ -267,6 +281,7 @@ export function SegmentedItem({
   dot,
   "aria-label": ariaLabel,
   selected,
+  deselectable,
   disabled,
   compact,
   orientation,
@@ -279,6 +294,7 @@ export function SegmentedItem({
   const styles = segmentedItemVariants({
     density,
     selected,
+    deselectable,
     disabled: disabled === true,
     compact,
     orientation,
