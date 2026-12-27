@@ -7,12 +7,17 @@ import {
   FormSubmitButton,
   Story,
   Text,
+  TooltipIconButton,
   View,
 } from "alouette";
+import { PlusMinusRegularIcon } from "alouette-icons/phosphor-icons/PlusMinus";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { MarkdownEditor } from "./MarkdownEditor";
-import type { MarkdownEditorProps } from "./MarkdownEditor.shared";
+import type {
+  MarkdownEditorProps,
+  MarkdownEditorToolbarContext,
+} from "./MarkdownEditor.shared";
 import type { EditorHighlight } from "./codemirror/highlights";
 import { modShortcut } from "./storyShortcut";
 
@@ -82,6 +87,24 @@ function Controlled({
   const [value, setValue] = useState(initialValue);
   return <MarkdownEditor {...props} value={value} onChange={setValue} />;
 }
+
+const suggestion = "```suggestion\nconst answer = 42;\n```";
+
+const renderSuggestionAction = ({
+  disabled,
+  insertBlock,
+}: MarkdownEditorToolbarContext): ReactNode => (
+  <TooltipIconButton
+    icon={<PlusMinusRegularIcon />}
+    aria-label="Suggest a change"
+    disabled={disabled}
+    variant="soft"
+    size="sm"
+    onPress={() => {
+      insertBlock(suggestion);
+    }}
+  />
+);
 
 const passage = (id: string, text: string): EditorHighlight => {
   const from = steps.indexOf(text);
@@ -161,6 +184,14 @@ export const MarkdownEditorVariantsStory: ThisStory = {
       </Story.Section>
       <Story.Section title="Compact, for a comment">
         <Controlled compact emoji aria-label="Comment" value="" />
+      </Story.Section>
+      <Story.Section title="With an action of the app in the toolbar">
+        <Controlled
+          compact
+          aria-label="Review comment"
+          value=""
+          renderToolbarActions={renderSuggestionAction}
+        />
       </Story.Section>
       <Story.Section title="Invalid">
         <Controlled compact invalid aria-label="Invalid" value="Too short" />
@@ -250,6 +281,39 @@ export const MarkdownEditorFormatStory: ThisStory = {
     await press("Code block");
     await expect(documentOf(editor)).toBe("```\none\ntwo\n```");
     await press("Code block");
+    await expect(documentOf(editor)).toBe("one\ntwo");
+  },
+};
+
+export const MarkdownEditorToolbarActionStory: ThisStory = {
+  name: "MarkdownEditor Action In The Toolbar",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Action in the toolbar">
+        <Controlled
+          compact
+          aria-label="Review comment"
+          value={"one\ntwo"}
+          renderToolbarActions={renderSuggestionAction}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", {
+      name: "Review comment",
+    });
+    const toolbar = canvas.getByRole("toolbar", { name: "Formatting" });
+
+    await userEvent.click(editor);
+    await userEvent.keyboard(modShortcut("a"));
+    await userEvent.click(
+      within(toolbar).getByRole("button", { name: "Suggest a change" }),
+    );
+    await expect(documentOf(editor)).toBe(`one\ntwo\n${suggestion}`);
+    await expect(editor).toHaveFocus();
+    await userEvent.keyboard(modShortcut("z"));
     await expect(documentOf(editor)).toBe("one\ntwo");
   },
 };

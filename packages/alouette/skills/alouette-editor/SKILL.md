@@ -163,6 +163,32 @@ stays editable. `EditableFile` sets it during a conflict.
 In an editable editor, typing moves the passages: store what
 `onHighlightsChange` reports.
 
+## An action of the app in the toolbar
+
+`renderToolbarActions` adds buttons at the end of `MarkdownEditor`'s toolbar.
+`insertBlock` puts a text on lines of its own at the cursor, undone in one step:
+
+````tsx
+<MarkdownEditor
+  compact
+  aria-label="Comment"
+  value={comment}
+  onChange={setComment}
+  renderToolbarActions={({ disabled, insertBlock }) => (
+    <TooltipIconButton
+      icon={<PlusMinusRegularIcon />}
+      aria-label="Suggest a change"
+      disabled={disabled}
+      variant="soft"
+      size="sm"
+      onPress={() => insertBlock("```suggestion\n" + line + "\n```")}
+    />
+  )}
+/>
+````
+
+Native has no toolbar: an action needed there is rendered beside the editor.
+
 ## Code blocks nobody edits
 
 `highlightCode` cuts the text into tokens to render in a `CodeBlock`, in the

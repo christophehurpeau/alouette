@@ -184,11 +184,16 @@ export const setLineType =
     return true;
   };
 
-const enclosingCodeBlock = (state: EditorState): SyntaxNode | null => {
-  const { from } = state.selection.main;
+const enclosingCodeBlock = (
+  state: EditorState,
+  position: number,
+): SyntaxNode | null => {
   for (const side of [-1, 1] as const) {
     for (
-      let node: SyntaxNode | null = syntaxTree(state).resolveInner(from, side);
+      let node: SyntaxNode | null = syntaxTree(state).resolveInner(
+        position,
+        side,
+      );
       node;
       node = node.parent
     ) {
@@ -209,7 +214,7 @@ const fenceAround = (text: string): string => {
 export const toggleCodeBlock: StateCommand = ({ state, dispatch }) => {
   if (state.readOnly) return false;
 
-  const block = enclosingCodeBlock(state);
+  const block = enclosingCodeBlock(state, state.selection.main.from);
   if (block !== null) {
     const first = state.doc.lineAt(block.from);
     const last = state.doc.lineAt(block.to);
@@ -244,6 +249,35 @@ export const toggleCodeBlock: StateCommand = ({ state, dispatch }) => {
   );
   return true;
 };
+
+/**
+ * Puts `text` on lines of its own: in place of the line the selection ends on
+ * when it is blank, under it otherwise, and never inside a code block, whose
+ * content it would become. The cursor ends up after it.
+ */
+export const insertBlock =
+  (text: string): StateCommand =>
+  ({ state, dispatch }) => {
+    if (state.readOnly) return false;
+
+    const { to } = state.selection.main;
+    const block = enclosingCodeBlock(state, to);
+    const line = state.doc.lineAt(block?.to ?? to);
+    const blank = block === null && line.text.trim() === "";
+    const changes = state.changes({
+      from: blank ? line.from : line.to,
+      to: line.to,
+      insert: state.toText(blank ? text : `\n${text}`),
+    });
+    dispatch(
+      state.update({
+        changes,
+        selection: { anchor: changes.mapPos(line.to, 1) },
+        scrollIntoView: true,
+      }),
+    );
+    return true;
+  };
 
 /**
  * Mod-i is `selectParentSyntax` in the default keymap, so this keymap is

@@ -2,6 +2,7 @@ export type { EditorHandle } from "./editor.shared";
 export type {
   MarkdownEditorLabels,
   MarkdownEditorProps,
+  MarkdownEditorToolbarContext,
 } from "./MarkdownEditor.shared";
 export { MarkdownEditor } from "./MarkdownEditor";
 export type { CodeEditorProps } from "./CodeEditor.shared";

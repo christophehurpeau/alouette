@@ -68,6 +68,9 @@ Both take the props of a field (`invalid`, `disabled`, `aria-labelledby`,
 `FormField`. Any prop can change without losing the focus, the selection or the
 undo history.
 
+`MarkdownEditor` takes `renderToolbarActions`, for the app's own buttons at the
+end of its toolbar.
+
 `MarkdownEditor` and `EditableFile` take `labels`, in English by default.
 
 ## Colors

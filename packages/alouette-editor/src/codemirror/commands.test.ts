@@ -3,6 +3,7 @@ import { ensureSyntaxTree } from "@codemirror/language";
 import type { StateCommand, Transaction } from "@codemirror/state";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import {
+  insertBlock,
   setLineType,
   toggleCodeBlock,
   toggleInlineFormat,
@@ -149,6 +150,64 @@ describe("toggleCodeBlock", () => {
   });
 });
 
+describe("insertBlock", () => {
+  const block = "```suggestion\nconst a = 1;\n```";
+  const insertAt = (doc: string, position: number): string | undefined =>
+    run(
+      doc,
+      EditorSelection.create([EditorSelection.cursor(position)]),
+      insertBlock(block),
+    )?.doc;
+
+  it("takes the place of a blank line", () => {
+    expect(insertAt("", 0)).toBe(block);
+    expect(insertAt("one\n\ntwo", 4)).toBe(`one\n${block}\ntwo`);
+  });
+
+  it("goes under the cursor's line, without splitting it", () => {
+    expect(insertAt("one\ntwo", 1)).toBe(`one\n${block}\ntwo`);
+  });
+
+  it("goes under the selected text, which is kept", () => {
+    expect(
+      run(
+        "one\ntwo",
+        EditorSelection.create([EditorSelection.range(0, 3)]),
+        insertBlock(block),
+      ),
+    ).toEqual({ doc: `one\n${block}\ntwo`, selected: "" });
+  });
+
+  it("goes under the code block the cursor is in", () => {
+    expect(insertAt("```\nfoo\n```\nend", 5)).toBe(
+      `\`\`\`\nfoo\n\`\`\`\n${block}\nend`,
+    );
+  });
+
+  it("goes under a selection that starts in a code block and ends out of it", () => {
+    const doc = "```\nfoo\n```\nend";
+    expect(
+      run(
+        doc,
+        EditorSelection.create([EditorSelection.range(0, doc.length)]),
+        insertBlock(block),
+      )?.doc,
+    ).toBe(`${doc}\n${block}`);
+  });
+
+  it("leaves the cursor after the block, for a second one to follow", () => {
+    const state = EditorState.create({ extensions: [markdownLanguage()] });
+    let next = state;
+    insertBlock(block)({
+      state,
+      dispatch: (transaction) => {
+        next = transaction.state;
+      },
+    });
+    expect(next.selection.main.head).toBe(block.length);
+  });
+});
+
 describe("a read-only editor", () => {
   it("runs no formatting command", () => {
     const state = EditorState.create({
@@ -161,6 +220,7 @@ describe("a read-only editor", () => {
     };
     expect(setLineType("h1")({ state, dispatch })).toBe(false);
     expect(toggleCodeBlock({ state, dispatch })).toBe(false);
+    expect(insertBlock("text")({ state, dispatch })).toBe(false);
     expect(toggleInlineFormat("bold")({ state, dispatch })).toBe(false);
   });
 });

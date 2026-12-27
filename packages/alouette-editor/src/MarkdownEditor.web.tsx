@@ -20,6 +20,7 @@ export function MarkdownEditor({
   compact = false,
   emoji = false,
   labels,
+  renderToolbarActions,
   lineNumbers = false,
   fill = false,
   ...props
@@ -45,6 +46,7 @@ export function MarkdownEditor({
           view={view}
           disabled={disabled}
           labels={labels}
+          renderActions={renderToolbarActions}
           className={styles.toolbar()}
         />
       )}
