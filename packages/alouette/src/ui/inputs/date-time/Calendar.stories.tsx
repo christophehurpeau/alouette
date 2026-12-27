@@ -5,6 +5,7 @@ import { Box } from "../../containers/Box";
 import { DensityScope } from "../../containers/DensityScope";
 import { Story } from "../../story-components/Story";
 import { StoryGrid } from "../../story-components/StoryGrid";
+import { finishAnimations } from "../../story-components/finishAnimations";
 import { Calendar, type CalendarProps } from "./Calendar";
 
 type ThisStory = StoryObj<typeof Calendar>;
@@ -143,6 +144,7 @@ export const CalendarYearsStory: ThisStory = {
     await waitFor(async () => {
       await expect(selected).toHaveFocus();
     });
+    finishAnimations();
     await expect(selected).toBeVisible();
 
     await userEvent.keyboard("{ArrowUp}");
@@ -248,5 +250,33 @@ export const CalendarTestsStory: ThisStory = {
     await expect(november.getBoundingClientRect().height).toBe(monthHeight);
     await userEvent.click(day(/20 November/));
     await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-11-20");
+  },
+};
+
+export const CalendarMotionStory: ThisStory = {
+  name: "Calendar Motion",
+  parameters: { layout: "padded" },
+  render: () => <DemoCalendar defaultValue="2026-12-24" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const weeksAnimation = (month: string): string => {
+      const weeks = within(canvas.getByRole("grid", { name: month })).getByRole(
+        "rowgroup",
+      );
+      return getComputedStyle(weeks).animationName;
+    };
+
+    await expect(weeksAnimation("December 2026")).toBe("none");
+    await userEvent.click(canvas.getByRole("button", { name: "Next month" }));
+    await expect(weeksAnimation("January 2027")).toBe("page-next");
+
+    const previous = canvas.getByRole("button", { name: "Previous month" });
+    await userEvent.click(previous);
+    await expect(weeksAnimation("December 2026")).toBe("page-previous");
+
+    // A day of the month shown moves nothing.
+    const weeks = canvas.getByRole("rowgroup");
+    await userEvent.click(canvas.getByRole("button", { name: /10 December/ }));
+    await expect(canvas.getByRole("rowgroup")).toBe(weeks);
   },
 };

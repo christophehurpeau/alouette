@@ -285,6 +285,10 @@ export const TestsAvatarStory: ThisStory = {
     await drawsBroken(changing, true);
     await userEvent.click(canvas.getByText("Restore the picture"));
     await drawsBroken(changing, false);
+    // The skeleton's ground fades over the picture, then leaves it alone.
+    await waitFor(async () => {
+      await expect(changing.querySelector(".animate-fade-out")).toBe(null);
+    });
     await userEvent.click(canvas.getByText("Remove the picture"));
     await expect(await canvas.findByText("GH")).toBeVisible();
     await expect(
