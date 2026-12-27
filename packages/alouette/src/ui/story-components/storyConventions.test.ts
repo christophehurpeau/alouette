@@ -20,7 +20,7 @@ function readStoryExports(source: string): Map<string, string> {
 // Chromatic snapshots the Variants story, which already renders what the
 // Preview shows; the Preview only serves the docs page and the controls.
 describe.each(
-  globSync("{alouette,alouette-editor}/src/**/*.stories.tsx", {
+  globSync("{alouette,alouette-editor,alouette-files}/src/**/*.stories.tsx", {
     cwd: packagesDir,
   }).toSorted(),
 )("%s", (path) => {

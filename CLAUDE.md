@@ -63,13 +63,14 @@ pnpm workspaces monorepo:
 
 - `packages/alouette` — Core design system library
 - `packages/alouette-editor` — Markdown and code editors, apart from the core for their CodeMirror dependencies. CodeMirror needs a DOM: `X.web.tsx` is the editor, `X.tsx` a plain `TextArea` for native, `X.shared.ts` their props. `useCodeMirror.tsx` holds what the editors share, `src/codemirror/` what does not need React. `src/editor-colors.css` is generated from `scripts/editorColors.ts` (`pnpm --filter alouette-editor build:css`)
+- `packages/alouette-files` — `FileInput` and `ImagePicker`, apart from the core for `expo-document-picker` and `expo-image-picker`. One entry per component (`alouette-files/file-input`, `alouette-files/image-picker`, no root entry), so an app installs only the native module it uses. `useDocumentPicker` / `useImageLibrary` open the system's picker on native and `useBrowserFilePicker` on web, `useFileDrop.web.ts` is the drop zone, `admitFiles.ts` applies the rules (type, size, count) wherever the files come from
 - `packages/alouette-icons` — Auto-generated Phosphor icons integration
 - `packages/storybook-native-app` — Development playground / documentation
 
 ### Two Storybooks, one story set
 
 `storybook-native-app` runs **two** Storybooks over the same
-`packages/{alouette,alouette-editor}/src/**/*.stories.tsx`, from separate config directories:
+`packages/{alouette,alouette-editor,alouette-files}/src/**/*.stories.tsx`, from separate config directories:
 
 |            | `.storybook/` (Vite)                                                  | `.rnstorybook/` (React Native)                                     |
 | ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |

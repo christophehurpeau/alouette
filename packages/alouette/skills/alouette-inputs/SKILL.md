@@ -102,6 +102,9 @@ a prefix text.
 A date, a period or a time is `InputDate`, `InputDateRange` or `InputTime`
 (alouette-date-time/SKILL.md), never an icon button on an `InputText`.
 
+Files and images are `FileInput` and `ImagePicker`, from the separate
+`alouette-files` package (alouette-files/SKILL.md).
+
 ### TextArea, Switch, disabled
 
 ```tsx

@@ -36,6 +36,7 @@ export default [
             import.meta.dirname,
             `${import.meta.dirname}/packages/alouette`,
             `${import.meta.dirname}/packages/alouette-editor`,
+            `${import.meta.dirname}/packages/alouette-files`,
           ],
         },
       ],
@@ -44,7 +45,9 @@ export default [
   // tailwind-variants' own `tv`, `cn` and `twMerge` merge with its built-in
   // tables, which know neither alouette's named scale nor its utilities.
   {
-    files: ["packages/{alouette,alouette-editor}/src/**/*.{ts,tsx}"],
+    files: [
+      "packages/{alouette,alouette-editor,alouette-files}/src/**/*.{ts,tsx}",
+    ],
     ignores: [
       "packages/alouette/src/core/tv.ts",
       "packages/alouette/src/core/tv.test.ts",
@@ -83,7 +86,9 @@ export default [
   // conditions (no "default"), which metro and the bundlers resolve but the
   // eslint node resolver cannot follow from a consumer package.
   {
-    files: ["packages/{alouette-editor,expo-demo-app}/**/*.{ts,tsx}"],
+    files: [
+      "packages/{alouette-editor,alouette-files,expo-demo-app}/**/*.{ts,tsx}",
+    ],
     rules: {
       "import-x/no-unresolved": ["error", { ignore: ["^alouette(/|$)"] }],
     },

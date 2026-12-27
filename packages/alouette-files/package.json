@@ -1,0 +1,121 @@
+{
+  "name": "alouette-files",
+  "version": "0.0.0",
+  "description": "File and image pickers for alouette, with a drop zone on web",
+  "keywords": [
+    "alouette",
+    "dropzone",
+    "file-input",
+    "image-picker",
+    "react-native",
+    "react-native-web"
+  ],
+  "homepage": "https://github.com/christophehurpeau/alouette",
+  "bugs": {
+    "url": "https://github.com/christophehurpeau/alouette/issues"
+  },
+  "license": "UNLICENSED",
+  "author": "Christophe Hurpeau <302891+christophehurpeau@users.noreply.github.com> (https://christophe.hurpeau.com)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/christophehurpeau/alouette.git",
+    "directory": "packages/alouette-files"
+  },
+  "files": [
+    "src",
+    "dist",
+    "!**/*.test.*",
+    "!**/*.stories.*",
+    "!**/stories"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json",
+    "./file-input": {
+      "types": "./dist/definitions/file-input.d.ts",
+      "node": {
+        "import": "./dist/file-input-node24.mjs"
+      },
+      "react-native": {
+        "import": "./dist/file-input-react-native.es.js",
+        "require": "./dist/file-input-react-native.cjs.js"
+      },
+      "browser": {
+        "import": "./dist/file-input-browser.es.js"
+      }
+    },
+    "./image-picker": {
+      "types": "./dist/definitions/image-picker.d.ts",
+      "node": {
+        "import": "./dist/image-picker-node24.mjs"
+      },
+      "react-native": {
+        "import": "./dist/image-picker-react-native.es.js",
+        "require": "./dist/image-picker-react-native.cjs.js"
+      },
+      "browser": {
+        "import": "./dist/image-picker-browser.es.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
+    "build:definitions": "tsrs -p tsconfig.json",
+    "clean": "pnpm run clean:build",
+    "clean:build": "pob-esbuild-clean-out dist",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
+    "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/alouette-files'",
+    "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/alouette-files'",
+    "tsc": "tsrs",
+    "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
+  },
+  "devDependencies": {
+    "@pob/rollup-esbuild": "13.0.0",
+    "@types/react": "19.3.0",
+    "alouette": "workspace:*",
+    "alouette-icons": "workspace:*",
+    "expo-document-picker": "58.0.5",
+    "expo-image-picker": "58.0.10",
+    "nativewind": "5.0.0-rc.2",
+    "oxfmt": "0.84.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-svg": "15.16.0",
+    "tailwindcss": "4.3.5",
+    "tsrs": "7.1.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "peerDependencies": {
+    "alouette": "workspace:*",
+    "alouette-icons": "workspace:*",
+    "expo-document-picker": "*",
+    "expo-image-picker": "*",
+    "nativewind": "5.0.0-rc.2",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-native": "*",
+    "react-native-svg": "*",
+    "tailwindcss": "^4.3.5"
+  },
+  "peerDependenciesMeta": {
+    "expo-document-picker": {
+      "optional": true
+    },
+    "expo-image-picker": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "browserslist": {
+    "production": [
+      "defaults"
+    ]
+  },
+  "engines": {
+    "node": "^24.24.0 || >=26.15.0"
+  }
+}
