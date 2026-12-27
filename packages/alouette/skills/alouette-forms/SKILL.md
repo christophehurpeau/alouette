@@ -136,6 +136,11 @@ shown once the field is left empty.
 field's value type, so a `number` field's validator takes a number without a
 cast. For rich/non-string error content, use `renderError`.
 
+The message unfolds under the field and folds away once fixed. While it folds
+it is still in the DOM but hidden from assistive tech: a browser test waits for
+both ends (`waitFor(() => expect(message).toBeVisible())`, then
+`waitFor(() => expect(screen.queryByText(…)).toBeNull())`).
+
 ```tsx
 validate={(v) => (/^[^@]+@[^@]+$/.test(v) ? undefined : "Enter a valid email.")}
 ```

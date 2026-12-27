@@ -1,7 +1,7 @@
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { animationDurationsMs } from "../../animationDurationsMs";
-import { useReducedMotion } from "../../core/ReducedMotionContext";
 import { tv } from "../../core/tv";
+import { useFoldingValue } from "../../core/useFoldingValue";
 import { ErrorMessage, type MessageVariant } from "../feedback/Message";
 import { View } from "../primitives/View";
 
@@ -17,36 +17,14 @@ const collapsibleErrorMessageVariants = tv({
     inset: "p-sm",
   },
   variants: {
-    state: {
+    phase: {
       idle: { region: "absolute" },
-      shown: { frame: "animate-collapse-in" },
+      present: {},
+      entering: { frame: "animate-collapse-in" },
       leaving: { frame: "animate-collapse-out" },
     },
   },
 });
-
-/** The error cleared last, still shown while its message folds away. */
-function useLeavingError(error: Error | null): Error | null {
-  const reducedMotion = useReducedMotion();
-  const [previousError, setPreviousError] = useState(error);
-  const [leavingError, setLeavingError] = useState<Error | null>(null);
-  if (error !== previousError) {
-    setPreviousError(error);
-    setLeavingError(error === null && !reducedMotion ? previousError : null);
-  }
-
-  useEffect(() => {
-    if (leavingError === null) return undefined;
-    const timer = setTimeout(() => {
-      setLeavingError(null);
-    }, animationDurationsMs.collapse);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [leavingError]);
-
-  return leavingError;
-}
 
 export interface CollapsibleErrorMessageProps {
   error: Error | null;
@@ -60,14 +38,11 @@ export function CollapsibleErrorMessage({
   errorToMessage,
   variant,
 }: CollapsibleErrorMessageProps): ReactNode {
-  const leavingError = useLeavingError(error);
-  const shownError = error ?? leavingError;
-  const styles = collapsibleErrorMessageVariants({
-    state: (() => {
-      if (error !== null) return "shown";
-      return leavingError === null ? "idle" : "leaving";
-    })(),
-  });
+  const { shown: shownError, phase } = useFoldingValue(
+    error,
+    animationDurationsMs.collapse,
+  );
+  const styles = collapsibleErrorMessageVariants({ phase });
 
   return (
     <View role="alert" className={styles.region()}>
@@ -75,7 +50,7 @@ export function CollapsibleErrorMessage({
           announces content added after it exists, and `errorToMessage` is never
           called with a null error. */}
       {shownError === null ? null : (
-        <View className={styles.frame()}>
+        <View aria-hidden={phase === "leaving"} className={styles.frame()}>
           <View className={styles.inset()}>
             <ErrorMessage size="sm" variant={variant}>
               {errorToMessage(shownError)}

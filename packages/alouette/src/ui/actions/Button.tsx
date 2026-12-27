@@ -67,8 +67,6 @@ const buttonVariants = tv({
     text: "font-body-bold text-center shrink transition-opacity duration-fade",
     glyph: "shrink-0 transition-opacity duration-fade",
     icon: "",
-    // The failure icon, over the live ground a failed button keeps.
-    stateIcon: "",
   },
   variants: {
     size: {
@@ -107,7 +105,6 @@ const buttonVariants = tv({
       class: {
         text: "text-on-tonal",
         icon: "text-on-tonal",
-        stateIcon: "text-on-tonal",
       },
     },
     {
@@ -116,7 +113,6 @@ const buttonVariants = tv({
       class: {
         text: "text-on-accent",
         icon: "text-on-accent",
-        stateIcon: "text-on-accent",
       },
     },
     {
@@ -125,7 +121,6 @@ const buttonVariants = tv({
       class: {
         text: "text-sharp",
         icon: "text-sharp",
-        stateIcon: "text-sharp",
       },
     },
     {
@@ -134,7 +129,6 @@ const buttonVariants = tv({
       class: {
         text: "text-accent underline",
         icon: "text-accent",
-        stateIcon: "text-accent",
       },
     },
     {
@@ -294,12 +288,12 @@ export function ButtonPressable({
     >
       <ButtonStateOverlay
         state={state}
-        showSpinner={overlay.showSpinner}
+        overlay={overlay}
         expectedDurationMs={expectedDurationMs}
         accent={accent}
         spinnerSize={spinnerSize}
         terminalIconSize={terminalIconSize}
-        failedIconClassName={styles.stateIcon()}
+        onFilledGround={variant === "filled"}
       />
       {icon ? (
         <View className={styles.glyph()}>

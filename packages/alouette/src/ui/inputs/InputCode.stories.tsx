@@ -316,7 +316,9 @@ export const TestsInputCodeStory: ThisStory = {
     await expect(formInput).toHaveAttribute("aria-required", "true");
     await userEvent.click(formInput);
     await userEvent.tab();
-    await expect(canvas.getByText("Enter the 6-digit code.")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByText("Enter the 6-digit code.")).toBeVisible(),
+    );
     await expect(formInput).toHaveAttribute("aria-invalid", "true");
     await userEvent.click(canvas.getByText("Verification code"));
     await expect(formInput).toHaveFocus();

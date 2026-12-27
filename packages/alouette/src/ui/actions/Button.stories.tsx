@@ -271,6 +271,38 @@ export const Variants: ThisStory = {
           </StoryGrid.Row>
         </Story.SubSection>
 
+        <Story.SubSection title="Failed, on every accent">
+          <StoryGrid.Row flexWrap>
+            <Button state="failed" accent="danger" text="Danger" />
+            <Button state="failed" accent="success" text="Success" />
+            <Button state="failed" accent="neutral" text="Neutral" />
+            <Button
+              state="failed"
+              accent="danger"
+              variant="filled"
+              text="Danger"
+            />
+            <Button
+              state="failed"
+              accent="success"
+              variant="filled"
+              text="Success"
+            />
+            <Button
+              state="failed"
+              accent="neutral"
+              variant="filled"
+              text="Neutral"
+            />
+            <Button
+              state="failed"
+              size="sm"
+              variant="filled"
+              text="Small filled"
+            />
+          </StoryGrid.Row>
+        </Story.SubSection>
+
         <Story.SubSection title="Success">
           <StoryGrid.Row flexWrap>
             {(["tonal", "filled", "outlined", "soft"] as const).map(

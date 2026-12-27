@@ -155,7 +155,7 @@ export const FormFieldStory: ThisStory = {
     await userEvent.click(usernameInput);
     await userEvent.tab();
     const requiredMessage = canvas.getByText("Username is required.");
-    await expect(requiredMessage).toBeVisible();
+    await waitFor(() => expect(requiredMessage).toBeVisible());
     // The label is not a tab stop: Tab goes straight to the next input.
     await expect(passwordInput).toHaveFocus();
 
@@ -181,7 +181,7 @@ export const FormFieldStory: ThisStory = {
     const passwordMessage = canvas.getByText(
       "Password must be at least 8 characters. Use a passphrase for something memorable.",
     );
-    await expect(passwordMessage).toBeVisible();
+    await waitFor(() => expect(passwordMessage).toBeVisible());
     await expect(passwordInput).toHaveAttribute("aria-invalid", "true");
 
     // `required` alone has no message, and react-hook-form reports an empty
