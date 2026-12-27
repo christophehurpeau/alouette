@@ -316,6 +316,8 @@ export type { AvatarImageProps } from "./ui/data/AvatarImage";
 export { AvatarImage } from "./ui/data/AvatarImage";
 export type { BadgeProps } from "./ui/data/Badge";
 export { Badge } from "./ui/data/Badge";
+export type { IndicatorProps } from "./ui/data/Indicator";
+export { Indicator } from "./ui/data/Indicator";
 export type { BulletProps } from "./ui/data/Bullet";
 export { Bullet } from "./ui/data/Bullet";
 export type { CodeProps } from "./ui/data/Code";

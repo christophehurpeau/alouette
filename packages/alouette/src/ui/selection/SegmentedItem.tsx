@@ -3,6 +3,7 @@ import { useDensity } from "../../core/DensityContext";
 import { tv } from "../../core/tv";
 import type { AccentScopeProps } from "../containers/AccentScope";
 import { InteractiveBox, type InteractiveBoxProps } from "../containers/Box";
+import { IndicatorHalo } from "../data/IndicatorHalo";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
@@ -43,8 +44,7 @@ const segmentedItemVariants = tv({
     // chip is a circle and the lunes its glyph leaves in the corners are ~4px
     // wide, too narrow to hold anything. Its halo is the chip's own fill, so the
     // badge punches out of the glyph it overlaps.
-    indicator:
-      "absolute z-1 flex-center size-[14px] rounded-full transition-colors duration-fast ease-standard",
+    indicator: "absolute z-1 transition-colors duration-fast ease-standard",
   },
   variants: {
     // Comfortable, the insets keep the badge's painted circle inside the chip
@@ -320,7 +320,7 @@ export function SegmentedItem({
         )}
         {variant === "icon" ? null : badge}
         {variant === "icon" && (indicator || dot) ? (
-          <View className={styles.indicator()}>
+          <IndicatorHalo className={styles.indicator()}>
             {indicator ? (
               <Icon
                 icon={indicator}
@@ -330,7 +330,7 @@ export function SegmentedItem({
             ) : (
               dot
             )}
-          </View>
+          </IndicatorHalo>
         ) : null}
       </View>
     </InteractiveBox>
