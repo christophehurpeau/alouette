@@ -3,10 +3,12 @@ name: alouette-layout
 description: >
   Build a screen's structure: cards with the surface utilities on a Box, rows
   and columns, SectionTitle, the page column, scrollable screens and long
-  lists with their safe areas, centered screens, gradient and glow
-  backgrounds, the spacing, radius and shadow scale. Load when building screen
-  structure, cards, a section heading, spacing, a scrollable screen, or a
-  background. The shell around every screen is alouette-app-shell.
+  lists with their safe areas, centered screens, SplitPane for two panes the
+  user resizes, gradient and glow backgrounds, the spacing, radius and shadow
+  scale. Load when building screen structure, cards, a section heading,
+  spacing, a scrollable screen, a resizable panel, a splitter, a list beside
+  its detail, or a background. The shell around every screen is
+  alouette-app-shell.
 sources:
   - packages/alouette/src/ui/containers/Box.tsx
   - packages/alouette/scripts/build-css.ts
@@ -20,6 +22,7 @@ sources:
   - packages/alouette/src/ui/layout/ScreenFlatList.tsx
   - packages/alouette/src/ui/layout/ScreenSectionList.tsx
   - packages/alouette/src/ui/layout/useScreenListSlots.tsx
+  - packages/alouette/src/ui/layout/SplitPane.tsx
   - packages/alouette/src/ui/layout/screenChrome.ts
   - packages/alouette/src/core/SafeAreaEdgesContext.tsx
   - packages/alouette/src/core/resolveScreenSafeAreaPadding.ts
@@ -279,6 +282,47 @@ import { ScreenCenterLayout, ScreenScrollView } from "alouette";
 All three slots are required: pass `null` for one that has nothing in it. It
 scrolls nothing and applies no insets: put it in a screen scroll container or in
 the shell's `main`.
+
+### SplitPane: two panes the user resizes
+
+A list and its detail, an editor and its preview, a sidebar of adjustable width:
+exactly two children, with a divider between them that is dragged, or moved with
+the keyboard.
+
+```tsx
+import { ScrollView, SplitPane, SwitchBreakpointsUsingNull } from "alouette";
+
+<SwitchBreakpointsUsingNull
+  base={<MessageList />}
+  medium={
+    <SplitPane
+      aria-label="Messages"
+      className="flex-1"
+      defaultSize={storedSize ?? 35}
+      min={20}
+      max={60}
+      onSizeCommit={storeSize}
+    >
+      <ScrollView className="flex-1">{list}</ScrollView>
+      <ScrollView className="flex-1">{detail}</ScrollView>
+    </SplitPane>
+  }
+/>;
+```
+
+- Sizes are the first pane's percentage of the container. `orientation="vertical"`
+  sets it above the second one.
+- Store the size from `onSizeCommit`, called once the user is done; `onSizeChange`
+  fires all along a drag.
+- `className` gives it its room, `flex-1` or a height, in a parent of a definite
+  height: inside the shell, that is the shell's `fill` (alouette-app-shell/SKILL.md).
+- A pane clips and does not scroll: put a `ScrollView` in it.
+- `aria-label` names the first pane, whose size the divider sets.
+- On a phone, show one pane at a time, as above: it does not stack by itself.
+- For more than two panes, nest one in a pane, with `className="flex-1"`.
+- `min={0}` lets the first pane fold away. A side column that folds by itself when
+  the row runs out of width is `PeekRail`, and an application's fixed navigation
+  column `AppSidebarLayout` (alouette-app-shell/SKILL.md).
 
 ### Inside the application shell
 

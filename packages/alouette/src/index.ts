@@ -399,6 +399,8 @@ export type { AppSidebarProps } from "./ui/layout/AppSidebar";
 export { AppSidebar } from "./ui/layout/AppSidebar";
 export type { PeekRailProps } from "./ui/layout/PeekRail";
 export { PeekRail } from "./ui/layout/PeekRail";
+export type { SplitPaneProps } from "./ui/layout/SplitPane";
+export { SplitPane } from "./ui/layout/SplitPane";
 export type { AppSidebarAccountProps } from "./ui/layout/AppSidebarAccount";
 export { AppSidebarAccount } from "./ui/layout/AppSidebarAccount";
 export type { AppHeaderProps } from "./ui/layout/AppHeader";
