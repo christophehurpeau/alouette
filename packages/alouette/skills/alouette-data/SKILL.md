@@ -2,11 +2,12 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  Avatar, Bullet, Timeline (dated events), EditableItem and EditableSection (a
+  value behind an edit button), Code and CodeBlock, Blockquote and Citation,
+  Disclosure (collapsible content). Load when showing a status chip, an icon
+  list, an activity feed, an order history, an audit log, an avatar, a value or
+  section with an edit affordance, code, a quote, collapsible details, or
+  rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
@@ -16,6 +17,9 @@ sources:
   - packages/alouette/src/ui/containers/EditableSection.stories.tsx
   - packages/alouette/src/ui/data/Bullet.tsx
   - packages/alouette/src/ui/data/Bullet.stories.tsx
+  - packages/alouette/src/ui/data/Timeline.tsx
+  - packages/alouette/src/ui/data/TimelineItem.tsx
+  - packages/alouette/src/ui/data/Timeline.stories.tsx
   - packages/alouette/src/ui/data/Code.tsx
   - packages/alouette/src/ui/data/CodeBlock.tsx
   - packages/alouette/src/ui/data/Blockquote.tsx
@@ -129,6 +133,44 @@ import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircl
   <Bullet icon={<CheckCircleRegularIcon />}>Accessible</Bullet>
 </View>;
 ```
+
+## Timeline
+
+`Timeline` is a sequence of events that happened, in order: an activity feed, an
+order history, an audit log. Rows with no order or date between them are a stack
+of `Bullet`s or a plain list, and steps the user moves through are a navigation
+(alouette-navigation/SKILL.md), never a `Timeline`.
+
+```tsx
+import { Avatar, Paragraph, Timeline, TimelineItem } from "alouette";
+import { TruckRegularIcon } from "alouette-icons/phosphor-icons/Truck";
+
+<Timeline aria-label="Order history" accent="neutral">
+  <TimelineItem
+    title="Order placed"
+    time={formatDate(order.placedAt)}
+    dateTime={order.placedAt}
+  />
+  <TimelineItem
+    accent="info"
+    icon={<TruckRegularIcon />}
+    title="Shipped"
+    time={formatDate(order.shippedAt)}
+  />
+  <TimelineItem marker={<Avatar name="Ada Lovelace" />} title="Ada left a note">
+    <Paragraph className="text-sm">Leave it at the front desk.</Paragraph>
+  </TimelineItem>
+</Timeline>;
+```
+
+- `time` is text the app has formatted; `dateTime` is the ISO form behind it.
+- The items are direct children of `Timeline`: a fragment around several of them
+  counts as one, so map to an array instead.
+- `accent` colors the marker only. State the outcome in the `title` too ("Payment
+  failed"): the color and the `icon` are not announced.
+- `marker` holds up to 32px: an `Avatar` in `sm` or `md`, not `lg`.
+- A `CodeBlock` or a card inside a `Timeline` that sits on a card is the flat one
+  (`variant="flat"`, `surface-flat`).
 
 ## Code, CodeBlock, Blockquote and Citation
 
