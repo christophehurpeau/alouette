@@ -3,9 +3,11 @@ name: alouette-menus
 description: >
   Put several actions behind one trigger: Menu and MenuItem, SplitButton and
   ActionSplitButton (one button with a choice of which action it runs),
-  FilterMenuChip. Load when adding an overflow or "more" menu, a dropdown of
-  actions, a kebab button, a context menu of a row, a button with a choice of
-  methods, or a row of filter chips.
+  FilterMenuChip, and CommandPalette (every command and destination of the app,
+  reached by typing its name). Load when adding an overflow or "more" menu, a
+  dropdown of actions, a kebab button, a context menu of a row, a button with a
+  choice of methods, a row of filter chips, a command palette, a quick switcher,
+  or a Cmd+K / Ctrl+K search.
 sources:
   - packages/alouette/src/ui/actions/Menu.tsx
   - packages/alouette/src/ui/actions/MenuItem.tsx
@@ -13,6 +15,11 @@ sources:
   - packages/alouette/src/ui/actions/SplitButton.tsx
   - packages/alouette/src/ui/actions/SplitButtonOption.tsx
   - packages/alouette/src/ui/actions/ActionSplitButton.tsx
+  - packages/alouette/src/ui/actions/CommandPalette.tsx
+  - packages/alouette/src/ui/actions/CommandPaletteItem.tsx
+  - packages/alouette/src/ui/actions/CommandPaletteSection.tsx
+  - packages/alouette/src/ui/actions/useCommandPaletteShortcut.ts
+  - packages/alouette/src/ui/actions/useCommandPaletteShortcut.web.ts
 ---
 
 This skill builds on alouette-actions (the buttons a menu opens from). Read it
@@ -157,7 +164,103 @@ import { PlayRegularIcon } from "alouette-icons/phosphor-icons/Play";
 </ActionSplitButton>;
 ```
 
+## CommandPalette: every command, by its name
+
+A dialog to run a command or reach a place by typing its name, over the whole
+app. It repeats actions found elsewhere on screen, it never replaces them. A few
+actions behind a visible trigger are a `Menu`; a value to pick in a form is a
+`FilterableSelect` (alouette-inputs/SKILL.md).
+
+```tsx
+import {
+  CommandPalette,
+  CommandPaletteItem,
+  CommandPaletteSection,
+  useCommandPaletteShortcut,
+} from "alouette";
+
+const [visible, setVisible] = useState(false);
+useCommandPaletteShortcut(() => setVisible(true));
+
+<CommandPalette
+  aria-label="Commands"
+  visible={visible}
+  onClose={() => setVisible(false)}
+>
+  <CommandPaletteSection title="Go to">
+    <CommandPaletteItem
+      label="Settings"
+      icon={<GearRegularIcon />}
+      keywords={["preferences", "account"]}
+      href="/settings"
+      onSelect={() => router.push("/settings")}
+    />
+  </CommandPaletteSection>
+  <CommandPaletteSection title="Actions">
+    <CommandPaletteItem label="Create project" hint="C" onSelect={create} />
+  </CommandPaletteSection>
+</CommandPalette>;
+```
+
+- `useCommandPaletteShortcut` binds Cmd+K (Ctrl+K outside Apple platforms) on web
+  and does nothing on native. Always give a button opening the palette too: a
+  phone has no shortcut. For other keys, bind them in the app.
+- `onSelect` runs the item and the palette closes after it. `href` only adds what
+  a link gives on web (open in another tab): `onSelect` still navigates.
+- `hint` shows the item's own shortcut; binding that shortcut is the app's.
+- There are no nested pages, no recent items and no ranking: the items show in the
+  order given. For recent items, render them in a first section.
+
+Results from a server: turn the filter off, and keep the previous items until the
+next ones are there. Clear a controlled `query` in `onClose`.
+
+```tsx
+<CommandPalette
+  aria-label="Search projects"
+  visible={visible}
+  query={query}
+  onQueryChange={setQuery}
+  filterItems={false}
+  pending={isFetching}
+  onClose={() => {
+    setVisible(false);
+    setQuery("");
+  }}
+>
+  {projects.map((project) => (
+    <CommandPaletteItem
+      key={project.id}
+      label={project.name}
+      onSelect={() => openProject(project.id)}
+    />
+  ))}
+</CommandPalette>
+```
+
 ## Common Mistakes
+
+### HIGH A component returning items inside a CommandPalette
+
+Wrong:
+
+```tsx
+<CommandPalette …>
+  <ProjectCommands />
+</CommandPalette>
+```
+
+Correct:
+
+```tsx
+<CommandPalette …>
+  {projects.map((project) => (
+    <CommandPaletteItem key={project.id} label={project.name} onSelect={…} />
+  ))}
+</CommandPalette>
+```
+
+The palette reads its children without rendering them, and throws on a component:
+call the hooks where the palette is rendered. Fragments are fine.
 
 ### MEDIUM Not spreading the trigger params onto the trigger
 
