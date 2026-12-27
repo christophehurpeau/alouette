@@ -13,6 +13,8 @@
   <a href="https://npmjs.org/package/alouette"><img src="https://img.shields.io/npm/types/alouette.svg?style=flat-square" alt="types"></a>
 </p>
 
+[![Bundle size of alouette](https://reviewtools.chapplications.com/api/badges/6b313f2ce85935b948faa2b1/size.svg?project=alouette)](https://reviewtools.chapplications.com/repositories/6b313f2ce85935b948faa2b1)
+
 ## Introduction
 
 Alouette provides a comprehensive set of universal components that render on both
