@@ -4,6 +4,7 @@ const main: StorybookConfig = {
   stories: [
     "../../alouette/src/**/*.stories.@(ts|tsx)",
     "../../alouette-editor/src/**/*.stories.@(ts|tsx)",
+    "../../alouette-files/src/**/*.stories.@(ts|tsx)",
   ],
   deviceAddons: ["@storybook/addon-docs", "@storybook/addon-ondevice-notes"],
 };
