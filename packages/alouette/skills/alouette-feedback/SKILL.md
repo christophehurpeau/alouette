@@ -4,10 +4,11 @@ description: >
   Tell the user what happened or what is going on, in place: InfoMessage,
   ConfirmationMessage, WarningMessage and ErrorMessage banners,
   ConnectionState for the network, progress bars and rings with a known or
-  unknown percentage, skeleton placeholders, EmptyState. Load when showing
-  inline status, alerts, dismissible notices, connection status, progress, a
-  loading state, or an empty list. A button or a form already renders its own
-  failure.
+  unknown percentage, skeleton placeholders, EmptyState, ErrorBoundary for a
+  part of the screen that fails to render. Load when showing inline status,
+  alerts, dismissible notices, connection status, progress, a loading state, or
+  an empty list, or when a render error blanks the app. A button or a form
+  already renders its own failure.
 sources:
   - packages/alouette/src/ui/feedback/Message.tsx
   - packages/alouette/src/ui/feedback/Message.stories.tsx
@@ -19,6 +20,8 @@ sources:
   - packages/alouette/src/ui/feedback/progressbar.ts
   - packages/alouette/src/ui/feedback/EmptyState.tsx
   - packages/alouette/src/ui/feedback/EmptyState.stories.tsx
+  - packages/alouette/src/ui/feedback/ErrorBoundary.tsx
+  - packages/alouette/src/ui/feedback/ErrorBoundary.stories.tsx
   - packages/alouette/scripts/build-css.ts
 ---
 
@@ -243,6 +246,76 @@ import { ConfettiRegularIcon } from "alouette-icons/phosphor-icons/Confetti";
 
 A whole screen with a single purpose (sign-in, splash) is `ScreenCenterLayout`
 (alouette-layout), not an `EmptyState`.
+
+## Content that fails to render
+
+`ErrorBoundary` shows an error state with a retry in place of children that throw
+while rendering, instead of a blank app.
+
+```tsx
+import { ErrorBoundary } from "alouette";
+
+<ErrorBoundary resetKeys={[projectId]} onError={reportError}>
+  <Project id={projectId} />
+</ErrorBoundary>;
+```
+
+Put one around each part that can fail alone, so the rest of the screen stays in
+use:
+
+- around a route's content, inside the header and navigation, with the route's
+  params as `resetKeys`: without them the error stays on screen after the user
+  has moved to another item;
+- around the content of each card of a dashboard, with `variant="compact"`,
+  inside the card so that its title stays;
+- never around the whole app only: a single failing card would replace every
+  screen.
+
+```tsx
+<Box className="surface gap-sm">
+  <SectionTitle>Checks</SectionTitle>
+  <ErrorBoundary variant="compact" onError={reportError}>
+    <Checks />
+  </ErrorBoundary>
+</Box>
+```
+
+- `onError(error, info)` is where the app reports the error.
+- The error's own message is never shown. Word the ones the app knows with
+  `errorToMessage`; `title` and `retryLabel` are the other texts to translate.
+- The retry renders the children again. A cause kept outside of them (a failed
+  query in a cache) throws again: clear it first, from the button of a
+  `renderFallback`.
+
+```tsx
+<ErrorBoundary
+  renderFallback={({ reset }) => (
+    <ErrorMessage
+      role="alert"
+      actions={
+        <Button
+          accent="neutral"
+          text="Reload"
+          onPress={() => {
+            clearFailedQueries();
+            reset();
+          }}
+        />
+      }
+    >
+      The project could not be loaded.
+    </ErrorMessage>
+  )}
+>
+  <Project id={projectId} />
+</ErrorBoundary>
+```
+
+It does not catch what throws outside of rendering: an event handler, a promise
+or a timer, nor a render on the server, nor its own fallback, whose error goes to
+the next boundary up. A press that fails is shown by `ActionButton`
+(alouette-actions), a submit by `Form` and its `FormSubmitButton`
+(alouette-forms).
 
 ## Common Mistakes
 

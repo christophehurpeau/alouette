@@ -333,6 +333,12 @@ export { ConnectionState } from "./ui/feedback/ConnectionState";
 export type { EmptyStateProps } from "./ui/feedback/EmptyState";
 export { EmptyState } from "./ui/feedback/EmptyState";
 export type {
+  ErrorBoundaryProps,
+  ErrorBoundaryVariant,
+  ErrorFallbackParams,
+} from "./ui/feedback/ErrorBoundary";
+export { ErrorBoundary } from "./ui/feedback/ErrorBoundary";
+export type {
   IndeterminateLinearProgressProps,
   LinearProgressProps,
   LinearProgressSize,
