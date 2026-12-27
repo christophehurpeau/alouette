@@ -1,6 +1,7 @@
 import {
   type CSSProperties,
   type ReactNode,
+  use,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -14,6 +15,7 @@ import type { PopoverProps } from "./Popover";
 import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
+import { PortalHostContext } from "./PortalHostContext";
 import { enterAnimationClassName, useExitGhost } from "./useExitGhost";
 
 type PopoverSide = NonNullable<PopoverProps["side"]>;
@@ -41,8 +43,7 @@ function isLateral(side: PopoverSide): side is "left" | "right" {
 // placement, and are measured, which a scale would distort.
 //
 // `z-[10000]`: above react-native-web's `Modal`, which positions its own portal
-// at `zIndex: 9999` — a popover inside a Modal/AlertDialog would otherwise open
-// behind the dialog it belongs to.
+// at `zIndex: 9999`, for a popover of the page still open under a dialog.
 const popoverVariants = tv({
   slots: {
     box: "absolute flex z-[10000]",
@@ -119,18 +120,34 @@ interface AnchorPosition {
   viewportHeight: number;
 }
 
-function readAnchorPosition(anchor: HTMLElement): AnchorPosition {
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** Where the coordinates of a popover start, in the viewport. */
+function readOrigin(host: HTMLElement | undefined): Point {
+  // Page coordinates in `body`: an absolutely positioned popover then follows
+  // the page as it scrolls and only needs recomputing when the anchor itself
+  // moves.
+  if (!host) return { x: -window.scrollX, y: -window.scrollY };
+  const { left, top } = host.getBoundingClientRect();
+  return { x: left, y: top };
+}
+
+function readAnchorPosition(
+  anchor: HTMLElement,
+  host: HTMLElement | undefined,
+): AnchorPosition {
   const rect = anchor.getBoundingClientRect();
   const viewportWidth = document.documentElement.clientWidth;
   const viewportHeight = document.documentElement.clientHeight;
-  // Page coordinates rather than viewport ones: the portal lands in `body`, so
-  // an absolutely positioned popover then follows the page as it scrolls and
-  // only needs recomputing when the anchor itself moves.
+  const origin = readOrigin(host);
   return {
-    top: rect.top + window.scrollY,
-    bottom: rect.bottom + window.scrollY,
-    left: rect.left + window.scrollX,
-    right: rect.right + window.scrollX,
+    top: rect.top - origin.y,
+    bottom: rect.bottom - origin.y,
+    left: rect.left - origin.x,
+    right: rect.right - origin.x,
     width: rect.width,
     height: rect.height,
     spaceLeft: rect.left,
@@ -316,6 +333,7 @@ export function Popover({
   const contentRef = useRef<HTMLDivElement>(null);
   const contentRefCallback = useExitGhost(contentRef);
   const reducedMotion = useReducedMotion();
+  const portalHost = use(PortalHostContext);
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<AnchorPosition>();
   const [offset, setOffset] = useState(0);
@@ -325,9 +343,9 @@ export function Popover({
 
   useLayoutEffect(() => {
     const anchor = anchorRef?.current as HTMLElement | null | undefined;
-    if (!open || !anchor) return undefined;
+    if (!open || !anchor || portalHost === null) return undefined;
     const update = (): void => {
-      setPosition(readAnchorPosition(anchor));
+      setPosition(readAnchorPosition(anchor, portalHost));
     };
     // The popover's own scroll (a long menu's items) does not move the anchor:
     // following it would re-measure and re-render on every frame.
@@ -344,7 +362,7 @@ export function Popover({
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", update);
     };
-  }, [anchorRef, open]);
+  }, [anchorRef, open, portalHost]);
 
   // Measured once laid out, before paint, and again whenever the content
   // resizes it: the panel's size across its side is its content's.
@@ -408,8 +426,10 @@ export function Popover({
     };
   }, [open, onClose, anchorRef]);
 
-  if (!open) return null;
+  // A dialog mounting with an open popover: its host comes right after.
+  if (!open || portalHost === null) return null;
 
+  const portalContainer = portalHost ?? document.body;
   const content = (
     <PortalClickBoundary>
       <PortalAccentScope accent={accent}>{children}</PortalAccentScope>
@@ -439,7 +459,7 @@ export function Popover({
           <div className={styles.overlayMotion()}>{content}</div>
         </div>
       </div>,
-      document.body,
+      portalContainer,
     );
   }
 
@@ -474,6 +494,6 @@ export function Popover({
         <div className={styles.panel()}>{anchoredContent}</div>
       )}
     </div>,
-    document.body,
+    portalContainer,
   );
 }

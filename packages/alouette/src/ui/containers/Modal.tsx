@@ -21,6 +21,7 @@ import { View } from "../primitives/View";
 import { useHoldWhile } from "./ListHoldContext";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
+import { PortalHost } from "./PortalHost";
 import { removeHostDialogRole } from "./removeHostDialogRole";
 import { useDocumentScrollLock } from "./useDocumentScrollLock";
 
@@ -227,6 +228,67 @@ export function ModalPanel({
       <View className={styles.footer()}>{footer}</View>
     );
 
+  const content = (
+    <View className={styles.inset()}>
+      {/* Header sits outside the scroll box: the title and the close
+            button stay put while the body scrolls under them. */}
+      <View className={styles.header()}>
+        <View className={styles.heading()}>
+          {icon === undefined ? null : (
+            <Icon icon={icon} size={24} className="text-accent" />
+          )}
+          <Text
+            nativeID={titleId}
+            role="heading"
+            aria-level={2}
+            className="shrink grow font-heading-bold text-xl leading-tight text-sharp"
+          >
+            {title}
+          </Text>
+        </View>
+        {headerActions === undefined && hideCloseButton ? null : (
+          <View className={styles.headerEnd()}>
+            {headerActions}
+            {hideCloseButton ? null : (
+              <IconButton
+                icon={<XRegularIcon />}
+                accent="neutral"
+                variant="soft"
+                size={iconSize}
+                aria-label={closeButtonAriaLabel}
+                onPress={onClose}
+              />
+            )}
+          </View>
+        )}
+      </View>
+
+      {/* Pixel maxHeight (not a %) so the ScrollView sizes to its
+            content and only scrolls once it exceeds ~70% of the screen;
+            `shrink` lets it give way to the header and the detached
+            footer when the panel hits the screen height. A `full` panel has
+            its height already, which the ScrollView fills. */}
+      <ScrollView
+        className={styles.scroll()}
+        style={size === "full" ? undefined : { maxHeight: windowHeight * 0.7 }}
+        contentContainerClassName={styles.scrollContent()}
+        {...scrollViewProps}
+      >
+        {children}
+
+        {/* Web keeps the footer in the scroll content, where `sticky`
+              pins it to the bottom edge and the body scrolls under it. */}
+        {supportsStickyPosition ? footerElement : null}
+      </ScrollView>
+
+      {/* Native has no sticky positioning: the footer sits after the
+            scroll box instead. Same result — the ScrollView grows with
+            its content up to its maxHeight, so the footer is right below
+            short content and pinned under a full-height body. */}
+      {supportsStickyPosition ? null : footerElement}
+    </View>
+  );
+
   return (
     <View
       aria-modal={ariaModal}
@@ -236,66 +298,7 @@ export function ModalPanel({
       testID={testID}
       className={styles.panel()}
     >
-      <View className={styles.inset()}>
-        {/* Header sits outside the scroll box: the title and the close
-            button stay put while the body scrolls under them. */}
-        <View className={styles.header()}>
-          <View className={styles.heading()}>
-            {icon === undefined ? null : (
-              <Icon icon={icon} size={24} className="text-accent" />
-            )}
-            <Text
-              nativeID={titleId}
-              role="heading"
-              aria-level={2}
-              className="shrink grow font-heading-bold text-xl leading-tight text-sharp"
-            >
-              {title}
-            </Text>
-          </View>
-          {headerActions === undefined && hideCloseButton ? null : (
-            <View className={styles.headerEnd()}>
-              {headerActions}
-              {hideCloseButton ? null : (
-                <IconButton
-                  icon={<XRegularIcon />}
-                  accent="neutral"
-                  variant="soft"
-                  size={iconSize}
-                  aria-label={closeButtonAriaLabel}
-                  onPress={onClose}
-                />
-              )}
-            </View>
-          )}
-        </View>
-
-        {/* Pixel maxHeight (not a %) so the ScrollView sizes to its
-            content and only scrolls once it exceeds ~70% of the screen;
-            `shrink` lets it give way to the header and the detached
-            footer when the panel hits the screen height. A `full` panel has
-            its height already, which the ScrollView fills. */}
-        <ScrollView
-          className={styles.scroll()}
-          style={
-            size === "full" ? undefined : { maxHeight: windowHeight * 0.7 }
-          }
-          contentContainerClassName={styles.scrollContent()}
-          {...scrollViewProps}
-        >
-          {children}
-
-          {/* Web keeps the footer in the scroll content, where `sticky`
-              pins it to the bottom edge and the body scrolls under it. */}
-          {supportsStickyPosition ? footerElement : null}
-        </ScrollView>
-
-        {/* Native has no sticky positioning: the footer sits after the
-            scroll box instead. Same result — the ScrollView grows with
-            its content up to its maxHeight, so the footer is right below
-            short content and pinned under a full-height body. */}
-        {supportsStickyPosition ? null : footerElement}
-      </View>
+      {ariaModal ? <PortalHost>{content}</PortalHost> : content}
     </View>
   );
 }

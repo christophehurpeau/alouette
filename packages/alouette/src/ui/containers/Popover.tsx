@@ -146,7 +146,8 @@ function PopoverOverlay({
 /**
  * Renders `children` above everything, outside the clipping of any
  * `overflow-hidden` ancestor (`surface` is one by design). Web portals into
- * `document.body` and anchors to `anchorRef`; native uses a transparent `Modal`.
+ * `document.body`, or the panel of the `Modal` it is in, and anchors to
+ * `anchorRef`; native uses a transparent `Modal`.
  */
 export function Popover({
   open,

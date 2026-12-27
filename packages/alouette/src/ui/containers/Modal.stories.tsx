@@ -12,6 +12,8 @@ import { IconButton } from "../actions/IconButton";
 import { Menu } from "../actions/Menu";
 import { MenuItem } from "../actions/MenuItem";
 import { PressableListItem } from "../actions/PressableListItem";
+import { FilterableSelect } from "../inputs/FilterableSelect";
+import { InputDate } from "../inputs/date-time/InputDate";
 import { Paragraph } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
@@ -847,6 +849,98 @@ export const MenuInsideTests: StoryObj<typeof Modal> = {
     });
     await wait(animationDurationsMs.fade * 2);
     await expect(screen.getByRole("dialog")).toBe(dialog);
+
+    await userEvent.keyboard("{Escape}");
+    await expectDialogClosed();
+  },
+};
+
+const pickDate = fn();
+const pickCity = fn();
+
+export const PickersInsideTests: StoryObj<typeof Modal> = {
+  name: "Modal With Pickers Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Fields opening a panel inside the dialog">
+        <ModalDemo title="Edit the event" triggerLabel="Open editor">
+          <View className="gap-m">
+            <InputDate
+              locale="en-GB"
+              today="2026-12-18"
+              aria-label="Due date"
+              defaultValue="2026-12-24"
+              onValueChange={pickDate}
+            />
+            <FilterableSelect
+              aria-label="City"
+              filterPlaceholder="Filter cities"
+              emptyLabel="No city"
+              options={[
+                { value: "lyon", label: "Lyon" },
+                { value: "paris", label: "Paris" },
+              ]}
+              onValueChange={pickCity}
+            />
+          </View>
+        </ModalDemo>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement, step }) => {
+    pickDate.mockClear();
+    pickCity.mockClear();
+    const dialog = await openDialog(
+      within(canvasElement).getByRole("button", { name: "Open editor" }),
+    );
+
+    await step("a calendar is walked with the keyboard", async () => {
+      const opener = within(dialog).getByRole("button", {
+        name: "Choose a date",
+      });
+      opener.focus();
+      await userEvent.keyboard("{Enter}");
+      // The modal gives the focus of what is outside it to its close button.
+      await waitFor(async () => {
+        await expect(
+          screen.getByRole("button", { name: /24 December 2026/ }),
+        ).toHaveFocus();
+      });
+      const calendar = screen.getByRole("dialog", { name: "Due date" });
+      const field = within(dialog).getByRole("textbox", { name: "Due date" });
+      finishAnimations();
+      await expect(
+        Math.abs(
+          calendar.getBoundingClientRect().right -
+            field.getBoundingClientRect().right,
+        ),
+      ).toBeLessThan(24);
+      await expect(calendar.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        field.getBoundingClientRect().bottom,
+      );
+
+      await userEvent.keyboard("{ArrowRight}{Enter}");
+      await expect(pickDate).toHaveBeenLastCalledWith("2026-12-25");
+      await waitFor(async () => {
+        await expect(opener).toHaveFocus();
+      });
+      await expect(dialog).toBeInTheDocument();
+    });
+
+    await step("a filter is typed in, and Enter picks", async () => {
+      await userEvent.click(
+        within(dialog).getByRole("combobox", { name: "City" }),
+      );
+      const filter = await screen.findByPlaceholderText("Filter cities");
+      await waitFor(async () => {
+        await expect(filter).toHaveFocus();
+      });
+      await userEvent.keyboard("par{Enter}");
+      await expect(pickCity).toHaveBeenLastCalledWith("paris");
+      await wait(animationDurationsMs.fade * 2);
+      await expect(dialog).toBeInTheDocument();
+    });
 
     await userEvent.keyboard("{Escape}");
     await expectDialogClosed();
