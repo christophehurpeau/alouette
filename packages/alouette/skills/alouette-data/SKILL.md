@@ -3,9 +3,10 @@ name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
   Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
+  button), Sparkline (the trend of a figure), Code and CodeBlock, Blockquote
+  and Citation, Disclosure (collapsible content). Load when showing a status
+  chip, an icon list, an avatar, a value or section with an edit affordance, a
+  trend line or mini chart in a card or a table cell, code, a quote,
   collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
@@ -23,6 +24,8 @@ sources:
   - packages/alouette/src/ui/data/Avatar.tsx
   - packages/alouette/src/ui/data/AvatarImage.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
+  - packages/alouette/src/ui/data/Sparkline.tsx
+  - packages/alouette/src/ui/data/Sparkline.stories.tsx
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -129,6 +132,35 @@ import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircl
   <Bullet icon={<CheckCircleRegularIcon />}>Accessible</Bullet>
 </View>;
 ```
+
+## Sparkline
+
+`Sparkline` is the shape of a series beside its figure, in a card or a table cell.
+It has no axis, no tooltip and no values: the figure is a `Text` next to it. A
+series whose values must be read needs a real chart.
+
+```tsx
+import { Sparkline, Text, View } from "alouette";
+
+<View className="flex-row items-center gap-xs">
+  <Text className="text-base">12,480 sessions</Text>
+  <Sparkline
+    showLast
+    data={sessionsPerDay}
+    aria-label="Sessions over the last 30 days, rising"
+  />
+</View>;
+```
+
+- `aria-label` says the trend in words, not only the name of the metric. Pass
+  `aria-hidden` instead when a text beside it already says it.
+- `data` is at regular intervals: a missing day is `null`, a gap in the line. Never
+  drop it from the array, nor send `0` for it.
+- Each sparkline fills its own height by default, so a move of 1% looks like one of
+  90%. Give the same `min` and `max` to sparklines compared with each other.
+- Size it with `width` / `height`, or with classes (`className="h-[64px] w-full"`).
+- `accent` colors the line: `success` or `danger` only when the trend is good or bad
+  news, `neutral` in a table of many rows.
 
 ## Code, CodeBlock, Blockquote and Citation
 
