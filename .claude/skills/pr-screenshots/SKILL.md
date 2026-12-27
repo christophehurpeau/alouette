@@ -1,6 +1,6 @@
 ---
 name: pr-screenshots
-description: Capture Storybook stories as PNGs, or record their animations as GIFs, and embed them in a pull request. Use when opening or updating a PR that changes how a component looks or moves, or when asked for screenshots or a recording.
+description: Capture Storybook stories as PNGs, or their animations as GIFs, and embed them in a pull request. Use when opening or updating a PR that changes how a component looks or moves, or when asked for screenshots or a recording.
 ---
 
 `pnpm -C packages/storybook-native-app screenshots:stories` builds the static
@@ -80,48 +80,5 @@ temporarily removed.
 
 ## Animations
 
-A PR that changes a motion (a transition, an enter or exit, a loop) embeds a
-recording of it, next to the screenshots of the states it ends on.
-`record:stories` opens one story, runs the `--step`s once its `play` is done,
-and writes two files (`ffmpeg` has to be installed):
-
-```sh
-pnpm -C packages/storybook-native-app record:stories --out <dir> \
-  "<storyId>#<Section title>" --step "click:Account" --step "key:Escape"
-```
-
-- `<story>.gif` is for the PR. `<story>.sheet.png` is for you: the frames where
-  something moved, each with the time since its step. Read it, a GIF cannot be
-  reviewed.
-- Steps: `click:<name>`, `hover:<name>`, `type:<text>`, `key:<key>`,
-  `wait:<ms>`. `<name>` is the accessible name of a control, looked up in the
-  section first, then in the page (a portaled panel). A loop (a spinner, a
-  skeleton) is recorded with `wait` alone.
-- Time is stepped frame by frame, so the recording neither drops a frame nor
-  depends on the machine. It says nothing about performance.
-- `--size <width>x<height>` (default 480x360) is the viewport, which is what is
-  recorded: fit it to the component plus the panels it opens.
-  `--sheet-frames <n>` for a closer look at a short motion.
-- `--reduced-motion` records what a user asking for less motion gets: read its
-  sheet too, the states change with nothing in between.
-
-Review the sheet as the design reviewer:
-
-- The first frames already move: a motion answering a press that shows nothing
-  for 60ms reads as lag.
-- An exit is there, and shorter than the entrance.
-- Nothing jumps between two neighboring frames: a text reflowing as its frame
-  grows, a shadow clipped, a layer popping at the first or last frame, a
-  neighbor snapping into the space left.
-- The origin is right: a panel grows from its trigger.
-
-Before / after: build the base branch, copy its `storybook-static` to
-`<dir>/base`, then run the same steps on both, with `--static <dir>/base
---out <dir>/before` and `--out <dir>/after`. Attach the GIFs as the images
-above, in a two-column table so they play side by side:
-
-```md
-| Before                    | After                   |
-| ------------------------- | ----------------------- |
-| ![Before](./before/x.gif) | ![After](./after/x.gif) |
-```
+A change of motion (a transition, an enter or exit, a loop) is recorded, not
+only captured: read [references/animations.md](references/animations.md).
