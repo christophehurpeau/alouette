@@ -4,10 +4,11 @@ description: >
   The controls that take a value from the user: InputText, TextArea,
   InputPassword, InputSearch, InputCode (a one-time code), InputNumber (a number
   with minus and plus buttons), Select, FilterableSelect, InputTextAutocomplete,
-  Switch, Checkbox, radio, segmented and card choices for one or several values,
-  ColorModePicker. Load when adding a text field, a password or code field, a
-  quantity stepper or number field, a search bar, a dropdown, a searchable
-  picker, a toggle, checkboxes, radio buttons, a segmented choice, or a
+  Listbox (a scrolling list of options always in view), Switch, Checkbox, radio,
+  segmented and card choices for one or several values, ColorModePicker. Load
+  when adding a text field, a password or code field, a quantity stepper or
+  number field, a search bar, a dropdown, a searchable picker, a list to pick
+  items from, a toggle, checkboxes, radio buttons, a segmented choice, or a
   light/dark switch. Form binding is alouette-forms.
 sources:
   - packages/alouette/src/ui/inputs/InputText.tsx
@@ -22,6 +23,9 @@ sources:
   - packages/alouette/src/ui/inputs/Select.tsx
   - packages/alouette/src/ui/inputs/Select.web.tsx
   - packages/alouette/src/ui/inputs/FilterableSelect.tsx
+  - packages/alouette/src/ui/inputs/Listbox.tsx
+  - packages/alouette/src/ui/inputs/Listbox.stories.tsx
+  - packages/alouette/src/ui/inputs/useListboxCursor.web.ts
   - packages/alouette/src/ui/inputs/useFilterableSelectKeyboard.ts
   - packages/alouette/src/ui/inputs/useFilterableSelectKeyboard.web.ts
   - packages/alouette/src/ui/inputs/ComboboxListbox.tsx
@@ -179,7 +183,8 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | picks from a list too long to scan, or several values | `FilterableSelect`                     |
 | types a query, to search or to filter a visible list  | `InputSearch`                          |
 | types a text that may match a known value             | `InputTextAutocomplete`                |
-| picks one of a longer or self-evident visible list    | `RadioGroup` + `Radio`                 |
+| picks from a long or scrolling list always in view    | `Listbox`                              |
+| picks one of a few self-evident visible options       | `RadioGroup` + `Radio`                 |
 | picks one of 2-4 compact choices (a view, a range)    | `RadioButtonGroup` + `RadioButton`     |
 | picks one of a few options that need explaining       | `RadioCardGroup` + `RadioCard`         |
 | picks several visible options                         | `CheckboxGroup` or `CheckboxCardGroup` |
@@ -187,8 +192,8 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | turns a setting on, applied at once                   | `Switch`                               |
 | picks light, dark or system                           | `ColorModePicker`                      |
 
-The two selects and the autocomplete take `options` as data; the groups compose
-their children, never an options array.
+The two selects, the autocomplete and the `Listbox` take `options` as data; the
+groups compose their children, never an options array.
 
 Props, platform behavior, form wiring and examples: [references/choice-inputs.md](references/choice-inputs.md).
 

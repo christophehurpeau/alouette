@@ -53,7 +53,9 @@ const optionVariants = tv({
       true: {
         row: "cursor-not-allowed opacity-70",
         label: "text-disabled-sharp",
-        check: "text-disabled-muted",
+        // The label's ink: on a disabled `Listbox` the check alone tells the
+        // value, and the muted one fades into the dark ground.
+        check: "text-disabled-sharp",
       },
       false: {},
     },
@@ -94,7 +96,7 @@ function cursorState(
   return highlighted ? "highlighted" : "rest";
 }
 
-/** One `role="option"` row of a listbox, shared by `Select`, `FilterableSelect` and `InputTextAutocomplete`. */
+/** One `role="option"` row of a listbox, shared by `Select`, `FilterableSelect`, `InputTextAutocomplete` and `Listbox`. */
 export function ListboxOption({
   option,
   selected,
