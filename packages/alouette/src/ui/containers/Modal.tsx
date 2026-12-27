@@ -11,6 +11,7 @@ import type { VariantProps } from "tailwind-variants";
 import type { Accent } from "../../core/AlouetteConfig";
 import { useReducedMotion } from "../../core/ReducedMotionContext";
 import { tv } from "../../core/tv";
+import { useSafeAreaInsets } from "../../core/useSafeAreaInsets";
 import { useScrollEndState } from "../../core/useScrollEndState";
 import { IconButton } from "../actions/IconButton";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
@@ -41,12 +42,14 @@ const keyboardAvoidingBehavior = Platform.OS === "ios" ? "padding" : undefined;
 // the footer carries the bottom half, which the scroll content drops (pb-0).
 const modalVariants = tv({
   slots: {
-    // w-full so the panel shrinks on small screens (the backdrop padding keeps a
-    // margin); max-w caps it on wide viewports. z-10 keeps it above the
-    // backdrop `Modal` renders after it.
+    // The backdrop's padding is the margin kept around the panel.
+    overlay: "flex-1 flex-center",
+    // w-full so the panel shrinks on small screens; max-w caps it on wide
+    // viewports. z-10 keeps it above the backdrop `Modal` renders after it.
     panel: "w-full max-h-full z-10",
     inset: "bg-highlight shadow-l",
     header: "flex-row items-center gap-xs",
+    scroll: "",
     scrollContent: "",
     // `sticky` pins it to the bottom of the scroll box on web. The border is
     // transparent at rest so toggling it can't shift the layout.
@@ -56,7 +59,9 @@ const modalVariants = tv({
   variants: {
     size: {
       sm: {
+        overlay: "p-l",
         panel: "max-w-[360px]",
+        scroll: "shrink",
         inset: "rounded-sm p-sm",
         // As tall as the close button, shown or not, so the title never moves.
         header: "pl-xs min-h-control-sm",
@@ -64,18 +69,33 @@ const modalVariants = tv({
         footer: "py-xs",
       },
       md: {
+        overlay: "p-l",
         panel: "max-w-[520px]",
+        scroll: "shrink",
         inset: "rounded-sm p-m",
         header: "pl-m min-h-control-md",
         scrollContent: "p-m",
         footer: "py-sm",
       },
       lg: {
+        overlay: "p-l",
         panel: "max-w-[720px]",
+        scroll: "shrink",
         inset: "rounded-md p-l",
         header: "pl-l min-h-control-md",
         scrollContent: "p-l",
         footer: "py-m",
+      },
+      full: {
+        overlay: "p-xs md:p-l",
+        panel: "flex-1",
+        inset: "flex-1 rounded-sm p-m",
+        header: "pl-m min-h-control-md",
+        scroll: "flex-1",
+        // Grows to the scroll box, so a short body can fill it and leaves the
+        // footer at the bottom of the panel.
+        scrollContent: "grow p-m",
+        footer: "mt-auto py-sm",
       },
     },
     withFooter: {
@@ -102,6 +122,7 @@ const modalVariants = tv({
     { size: "sm", detachedFooter: true, class: { footer: "px-xs" } },
     { size: "md", detachedFooter: true, class: { footer: "px-m" } },
     { size: "lg", detachedFooter: true, class: { footer: "px-l" } },
+    { size: "full", detachedFooter: true, class: { footer: "px-m" } },
   ],
   defaultVariants: { size: "md" },
 });
@@ -126,6 +147,11 @@ export interface ModalProps {
   /** Actions row rendered below the body (e.g. Cancel/Confirm buttons). */
   footer?: ReactNode;
   accent?: Accent;
+  /**
+   * `sm`, `md` and `lg` cap the width and follow the content's height. `full`
+   * takes the whole screen but a margin, whatever the content, for what needs
+   * the room (a diff, a document, a map).
+   */
   size?: ModalVariantProps["size"];
   /** Hide the header close button (the modal stays dismissible otherwise). */
   hideCloseButton?: boolean;
@@ -172,7 +198,7 @@ export function ModalPanel({
 }: ModalPanelProps): ReactNode {
   const { height: windowHeight } = useWindowDimensions();
   const titleId = useId();
-  const iconSize = size === "lg" ? "md" : size;
+  const iconSize = size === "sm" ? "sm" : "md";
   const { isScrolledToEnd, scrollViewProps } = useScrollEndState();
   const styles = modalVariants({
     size,
@@ -225,10 +251,13 @@ export function ModalPanel({
         {/* Pixel maxHeight (not a %) so the ScrollView sizes to its
             content and only scrolls once it exceeds ~70% of the screen;
             `shrink` lets it give way to the header and the detached
-            footer when the panel hits the screen height. */}
+            footer when the panel hits the screen height. A `full` panel has
+            its height already, which the ScrollView fills. */}
         <ScrollView
-          className="shrink"
-          style={{ maxHeight: windowHeight * 0.7 }}
+          className={styles.scroll()}
+          style={
+            size === "full" ? undefined : { maxHeight: windowHeight * 0.7 }
+          }
           contentContainerClassName={styles.scrollContent()}
           {...scrollViewProps}
         >
@@ -249,13 +278,51 @@ export function ModalPanel({
   );
 }
 
+interface SafeAreaFrameProps {
+  children: ReactNode;
+}
+
+/**
+ * Keeps a `full` panel off the status bar and the home indicator. A component
+ * rather than a hook in `Modal`: on native the insets throw without a
+ * `SafeAreaProvider`, which the other sizes do not need.
+ */
+function SafeAreaFrame({ children }: SafeAreaFrameProps): ReactNode {
+  const { top, right, bottom, left } = useSafeAreaInsets();
+  return (
+    <View
+      pointerEvents="box-none"
+      className="z-10 w-full flex-1"
+      style={{
+        paddingTop: top,
+        paddingRight: right,
+        paddingBottom: bottom,
+        paddingLeft: left,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
 export function Modal({
   visible,
   onClose,
   accent,
+  size = "md",
   ...panelProps
 }: ModalProps): ReactNode {
   const reducedMotion = useReducedMotion();
+  const styles = modalVariants({ size });
+  const panel = (
+    <ModalPanel
+      aria-modal
+      size={size}
+      animated={!reducedMotion}
+      {...panelProps}
+      onClose={onClose}
+    />
+  );
   useHoldWhile(visible);
   useDocumentScrollLock(visible);
   return (
@@ -274,13 +341,8 @@ export function Modal({
             behavior={keyboardAvoidingBehavior}
             className="flex-1 bg-translucent"
           >
-            <View className="flex-1 flex-center p-l">
-              <ModalPanel
-                aria-modal
-                animated={!reducedMotion}
-                {...panelProps}
-                onClose={onClose}
-              />
+            <View className={styles.overlay()}>
+              {size === "full" ? <SafeAreaFrame>{panel}</SafeAreaFrame> : panel}
               {/* Backdrop is an absolutely-filled sibling behind the panel, so
                   it catches outside clicks without wrapping the panel — clicks
                   inside the panel never reach it. aria-hidden keeps this

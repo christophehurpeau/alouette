@@ -67,6 +67,12 @@ an explicit response.
 The header and the `footer` stay put while the body scrolls: don't rebuild that
 with an absolutely-positioned bar or a scroll listener.
 
+`size` is `"sm"`, `"md"` (default) or `"lg"` for a dialog as tall as its content,
+and `"full"` for what needs the whole screen (a diff, a document, a map): never a
+react-native `Modal` rebuilt by hand for the width. The body scrolls at every size,
+so no `ScrollView` inside; in `"full"`, a short body fills the panel with `grow`. On
+native, `"full"` needs the app's `SafeAreaProvider`.
+
 The footer always carries one primary action with button material; a neutral
 `soft` button is only ever the secondary action beside it, so a lone "Close" is a
 plain `tonal` `Button`. The actions go in a `DecisionBar` (alouette-actions), which

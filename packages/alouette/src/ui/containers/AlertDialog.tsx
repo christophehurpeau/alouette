@@ -40,8 +40,9 @@ interface AsyncActionProps {
   expectedDurationMs: number;
 }
 
-interface AlertDialogBaseProps extends Pick<ModalProps, "size" | "testID"> {
+interface AlertDialogBaseProps extends Pick<ModalProps, "testID"> {
   visible: boolean;
+  size?: Exclude<ModalProps["size"], "full">;
   /** Heading; also labels the dialog for assistive tech. */
   title: string;
   /** Body copy describing the situation or the consequence of confirming. */
