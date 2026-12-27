@@ -2,10 +2,12 @@ import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CalendarRegularIcon } from "alouette-icons/phosphor-icons/Calendar";
 import { type ReactNode, useState } from "react";
+import type { Control } from "react-hook-form";
 import { Badge } from "../data/Badge";
 import type { EditableItemProps } from "../data/EditableItem";
 import { InputText } from "../inputs/InputText";
 import { Text } from "../primitives/Text";
+import { RejectedFormEditor } from "../story-components/RejectedFormEditor";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
 import { FormValidationError } from "./Form";
 import {
@@ -23,6 +25,33 @@ function submitErrorToMessage(error: unknown): string {
 
 interface ProfileFormValues {
   displayName: string;
+}
+
+interface NameFieldProps {
+  control: Control<ProfileFormValues>;
+}
+
+function NameField({ control }: NameFieldProps): ReactNode {
+  return (
+    <FormField
+      control={control}
+      name="displayName"
+      label="Name"
+      required="A name is required."
+      render={({ field, labelId, describedBy, invalid, required }) => (
+        <InputText
+          ref={field.ref}
+          value={field.value}
+          aria-labelledby={labelId}
+          aria-describedby={describedBy}
+          aria-required={required}
+          invalid={invalid}
+          onChangeText={field.onChange}
+          onBlur={field.onBlur}
+        />
+      )}
+    />
+  );
 }
 
 type SummaryVariant = "badge" | "mono" | "muted" | "none" | "text";
@@ -84,26 +113,7 @@ function ProfileItem({
       closeButtonAriaLabel="Close editor"
       submitErrorToMessage={submitErrorToMessage}
       defaultValues={{ displayName }}
-      render={({ control }) => (
-        <FormField
-          control={control}
-          name="displayName"
-          label="Name"
-          required="A name is required."
-          render={({ field, labelId, describedBy, invalid, required }) => (
-            <InputText
-              ref={field.ref}
-              value={field.value}
-              aria-labelledby={labelId}
-              aria-describedby={describedBy}
-              aria-required={required}
-              invalid={invalid}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-            />
-          )}
-        />
-      )}
+      render={({ control }) => <NameField control={control} />}
       onSubmit={({ displayName: nextName }) => {
         if (failing) throw new Error("The server rejected the change.");
         setDisplayName(nextName);
@@ -240,14 +250,19 @@ export const FormEditableItemVariantsStory: ThisStory = {
           label="Rejected by the server"
           editAriaLabel="Edit rejected"
         />
+        <RejectedFormEditor<ProfileFormValues>
+          title="Rejected by the server"
+          defaultValues={{ displayName: "Ada Lovelace" }}
+          render={({ control }) => <NameField control={control} />}
+        />
       </Story.Section>
     </Story>
   ),
 };
 
-// Snapshotted, unlike other tests: no other story shows a submit the server rejected, in its dialog.
 export const FormEditableItemTestsStory: ThisStory = {
   name: "FormEditableItem Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Edit lifecycle">

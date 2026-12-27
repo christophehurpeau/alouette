@@ -18,7 +18,8 @@ function readStoryExports(source: string): Map<string, string> {
 }
 
 // Chromatic snapshots the Variants story, which already renders what the
-// Preview shows; the Preview only serves the docs page and the controls.
+// Preview and the tests show; the Preview only serves the docs page and the
+// controls, and a test is only played.
 describe.each(
   globSync("{alouette,alouette-editor,alouette-files}/src/**/*.stories.tsx", {
     cwd: packagesDir,
@@ -31,6 +32,10 @@ describe.each(
     exportName.includes("Preview"),
   );
 
+  const tests = [...storyExports].filter(([exportName]) =>
+    exportName.includes("Tests"),
+  );
+
   it.runIf(previews.length > 0)("has a Variants story", () => {
     expect(
       [...storyExports.keys()].some((exportName) =>
@@ -39,7 +44,10 @@ describe.each(
     ).toBe(true);
   });
 
-  it.each(previews)("%s skips the Chromatic snapshot", (_, body) => {
-    expect(body).toContain("chromatic: { disableSnapshot: true }");
-  });
+  it.each([...previews, ...tests])(
+    "%s skips the Chromatic snapshot",
+    (_, body) => {
+      expect(body).toContain("chromatic: { disableSnapshot: true }");
+    },
+  );
 });

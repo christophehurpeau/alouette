@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { ActionSplitButton } from "./ActionSplitButton";
 import { SplitButtonOption } from "./SplitButtonOption";
 
@@ -168,6 +169,32 @@ export const ActionSplitButtonVariantsStory: ThisStory = {
       </Story.Section>
     </Story>
   ),
+  // Ends with every rejecting action failed, its message under the group.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of [
+      "Resume options, rejects",
+      "Resume options, flat error",
+    ]) {
+      for (const group of canvas.getAllByRole("group", { name })) {
+        // Not `userEvent`, which would leave a focus ring on the last one.
+        within(group).getByRole("button", { name: "Resume" }).click();
+      }
+    }
+    for (const message of [/^A tmux session/, "Simulated failure"]) {
+      await waitFor(
+        () => expect(canvas.getAllByText(message)).toHaveLength(2),
+        { timeout: 5000 },
+      );
+    }
+    // The ring closes before the failure icon takes its place.
+    await waitFor(() =>
+      expect(
+        canvas.queryAllByRole("progressbar", { hidden: true }),
+      ).toHaveLength(0),
+    );
+    finishAnimations();
+  },
 };
 
 interface ResumeDemoProps {
@@ -198,9 +225,9 @@ function ResumeDemo({ menuLabel, rejectWith }: ResumeDemoProps): ReactNode {
   );
 }
 
-// Snapshotted, unlike other tests: no other story shows an action that failed, with its message.
 export const ActionSplitButtonTestsStory: ThisStory = {
   name: "ActionSplitButton Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Resolves">

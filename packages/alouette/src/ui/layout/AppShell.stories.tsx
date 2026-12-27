@@ -214,6 +214,21 @@ function DemoFrame({ children }: DemoFrameProps): ReactNode {
   return <View className="h-[420px]">{children}</View>;
 }
 
+function ShellUnderNativeHeader(): ReactNode {
+  return (
+    <SafeAreaScope topOverlayHeight={48}>
+      <AppShell
+        aria-label="Shell under a native header"
+        header={<DemoHeader route="/home" onRouteChange={() => {}} />}
+      >
+        <AppShellMain>
+          <DemoScreen title="Under a native header" rows={2} />
+        </AppShellMain>
+      </AppShell>
+    </SafeAreaScope>
+  );
+}
+
 export const PreviewAppShellStory: ThisStory = {
   name: "AppShell Preview",
   parameters: { chromatic: { disableSnapshot: true } },
@@ -267,13 +282,22 @@ export const VariantsAppShellStory: ThisStory = {
           </AppShell>
         </DemoFrame>
       </Story.Section>
+
+      <Story.Section title="Under a transparent native header">
+        <Text className="text-sm text-muted">
+          The shell clears the height that header covers
+        </Text>
+        <DemoFrame>
+          <ShellUnderNativeHeader />
+        </DemoFrame>
+      </Story.Section>
     </Story>
   ),
 };
 
-// Snapshotted, unlike other tests: no other story shows a shell under a transparent native header.
 export const TestsAppShellStory: ThisStory = {
   name: "AppShell Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Composed shell">
@@ -284,16 +308,7 @@ export const TestsAppShellStory: ThisStory = {
 
       <Story.Section title="Under a transparent native header">
         <DemoFrame>
-          <SafeAreaScope topOverlayHeight={48}>
-            <AppShell
-              aria-label="Shell under a native header"
-              header={<DemoHeader route="/home" onRouteChange={() => {}} />}
-            >
-              <AppShellMain>
-                <DemoScreen title="Under a native header" rows={2} />
-              </AppShellMain>
-            </AppShell>
-          </SafeAreaScope>
+          <ShellUnderNativeHeader />
         </DemoFrame>
       </Story.Section>
 

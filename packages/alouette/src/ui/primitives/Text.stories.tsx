@@ -84,6 +84,17 @@ function FamiliesAndWeights() {
   );
 }
 
+function Italic() {
+  return (
+    <Story.Section title="Italic">
+      <Text className="italic text-lg">font-body italic</Text>
+      <Text className="font-body-bold italic text-lg">
+        font-body-bold italic
+      </Text>
+    </Story.Section>
+  );
+}
+
 function Colors() {
   return (
     <Story.Section title="Colors">
@@ -119,6 +130,9 @@ function NestedExample() {
           </Text>
         </Text>
       </Paragraph>
+      <Text className="font-heading-bold text-xl text-muted">
+        A nested text <Text>inherits</Text> the family, size and color
+      </Text>
     </Story.Section>
   );
 }
@@ -129,6 +143,7 @@ export const VariantsStory: ThisStory = {
     <Story>
       <Sizes />
       <FamiliesAndWeights />
+      <Italic />
       <Colors />
       <NestedExample />
       <Story.Section title="Invalid">
@@ -152,9 +167,9 @@ export const VariantsStory: ThisStory = {
   },
 };
 
-// Snapshotted, unlike other tests: no other story shows an italic text.
 export const Tests: ThisStory = {
   name: "Text Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Paragraph">
