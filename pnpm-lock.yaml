@@ -23,6 +23,9 @@ importers:
       '@pob/root':
         specifier: 30.2.0
         version: 30.2.0
+      '@reviewtools/cli':
+        specifier: 0.1.0
+        version: 0.1.0(@typescript/typescript6@6.0.2)
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -2895,6 +2898,20 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  '@reviewtools/cli@0.1.0':
+    resolution: {integrity: sha512-YDvn0uT6jWA/k9mU9LsK835sMXDdi9gAupCC6MGg3gqBdMxN/o+AprN2tFLY+YAxN9yiTPt8m63BaDZDjSumaA==}
+    engines: {node: '>=24.6.0'}
+    hasBin: true
+    peerDependencies:
+      typescript: '>=5.0.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@reviewtools/shared@0.1.0':
+    resolution: {integrity: sha512-P4w8P1OfJzg8C+64nf88Sq9AO5W5vMv9Y8xbDQb7k6WxtkrOvqbuxjAJm4nbBlW1RsfEeamMk6FEgAcSlpv0cw==}
+    engines: {node: '>=24.6.0'}
 
   '@rolldown/binding-android-arm-eabi@1.5.1':
     resolution: {integrity: sha512-ZGJ1GJMeVhFHiNbnHbct7YzanG2lBXfP1hiKVck278QOe2jQhPttXQ+euA1UbwrR9QgL057bMzJZVICpFnbXAQ==}
@@ -9344,6 +9361,15 @@ snapshots:
       react-native: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
     optionalDependencies:
       '@types/react': 19.3.0
+
+  '@reviewtools/cli@0.1.0(@typescript/typescript6@6.0.2)':
+    dependencies:
+      '@reviewtools/shared': 0.1.0
+      playwright: 1.66.1
+    optionalDependencies:
+      typescript: '@typescript/typescript6@6.0.2'
+
+  '@reviewtools/shared@0.1.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.5.1':
     optional: true

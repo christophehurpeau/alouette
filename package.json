@@ -37,6 +37,7 @@
     "@pob/eslint-config-typescript-react": "70.1.0",
     "@pob/rollup-esbuild": "13.0.0",
     "@pob/root": "30.2.0",
+    "@reviewtools/cli": "0.1.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@vitest/coverage-v8": "5.1.2",
