@@ -7,7 +7,8 @@ import { GearRegularIcon } from "alouette-icons/phosphor-icons/Gear";
 import { HouseRegularIcon } from "alouette-icons/phosphor-icons/House";
 import { SignOutRegularIcon } from "alouette-icons/phosphor-icons/SignOut";
 import { UserCircleRegularIcon } from "alouette-icons/phosphor-icons/UserCircle";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import type { ColorModePreference } from "../../core/AlouetteConfig";
 import { IconButton } from "../actions/IconButton";
 import { LinkText } from "../actions/LinkText";
 import { MenuItem } from "../actions/MenuItem";
@@ -74,7 +75,11 @@ export default {
   },
 } satisfies Meta<typeof AppLayout>;
 
+// A phone has no room for the picker beside the session: below sm it moves
+// into the account menu's header. Both report the one preference.
 function DemoHeader(): ReactNode {
+  const [preference, setPreference] = useState<ColorModePreference>("system");
+
   return (
     <AppHeader
       brand={
@@ -86,7 +91,9 @@ function DemoHeader(): ReactNode {
       }
       actions={
         <AppHeaderActions>
-          <ColorModePicker />
+          <View className="hidden sm:flex">
+            <ColorModePicker value={preference} onValueChange={setPreference} />
+          </View>
           <IconButton
             aria-label="Notifications"
             icon={<BellRegularIcon />}
@@ -97,7 +104,16 @@ function DemoHeader(): ReactNode {
           <AppHeaderAccount
             name="Camille Hurel"
             header={
-              <Text className="text-sm text-muted">camille@example.com</Text>
+              <View className="gap-xs">
+                <Text className="text-sm text-muted">camille@example.com</Text>
+                <View className="flex-row items-center justify-between gap-sm sm:hidden">
+                  <Text className="text-sm text-muted">Color mode</Text>
+                  <ColorModePicker
+                    value={preference}
+                    onValueChange={setPreference}
+                  />
+                </View>
+              </View>
             }
           >
             <MenuItem

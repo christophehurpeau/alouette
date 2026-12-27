@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import { createContext, use, useMemo } from "react";
 import type { VariantProps } from "tailwind-variants";
 import { tv } from "../../core/tv";
-import { AccentScope } from "../containers/AccentScope";
+import { StableAccentScope } from "../containers/StableAccentScope";
 import { View } from "../primitives/View";
 import {
+  type SelectionFieldProps,
   type SelectionGroupProps,
   useSelectionValue,
 } from "../selection/SelectionContext";
+import { useRovingFocus } from "../selection/useRovingFocus";
 import { RadioContextProvider } from "./RadioContext";
 
 const radioCardGroupVariants = tv({
@@ -44,7 +46,7 @@ export function useRadioCardGroupAppearance(): RadioCardGroupAppearance {
 }
 
 export interface RadioCardGroupProps
-  extends SelectionGroupProps, RadioCardGroupVariantProps {
+  extends SelectionGroupProps, SelectionFieldProps, RadioCardGroupVariantProps {
   /** The material every card shares: the selected card takes the accent, the
    * others the neutral theme. */
   variant?: RadioCardGroupVariant;
@@ -57,6 +59,7 @@ export function RadioCardGroup({
   onValueChange,
   accent,
   disabled,
+  invalid,
   layout,
   variant,
   className,
@@ -73,20 +76,26 @@ export function RadioCardGroup({
     () => ({ layout: layout ?? "list", variant: variant ?? "tonal" }),
     [layout, variant],
   );
+  const rovingFocusRef = useRovingFocus("radio");
+  const ariaInvalidProps = { "aria-invalid": invalid === true };
 
+  // Stable: `invalid` toggles while the form is edited, and a plain
+  // AccentScope would remount the cards (and drop their focus) with it.
   return (
-    <AccentScope accent={accent}>
+    <StableAccentScope accent={invalid ? "danger" : accent}>
       <RadioContextProvider value={context}>
         <RadioCardGroupAppearanceContext value={appearance}>
           <View
+            ref={rovingFocusRef}
             role="radiogroup"
             className={radioCardGroupVariants({ layout, className })}
+            {...ariaInvalidProps}
             {...props}
           >
             {children}
           </View>
         </RadioCardGroupAppearanceContext>
       </RadioContextProvider>
-    </AccentScope>
+    </StableAccentScope>
   );
 }

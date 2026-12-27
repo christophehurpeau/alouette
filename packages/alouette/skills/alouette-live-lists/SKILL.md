@@ -159,7 +159,11 @@ useHeldList({
 
 `urgent` counts the pending added and moved rows `isUrgent` flags; the notice is
 neutral when it is 0 and takes `urgentAccent` (warning by default) otherwise.
-`PendingUpdatesNotice` is exported for an app that places the notice itself.
+The notice is a polite live region (`role="status"`), mounted before there is
+anything to announce, so a screen reader reads the first count and every change
+after it. `PendingUpdatesNotice` is exported for an app that places the notice
+itself: render it whatever the count, since at 0 it is that empty region, and
+a region inserted with its content is not read.
 
 Source: packages/alouette/src/ui/containers/PendingUpdatesNotice.tsx
 

@@ -17,8 +17,17 @@ export interface MultiSelectionGroupProps {
   onValuesChange?: (values: string[]) => void;
   accent?: Accent;
   disabled?: boolean;
+  /**
+   * The group is in error: its options take the danger accent and it is
+   * `aria-invalid`. From `FormItem`'s render params, next to `describedBy`.
+   * There is no `aria-required`: ARIA does not allow it on a `group`, and no
+   * role says "at least one" — FormItem's marker carries it.
+   */
+  invalid?: boolean;
   "aria-label"?: string;
   "aria-labelledby"?: string;
+  /** Untyped by react-native: react-native-web forwards it, native ignores it. */
+  "aria-describedby"?: string;
   children: ReactNode;
 }
 

@@ -25,12 +25,34 @@ const pendingUpdatesNoticeVariants = tv({
   },
 });
 
+interface PendingUpdatesRegionProps {
+  /** Takes the region out of the flow, so an empty one adds no gap. */
+  empty?: boolean;
+  children: ReactNode;
+}
+
 /**
- * The button announcing that a held list has changes waiting, which applies
- * them on press. `ListHoldScope` renders it; export it for an app that places
- * the notice itself.
+ * The live region announcing the notice. A region is only announced when its
+ * content changes, never when it is inserted with it: it is mounted before
+ * the first count, and stays mounted through the pill's fade.
  */
-export function PendingUpdatesNotice({
+export function PendingUpdatesRegion({
+  empty = false,
+  children,
+}: PendingUpdatesRegionProps): ReactNode {
+  return (
+    <View
+      role="status"
+      aria-live="polite"
+      className={empty ? "absolute" : undefined}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** The pill alone, for a caller that keeps its own region around it. */
+export function PendingUpdatesPill({
   count,
   urgent,
   label,
@@ -46,10 +68,24 @@ export function PendingUpdatesNotice({
       className={styles.frame({ className })}
       onPress={onApply}
     >
-      <View aria-live="polite">
-        <Text className={styles.label()}>{label}</Text>
-      </View>
+      <Text className={styles.label()}>{label}</Text>
     </PressableBox>
+  );
+}
+
+/**
+ * The button announcing that a held list has changes waiting, which applies
+ * them on press. `ListHoldScope` renders it; export it for an app that places
+ * the notice itself. Keep it mounted while `count` is 0: it renders an empty
+ * live region then, out of the flow, so the first count is announced.
+ */
+export function PendingUpdatesNotice(
+  props: PendingUpdatesNoticeProps,
+): ReactNode {
+  return (
+    <PendingUpdatesRegion empty={props.count === 0}>
+      <PendingUpdatesPill {...props} />
+    </PendingUpdatesRegion>
   );
 }
 

@@ -22,32 +22,42 @@ import type { SelectOption } from "./Select.shared";
 // untouched list reads as rows on the surface. Selection shows as the check icon,
 // so hovering the selected row never swaps its fill from one step to another.
 const optionVariants = tv({
-  base: [
-    // `group` drives the checkbox of a multi-select row.
-    "group flex-row items-center justify-between rounded-xs px-m py-control-inset min-h-control-md",
-    "active:bg-interactive-soft-active",
-    // The row's fill is the cursor, and the combobox input keeps the focus:
-    // an outline here would ring a row the keyboard never lands on. A
-    // zero-width one, because react-native-css drops `outline-style: none`
-    // (`outline-none`) and leaves the browser's own ring in place.
-    "outline-solid outline-0",
-  ].join(" "),
+  slots: {
+    row: [
+      // `group` drives the checkbox of a multi-select row.
+      "group flex-row items-center justify-between rounded-xs px-m py-control-inset min-h-control-md",
+      "active:bg-interactive-soft-active",
+      // The row's fill is the cursor, and the combobox input keeps the focus:
+      // an outline here would ring a row the keyboard never lands on. A
+      // zero-width one, because react-native-css drops `outline-style: none`
+      // (`outline-none`) and leaves the browser's own ring in place.
+      "outline-solid outline-0",
+    ].join(" "),
+    label: "flex-1 text-base text-sharp",
+    check: "text-accent",
+  },
   variants: {
     cursor: {
       // A listbox driving its cursor from JS owns both the pointer and the
       // keyboard position, so leaving CSS hover on would light a second row
       // while the arrow keys move elsewhere.
-      rest: "",
-      highlighted: "bg-interactive-soft-hover",
-      hover: "hover:bg-interactive-soft-hover",
+      rest: {},
+      highlighted: { row: "bg-interactive-soft-hover" },
+      hover: { row: "hover:bg-interactive-soft-hover" },
     },
+    // As a disabled `MenuItem`: the pressable's dimmed row, its ink on the
+    // disabled tokens.
     disabled: {
-      true: "opacity-50",
-      false: "",
+      true: {
+        row: "cursor-not-allowed opacity-70",
+        label: "text-disabled-sharp",
+        check: "text-disabled-muted",
+      },
+      false: {},
     },
     multiple: {
-      true: "gap-xs",
-      false: "gap-xxs",
+      true: { row: "gap-xs" },
+      false: { row: "gap-xxs" },
     },
   },
   defaultVariants: { cursor: "hover", disabled: false, multiple: false },
@@ -92,6 +102,12 @@ export function ListboxOption({
   children,
   ...props
 }: ListboxOptionProps): ReactNode {
+  const disabled = option.disabled === true;
+  const styles = optionVariants({
+    cursor: cursorState(highlighted),
+    disabled,
+    multiple,
+  });
   return (
     <Pressable
       role="option"
@@ -102,24 +118,17 @@ export function ListboxOption({
       // react-native-web's Pressable re-declares `aria-disabled` from its own
       // `disabled` prop, after the props it is spread, so it has to be
       // restated here — as does downshift's, which the spread carries.
-      aria-disabled={option.disabled === true}
+      aria-disabled={disabled}
       // downshift's `getItemProps` reports the *highlighted* row as
       // `aria-selected`; the cursor is already carried by
       // `aria-activedescendant`, so the actual selection wins here — otherwise
       // it would only be conveyed by the unlabelled check icon.
       aria-selected={selected}
-      disabled={option.disabled}
-      className={optionVariants({
-        cursor: cursorState(highlighted),
-        disabled: option.disabled,
-        multiple,
-      })}
+      disabled={disabled}
+      className={styles.row()}
     >
       {children === undefined ? (
-        <TruncatedText
-          truncation={labelTruncation}
-          className="flex-1 text-base text-sharp"
-        >
+        <TruncatedText truncation={labelTruncation} className={styles.label()}>
           {option.label}
         </TruncatedText>
       ) : (
@@ -127,9 +136,15 @@ export function ListboxOption({
           {children}
         </View>
       )}
-      {multiple ? <CheckboxIndicator selected={selected} /> : null}
+      {multiple ? (
+        <CheckboxIndicator selected={selected} disabled={disabled} />
+      ) : null}
       {selected && !multiple ? (
-        <Icon icon={<CheckRegularIcon />} size={18} className="text-accent" />
+        <Icon
+          icon={<CheckRegularIcon />}
+          size={18}
+          className={styles.check()}
+        />
       ) : null}
     </Pressable>
   );

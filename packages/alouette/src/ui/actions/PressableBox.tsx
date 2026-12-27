@@ -269,7 +269,8 @@ export interface PressableBoxProps
   /**
    * Ignores presses and renders the disabled look, but keeps the pressable
    * focusable: react-native-web turns `disabled` into the native attribute,
-   * which drops the focus. For a button showing a `state`.
+   * which drops the focus. For a button whose `state` is `loading` or
+   * `success`.
    */
   pending?: boolean;
   /** Untyped by react-native; web only in effect. */

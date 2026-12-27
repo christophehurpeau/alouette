@@ -2,6 +2,11 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { Button } from "../actions/Button";
+import { Form } from "../forms/Form";
+import { FormField } from "../forms/FormField";
+import { FormSubmitButton } from "../forms/FormSubmitButton";
+import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { Radio } from "./Radio";
 import { RadioGroup } from "./RadioGroup";
@@ -59,6 +64,20 @@ function RadioGroupVariant({ accent }: { accent?: Accent }): ReactNode {
   );
 }
 
+function LongLabelRadioGroup(): ReactNode {
+  return (
+    <View className="w-[320px]">
+      <RadioGroup aria-label="Merge method" defaultValue="squash">
+        <Radio
+          value="squash"
+          label="Squash every commit of the branch into a single one before merging it"
+        />
+        <Radio value="rebase" label="Rebase and merge" />
+      </RadioGroup>
+    </View>
+  );
+}
+
 export const VariantsRadioGroupStory: ThisStory = {
   name: "RadioGroup Variants",
   render: () => (
@@ -68,6 +87,25 @@ export const VariantsRadioGroupStory: ThisStory = {
         <RadioGroupVariant accent="brand" />
         <RadioGroupVariant accent="danger" />
         <RadioGroupVariant accent="success" />
+      </Story.Section>
+      <Story.Section title="Invalid">
+        <Story.SubSection withSurface title="No selection">
+          <RadioGroup invalid>
+            <Radio value="day" label="Day" />
+            <Radio value="week" label="Week" />
+          </RadioGroup>
+        </Story.SubSection>
+        <Story.SubSection withSurface title="Selected, with an accent">
+          <RadioGroup invalid accent="brand" defaultValue="week">
+            <Radio value="day" label="Day" />
+            <Radio value="week" label="Week" />
+          </RadioGroup>
+        </Story.SubSection>
+      </Story.Section>
+      <Story.Section title="Long label">
+        <Story.SubSection withSurface title="In a 320px frame">
+          <LongLabelRadioGroup />
+        </Story.SubSection>
       </Story.Section>
     </Story>
   ),
@@ -154,6 +192,9 @@ export const TestsRadioGroupStory: StoryObj<typeof RadioGroup> = {
     await expect(getComputedStyle(day).backgroundColor).toBe(
       "rgba(0, 0, 0, 0)",
     );
+    // The row wears the `soft` material, so it is ringed inside its edge.
+    await expect(getComputedStyle(day).outlineWidth).toBe("2px");
+    await expect(getComputedStyle(day).outlineOffset).toBe("-2px");
     await waitFor(() =>
       expect(getComputedStyle(dayRing).borderTopColor).not.toBe(restRingColor),
     );
@@ -173,5 +214,188 @@ export const TestsRadioGroupStory: StoryObj<typeof RadioGroup> = {
     await userEvent.keyboard(" ");
     await waitFor(() => expect(day).toHaveAttribute("aria-checked", "true"));
     await expect(week).toHaveAttribute("aria-checked", "false");
+  },
+};
+
+export const KeyboardRadioGroupStory: ThisStory = {
+  name: "RadioGroup Keyboard Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Selected">
+        <View className="items-start gap-xs">
+          <Button text="Before" />
+          <RadioGroup aria-label="Period" defaultValue="week">
+            <Radio value="day" label="Day" />
+            <Radio value="week" label="Week" />
+            <Radio disabled value="month" label="Month" />
+          </RadioGroup>
+          <Button text="After" />
+        </View>
+      </Story.Section>
+      <Story.Section title="No selection">
+        <RadioGroup aria-label="Size">
+          <Radio disabled value="s" label="Small" />
+          <Radio value="m" label="Medium" />
+          <Radio value="l" label="Large" />
+        </RadioGroup>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const period = within(canvas.getByRole("radiogroup", { name: "Period" }));
+    const day = period.getByRole("radio", { name: "Day" });
+    const week = period.getByRole("radio", { name: "Week" });
+
+    // The group is one Tab stop, on its checked radio.
+    canvas.getByRole("button", { name: "Before" }).focus();
+    await userEvent.tab();
+    await expect(week).toHaveFocus();
+
+    // The arrows move the focus and check what they land on, skipping the
+    // disabled radio and wrapping.
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(day).toHaveFocus();
+    await waitFor(() => expect(day).toHaveAttribute("aria-checked", "true"));
+    await expect(week).toHaveAttribute("aria-checked", "false");
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(week).toHaveFocus();
+    await waitFor(() => expect(week).toHaveAttribute("aria-checked", "true"));
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(day).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(week).toHaveFocus();
+
+    // Tab leaves the group, and Shift+Tab comes back to the checked radio.
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(week).toHaveFocus();
+
+    // With nothing checked, the stop is the first enabled radio.
+    const size = within(canvas.getByRole("radiogroup", { name: "Size" }));
+    await expect(size.getByRole("radio", { name: "Small" })).toHaveAttribute(
+      "tabindex",
+      "-1",
+    );
+    await expect(size.getByRole("radio", { name: "Medium" })).toHaveAttribute(
+      "tabindex",
+      "0",
+    );
+    await expect(size.getByRole("radio", { name: "Large" })).toHaveAttribute(
+      "tabindex",
+      "-1",
+    );
+  },
+};
+
+export const LongLabelRadioGroupStory: ThisStory = {
+  name: "RadioGroup Long Label Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Long label">
+        <LongLabelRadioGroup />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("radiogroup", { name: "Merge method" });
+    const long = within(group).getByRole("radio", { name: /^Squash/ });
+    const short = within(group).getByRole("radio", {
+      name: "Rebase and merge",
+    });
+
+    // The label wraps inside the row instead of running past its frame.
+    await expect(long.getBoundingClientRect().width).toBeLessThanOrEqual(
+      getContainerWidth(group),
+    );
+    await expect(long.getBoundingClientRect().height).toBeGreaterThan(
+      short.getBoundingClientRect().height,
+    );
+  },
+};
+
+interface PlanValues {
+  plan: string;
+}
+
+function PlanForm(): ReactNode {
+  return (
+    <Form<PlanValues>
+      defaultValues={{ plan: "" }}
+      render={({ control, submit, submission }) => (
+        <View className="items-start gap-l">
+          <FormField
+            required="Pick a plan."
+            control={control}
+            name="plan"
+            label="Plan"
+            render={({ field, labelId, describedBy, invalid, required }) => (
+              <RadioGroup
+                value={field.value}
+                aria-labelledby={labelId}
+                aria-describedby={describedBy}
+                aria-required={required}
+                invalid={invalid}
+                onValueChange={field.onChange}
+              >
+                <Radio value="free" label="Free" />
+                <Radio value="pro" label="Pro" />
+              </RadioGroup>
+            )}
+          />
+          <FormSubmitButton
+            expectedDurationMs={1000}
+            label="Subscribe"
+            errorToMessage={() => "Please fix the errors above."}
+            submission={submission}
+            onPress={submit}
+          />
+        </View>
+      )}
+      onSubmit={() => {}}
+    />
+  );
+}
+
+export const FormRadioGroupStory: ThisStory = {
+  name: "RadioGroup Form Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Required">
+        <PlanForm />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("radiogroup", { name: "Plan" });
+    const free = within(group).getByRole("radio", { name: "Free" });
+    const getRingColor = (): string => {
+      const ring = [...free.querySelectorAll("div")].find(
+        (element) => getComputedStyle(element).borderTopWidth === "2px",
+      );
+      if (!ring) throw new Error("No radio ring in the row");
+      return getComputedStyle(ring).borderTopColor;
+    };
+    const restRingColor = getRingColor();
+
+    await expect(group).toHaveAttribute("aria-required", "true");
+    await expect(group).toHaveAttribute("aria-invalid", "false");
+    await expect(group).not.toHaveAttribute("aria-describedby");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Subscribe" }));
+
+    // The error reaches the group: aria-invalid, the message as its
+    // description, and the danger accent on its rings.
+    const message = await canvas.findByText("Pick a plan.");
+    await expect(group).toHaveAttribute("aria-invalid", "true");
+    await expect(group).toHaveAttribute("aria-describedby", message.id);
+    await waitFor(() => expect(getRingColor()).not.toBe(restRingColor));
+
+    await userEvent.click(free);
+    await waitFor(() => expect(group).toHaveAttribute("aria-invalid", "false"));
+    await expect(group).not.toHaveAttribute("aria-describedby");
   },
 };

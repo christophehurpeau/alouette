@@ -52,6 +52,8 @@ sources:
   - packages/alouette/src/ui/inputs/CheckboxCardGroup.tsx
   - packages/alouette/src/ui/inputs/CheckboxCard.tsx
   - packages/alouette/src/ui/selection/CheckboxIndicator.tsx
+  - packages/alouette/src/ui/selection/MultiSelectionContext.tsx
+  - packages/alouette/src/ui/selection/useRovingFocus.web.ts
   - packages/alouette/src/ui/selection/RadioIndicator.tsx
   - packages/alouette/src/ui/inputs/ColorModePicker.tsx
   - packages/alouette/src/ui/inputs/ColorModePicker.stories.tsx
@@ -114,12 +116,15 @@ on the frame around the input, the box the parent lays out.
 ```tsx
 <TextArea value={notes} onChangeText={setNotes} placeholder="Notes" />
 
-<Switch checked={on} onValueChange={setOn} />   {/* controlled */}
-<Switch onValueChange={(v) => log(v)} />        {/* uncontrolled */}
+<Switch aria-label="Notifications" checked={on} onValueChange={setOn} />   {/* controlled */}
+<Switch aria-labelledby={labelId} onValueChange={(v) => log(v)} />         {/* uncontrolled */}
 
 <InputText disabled value={value} />
 <Switch disabled checked={on} />
 ```
+
+A `Switch` has no label of its own: name it with `aria-label`, or
+`aria-labelledby` pointing at the visible text beside it.
 
 ### Select, autocomplete and single-select groups
 
@@ -144,7 +149,11 @@ chips, each option's `label` staying its accessible name. `ColorModePicker` is
 the light/dark control built on it: it reports a `ColorModePreference` and the
 app applies it by passing it to a `ScopedTheme` (alouette-theming/SKILL.md).
 
-Props, platform behavior and examples: [references/choice-inputs.md](references/choice-inputs.md).
+Every choice input takes `FormItem`'s state (`invalid`, `aria-describedby`,
+`aria-required`) — on the group, or on a standalone `Checkbox` / `Switch` — and
+each radio group and tab list is one Tab stop on web, roved with the arrows.
+
+Props, platform behavior, form wiring and examples: [references/choice-inputs.md](references/choice-inputs.md).
 
 ## Common Mistakes
 

@@ -21,6 +21,8 @@ sources:
   - packages/alouette/src/ui/containers/PortalAccentScope.tsx
   - packages/alouette/src/ui/containers/Modal.stories.tsx
   - packages/alouette/src/ui/containers/AlertDialog.stories.tsx
+  - packages/alouette/src/ui/containers/Popover.stories.tsx
+  - packages/alouette/src/ui/containers/useDocumentScrollLock.web.ts
 ---
 
 This skill builds on alouette-theming (accents) and alouette-actions (the footer
@@ -32,7 +34,9 @@ buttons). Read them first.
 `AlertDialog` builds on it for the confirm/alert/required decision pattern with a
 prebuilt footer. Both render through react-native's `Modal`, animate a fade, and
 dismiss on backdrop press, the close button, the Android back button, and Escape
-(web).
+(web). On web the page behind stops scrolling while one is open, and the focus
+opens on the panel's first control; on iOS the panel shrinks above the keyboard,
+footer included.
 
 ## Setup
 
@@ -65,8 +69,8 @@ function Example() {
 
 ### Modal header, body and footer
 
-`title` is **required**: it renders as the heading and labels the dialog for
-assistive tech (`aria-labelledby`). `size` is `"sm" | "md" | "lg"` (panel
+`title` is **required**: it renders as the heading (level 2) and labels the
+dialog for assistive tech (`aria-labelledby`). `size` is `"sm" | "md" | "lg"` (panel
 max-width + padding; default `md`). Optional `icon` tints with the accent before
 the title. Use `hideCloseButton` to drop the corner close button (the modal stays
 dismissible via backdrop/Escape/back), `role="alertdialog"` for an interruption
@@ -134,7 +138,12 @@ The `variant` selects the footer:
 - `"required"` — `onConfirm`, a single action; **cannot** be dismissed by
   backdrop/Escape/back (the user must respond).
 
-`accent` defaults to `"danger"` (themes the icon and primary button).
+`accent` themes the icon and the primary button. Each preset defaults to its
+meaning — `WarningAlertDialog` to `"warning"`, `InfoAlertDialog` to `"info"`,
+`SuccessAlertDialog` to `"success"` — and `QuestionAlertDialog`, the
+confirmation of an action that usually destroys something, to `"danger"`, like
+the base `AlertDialog`. Pass `accent` for a question that risks nothing
+(`"success"` for a merge, `"brand"` for a choice).
 
 ```tsx
 import { QuestionAlertDialog, WarningAlertDialog } from "alouette";
@@ -188,8 +197,8 @@ Button labels default to Confirm/Cancel (confirm), OK (alert/required).
 
 ### Content beside the description
 
-`children` is the description: it is wrapped in a `Text` and announced as the
-dialog's `aria-describedby`, so it takes copy only. What the decision needs
+`children` is the description: it is wrapped in a `Paragraph` and announced as
+the dialog's `aria-describedby`, so it takes copy only. What the decision needs
 besides it — a field completing what is confirmed, the list of items affected —
 goes in `content`, rendered under the description and outside it. The caller
 owns the field's state and reads it in `onConfirm`.
@@ -224,8 +233,8 @@ owns the field's state and reads it in `onConfirm`.
 </QuestionAlertDialog>
 ```
 
-A field never goes in `children`: inside a `Text` it is invalid on native and
-read out as the description.
+A field never goes in `children`: inside a `Paragraph` it is invalid on native
+and read out as the description.
 
 ### Async confirmations
 
@@ -320,7 +329,8 @@ The two platforms present it differently, and that is deliberate:
   whatever the side. It follows the anchor through page and nested
   scrolling, sits above react-native-web's own `Modal` layer (so a popover inside
   a dialog is not hidden behind it), and closes on Escape or a press outside the
-  content and the anchor.
+  content and the anchor. Inside a dialog, the first Escape closes the popover
+  only (a `Menu`, a `Select`, a `Tooltip`); the next one closes the dialog.
 - **native** — `anchorRef` is **ignored** and the content is presented as an
   overlay in a transparent `Modal`, because a `Modal` resigns the keyboard of
   whatever is behind it, so an anchored dropdown over a focused input is not
@@ -334,7 +344,9 @@ The two platforms present it differently, and that is deliberate:
 
 `accent` themes the content through `PortalAccentScope`; pass `accent="neutral"` to
 render it on the neutral mode tokens under an accented ancestor. `aria-label`
-names the overlay.
+names the overlay, which then takes the `dialog` role (a name is only announced
+on an element with a role); leave it out when the content is itself a named
+widget, such as a `menu` or a `listbox`.
 
 For a list of actions hanging off a trigger, use `Menu` + `MenuItem`
 (alouette-actions/SKILL.md) rather than assembling this yourself: it is this

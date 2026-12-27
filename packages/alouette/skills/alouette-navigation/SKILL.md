@@ -25,6 +25,7 @@ sources:
   - packages/alouette/src/ui/selection/SelectionContext.tsx
   - packages/alouette/src/ui/selection/SegmentedBar.tsx
   - packages/alouette/src/ui/selection/SegmentedItem.tsx
+  - packages/alouette/src/ui/selection/useRovingFocus.web.ts
   - packages/alouette/src/ui/navigation/SidebarNav.tsx
   - packages/alouette/src/ui/navigation/SidebarNavSection.tsx
   - packages/alouette/src/ui/navigation/SidebarNavItem.tsx
@@ -130,7 +131,8 @@ for a fixed rail. `Tabs` and `RadioButtonGroup` stay horizontal.
 
 `stretch` is the horizontal counterpart: the bar fills the width it is given and
 its items grow into the spare width, instead of hugging its destinations. That is what the
-stacked line of an `AppHeader` wants (alouette-app-shell/SKILL.md).
+stacked line of an `AppHeader` wants (alouette-app-shell/SKILL.md). `Tabs` takes
+`stretch` and `className` too.
 
 ### Sidebar navigation, in sections
 
@@ -162,8 +164,9 @@ import { SidebarNav, SidebarNavItem, SidebarNavSection } from "alouette";
 </SidebarNav>;
 ```
 
-It sits on the sidebar's ground with no track of its own: the current row is the
-`emphasis` chip raised off it, the others are `soft`. Its rows are `rounded-sm`
+It sits on the sidebar's ground with no track of its own: every row is a `soft`
+pressable, ringed inside its edge on keyboard focus, and the current one adds
+the `emphasis` chip raised off the ground. Its rows are `rounded-sm`
 on purpose, so the menu reads apart from the pill controls around it (selects,
 buttons). Put it in an `AppSidebar` (alouette-app-shell/SKILL.md), which scrolls
 it; a short, flat list of destinations is a vertical `NavBar` instead.
@@ -281,6 +284,13 @@ that one.
 </Tabs>
 ```
 
+### Keyboard
+
+On web a `Tabs` is one Tab stop, on its selected tab: Left/Right move to the
+previous/next enabled tab, wrapping, and select it (automatic activation, so a
+tab's own `onPress` runs); Home/End reach the first and last. A `NavBar`'s items
+stay separate links, each its own Tab stop.
+
 ### Wiring tab panels
 
 `Tab` passes `id` and `aria-controls` through; render the panel yourself and
@@ -295,30 +305,21 @@ point it back at the tab. `Tabs` renders no panel.
 
 ### Breadcrumbs — the trail to the current page
 
-`Breadcrumbs` is a `navigation` landmark holding `BreadcrumbItem`s from the root
-down to the page being viewed. It is not a segmented bar: it has no ground of its
-own, wraps between crumbs on a narrow screen, and separates its crumbs with a
-caret (`separator` takes another icon element) that stays on its crumb's line.
-Every crumb but the last is a `LinkText`, cut to one line with an ellipsis when
-longer than the trail; the last one is the current page, rendered as plain text
-carrying `aria-current="page"`, which wraps instead.
+`Breadcrumbs` holds `BreadcrumbItem`s from the root down to the page being
+viewed, in a `navigation` landmark. The last crumb rendered is the current page
+(plain text, `aria-current="page"`), the others are links; routing goes through
+`onNavigate`, never the anchor's own navigation.
 
 ```tsx
-import { BreadcrumbItem, Breadcrumbs } from "alouette";
-
 <Breadcrumbs onNavigate={router.push}>
   <BreadcrumbItem href="/" label="Home" icon={<HouseRegularIcon />} />
   <BreadcrumbItem href="/reports" label="Reports" />
-  <BreadcrumbItem href="/reports/q3" label="Q3" />
-</Breadcrumbs>;
+  {report && <BreadcrumbItem href={report.href} label={report.name} />}
+</Breadcrumbs>
 ```
 
-`onNavigate` receives the pressed crumb's `href` and cancels the anchor's own
-navigation — routing stays the app's job. Without it (and without an item
-`onPress`) the `<a>` navigates on web and native does nothing. `<Link asChild>`
-composes here too, injecting the `href` and a `preventDefault`ing `onPress`. Give
-the last crumb its own `href` anyway: the trail decides which one is current, by
-position.
+Wrapping, truncation, the separator, conditional crumbs and `<Link asChild>`:
+[references/breadcrumbs.md](references/breadcrumbs.md).
 
 ## Common Mistakes
 

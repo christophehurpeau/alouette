@@ -306,21 +306,26 @@ section headers: [references/long-list-screen.md](references/long-list-screen.md
 ### Centered single-purpose screens
 
 `ScreenCenterLayout` is the sign-in / splash / empty-state frame: three slots in
-a full-height column, `content` centered in the space the other two leave.
+a column filling its parent, `content` centered in the space the other two
+leave.
 
 ```tsx
-import { ScreenCenterLayout } from "alouette";
+import { ScreenCenterLayout, ScreenScrollView } from "alouette";
 
-<ScreenCenterLayout
-  header={<BrandLogo icon={<BirdRegularIcon />} />}
-  content={<SignInForm />}
-  footer={<Text className="text-sm text-muted">v2.4.0</Text>}
-/>;
+<ScreenScrollView contentContainerClassName="p-m">
+  <ScreenCenterLayout
+    header={<BrandLogo icon={<BirdRegularIcon />} />}
+    content={<SignInForm />}
+    footer={<Text className="text-sm text-muted">v2.4.0</Text>}
+  />
+</ScreenScrollView>;
 ```
 
 All three slots are required — pass `null` for one that has nothing in it. It
-scrolls nothing and applies no insets, so put it inside a screen scroll
-container or a `SafeAreaBox` when it has to clear the system bars.
+scrolls nothing and applies no insets: put it in a screen scroll container
+(whose content grows to the screen) or in the shell's `main`, where it takes
+exactly the room the chrome and the padding leave. It is never viewport-sized,
+which would scroll by the height of a header above it.
 
 ### Inside the application shell
 

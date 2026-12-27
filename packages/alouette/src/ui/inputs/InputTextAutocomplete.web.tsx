@@ -37,6 +37,7 @@ export function InputTextAutocomplete({
   mode,
   className,
   testID,
+  onBlur,
   "aria-describedby": ariaDescribedby,
   "aria-required": ariaRequired,
   ...rest
@@ -54,6 +55,7 @@ export function InputTextAutocomplete({
     ...rest,
     disabled,
     filterOption,
+    onInputBlur: onBlur,
     scrollIntoView: true,
     inputInPopover: false,
     inputRef: inputElementRef,

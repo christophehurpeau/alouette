@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { twMerge } from "../../core/twMerge";
 import { Text, type TextProps } from "../primitives/Text";
 import { webTextRole } from "../primitives/webTextRole";
 
@@ -18,7 +19,10 @@ export function Code({ className, ...props }: CodeProps): ReactNode {
       role={webTextRole("code")}
       // Android ignores horizontal padding on a nested (inline) Text — the
       // background still reads as a code fragment there.
-      className={`font-mono bg-highlight rounded-xs px-xxs py-px select-auto ${className ?? ""}`}
+      className={twMerge(
+        "font-mono bg-highlight rounded-xs px-xxs py-px select-auto",
+        className,
+      )}
       {...props}
     />
   );

@@ -14,7 +14,7 @@ import { IconButton } from "../actions/IconButton";
 import { AccentScope } from "../containers/AccentScope";
 import { Box } from "../containers/Box";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
-import { Text } from "../primitives/Text";
+import { Paragraph } from "../primitives/Text";
 import { View } from "../primitives/View";
 
 const messageFrameVariants = tv({
@@ -47,11 +47,6 @@ type MessageSize = NonNullable<MessageVariantProps["size"]>;
 export type MessageVariant = NonNullable<MessageVariantProps["variant"]>;
 
 const ICON_SIZE: Record<MessageSize, number> = { sm: 20, md: 24, lg: 28 };
-const DISMISS_BUTTON_SIZE: Record<MessageSize, number> = {
-  sm: 24,
-  md: 40,
-  lg: 40,
-};
 
 interface MessageBaseProps {
   accent: Accent;
@@ -69,6 +64,15 @@ interface MessageBaseProps {
    * `Button` otherwise. Inside the banner, never beside it.
    */
   actions?: ReactNode;
+  /**
+   * Makes the message a live region, for one rendered in response to
+   * something that just happened: `alert` (assertive, a failure or a warning)
+   * is announced as soon as the message mounts; `status` (polite) announces
+   * its text changing while it stays mounted. Leave it out for a message
+   * present from the first render, or inside a live region already
+   * (`ActionErrorMessage`, a `role="alert"` wrapper).
+   */
+  role?: "alert" | "status";
 }
 interface MessagePropsWithDismiss extends MessageBaseProps {
   onDismiss: () => void;
@@ -81,6 +85,14 @@ interface MessagePropsWithoutDismiss extends MessageBaseProps {
 
 export type MessageProps = MessagePropsWithDismiss | MessagePropsWithoutDismiss;
 
+function liveRegionPoliteness(
+  role: MessageBaseProps["role"],
+): "assertive" | "polite" | undefined {
+  if (role === "alert") return "assertive";
+  if (role === "status") return "polite";
+  return undefined;
+}
+
 export function Message({
   icon,
   size = "md",
@@ -90,11 +102,14 @@ export function Message({
   actions,
   onDismiss,
   dismissIconAriaLabel,
+  role,
 }: MessageProps): ReactNode {
-  const dismissDiameter = DISMISS_BUTTON_SIZE[size];
   return (
     <AccentScope accent={accent}>
       <Box
+        role={role}
+        // role alone is web only: Android announces through aria-live.
+        aria-live={liveRegionPoliteness(role)}
         className={messageFrameVariants({
           size,
           variant,
@@ -106,7 +121,7 @@ export function Message({
             keeps its content width and pushes the dismiss button out of the
             frame instead of wrapping. */}
         <View className="shrink grow gap-m">
-          <Text className="text-base text-sharp">{children}</Text>
+          <Paragraph className="text-base text-sharp">{children}</Paragraph>
           {actions === undefined ? null : (
             <View className="flex-row flex-wrap justify-end gap-m">
               {actions}
@@ -114,21 +129,20 @@ export function Message({
           )}
         </View>
         {onDismiss ? (
-          <Box
-            style={{ width: dismissDiameter, height: dismissDiameter }}
-            className="shrink-0 flex-center"
-          >
-            <IconButton
-              icon={<XRegularIcon />}
-              iconSize={size === "sm" ? "fill" : undefined}
-              size={dismissDiameter}
-              variant="soft"
-              // The frame is overflow-hidden: an outer ring would be clipped.
-              withFocusVisibleOutline="inset"
-              aria-label={dismissIconAriaLabel}
-              onPress={onDismiss}
-            />
-          </Box>
+          <IconButton
+            icon={<XRegularIcon />}
+            size={size === "lg" ? "md" : "sm"}
+            variant="soft"
+            // The target reaches into the frame's padding: a dismissible
+            // message is no taller than one without the button, and the glyph,
+            // inset in its target, lines up with the padding as the leading
+            // icon does on the other side.
+            className="-my-xs -mr-xs"
+            // The frame is overflow-hidden: an outer ring would be clipped.
+            withFocusVisibleOutline="inset"
+            aria-label={dismissIconAriaLabel}
+            onPress={onDismiss}
+          />
         ) : null}
       </Box>
     </AccentScope>

@@ -7,6 +7,7 @@ import type { EditableFileProps, EditableFileSaveResult } from "./EditableFile";
 import { EditableFile } from "./EditableFile";
 import { EditableFileNotice } from "./EditableFileNotice";
 import type { EditableFileOutcome } from "./editableFileState";
+import { modShortcut } from "./storyShortcut";
 
 type ThisStory = StoryObj<typeof EditableFile>;
 
@@ -532,7 +533,7 @@ export const EditableFileDiscardedStory: ThisStory = {
 
     // discarded by mistake: undo brings the edits back
     await userEvent.click(editorOf(canvasElement));
-    await userEvent.keyboard("{Control>}z{/Control}{Meta>}z{/Meta}");
+    await userEvent.keyboard(modShortcut("z"));
     await waitFor(async () => {
       await expect(editorOf(canvasElement)).toHaveTextContent(
         '"web": "/home/ada/web"',
@@ -571,7 +572,7 @@ export const EditableFileShortcutStory: ThisStory = {
     await waitFor(async () => {
       await expect(editor).toHaveTextContent("Hello, big world");
     });
-    await userEvent.keyboard("{Control>}s{/Control}{Meta>}s{/Meta}");
+    await userEvent.keyboard(modShortcut("s"));
     await expect(await canvas.findByText("Saved.")).toBeVisible();
     await expect(saveMarkdown).toHaveBeenCalledExactlyOnceWith(
       "Hello, big world",

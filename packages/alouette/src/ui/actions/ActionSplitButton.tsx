@@ -16,7 +16,7 @@ type ActionSplitButtonOwnedProps =
 interface ActionSplitButtonActionProps {
   /**
    * Runs the selected option. A returned promise drives the main button's
-   * state, and the caret stays disabled until it has settled.
+   * state, and the caret stays disabled while it is pending.
    */
   onPress: (value: string) => unknown;
   /**

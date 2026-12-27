@@ -139,6 +139,17 @@ export const VariantsStory: ThisStory = {
       </Story.Section>
     </Story>
   ),
+  play: async ({ canvasElement }) => {
+    // A nested accented Text is phrasing content: its theme scope renders a
+    // <span>, as a <div> is invalid in a <p> and closes it.
+    const nested = [...canvasElement.querySelectorAll("p")].filter(
+      (paragraph) => paragraph.textContent.startsWith("The future is in"),
+    );
+    await expect(nested.length).toBeGreaterThan(0);
+    for (const paragraph of nested) {
+      await expect(paragraph.querySelector("div")).toBeNull();
+    }
+  },
 };
 
 export const Tests: ThisStory = {

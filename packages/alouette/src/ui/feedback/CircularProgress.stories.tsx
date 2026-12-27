@@ -24,14 +24,15 @@ function ExpectedDurationDemo({
       <Text className="font-mono text-xs text-muted">
         {`expectedDurationMs={${expectedDurationMs}}`}
       </Text>
-      <IndeterminateToggleDemo boxClassName="relative h-[96px] w-[96px] overflow-hidden rounded-sm bg-lowered flex-center">
-        {(loading) => (
+      <IndeterminateToggleDemo
+        boxClassName="relative h-[96px] w-[96px] overflow-hidden rounded-sm bg-lowered flex-center"
+        render={(loading) => (
           <IndeterminateCircularProgress
             loading={loading}
             expectedDurationMs={expectedDurationMs}
           />
         )}
-      </IndeterminateToggleDemo>
+      />
     </View>
   );
 }
@@ -244,5 +245,54 @@ export const IndeterminateCircularProgressCrawlStory: ThisStory = {
       },
       { timeout: 3000 },
     );
+  },
+};
+
+export const CircularProgressTestsStory: ThisStory = {
+  name: "CircularProgress Tests",
+  parameters: { layout: "padded" },
+  render: () => (
+    <View className="flex-row items-center gap-m">
+      <CircularProgress progress={66.6} aria-label="Uploading photo" />
+      <CircularProgress progress={140} aria-label="Past the end" />
+      <CircularProgress hidden progress={60} aria-label="Finished upload" />
+      <IndeterminateCircularProgress
+        loading
+        expectedDurationMs={1000}
+        aria-label="Syncing"
+      />
+      <IndeterminateCircularProgress
+        aria-hidden
+        loading
+        expectedDurationMs={1000}
+        aria-label="Busy button spinner"
+      />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const uploading = canvas.getByRole("progressbar", {
+      name: "Uploading photo",
+    });
+    await expect(uploading).toHaveAttribute("aria-valuemin", "0");
+    await expect(uploading).toHaveAttribute("aria-valuemax", "100");
+    await expect(uploading).toHaveAttribute("aria-valuenow", "67");
+    await expect(
+      canvas.getByRole("progressbar", { name: "Past the end" }),
+    ).toHaveAttribute("aria-valuenow", "100");
+
+    // Faded out, or inside a control announcing its own busy state: hidden.
+    await expect(
+      canvas.queryByRole("progressbar", { name: "Finished upload" }),
+    ).toBe(null);
+    await expect(
+      canvas.queryByRole("progressbar", { name: "Busy button spinner" }),
+    ).toBe(null);
+
+    // Indeterminate: no value, announced as busy.
+    await expect(
+      canvas.getByRole("progressbar", { name: "Syncing" }),
+    ).not.toHaveAttribute("aria-valuenow");
   },
 };

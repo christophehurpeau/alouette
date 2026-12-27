@@ -14,6 +14,7 @@ import {
 } from "alouette-icons/phosphor-icons/ChartBar";
 import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { Button } from "../actions/Button";
 import { Box } from "../containers/Box";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
@@ -134,6 +135,16 @@ function TabsVariant({ accent }: { accent?: Accent }): ReactNode {
   );
 }
 
+function StretchedTabs(): ReactNode {
+  return (
+    <Tabs stretch aria-label="Stretched" defaultValue="week">
+      <Tab value="day" label="Day" />
+      <Tab value="week" label="Week" />
+      <Tab value="quarter" label="Quarter" />
+    </Tabs>
+  );
+}
+
 export const VariantsTabsStory: ThisStory = {
   name: "Tabs Variants",
   render: () => (
@@ -155,6 +166,15 @@ export const VariantsTabsStory: ThisStory = {
           one weight throughout, the chip carrying the whole affordance.
         </Text>
         <RangeTabs withoutActiveIcon label="Single weight" />
+      </Story.Section>
+
+      <Story.Section withSurface title="Stretch">
+        <Text className="text-sm text-muted">
+          `stretch` fills the width the bar is given, its tabs growing into it.
+        </Text>
+        <View className="w-[480px]">
+          <StretchedTabs />
+        </View>
       </Story.Section>
     </Story>
   ),
@@ -298,5 +318,102 @@ export const TestsTabsStory: ThisStory = {
     await waitFor(() =>
       expect(iconWeek).toHaveAttribute("aria-selected", "true"),
     );
+  },
+};
+
+export const KeyboardTabsStory: ThisStory = {
+  name: "Tabs Keyboard Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Keyboard">
+        <View className="items-start gap-xs">
+          <Button text="Before" />
+          <Tabs aria-label="Period" defaultValue="week">
+            <Tab value="day" label="Day" />
+            <Tab value="week" label="Week" />
+            <Tab disabled value="month" label="Month" />
+            <Tab value="year" label="Year" />
+          </Tabs>
+          <Button text="After" />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tablist = within(canvas.getByRole("tablist", { name: "Period" }));
+    const day = tablist.getByRole("tab", { name: "Day" });
+    const week = tablist.getByRole("tab", { name: "Week" });
+    const year = tablist.getByRole("tab", { name: "Year" });
+
+    // The tab list is one Tab stop, on its selected tab.
+    canvas.getByRole("button", { name: "Before" }).focus();
+    await userEvent.tab();
+    await expect(week).toHaveFocus();
+
+    // Left/Right move the focus and select (automatic activation), skipping
+    // the disabled tab and wrapping; Home/End reach the ends.
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(year).toHaveFocus();
+    await waitFor(() => expect(year).toHaveAttribute("aria-selected", "true"));
+    await expect(week).toHaveAttribute("aria-selected", "false");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(day).toHaveFocus();
+    await waitFor(() => expect(day).toHaveAttribute("aria-selected", "true"));
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(year).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    await expect(day).toHaveFocus();
+    await userEvent.keyboard("{End}");
+    await expect(year).toHaveFocus();
+    await waitFor(() => expect(year).toHaveAttribute("aria-selected", "true"));
+    // Up/Down belong to the page in a horizontal tab list.
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(year).toHaveFocus();
+
+    // Tab leaves the tab list, and Shift+Tab comes back to the selected tab.
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(year).toHaveFocus();
+  },
+};
+
+export const StretchTabsStory: ThisStory = {
+  name: "Tabs Stretch Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Stretch">
+        <View className="w-[480px]">
+          <StretchedTabs />
+        </View>
+      </Story.Section>
+      <Story.Section title="className">
+        <Tabs aria-label="Fixed width" className="w-[300px]" defaultValue="a">
+          <Tab value="a" label="A" />
+          <Tab value="b" label="B" />
+        </Tabs>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // `stretch` fills the frame and shares it between the tabs.
+    const stretched = canvas.getByRole("tablist", { name: "Stretched" });
+    await expect(stretched.getBoundingClientRect().width).toBe(480);
+    const tabs = within(stretched).getAllByRole("tab");
+    const tabsWidth = tabs.reduce(
+      (width, tab) => width + tab.getBoundingClientRect().width,
+      0,
+    );
+    await expect(tabsWidth).toBeGreaterThan(400);
+
+    // `className` reaches the bar.
+    await expect(
+      canvas
+        .getByRole("tablist", { name: "Fixed width" })
+        .getBoundingClientRect().width,
+    ).toBe(300);
   },
 };

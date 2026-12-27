@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { createContext, use, useMemo } from "react";
 import type { VariantProps } from "tailwind-variants";
 import { tv } from "../../core/tv";
-import { AccentScope } from "../containers/AccentScope";
+import { StableAccentScope } from "../containers/StableAccentScope";
 import { View } from "../primitives/View";
 import {
   type MultiSelectionGroupProps,
@@ -61,6 +61,7 @@ export function CheckboxCardGroup({
   onValuesChange,
   accent,
   disabled,
+  invalid,
   layout,
   variant,
   className,
@@ -78,12 +79,17 @@ export function CheckboxCardGroup({
     [layout, variant],
   );
 
+  const ariaInvalidProps = { "aria-invalid": invalid === true };
+
+  // Stable: `invalid` toggles while the form is edited, and a plain
+  // AccentScope would remount the options (and drop their focus) with it.
   return (
-    <AccentScope accent={accent}>
+    <StableAccentScope accent={invalid ? "danger" : accent}>
       <CheckboxContextProvider value={context}>
         <CheckboxCardGroupAppearanceContext value={appearance}>
           <View
             role="group"
+            {...ariaInvalidProps}
             className={checkboxCardGroupVariants({ layout, className })}
             {...props}
           >
@@ -91,6 +97,6 @@ export function CheckboxCardGroup({
           </View>
         </CheckboxCardGroupAppearanceContext>
       </CheckboxContextProvider>
-    </AccentScope>
+    </StableAccentScope>
   );
 }

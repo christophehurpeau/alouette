@@ -218,6 +218,10 @@ export const TestsAvatarStory: ThisStory = {
         <Avatar name="Camille Anne Hurel" />
         <Avatar name="camille" />
       </Story.Section>
+      <Story.Section title="Icons">
+        <Avatar name="Build bot" icon={<RobotRegularIcon />} />
+        <Avatar icon={<UserRegularIcon />} />
+      </Story.Section>
       <Story.Section title="Pictures">
         <Avatar
           name="Ada Lovelace"
@@ -238,6 +242,18 @@ export const TestsAvatarStory: ThisStory = {
     await expect(canvas.getByText("CH")).toBeTruthy();
     await expect(canvas.getByText("CA")).toBeTruthy();
     await expect(canvas.getByText("C")).toBeTruthy();
+
+    // Every form is an image named after the whole name: the initials are
+    // hidden, or "Camille Hurel" would be read "CH".
+    await expect(
+      canvas.getByRole("img", { name: "Camille Hurel" }),
+    ).toHaveTextContent("CH");
+    await expect(canvas.getByText("CH")).toHaveAttribute("aria-hidden", "true");
+    await expect(canvas.getByRole("img", { name: "Build bot" })).toBeTruthy();
+    // Without a name, there is nothing to announce: never an unnamed image.
+    for (const image of canvas.getAllByRole("img")) {
+      await expect(image).toHaveAccessibleName();
+    }
 
     // Trimmed to the caps, the initials center on their ink rather than on
     // ascender + descender. tailwind-merge reads `text-trim-cap` as a text
@@ -271,6 +287,9 @@ export const TestsAvatarStory: ThisStory = {
     await drawsBroken(changing, false);
     await userEvent.click(canvas.getByText("Remove the picture"));
     await expect(await canvas.findByText("GH")).toBeVisible();
+    await expect(
+      canvas.getByRole("img", { name: "Grace Hopper" }),
+    ).toHaveTextContent("GH");
   },
 };
 

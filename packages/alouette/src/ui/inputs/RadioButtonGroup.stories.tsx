@@ -1,4 +1,4 @@
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   DesktopDuotoneIcon,
@@ -14,6 +14,7 @@ import {
 } from "alouette-icons/phosphor-icons/Sun";
 import type { ReactNode } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { DensityScope } from "../containers/DensityScope";
 import { Text } from "../primitives/Text";
 import type { SegmentedVariant } from "../selection/SelectionContext";
 import { Story } from "../story-components/Story";
@@ -230,6 +231,20 @@ export const VariantsRadioButtonGroupStory: ThisStory = {
           <ColorModeGroup withIndicator label="Segmented ignores it" />
         </Story.SubSection>
       </Story.Section>
+      <Story.Section title="Invalid">
+        <Story.SubSection withSurface title="No selection">
+          <RadioButtonGroup invalid>
+            <RadioButton value="day" label="Day" />
+            <RadioButton value="week" label="Week" />
+          </RadioButtonGroup>
+        </Story.SubSection>
+        <Story.SubSection withSurface title="Selected">
+          <RadioButtonGroup invalid defaultValue="week">
+            <RadioButton value="day" label="Day" />
+            <RadioButton value="week" label="Week" />
+          </RadioButtonGroup>
+        </Story.SubSection>
+      </Story.Section>
     </Story>
   ),
 };
@@ -257,6 +272,14 @@ export const TestsRadioButtonGroupStory: StoryObj<typeof RadioButtonGroup> = {
       </Story.Section>
       <Story.Section title="Icon">
         <ColorModeGroup variant="icon" label="Color mode" />
+      </Story.Section>
+      <Story.Section title="Compact density">
+        <DensityScope density="compact">
+          <RadioButtonGroup aria-label="Compact density" defaultValue="day">
+            <RadioButton value="day" label="Day" />
+            <RadioButton value="week" label="Week" />
+          </RadioButtonGroup>
+        </DensityScope>
       </Story.Section>
     </Story>
   ),
@@ -331,5 +354,28 @@ export const TestsRadioButtonGroupStory: StoryObj<typeof RadioButtonGroup> = {
 
     await waitFor(() => expect(dark).toHaveAttribute("aria-checked", "true"));
     await expect(system).toHaveAttribute("aria-checked", "false");
+
+    // A compact scope brings the bar and every tap target to 36px.
+    const densityGroup = canvas.getByRole("radiogroup", {
+      name: "Compact density",
+    });
+    await expect(densityGroup.getBoundingClientRect().height).toBe(36);
+    for (const option of within(densityGroup).getAllByRole("radio")) {
+      await expect(option.getBoundingClientRect().height).toBe(36);
+    }
+
+    // The bar is one Tab stop, on its checked option; the arrows move the
+    // focus and check, skipping the disabled option and wrapping.
+    week.focus();
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    await expect(week).toHaveFocus();
+    await expect(day).toHaveAttribute("tabindex", "-1");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(day).toHaveFocus();
+    await waitFor(() => expect(day).toHaveAttribute("aria-checked", "true"));
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(week).toHaveFocus();
+    await waitFor(() => expect(week).toHaveAttribute("aria-checked", "true"));
   },
 };

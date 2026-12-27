@@ -6,6 +6,7 @@ import { AccentScope, type AccentScopeProps } from "../containers/AccentScope";
 import { Icon } from "../primitives/Icon";
 import { View } from "../primitives/View";
 import { RingCircle } from "./RingCircle";
+import { type ProgressLabelProps, clampProgress } from "./progressbar";
 
 export type CircularProgressSize = "lg" | "md" | "sm" | "xs";
 
@@ -67,21 +68,28 @@ const ringVariants = tv({
   defaultVariants: { hidden: false, crawling: false },
 });
 
-interface RingProps {
+interface RingProps extends ProgressLabelProps {
+  /** `undefined` while indeterminate, announced as busy instead. */
+  value: number | undefined;
   /** Share of the circumference the fill covers, 0-1. */
   fillRatio: number;
   hidden: boolean;
+  "aria-hidden"?: boolean;
   crawling: boolean;
   accent?: AccentScopeProps["accent"];
   size: CircularProgressSize;
 }
 
 function Ring({
+  value,
   fillRatio,
   hidden,
+  "aria-hidden": ariaHidden = false,
   crawling,
   accent: accentProp,
   size,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
 }: RingProps): ReactNode {
   const accent = useAccentOrInheritedOrBrand(accentProp);
   const diameter = diameterBySize[size];
@@ -94,6 +102,13 @@ function Ring({
   return (
     <AccentScope accent={accent}>
       <View
+        role="progressbar"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        aria-hidden={hidden || ariaHidden}
+        aria-valuemin={value === undefined ? undefined : 0}
+        aria-valuemax={value === undefined ? undefined : 100}
+        aria-valuenow={value === undefined ? undefined : Math.round(value)}
         className={styles.frame()}
         style={{ width: diameter, height: diameter }}
       >
@@ -130,7 +145,7 @@ function Ring({
   );
 }
 
-export interface CircularProgressProps {
+export interface CircularProgressProps extends ProgressLabelProps {
   /** Known completion percentage, 0-100. For an unknown percentage (e.g.
    * reconnecting, page transitions), use `IndeterminateCircularProgress` instead. */
   progress: number;
@@ -144,11 +159,14 @@ export function CircularProgress({
   hidden = false,
   accent,
   size = "md",
+  ...labelProps
 }: CircularProgressProps): ReactNode {
-  const clampedProgress = Math.min(Math.max(progress, 0), 100);
+  const clampedProgress = clampProgress(progress);
 
   return (
     <Ring
+      {...labelProps}
+      value={clampedProgress}
       fillRatio={clampedProgress / 100}
       hidden={hidden}
       crawling={false}
@@ -158,7 +176,7 @@ export function CircularProgress({
   );
 }
 
-export interface IndeterminateCircularProgressProps {
+export interface IndeterminateCircularProgressProps extends ProgressLabelProps {
   /** Whether an operation is in progress. While `true` the fill creeps toward
    * two thirds of the ring, then the whole segment crawls around the track:
    * the work goes on, but how much is left is unknown, so the ring never
@@ -175,6 +193,12 @@ export interface IndeterminateCircularProgressProps {
   expectedDurationMs: number;
   accent?: AccentScopeProps["accent"];
   size?: CircularProgressSize;
+  /**
+   * Hides the ring from assistive tech: for a spinner inside a control that
+   * already announces it is busy (`aria-busy`), where a nested progress bar
+   * would be announced twice.
+   */
+  "aria-hidden"?: boolean;
 }
 
 interface CreepingFill {
@@ -256,6 +280,7 @@ export function IndeterminateCircularProgress({
   expectedDurationMs,
   accent,
   size = "md",
+  ...a11yProps
 }: IndeterminateCircularProgressProps): ReactNode {
   const { fillRatio, crawling, hidden } = useCreepingFill(
     loading,
@@ -264,6 +289,8 @@ export function IndeterminateCircularProgress({
 
   return (
     <Ring
+      {...a11yProps}
+      value={undefined}
       fillRatio={fillRatio}
       hidden={hidden}
       crawling={crawling}

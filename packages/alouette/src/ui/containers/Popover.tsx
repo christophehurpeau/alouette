@@ -72,6 +72,11 @@ export interface PopoverProps {
    */
   placement?: "center" | "top";
   accent?: PortalAccentScopeProps["accent"];
+  /**
+   * Names the content, which then takes the `dialog` role: a name is only
+   * announced on an element with a role. Leave it out when the content is
+   * itself a named widget (a `menu`, a `listbox`).
+   */
   "aria-label"?: string;
   children: ReactNode;
 }
@@ -124,7 +129,11 @@ function PopoverOverlay({
         className="absolute inset-0 bg-translucent"
         onPress={onOutsidePress}
       />
-      <View aria-label={ariaLabel} className="w-full">
+      <View
+        role={ariaLabel === undefined ? undefined : "dialog"}
+        aria-label={ariaLabel}
+        className="w-full"
+      >
         <PopoverAvailableHeightContext value={availableHeight}>
           {children}
         </PopoverAvailableHeightContext>

@@ -568,6 +568,23 @@ survives. Use `outline-solid outline-0`.
 focus** — `outlineStyle` is not reliable, and the ring only shows on
 `:focus-visible`.
 
+A control without a ring still shows where the keyboard is: `SegmentedItem`
+rings its chip, `ListboxOption` paints its `highlighted` ground, and `MenuItem`
+takes the soft hover ground on `focus-visible:` (never `focus:`, which would
+light the first row of a menu opened with the mouse). A `play` asserts that
+ground on the row the arrow keys reached.
+
+## Composite widgets: one Tab stop, arrows inside
+
+A group that announces a composite role is one Tab stop and moves with the
+arrow keys, per WAI-ARIA, on web (native has no keyboard): `radiogroup`
+(`RadioGroup`, `RadioButtonGroup`, `RadioCardGroup`) and `tablist` (`Tabs`)
+through `selection/useRovingFocus.web.ts`, the arrows selecting what they land
+on; `menu` through `useMenuKeyboard.web.ts`, where Tab and Shift+Tab close the
+menu and move on from its trigger (after a control in the menu's `header`). A
+navigation (`NavBar`, `SidebarNav`, `HeaderNav`) is a set of links, so each
+item stays its own Tab stop.
+
 ## Radius scale is large — `rounded-md` is a stadium
 
 `rounded-xs` 8px · `rounded-sm` 16px · `rounded-md` 32px · `rounded-lg` 48px

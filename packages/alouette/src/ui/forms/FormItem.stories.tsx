@@ -92,6 +92,28 @@ function RequiredEmptyErrorField(): ReactNode {
   );
 }
 
+function RequiredInvalidWithoutMessageField(): ReactNode {
+  const ref = useRef<ComponentRef<typeof RNTextInput>>(null);
+  return (
+    <FormItem
+      required
+      invalid
+      isRequiredError
+      label="Nickname"
+      render={({ labelId, describedBy, invalid, required }) => (
+        <InputText
+          ref={ref}
+          aria-labelledby={labelId}
+          aria-describedby={describedBy}
+          aria-required={required}
+          invalid={invalid}
+        />
+      )}
+      onLabelPress={() => ref.current?.focus()}
+    />
+  );
+}
+
 function RequiredOtherErrorField(): ReactNode {
   const ref = useRef<ComponentRef<typeof RNTextInput>>(null);
   return (
@@ -171,6 +193,10 @@ export const Variants: ThisStory = {
         <RequiredEmptyErrorField />
       </Story.Section>
 
+      <Story.Section title="Required, invalid without a message — star recolored, no message line">
+        <RequiredInvalidWithoutMessageField />
+      </Story.Section>
+
       <Story.Section title="Required, other validation error — star plus warning icon">
         <RequiredOtherErrorField />
       </Story.Section>
@@ -189,6 +215,7 @@ export const Tests: ThisStory = {
       <NameField details="Enter your full name." />
       <RequiredEmptyErrorField />
       <ErrorField details="We only use it to sign you in." />
+      <RequiredInvalidWithoutMessageField />
     </Story>
   ),
 
@@ -229,6 +256,14 @@ export const Tests: ThisStory = {
     await expect(outlinedToken(input)).not.toBe(outlinedToken(nameInput));
     await expect(getComputedStyle(input).borderTopColor).not.toBe(
       getComputedStyle(nameInput).borderTopColor,
+    );
+
+    // `invalid` without an `error`: the same state, with no message line.
+    const nicknameInput = canvas.getByLabelText("Nickname");
+    await expect(nicknameInput).toHaveAttribute("aria-invalid", "true");
+    await expect(nicknameInput).not.toHaveAttribute("aria-describedby");
+    await expect(getComputedStyle(canvas.getByText("Nickname")).color).toBe(
+      getComputedStyle(canvas.getByText("Password")).color,
     );
 
     // Pressing the label focuses the input, like a native <label for>.

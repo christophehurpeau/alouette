@@ -41,6 +41,7 @@ export function Tab({
     value: currentValue,
     onSelect,
     disabled: tabsDisabled,
+    stretch,
     variant,
   } = useTabsContext();
   const selected = currentValue === value;
@@ -57,6 +58,7 @@ export function Tab({
       activeAccent={activeAccent}
       selected={selected}
       disabled={isDisabled}
+      stretch={stretch}
       variant={variant}
       onPress={
         onPress ??

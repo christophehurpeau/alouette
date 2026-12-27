@@ -1,3 +1,4 @@
+import { expect, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "../actions/Button";
 import { Box } from "../containers/Box";
@@ -95,4 +96,57 @@ export const VariantsGradientBackgroundStory: StoryObj = {
       </Story.Section>
     </Story>
   ),
+};
+
+/**
+ * The scroll's content container, the first element under the region holding
+ * more than one child (the accent scope and the scroll view hold one each): the
+ * bands are its first two children.
+ */
+function scrollContent(region: HTMLElement): HTMLElement {
+  let element: Element = region;
+  while (element.children.length === 1 && element.firstElementChild) {
+    element = element.firstElementChild;
+  }
+  if (!(element instanceof HTMLElement) || element === region) {
+    throw new Error("expected the scroll view's content container");
+  }
+  return element;
+}
+
+export const TestsGradientBackgroundStory: StoryObj = {
+  name: "GradientBackground Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="GradientScrollView">
+        <View role="region" aria-label="Gradient scroll" className="h-[560px]">
+          <GradientScrollView
+            accent="brand"
+            contentContainerClassName="py-xxl px-xl"
+          >
+            <ScrollContent />
+          </GradientScrollView>
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("region", {
+      name: "Gradient scroll",
+    });
+    const content = scrollContent(region);
+    const contentBox = content.getBoundingClientRect();
+    const [topBand, bottomBand] = [...content.children].map((band) =>
+      band.getBoundingClientRect(),
+    );
+
+    // A band of the gradient's end color past each end of the content, which
+    // an overscroll bounce uncovers instead of a gap.
+    await expect(topBand?.height).toBe(600);
+    await expect(topBand?.bottom).toBe(contentBox.top);
+    await expect(topBand?.width).toBe(contentBox.width);
+    await expect(bottomBand?.height).toBe(600);
+    await expect(bottomBand?.top).toBe(contentBox.bottom);
+    await expect(bottomBand?.width).toBe(contentBox.width);
+  },
 };

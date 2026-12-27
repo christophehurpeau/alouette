@@ -20,6 +20,7 @@ export interface FormEditableSectionProps<TFieldValues extends FieldValues>
       | "editIconVariant"
       | "title"
       | "titleBadge"
+      | "titleLevel"
     >,
     Omit<FormEditorProps<TFieldValues>, "size" | "title"> {
   /** Size of the editor modal. */
@@ -36,6 +37,7 @@ export interface FormEditableSectionProps<TFieldValues extends FieldValues>
 export function FormEditableSection<TFieldValues extends FieldValues>({
   title,
   titleBadge,
+  titleLevel,
   details,
   editAriaLabel,
   editIcon,
@@ -59,6 +61,7 @@ export function FormEditableSection<TFieldValues extends FieldValues>({
     <EditableSection
       title={title}
       titleBadge={titleBadge}
+      titleLevel={titleLevel}
       details={details}
       editAriaLabel={editAriaLabel}
       editIcon={editIcon}

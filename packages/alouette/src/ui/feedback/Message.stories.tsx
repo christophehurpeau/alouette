@@ -1,6 +1,7 @@
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SwatchesRegularIcon } from "alouette-icons/phosphor-icons/Swatches";
+import { type ReactNode, useState } from "react";
 import { Button } from "../actions/Button";
 import { DecisionBar } from "../actions/DecisionBar";
 import { Text } from "../primitives/Text";
@@ -55,6 +56,14 @@ export const PreviewMessageStory: ThisStory = {
   ),
 };
 
+// AccentScope renders a `display: contents` element on web, which has no box.
+function laidOutBox(element: Element): Element {
+  const child = element.firstElementChild;
+  return getComputedStyle(element).display === "contents" && child
+    ? laidOutBox(child)
+    : element;
+}
+
 export const Variants: ThisStory = {
   render: () => (
     <Story>
@@ -82,7 +91,7 @@ export const Variants: ThisStory = {
 
       <Story.Section withSurface title="Sizes">
         {SIZES.map((size) => (
-          <View key={size} className="gap-xs">
+          <View key={size} className="gap-xs" aria-label={`${size} messages`}>
             <Message icon={<SwatchesRegularIcon />} accent="info" size={size}>
               {`Example ${size} Message`}
             </Message>
@@ -121,7 +130,9 @@ export const Variants: ThisStory = {
       </Story.Section>
 
       <Story.Section withSurface title="Narrow container">
-        <View className="w-55 gap-xs" aria-label="Narrow messages">
+        {/* The content width of a 320px phone, the narrowest a banner meets:
+            narrower, the 168px around an lg message's text break its words. */}
+        <View className="w-[288px] gap-xs" aria-label="Narrow messages">
           {SIZES.map((size) => (
             <Message
               key={size}
@@ -174,6 +185,26 @@ export const Variants: ThisStory = {
     </Story>
   ),
   play: async ({ canvasElement }) => {
+    // The dismiss button is a full control, yet a dismissible message is no
+    // taller than one without it.
+    for (const size of SIZES) {
+      for (const group of within(canvasElement).getAllByLabelText(
+        `${size} messages`,
+      )) {
+        const [plain, dismissible] = [...group.children].map(laidOutBox);
+        if (!plain || !dismissible) throw new Error("Expected two messages");
+        await expect(dismissible.getBoundingClientRect().height).toBe(
+          plain.getBoundingClientRect().height,
+        );
+        const dismiss = within(group).getByRole("button", {
+          name: "Close message",
+        });
+        await expect(dismiss.getBoundingClientRect().height).toBe(
+          size === "lg" ? 44 : 38,
+        );
+      }
+    }
+
     // A wrapping text must not squeeze the leading icon below its size.
     // Story renders its children once per mode, hence getAll.
     for (const narrow of within(canvasElement).getAllByLabelText(
@@ -195,5 +226,56 @@ export const Variants: ThisStory = {
         );
       }
     }
+  },
+};
+
+function SaveWithFailure(): ReactNode {
+  const [failed, setFailed] = useState(false);
+  return (
+    <View className="gap-xs">
+      <Button
+        text="Save"
+        onPress={() => {
+          setFailed(true);
+        }}
+      />
+      {failed ? <ErrorMessage role="alert">Saving failed.</ErrorMessage> : null}
+    </View>
+  );
+}
+
+export const MessageTestsStory: ThisStory = {
+  name: "Message Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Live regions">
+        <SaveWithFailure />
+        <InfoMessage role="status">Draft saved.</InfoMessage>
+      </Story.Section>
+      <Story.Section title="Present from the first render">
+        <WarningMessage>Your trial ends in 3 days.</WarningMessage>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // A failure appearing after an action is announced at once.
+    await expect(canvas.queryByRole("alert")).toBe(null);
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    const alert = canvas.getByRole("alert");
+    await expect(alert).toHaveTextContent("Saving failed.");
+    await expect(alert).toHaveAttribute("aria-live", "assertive");
+
+    const status = canvas.getByRole("status");
+    await expect(status).toHaveTextContent("Draft saved.");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+
+    // No role by default: a static message is read in the flow.
+    const trial = canvas.getByText("Your trial ends in 3 days.");
+    await expect(trial.closest("[aria-live]")).toBe(null);
+
+    // The body is prose.
+    await expect(trial.tagName).toBe("P");
   },
 };

@@ -15,9 +15,12 @@ import { type ActionHandle, resolveActionProps } from "./useAction";
 // An accented item states its nature in the label itself: the row is a plain
 // surface until hovered, and the soft variant's fill is a surface tone, so the
 // label keeps its accent color throughout.
+// The keyboard cursor is the hover fill, on `focus-visible` only: the first row
+// takes the focus when the menu opens, and a mouse-opened menu must not light it.
 const menuItemVariants = tv({
   slots: {
-    frame: "flex-row gap-xs rounded-xs px-m min-h-control-md",
+    frame:
+      "flex-row gap-xs rounded-xs px-m min-h-control-md focus-visible:bg-interactive-soft-hover",
     check: "size-[20px]",
     checkIcon: "text-accent",
     icon: "text-muted",
@@ -144,8 +147,8 @@ export function MenuItem({
     <PressableBox
       variant="soft"
       // The focus follows the pointer over the open menu, and the row's fill
-      // already shows where the cursor is; an outline would ring every row the
-      // mouse crosses.
+      // shows where the cursor is; an outline would ring every row the mouse
+      // crosses.
       withFocusVisibleOutline={false}
       accent={accent}
       className={styles.frame()}

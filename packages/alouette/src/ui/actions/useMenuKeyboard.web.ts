@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import type { UseMenuKeyboardParams } from "./useMenuKeyboard";
 
 const enabledItemSelector = [
@@ -6,11 +6,30 @@ const enabledItemSelector = [
   '[role="menuitemradio"]:not([aria-disabled="true"])',
 ].join(", ");
 
+const tabStopSelector = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+// The panel holds the header above the menu and nothing else, so a tab stop
+// in the panel but outside the menu is a header control.
+function hasHeaderTabStop(menu: HTMLElement, panel: unknown): boolean {
+  if (!(panel instanceof HTMLElement)) return false;
+  return [...panel.querySelectorAll<HTMLElement>(tabStopSelector)].some(
+    (element) => !menu.contains(element),
+  );
+}
+
 /**
  * Roving focus over the open menu's items: the checked one (else the first) takes focus when the
  * menu opens, the arrow keys and Home/End move between them, the pointer moves
- * it as it goes over a row, and the trigger takes focus back on close. Escape
- * and outside presses are `Popover`'s.
+ * it as it goes over a row, and the trigger takes focus back on close. Tab and
+ * Shift+Tab close the menu and move on from the trigger, as from a menu
+ * button. Escape and outside presses are `Popover`'s.
  *
  * The listener goes on the menu element itself rather than through props: a
  * react-native-web `View` forwards no `onKeyDown`, and the node is already there
@@ -18,8 +37,13 @@ const enabledItemSelector = [
  */
 export function useMenuKeyboard({
   menuNode,
+  panelRef,
   triggerRef,
+  close,
 }: UseMenuKeyboardParams): void {
+  // Not a dependency: re-running the effect would move the focus back to the
+  // first item whenever the caller re-renders with a new `onOpenChange`.
+  const closeMenu = useEffectEvent(close);
   useEffect(() => {
     const menu = menuNode as HTMLElement | null;
     if (!menu) return undefined;
@@ -67,6 +91,17 @@ export function useMenuKeyboard({
           event.preventDefault();
           focusItem(items.length - 1);
           break;
+        // The items are not the page's tab stops: the default Tab goes on from
+        // the trigger, to the control after it (or before it, with Shift).
+        // A header control (the account menu's color mode picker) comes
+        // first, so Shift+Tab reaches it before leaving the panel.
+        case "Tab":
+          if (event.shiftKey && hasHeaderTabStop(menu, panelRef.current)) {
+            break;
+          }
+          trigger?.focus();
+          closeMenu();
+          break;
         default:
           break;
       }
@@ -101,5 +136,5 @@ export function useMenuKeyboard({
         trigger?.focus();
       }
     };
-  }, [menuNode, triggerRef]);
+  }, [menuNode, panelRef, triggerRef]);
 }

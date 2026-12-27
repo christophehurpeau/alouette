@@ -1,6 +1,7 @@
 import { XRegularIcon } from "alouette-icons/phosphor-icons/X";
 import { type ReactNode, useId } from "react";
 import {
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   Modal as RNModal,
@@ -19,11 +20,18 @@ import { View } from "../primitives/View";
 import { useHoldWhile } from "./ListHoldContext";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
+import { removeHostDialogRole } from "./removeHostDialogRole";
+import { useDocumentScrollLock } from "./useDocumentScrollLock";
 
 // Yoga only knows `relative` and `absolute` — `position: sticky` is a web-only
 // feature and the class compiles away on native. A component that pins an
 // element to the edge of a scroll box has to lay it out differently there.
 const supportsStickyPosition = Platform.OS === "web";
+
+// iOS lays the keyboard over the modal: padding the overlay by its height
+// shrinks the panel above it, the footer with it. Android resizes the modal's
+// window itself, and web has no keyboard to avoid.
+const keyboardAvoidingBehavior = Platform.OS === "ios" ? "padding" : undefined;
 
 // The panel padding is split in half so the web scrollbar sits in a balanced
 // gutter: one half stays on the panel (outside the scroll box, between the panel
@@ -34,8 +42,9 @@ const supportsStickyPosition = Platform.OS === "web";
 const modalVariants = tv({
   slots: {
     // w-full so the panel shrinks on small screens (the backdrop padding keeps a
-    // margin); max-w caps it on wide viewports.
-    panel: "w-full max-h-full",
+    // margin); max-w caps it on wide viewports. z-10 keeps it above the
+    // backdrop `Modal` renders after it.
+    panel: "w-full max-h-full z-10",
     inset: "bg-highlight shadow-l",
     header: "flex-row items-center gap-xs",
     scrollContent: "",
@@ -104,8 +113,8 @@ export interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   /**
-   * Heading rendered in the fixed header; also labels the dialog for assistive
-   * tech.
+   * Heading rendered in the fixed header (a level-2 heading); also labels the
+   * dialog for assistive tech.
    */
   title: string;
   /** Accent-tinted icon rendered before the title in the header. */
@@ -187,6 +196,8 @@ export function ModalPanel({
           )}
           <Text
             nativeID={titleId}
+            role="heading"
+            aria-level={2}
             className="shrink grow font-heading-bold text-xl leading-tight text-sharp"
           >
             {title}
@@ -238,8 +249,10 @@ export function Modal({
 }: ModalProps): ReactNode {
   const reducedMotion = useReducedMotion();
   useHoldWhile(visible);
+  useDocumentScrollLock(visible);
   return (
     <RNModal
+      ref={removeHostDialogRole}
       transparent
       visible={visible}
       animationType={reducedMotion ? "none" : "fade"}
@@ -247,19 +260,31 @@ export function Modal({
     >
       <PortalClickBoundary>
         <PortalAccentScope accent={accent}>
-          <View className="flex-1 flex-center p-l">
-            {/* Backdrop is an absolutely-filled sibling behind the panel, so it
-                catches outside clicks without wrapping the panel — clicks inside
-                the panel never reach it. aria-hidden + focusable={false} keep this
-                dismiss target out of the accessibility tree and the tab order. */}
-            <Pressable
-              aria-hidden
-              focusable={false}
-              className="absolute inset-0 bg-translucent"
-              onPress={onClose}
-            />
-            <ModalPanel aria-modal {...panelProps} onClose={onClose} />
-          </View>
+          {/* The tint spans the whole modal, under the keyboard too, rather
+              than the backdrop the keyboard padding shortens. */}
+          <KeyboardAvoidingView
+            behavior={keyboardAvoidingBehavior}
+            className="flex-1 bg-translucent"
+          >
+            <View className="flex-1 flex-center p-l">
+              <ModalPanel aria-modal {...panelProps} onClose={onClose} />
+              {/* Backdrop is an absolutely-filled sibling behind the panel, so
+                  it catches outside clicks without wrapping the panel — clicks
+                  inside the panel never reach it. aria-hidden keeps this
+                  dismiss target out of the accessibility tree, and
+                  focusable={false} (native) / tabIndex={-1} (web) out of the
+                  tab order. It comes after the panel: react-native-web's focus
+                  trap focuses the first element that takes the focus on
+                  opening, which a tabIndex={-1} one does. */}
+              <Pressable
+                aria-hidden
+                focusable={false}
+                tabIndex={-1}
+                className="absolute inset-0"
+                onPress={onClose}
+              />
+            </View>
+          </KeyboardAvoidingView>
         </PortalAccentScope>
       </PortalClickBoundary>
     </RNModal>

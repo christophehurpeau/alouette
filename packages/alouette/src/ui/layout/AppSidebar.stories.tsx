@@ -87,6 +87,16 @@ function DemoBrand(): ReactNode {
   );
 }
 
+function LongBrand(): ReactNode {
+  return (
+    <AppHeaderBrand
+      href="/"
+      brandLogo={<BrandLogo icon={<BirdRegularIcon />} />}
+      title="Alouette Field Ornithology Observatory"
+    />
+  );
+}
+
 function DemoActions(): ReactNode {
   return (
     <>
@@ -346,6 +356,17 @@ export const VariantsAppSidebarStory: ThisStory = {
         </SidebarFrame>
       </Story.Section>
 
+      <Story.Section title="Long brand title">
+        <Text className="text-sm text-muted">
+          Cut to one line, so the actions keep their place in the column
+        </Text>
+        <SidebarFrame>
+          <AppSidebar brand={<LongBrand />} actions={<DemoActions />}>
+            <DemoNav label="Long brand" />
+          </AppSidebar>
+        </SidebarFrame>
+      </Story.Section>
+
       <Story.Section title="Width">
         <Text className="text-sm text-muted">
           A narrower rail through className
@@ -363,6 +384,12 @@ export const VariantsAppSidebarStory: ThisStory = {
     </Story>
   ),
 };
+
+function horizontalCenter(element: Element | null | undefined): number {
+  if (!element) throw new Error("Expected an element to measure");
+  const { left, width } = element.getBoundingClientRect();
+  return left + width / 2;
+}
 
 export const TestsAppSidebarStory: ThisStory = {
   name: "AppSidebar Tests",
@@ -387,6 +414,19 @@ export const TestsAppSidebarStory: ThisStory = {
           </AppSidebar>
         </SidebarFrame>
       </Story.Section>
+      <Story.Section title="Long brand title">
+        <View
+          role="region"
+          aria-label="Long brand sidebar"
+          className="self-start"
+        >
+          <SidebarFrame>
+            <AppSidebar brand={<LongBrand />} actions={<DemoActions />}>
+              <DemoNav label="Tested long brand" />
+            </AppSidebar>
+          </SidebarFrame>
+        </View>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -405,6 +445,32 @@ export const TestsAppSidebarStory: ThisStory = {
       await body.findByRole("option", { name: "Coastal Watchers" }),
     );
     await expect(club).toHaveTextContent("Coastal Watchers");
+
+    // The column's leading visuals share the axis of a select's icon: the
+    // brand mark, the rows' icons and the avatar. The last action and the
+    // account's caret center on the selects' caret.
+    const iconAxis = horizontalCenter(club.querySelector("svg"));
+    const caretAxis = horizontalCenter(
+      [...club.querySelectorAll("svg")].at(-1),
+    );
+    const accountRow = canvas.getByRole("button", { name: "Camille Hurel" });
+    for (const leading of [
+      canvas
+        .getAllByRole("link", { name: /Alouette/ })[0]!
+        .querySelector("svg"),
+      within(canvas.getByRole("navigation", { name: "Tested" }))
+        .getByRole("link", { name: "Dashboard" })
+        .querySelector("svg"),
+      within(accountRow).getByText("CH"),
+    ]) {
+      await expect(horizontalCenter(leading)).toBeCloseTo(iconAxis, 0);
+    }
+    for (const trailing of [
+      [...accountRow.querySelectorAll("svg")].at(-1),
+      canvas.getAllByRole("button", { name: "Search" })[0],
+    ]) {
+      await expect(horizontalCenter(trailing)).toBeCloseTo(caretAxis, 0);
+    }
 
     // The navigation's rows are exactly as wide as the selects above them.
     const dashboard = within(
@@ -475,6 +541,40 @@ export const TestsAppSidebarStory: ThisStory = {
     await waitFor(async () => {
       await expect(body.queryByRole("menu")).toBe(null);
     });
+
+    // A product name fits beside the actions, uncut: the column takes a
+    // smaller brand title than a header does.
+    const [productName] = canvas.getAllByText("Alouette");
+    if (!productName) throw new Error("Expected the full sidebar's brand");
+    await expect(productName.scrollWidth).toBeLessThanOrEqual(
+      productName.clientWidth,
+    );
+
+    // A brand title longer than the column is cut to one line: the actions
+    // keep their place beside it, inside the column.
+    const longBrandSidebar = canvas.getByRole("region", {
+      name: "Long brand sidebar",
+    });
+    const longBrandCanvas = within(longBrandSidebar);
+    const titleBox = longBrandCanvas
+      .getByText("Alouette Field Ornithology Observatory")
+      .getBoundingClientRect();
+    const notificationsBox = longBrandCanvas
+      .getByRole("button", { name: "Notifications" })
+      .getBoundingClientRect();
+    const searchBox = longBrandCanvas
+      .getByRole("button", { name: "Search" })
+      .getBoundingClientRect();
+    await expect(titleBox.right).toBeLessThanOrEqual(notificationsBox.left);
+    await expect(titleBox.height).toBeLessThan(40);
+    // The region hugs the 280px column.
+    await expect(longBrandSidebar.getBoundingClientRect().width).toBe(280);
+    await expect(searchBox.right).toBeLessThanOrEqual(
+      longBrandSidebar.getBoundingClientRect().right,
+    );
+    await expect(Math.abs(searchBox.top - notificationsBox.top)).toBeLessThan(
+      1,
+    );
 
     // The top and the footer frame the scrolling navigation.
     const nav = canvas.getByRole("navigation", { name: "Tested" });

@@ -6,9 +6,10 @@ import type {
   SegmentedVariant,
 } from "./SelectionContext";
 
-// Vertical: the chips stretch to the bar's width, so the frame at the two ends
-// is the bar's own `py-xs` — which is also what leaves the first and last focus ring room to
-// draw, the bar being overflow-hidden.
+// Horizontal: no vertical padding, so each item's pressable fills the
+// `control-md` height. Vertical: the chips stretch to the bar's width, so the
+// frame at the two ends is the bar's own `py-xs` — which is also what leaves
+// the first and last focus ring room to draw, the bar being overflow-hidden.
 // The bar is content-width, so it never spreads across whatever holds it;
 // `stretch` opts into the opposite, for a container that is meant to be filled
 // (the stacked line of an AppHeader). Where the container is content-sized
@@ -18,10 +19,10 @@ import type {
 // of its chips and clip the last ones. A `flex-1` passed in `className` still
 // wins the merge.
 const segmentedBarVariants = tv({
-  base: "surface lowered shrink-0 items-stretch px-xs py-0",
+  base: "surface lowered shrink-0 items-stretch px-xs",
   variants: {
     orientation: {
-      horizontal: "flex-row min-h-control-md rounded-full",
+      horizontal: "flex-row py-0 min-h-control-md rounded-full",
       vertical: "flex-col py-xs rounded-md",
     },
     stretch: {

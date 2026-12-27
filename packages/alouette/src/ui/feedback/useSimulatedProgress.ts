@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
+import { animationDurationsMs } from "../../animationDurationsMs";
 
+const restProgress = 1;
 const startDelayMs = 100;
 const stepIntervalMs = 500;
-const completeDelayMs = 500;
-const resetDelayMs = 1000;
 
 const random = (): number => Math.ceil(Math.random() * 100) / 100;
 
@@ -25,7 +25,7 @@ export function useSimulatedProgress(loading: boolean): {
   progress: number;
   hidden: boolean;
 } {
-  const [progress, setProgress] = useState(1);
+  const [progress, setProgress] = useState(restProgress);
   const [hidden, setHidden] = useState(!loading);
 
   useEffect(() => {
@@ -48,16 +48,20 @@ export function useSimulatedProgress(loading: boolean): {
   useEffect(() => {
     if (loading) return undefined;
 
-    const completeTimer = setTimeout(() => {
-      setProgress(100);
-    }, completeDelayMs);
-    const resetTimer = setTimeout(() => {
+    // A bar mounted at rest has nothing to complete. Otherwise it fills, fades
+    // out once filled, and is reset only once invisible: resetting it sooner
+    // would shrink it back during the fade. Under reduced motion the tokens
+    // are zero in CSS, so the bar jumps to full, holds, and disappears.
+    setProgress((current) => (current === restProgress ? restProgress : 100));
+    const fadeTimer = setTimeout(() => {
       setHidden(true);
-      setProgress(1);
-    }, resetDelayMs);
+    }, animationDurationsMs.progress);
+    const resetTimer = setTimeout(() => {
+      setProgress(restProgress);
+    }, animationDurationsMs.progress + animationDurationsMs.fade);
 
     return () => {
-      clearTimeout(completeTimer);
+      clearTimeout(fadeTimer);
       clearTimeout(resetTimer);
     };
   }, [loading]);

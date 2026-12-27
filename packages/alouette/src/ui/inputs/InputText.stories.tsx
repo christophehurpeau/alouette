@@ -220,7 +220,7 @@ export const Tests: StoryObj<typeof InputText> = {
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Modes">
-        <InputText testID="password-input" mode="password" />
+        <InputText aria-label="Password" mode="password" />
       </Story.Section>
       <Story.Section title="Accessibility">
         <InputText
@@ -228,10 +228,11 @@ export const Tests: StoryObj<typeof InputText> = {
           aria-label="Accessible input"
         />
         <InputText invalid aria-label="Invalid input" value="not-an-email" />
+        <InputText disabled aria-label="Disabled input" defaultValue="Locked" />
       </Story.Section>
       <Story.Section title="Max Length">
         <InputText
-          testID="maxlength-input"
+          aria-label="Max length"
           placeholder="Max length"
           maxLength={5}
         />
@@ -297,7 +298,7 @@ export const Tests: StoryObj<typeof InputText> = {
     );
 
     // Modes
-    const passwordInput = canvas.getByTestId("password-input");
+    const passwordInput = canvas.getByLabelText("Password");
     await expect(passwordInput.tagName).toBe("INPUT");
     await expect(passwordInput).toHaveAttribute("type", "password");
 
@@ -314,9 +315,19 @@ export const Tests: StoryObj<typeof InputText> = {
       getComputedStyle(input).borderTopColor,
     );
 
+    // A disabled input is announced as such and cannot be edited.
+    const disabledInput = canvas.getByRole("textbox", {
+      name: "Disabled input",
+    });
+    await expect(disabledInput).toBeDisabled();
+    await expect(disabledInput).toHaveAttribute("aria-disabled", "true");
+    await userEvent.type(disabledInput, "more", { pointerEventsCheck: 0 });
+    await expect(disabledInput).toHaveValue("Locked");
+
     // Max length
-    const maxlengthInput = canvas.getByTestId("maxlength-input");
-    await expect(maxlengthInput).toBeInTheDocument();
+    const maxlengthInput = canvas.getByRole("textbox", { name: "Max length" });
     await expect(maxlengthInput).toHaveAttribute("maxlength", "5");
+    await userEvent.type(maxlengthInput, "abcdefgh");
+    await expect(maxlengthInput).toHaveValue("abcde");
   },
 };

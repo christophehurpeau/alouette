@@ -85,6 +85,11 @@ export const CodeTestsStory: ThisStory = {
           Install with <Code>pnpm add alouette</Code>.
         </Paragraph>
       </Story.Section>
+      <Story.Section title="Caller classes">
+        <Paragraph>
+          Flush: <Code className="px-0 rounded-none">--spacing-xs</Code>
+        </Paragraph>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -95,5 +100,10 @@ export const CodeTestsStory: ThisStory = {
     // the <p> Paragraph renders.
     await expect(code.tagName).toBe("CODE");
     await expect(code.closest("p")).not.toBeNull();
+
+    // A caller's class replaces the default it conflicts with.
+    const flush = getComputedStyle(canvas.getByText("--spacing-xs"));
+    await expect(flush.paddingLeft).toBe("0px");
+    await expect(flush.borderTopLeftRadius).toBe("0px");
   },
 };

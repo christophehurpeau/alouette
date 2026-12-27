@@ -50,6 +50,15 @@ export const CitationVariantsStory: ThisStory = {
         <Citation size="md">Ursula K. Le Guin, md</Citation>
       </Story.Section>
 
+      <Story.Section title="Linked source, by size">
+        <Citation size="sm" href="https://example.com/the-dispossessed">
+          The Dispossessed, sm
+        </Citation>
+        <Citation size="md" href="https://example.com/the-dispossessed">
+          The Dispossessed, md
+        </Citation>
+      </Story.Section>
+
       <Story.Section title="Linked source">
         <Citation href="https://example.com/the-dispossessed">
           The Dispossessed
@@ -99,6 +108,11 @@ export const CitationTestsStory: ThisStory = {
       <Story.Section title="Linked">
         <Citation href="https://example.com/source">A Source</Citation>
       </Story.Section>
+      <Story.Section title="Linked, small">
+        <Citation size="sm" href="https://example.com/small">
+          A Small Source
+        </Citation>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -106,9 +120,18 @@ export const CitationTestsStory: ThisStory = {
 
     await expect(canvas.getByText("Ursula K. Le Guin")).toBeTruthy();
     // The em dash is part of the component, not of the source text.
-    await expect(canvas.getAllByText("—")).toHaveLength(2);
+    const dashes = canvas.getAllByText("—");
+    await expect(dashes).toHaveLength(3);
 
     const link = canvas.getByRole("link", { name: "A Source" });
     await expect(link).toHaveAttribute("href", "https://example.com/source");
+
+    // The link follows the citation's size: the dash and the source match.
+    const smallDash = dashes[2];
+    if (!smallDash) throw new Error("expected the small citation's dash");
+    const smallSource = canvas.getByText("A Small Source");
+    await expect(getComputedStyle(smallSource).fontSize).toBe(
+      getComputedStyle(smallDash).fontSize,
+    );
   },
 };

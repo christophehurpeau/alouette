@@ -12,6 +12,7 @@ import { View } from "../primitives/View";
 import {
   type ButtonState,
   ButtonStateOverlay,
+  isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
 import { DisabledReasonTooltip } from "./DisabledReasonTooltip";
@@ -23,6 +24,8 @@ const iconButtonVariants = tv({
     frame: "relative shrink-0 flex-center rounded-full",
     glyph: "transition-opacity duration-fade",
     icon: "",
+    // The failure icon, over the live ground a failed button keeps.
+    stateIcon: "",
   },
   variants: {
     variant: {
@@ -48,12 +51,17 @@ const iconButtonVariants = tv({
     {
       variant: "tonal",
       disabled: false,
-      class: { icon: "text-on-tonal" },
+      class: { icon: "text-on-tonal", stateIcon: "text-on-tonal" },
     },
     {
       variant: "filled",
       disabled: false,
-      class: { icon: "text-on-accent" },
+      class: { icon: "text-on-accent", stateIcon: "text-on-accent" },
+    },
+    {
+      variant: "soft",
+      disabled: false,
+      class: { stateIcon: "text-accent" },
     },
     // No ground to carry the accent at rest, so the glyph takes it once the
     // soft fill arrives. Native resolves only the first `text-*` class.
@@ -103,7 +111,7 @@ export interface IconButtonProps extends Omit<
    * or any number for a custom diameter (px).
    */
   size?: number | "md" | "sm";
-  /** When "fill", the icon takes 80% of the button; default uses 50%. */
+  /** When "fill", the icon takes 80% of the button; default uses 55%. */
   iconSize?: "fill";
   "aria-label": string;
   /** As on `Button`: the spinner, then the outcome, take the glyph's place. */
@@ -160,7 +168,7 @@ export function IconButtonPressable({
   const diameter =
     typeof size === "number" ? size : controlHeightsPx[density][size];
   const glyphSize = diameter * (iconSize === "fill" ? 0.8 : 0.55);
-  const isPending = state != null;
+  const isPending = isButtonStatePending(state);
   const styles = iconButtonVariants({
     variant,
     disabled: disabled === true || isPending,
@@ -186,6 +194,7 @@ export function IconButtonPressable({
         expectedDurationMs={expectedDurationMs}
         spinnerSize={diameter >= controlHeightsPx[density].md ? "sm" : "xs"}
         terminalIconSize={glyphSize}
+        failedIconClassName={styles.stateIcon()}
       />
       <View className={styles.glyph()}>
         <InteractiveIcon

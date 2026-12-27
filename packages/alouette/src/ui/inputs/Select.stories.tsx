@@ -486,9 +486,20 @@ export const Tests: StoryObj<typeof Select> = {
     await expect(
       within(listbox).getByRole("option", { name: "Banana" }),
     ).toHaveAttribute("aria-selected", "true");
+    const durian = within(listbox).getByRole("option", {
+      name: "Durian (sold out)",
+    });
+    await expect(durian).toHaveAttribute("aria-disabled", "true");
+    // A disabled option takes the disabled ink, like a disabled MenuItem.
     await expect(
-      within(listbox).getByRole("option", { name: "Durian (sold out)" }),
-    ).toHaveAttribute("aria-disabled", "true");
+      getComputedStyle(within(durian).getByText("Durian (sold out)")).color,
+    ).not.toBe(
+      getComputedStyle(
+        within(
+          within(listbox).getByRole("option", { name: "Cherry" }),
+        ).getByText("Cherry"),
+      ).color,
+    );
     await expect(listbox.getBoundingClientRect().top).toBeGreaterThan(
       select.getBoundingClientRect().bottom,
     );

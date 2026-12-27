@@ -333,6 +333,11 @@ export const Tests: ThisStory = {
     );
     await expect(canvas.queryByLabelText("Guests 2")).toBeNull();
     await expect(canvas.queryByText("Guest name is required.")).toBeNull();
+    // The pressed button left with its row; the first row has none, so the
+    // focus lands on the add button rather than on the page.
+    await expect(
+      canvas.getByRole("button", { name: "Add guest" }),
+    ).toHaveFocus();
 
     // The remaining valid item submits.
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -341,6 +346,49 @@ export const Tests: ThisStory = {
         canvas.getByText("Saved 1 guest(s): Ada Lovelace"),
       ).toBeVisible();
     });
+  },
+};
+
+export const GroupAndFocusTests: ThisStory = {
+  name: "FormFieldArray group and focus Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <Story noDarkMode>
+      <GuestListForm details="Invite whoever you like." />
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // The list is a group named by the label and described by `details`.
+    const group = canvas.getByRole("group", { name: "Guests" });
+    await expect(group).toHaveAccessibleDescription("Invite whoever you like.");
+
+    const addButton = canvas.getByRole("button", { name: "Add guest" });
+    await userEvent.click(addButton);
+    await userEvent.click(addButton);
+    await userEvent.click(addButton);
+    const thirdRemove = canvas.getByRole("button", {
+      name: "Remove Guests 3",
+    });
+
+    // Removing a row hands the focus to the remove button taking its place…
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Remove Guests 2" }),
+    );
+    await expect(thirdRemove).toHaveFocus();
+    await expect(thirdRemove).toHaveAccessibleName("Remove Guests 2");
+
+    // …to the one before it when it was the last row…
+    await userEvent.keyboard("{Enter}");
+    await expect(
+      canvas.getByRole("button", { name: "Remove Guests 1" }),
+    ).toHaveFocus();
+
+    // …and to the add button once the list is empty.
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.queryByLabelText("Guests 1")).toBeNull();
+    await expect(addButton).toHaveFocus();
   },
 };
 

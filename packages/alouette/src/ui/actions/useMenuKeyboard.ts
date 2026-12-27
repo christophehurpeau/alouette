@@ -8,7 +8,11 @@ export interface UseMenuKeyboardParams {
    * keyed on the open state would run before there is anything to focus.
    */
   menuNode: ComponentRef<typeof RNView> | null;
+  /** The panel around the menu, holding its header's controls. */
+  panelRef: RefObject<ComponentRef<typeof RNView> | null>;
   triggerRef: RefObject<ComponentRef<typeof RNView> | null>;
+  /** Closes the menu: Tab leaves it for the control after the trigger. */
+  close: () => void;
 }
 
 /** Web-only: native has no keyboard to rove with. */

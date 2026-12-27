@@ -10,20 +10,23 @@ import { View } from "../primitives/View";
 import { useHeaderNavContext } from "./HeaderNavContext";
 
 // The affordance is `PressableBox`'s `soft` fill, the same one every other
-// pressable of the bar carries; the underline is the *state* on top of it — the
-// current destination — so it takes the accent rather than an `interactive-*`
-// token and never reacts to hover.
-// It is absolutely placed at the bottom of the 44px target instead of being a
-// `border-b` on the pressable, which would follow the rounded corners into two
-// hooks, and is inset by the pressable's own padding so it spans the label
-// rather than the hover fill. It cross-fades on opacity, as the SegmentedItem
-// chip does, so an unselected item reserves its space and the row never shifts.
+// pressable of the bar carries — `rounded-sm`, like the brand and the account
+// beside it; the underline is the *state* on top of it — the current
+// destination — so it takes the accent rather than an `interactive-*` token and
+// never reacts to hover.
+// It is absolutely placed instead of being a `border-b` on the pressable, which
+// would follow the rounded corners into two hooks, and is inset by the
+// pressable's own padding so it spans the label rather than the hover fill. It
+// stands `bottom-xxs` above the target's bottom edge: lower, its ends would
+// reach into the rounded corners, which the pressable clips. It cross-fades on
+// opacity, as the SegmentedItem chip does, so an unselected item reserves its
+// space and the row never shifts.
 const headerNavItemVariants = tv({
   slots: {
     pressable:
-      "relative flex-row items-center gap-xs min-h-control-md rounded-xs px-xs md:px-sm",
+      "relative flex-row items-center gap-xs min-h-control-md rounded-sm px-xs md:px-sm",
     underline:
-      "absolute inset-x-xs md:inset-x-sm bottom-0 h-[2px] rounded-full bg-accent transition-opacity duration-fast ease-in",
+      "absolute inset-x-xs md:inset-x-sm bottom-xxs h-[2px] rounded-full transition-opacity duration-fast ease-in",
     foreground: "transition-[color] duration-fast ease-in",
     label: "select-none font-body-bold text-sm lg:text-base",
     // `Badge` pins itself with `self-start`, which wins over the row's
@@ -33,26 +36,31 @@ const headerNavItemVariants = tv({
   },
   variants: {
     selected: {
-      true: {
-        underline: "opacity-100",
-        foreground: "text-sharp",
-      },
-      false: {
-        underline: "opacity-0",
-        foreground: "text-muted group-hover:text-sharp",
-      },
+      true: { underline: "opacity-100" },
+      false: { underline: "opacity-0" },
     },
-    // Declared after `selected` so a disabled current destination takes the
-    // grayscale underline rather than the accent one.
+    // A disabled current destination takes the grayscale underline rather than
+    // the accent one.
     disabled: {
-      true: {
-        underline: "bg-disabled-interactive",
-        foreground: "text-disabled-muted group-hover:text-disabled-muted",
-      },
-      false: {},
+      true: { underline: "bg-disabled-interactive" },
+      false: { underline: "bg-accent" },
     },
   },
-  defaultVariants: { disabled: false },
+  // The label tint depends on both: an enabled destination brightens from
+  // muted to sharp on hover and on keyboard focus, a disabled one never reacts.
+  compoundVariants: [
+    { selected: true, disabled: false, class: { foreground: "text-sharp" } },
+    {
+      selected: false,
+      disabled: false,
+      class: {
+        foreground:
+          "text-muted group-hover:text-sharp group-focus-visible:text-sharp",
+      },
+    },
+    { disabled: true, class: { foreground: "text-disabled-muted" } },
+  ],
+  defaultVariants: { selected: false, disabled: false },
 });
 
 export interface HeaderNavItemProps {

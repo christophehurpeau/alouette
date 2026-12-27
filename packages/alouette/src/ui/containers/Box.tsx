@@ -123,7 +123,10 @@ export function InteractiveBoxHitSlop({
       // Pressable sets pointerEvents to "none" while disabled, which would hide
       // the not-allowed cursor.
       pointerEvents="auto"
-      className={`group flex-center outline-solid outline-0 ${className ?? ""}`}
+      className={twMerge(
+        "group flex-center outline-solid outline-0",
+        className,
+      )}
       {...withSpaceKeyPress(rest)}
     >
       {cloneElement(child, {

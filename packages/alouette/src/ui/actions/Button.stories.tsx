@@ -11,7 +11,12 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid, stateTitle } from "../story-components/StoryGrid";
-import { Button, type ButtonProps, ExternalLinkButton } from "./Button";
+import {
+  Button,
+  type ButtonProps,
+  ExternalLinkButton,
+  InternalLinkButton,
+} from "./Button";
 
 type ThisStory = StoryObj<typeof Button>;
 
@@ -226,6 +231,13 @@ export const Variants: ThisStory = {
         />
       </Story.Section>
 
+      <Story.Section title="Internal Link Button">
+        <View className="flex-row flex-wrap gap-m">
+          <InternalLinkButton href="/settings" text="Settings" />
+          <InternalLinkButton disabled href="/settings" text="Disabled" />
+        </View>
+      </Story.Section>
+
       <Story.Section title="States">
         <Story.SubSection title="Loading">
           <StoryGrid.Row flexWrap>
@@ -392,6 +404,34 @@ export const DisabledReason: ThisStory = {
     ).toHaveAccessibleDescription(
       "Deleting cannot be undone. Archive the project first",
     );
+  },
+};
+
+export const InternalLinkButtonStory: ThisStory = {
+  name: "Internal Link Button",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Enabled and disabled">
+        <View className="flex-row flex-wrap gap-m">
+          <InternalLinkButton href="/settings" text="Settings" />
+          <InternalLinkButton disabled href="/billing" text="Billing" />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // A real anchor on web: cmd-click, middle-click, the target in the status bar.
+    const settings = canvas.getByRole("link", { name: "Settings" });
+    await expect(settings.tagName).toBe("A");
+    await expect(settings).toHaveAttribute("href", "/settings");
+
+    // A disabled Pressable never sees the press that would cancel the
+    // navigation, so a disabled link drops its href.
+    const billing = canvas.getByRole("link", { name: "Billing" });
+    await expect(billing).toHaveAttribute("aria-disabled", "true");
+    await expect(billing).not.toHaveAttribute("href");
   },
 };
 

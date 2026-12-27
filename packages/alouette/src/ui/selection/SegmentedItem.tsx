@@ -30,10 +30,10 @@ import type {
 // tint and the stacking above the chip are web-only.
 const segmentedItemVariants = tv({
   slots: {
-    pressable: "group flex-center min-h-control-md rounded-full",
+    pressable: "group justify-center min-h-control-md rounded-full",
     segment:
-      "relative flex-row flex-center gap-xxs min-h-control-chip rounded-full border border-transparent transition-[border-color] duration-fast ease-in group-focus-visible:focus-ring",
-    chip: "absolute inset-0 rounded-full transition-opacity duration-fast ease-in",
+      "relative flex-row flex-center gap-xxs border border-transparent transition-[border-color] duration-fast ease-in group-focus-visible:focus-ring",
+    chip: "absolute inset-0 transition-opacity duration-fast ease-in",
     foreground: "z-1 transition-[color] duration-fast ease-in",
     label: "select-none font-body-bold text-base text-center",
     // indicator — a badge over the glyph's top-right, not beside it: the icon
@@ -75,35 +75,28 @@ const segmentedItemVariants = tv({
       },
       false: { chip: "bg-emphasis shadow-s" },
     },
-    compact: {
-      true: { segment: "px-xs" },
-      false: { segment: "px-sm md:px-m" },
-    },
+    // Tightens the label's padding; an icon chip has none.
+    compact: { true: {}, false: {} },
+    // A stacked item spans the bar's width, so the chip stretches with it
+    // instead of shrinking to its own label, and stands taller: a rail reads
+    // as rows, not as chips floating in a column.
     orientation: {
       horizontal: {},
-      // A stacked item spans the bar's width, so the chip stretches with it
-      // instead of shrinking to its own label, and stands taller: a rail reads
-      // as rows, not as chips floating in a column.
-      vertical: {
-        pressable: "items-stretch",
-        segment: "self-stretch min-h-control-chip-stacked",
-      },
+      vertical: { pressable: "items-stretch" },
     },
     // A stretched bar hands its extra width to its items; a stacked one already
     // spans that width, so only a row shares it.
     stretch: { true: {}, false: {} },
-    // Declared last so its radius and padding land after the ones `compact` and
-    // `orientation` set, and win the merge.
     variant: {
-      segmented: {},
+      segmented: { segment: "rounded-full", chip: "rounded-full" },
       // The chip is a square with no label, so the pressable carries the tap
       // target's width the way it already carries its height. 36px in a row
       // leaves 4px on every side: exactly the focus ring (2px offset + 2px
-      // width).
+      // width). A square chip stays square whatever width the item is given,
+      // so a stretched or stacked icon bar centers it instead of stretching it.
       icon: {
         pressable: "min-w-control-md",
-        segment:
-          "rounded-md self-center w-control-chip-icon min-h-control-chip-icon px-0",
+        segment: "self-center rounded-md",
         chip: "rounded-md",
       },
     },
@@ -116,32 +109,72 @@ const segmentedItemVariants = tv({
   },
   compoundVariants: [
     {
-      stretch: true,
       orientation: "horizontal",
+      stretch: false,
+      class: { pressable: "items-center" },
+    },
+    {
       // `grow`, not `flex-1`: a zero basis would make every item an equal share
       // of the bar and truncate the longer labels the moment the bar is only as
       // wide as its content. Growing from the natural width instead leaves the
       // labels intact and only shares the space a stretched bar has to spare —
       // with the chip stretching too, so the row reads as adjacent segments
       // instead of labels floating in their own space.
+      // `shrink min-w-0` lets the row fit a bar narrower than its labels (four
+      // destinations on a phone), the labels truncating instead of the last
+      // items being clipped.
+      orientation: "horizontal",
+      stretch: true,
       class: {
-        pressable: "grow items-stretch",
-        segment: "self-stretch",
+        pressable: "grow shrink min-w-0 items-stretch",
+        segment: "min-w-0",
+        label: "shrink",
       },
     },
     {
-      // A square chip stays square whatever width the item is given, so a
-      // stretched or stacked icon bar centers it instead of stretching it.
-      variant: "icon",
+      variant: "segmented",
+      compact: true,
+      class: { segment: "px-xs" },
+    },
+    {
+      variant: "segmented",
+      compact: false,
+      class: { segment: "px-sm md:px-m" },
+    },
+    {
+      variant: "segmented",
+      orientation: "horizontal",
+      stretch: false,
+      class: { segment: "min-h-control-chip" },
+    },
+    {
+      variant: "segmented",
+      orientation: "horizontal",
       stretch: true,
-      class: { segment: "self-center w-control-chip-stacked" },
+      class: { segment: "self-stretch min-h-control-chip" },
+    },
+    {
+      variant: "segmented",
+      orientation: "vertical",
+      class: { segment: "self-stretch min-h-control-chip-stacked" },
+    },
+    {
+      variant: "icon",
+      orientation: "horizontal",
+      stretch: false,
+      class: { segment: "w-control-chip-icon min-h-control-chip-icon" },
+    },
+    {
+      variant: "icon",
+      orientation: "horizontal",
+      stretch: true,
+      class: { segment: "w-control-chip-stacked min-h-control-chip-icon" },
     },
     {
       variant: "icon",
       orientation: "vertical",
       class: {
-        segment:
-          "self-center w-control-chip-stacked min-h-control-chip-stacked",
+        segment: "w-control-chip-stacked min-h-control-chip-stacked",
       },
     },
     {

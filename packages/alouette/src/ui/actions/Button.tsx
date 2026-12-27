@@ -17,9 +17,11 @@ import type { CircularProgressSize } from "../feedback/CircularProgress";
 import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
+import { View } from "../primitives/View";
 import {
   type ButtonState,
   ButtonStateOverlay,
+  isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
 import {
@@ -63,7 +65,10 @@ const buttonVariants = tv({
   slots: {
     frame: "flex-row flex-center relative",
     text: "font-body-bold text-center shrink transition-opacity duration-fade",
+    glyph: "shrink-0 transition-opacity duration-fade",
     icon: "",
+    // The failure icon, over the live ground a failed button keeps.
+    stateIcon: "",
   },
   variants: {
     size: {
@@ -87,31 +92,50 @@ const buttonVariants = tv({
       soft: {},
     },
     disabled: { true: {}, false: {} },
-    dimmed: {
-      true: { text: "opacity-30", icon: "opacity-30" },
-      false: {},
+    // The state's spinner or icon takes the label's place, as IconButton's
+    // takes its glyph's. The glyph's opacity sits on a View: Icon drops its
+    // className on native.
+    covered: {
+      true: { text: "opacity-0", glyph: "opacity-0" },
+      false: { text: "opacity-100", glyph: "opacity-100" },
     },
   },
   compoundVariants: [
     {
       variant: "tonal",
       disabled: false,
-      class: { text: "text-on-tonal", icon: "text-on-tonal" },
+      class: {
+        text: "text-on-tonal",
+        icon: "text-on-tonal",
+        stateIcon: "text-on-tonal",
+      },
     },
     {
       variant: "filled",
       disabled: false,
-      class: { text: "text-on-accent", icon: "text-on-accent" },
+      class: {
+        text: "text-on-accent",
+        icon: "text-on-accent",
+        stateIcon: "text-on-accent",
+      },
     },
     {
       variant: "outlined",
       disabled: false,
-      class: { text: "text-sharp", icon: "text-sharp" },
+      class: {
+        text: "text-sharp",
+        icon: "text-sharp",
+        stateIcon: "text-sharp",
+      },
     },
     {
       variant: "soft",
       disabled: false,
-      class: { text: "text-accent underline", icon: "text-accent" },
+      class: {
+        text: "text-accent underline",
+        icon: "text-accent",
+        stateIcon: "text-accent",
+      },
     },
     {
       variant: "tonal",
@@ -194,6 +218,23 @@ function isButtonDisabled({
   return disabled === true || hasDisabledReason(disabledReason);
 }
 
+interface LinkButtonHrefParams extends IsButtonDisabledParams {
+  href: string;
+  state?: ButtonState;
+}
+
+// A Pressable that ignores the press never sees the one that would cancel the
+// navigation, so the href has to go with it.
+function linkButtonHref({
+  href,
+  state,
+  ...disabledParams
+}: LinkButtonHrefParams): string | undefined {
+  return isButtonDisabled(disabledParams) || isButtonStatePending(state)
+    ? undefined
+    : href;
+}
+
 /**
  * Internal: `Button` without its tooltip and action, plus what `ToggleButton`
  * adds on the same frame. Not exported from the package.
@@ -229,14 +270,14 @@ export function ButtonPressable({
   const overlay = useButtonStateOverlay(state);
 
   const isDisabled = isButtonDisabled({ disabled });
-  const isPending = state != null;
+  const isPending = isButtonStatePending(state);
   const { iconSize, terminalIconSize, spinnerSize } =
     buttonSizeMetrics[density][size];
   const styles = buttonVariants({
     size,
     variant,
     disabled: isDisabled || isPending,
-    dimmed: overlay.visible,
+    covered: overlay.visible,
   });
 
   return (
@@ -257,18 +298,21 @@ export function ButtonPressable({
         accent={accent}
         spinnerSize={spinnerSize}
         terminalIconSize={terminalIconSize}
+        failedIconClassName={styles.stateIcon()}
       />
       {icon ? (
-        <InteractiveIcon
-          icon={icon}
-          activeIcon={activeIcon}
-          // A pinned state in a story has to swap the glyph too, the CSS
-          // hover/focus/press the swap listens on never firing there.
-          active={iconActive || forceStyle !== undefined}
-          disabled={isDisabled || isPending}
-          className={styles.icon()}
-          size={iconSize}
-        />
+        <View className={styles.glyph()}>
+          <InteractiveIcon
+            icon={icon}
+            activeIcon={activeIcon}
+            // A pinned state in a story has to swap the glyph too, the CSS
+            // hover/focus/press the swap listens on never firing there.
+            active={iconActive || forceStyle !== undefined}
+            disabled={isDisabled || isPending}
+            className={styles.icon()}
+            size={iconSize}
+          />
+        </View>
       ) : null}
       <Text aria-disabled={isDisabled} className={styles.text()}>
         {text}
@@ -332,12 +376,8 @@ export function ExternalLinkButton({
   return (
     <ExternalLink
       as={Button}
-      // A disabled Pressable never sees the press that would cancel the
-      // navigation, so the href has to go with it — ExternalLink drops a falsy
-      // one on both platforms.
-      href={
-        isButtonDisabled(buttonProps) || buttonProps.state != null ? "" : href
-      }
+      // ExternalLink drops a falsy href on both platforms.
+      href={linkButtonHref({ ...buttonProps, href }) ?? ""}
       openLinkBehavior={openLinkBehavior}
       role="link"
       onPress={onPress ?? undefined}
@@ -350,9 +390,22 @@ export interface InternalLinkButtonProps extends Omit<ButtonProps, "action"> {
   href: string;
 }
 
+/**
+ * A button-shaped link to an in-app destination. react-native-web renders a
+ * real `<a href>`; native ignores the href and routes from `onPress`, which
+ * expo Router's `<Link asChild>` injects alongside it. An `onPress` that
+ * navigates on web must call `event.preventDefault()`, as routers do, or the
+ * browser follows the href too.
+ */
 export function InternalLinkButton({
-  href: _href,
+  href,
   ...buttonProps
 }: InternalLinkButtonProps): ReactNode {
-  return <Button {...buttonProps} role="link" />;
+  return (
+    <Button
+      {...buttonProps}
+      href={linkButtonHref({ ...buttonProps, href })}
+      role="link"
+    />
+  );
 }

@@ -36,7 +36,7 @@ export default {
 ~~~
 
 - \`onPress\` receives the selected option's \`value\`; the promise it returns drives the main button's \`state\`, as \`ActionButton\` does
-- The caret is disabled while the promise is pending and while its result shows, so the action cannot be swapped under it
+- The caret is disabled while the promise is pending, so the action cannot be swapped under it
 - A rejection is mapped by \`errorToMessage\` and rendered under the group; \`errorMessageVariant="flat"\` inside a raised surface
 - Every other prop is \`SplitButton\`'s, except \`state\`, which it owns`,
       },
@@ -109,7 +109,7 @@ export const ActionSplitButtonPreviewStory: ThisStory = {
 export const ActionSplitButtonVariantsStory: ThisStory = {
   name: "ActionSplitButton Variants",
   render: () => (
-    <Story documentation="Press a main button below to see it in action: the spinner replaces the icon while pending, the caret is disabled until the result has shown, and a rejection is rendered under the group.">
+    <Story documentation="Press a main button below to see it in action: the spinner replaces the icon while pending, the caret is disabled while it is pending, and a rejection is rendered under the group.">
       <Story.Section title="Resolves">
         <ActionSplitButton
           expectedDurationMs={1000}

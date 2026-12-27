@@ -140,8 +140,10 @@ whose affordance is the bar's `soft` fill; the underline is state, never the
 affordance.
 
 The slot components: `AppHeaderBrand` (`title`, optional `subtitle` and
-`brandLogo`; given `href` or `onPress` it becomes a real pressable instead of a
-row wrapped in a link), `BrandLogo` (an icon on an accent disc;
+`brandLogo`; given `href` or `onPress` it becomes a real pressable, at least a
+control tall, instead of a row wrapped in a link; its title is smaller in an
+`AppSidebar`'s column, and title and subtitle are cut to one line where the room
+is short), `BrandLogo` (an icon on an accent disc;
 `accent="neutral"` over a ground of its own accent, such as a `transparent`
 header's hero, where the accented disc fades in dark mode),
 `AppHeaderActions` (spaces the end-slot controls) and `AppHeaderAccount` — the
@@ -174,6 +176,16 @@ A light/dark switch goes in the same actions slot as a `ColorModePicker`
 it by passing it to a `ScopedTheme` (alouette-theming/SKILL.md) and persists
 it.
 
+A phone has room for the brand and the session only: beside them the picker
+pushes the actions onto a line of their own, orphaned under the brand. Below
+`sm` it leaves the bar (`hidden sm:flex`) for the `AppHeaderAccount` menu's
+`header` (`sm:hidden`), both bound to the one preference — only the visible one
+is exposed. Signed out, the bar keeps the one `AppHeaderSignIn`: the picker and
+a secondary "Sign up" come back from `sm`. The navigation line has no room for
+labels either: four labeled destinations of a stretched `NavBar` cut to a letter
+each, so below `sm` it is `variant="icon"`, the labels staying the accessible
+names (a `NavBar` per breakpoint, `sm:hidden` and `hidden sm:flex`).
+
 ```tsx
 <AppHeader
   brand={
@@ -185,13 +197,23 @@ it.
   }
   actions={
     <AppHeaderActions>
-      <ColorModePicker value={preference} onValueChange={setPreference} />
+      <View className="hidden sm:flex">
+        <ColorModePicker value={preference} onValueChange={setPreference} />
+      </View>
       <IconButton
         icon={<BellRegularIcon />}
         aria-label="Notifications"
         variant="soft"
       />
-      <AppHeaderAccount name="Ada Lovelace">
+      <AppHeaderAccount
+        name="Ada Lovelace"
+        header={
+          <View className="flex-row items-center justify-between gap-sm sm:hidden">
+            <Text className="text-sm text-muted">Color mode</Text>
+            <ColorModePicker value={preference} onValueChange={setPreference} />
+          </View>
+        }
+      >
         <MenuItem label="Profile" onPress={openProfile} />
         <MenuItem label="Log out" accent="danger" onPress={logout} />
       </AppHeaderAccount>
@@ -249,120 +271,35 @@ ui/layout/AppHeader.tsx
 
 ## AppSidebarLayout — an application with a sidebar
 
-For an application rather than a site: from `sidebarBreakpoint` the frame is
-fixed to the viewport, the `sidebar` stands on its lowered ground, and the
-screen sits in a raised `bg-screen` panel inset in it — the one scroll
-container, so the sidebar never moves. Below it the sidebar is hidden and
-`header` takes over, scrolling with the screen exactly as in an `AppShell`, so
-phones keep the page they have. Both are one tree switched by breakpoint
-classes: crossing the breakpoint keeps the screen mounted.
-
-`sidebarBreakpoint` is `"md" | "lg" | "xl"` (768 / 1024 / 1280px), `lg` by
-default: at `md` a 280px sidebar leaves the screen under 500px, so lower it
-only for a screen that holds up at that width.
+For an application rather than a site: from `sidebarBreakpoint` (`lg` by
+default) the frame is fixed to the viewport, the `sidebar` stands on its lowered
+ground, and the screen sits in a raised `bg-screen` panel inset in it — the one
+scroll container, so the sidebar never moves. Below it the sidebar is hidden and
+`header` takes over, scrolling with the screen exactly as in an `AppShell`. Both
+are one tree switched by breakpoint classes, so crossing the breakpoint keeps
+the screen mounted.
 
 ```tsx
-import {
-  AppHeader,
-  AppHeaderAccount,
-  AppHeaderActions,
-  AppHeaderBrand,
-  AppSidebar,
-  AppSidebarAccount,
-  AppSidebarLayout,
-  ColorModePicker,
-  IconButton,
-  MenuItem,
-  NavBar,
-  NavBarItem,
-  Select,
-  SidebarNav,
-  Text,
-  View,
-} from "alouette";
-
 <AppSidebarLayout
+  aria-label="Application"
   className="h-screen"
   sidebar={
-    <AppSidebar
-      brand={<AppHeaderBrand href="/" title="Alouette" />}
-      actions={<IconButton aria-label="Search" icon={…} size="sm" variant="soft" />}
-      header={
-        <Select
-          variant="tonal"
-          aria-label="Club"
-          icon={<FeatherRegularIcon />}
-          options={clubs}
-          value={clubId}
-          onValueChange={setClubId}
-        />
-      }
-      footer={
-        <AppSidebarAccount
-          name={user.name}
-          description={user.email}
-          header={
-            <View className="flex-row items-center justify-between gap-sm">
-              <Text className="text-sm text-muted">Color mode</Text>
-              <ColorModePicker value={preference} onValueChange={setPreference} />
-            </View>
-          }
-        >
-          <MenuItem label="Log out" accent="danger" onPress={logOut} />
-        </AppSidebarAccount>
-      }
-    >
+    <AppSidebar brand={brand} header={scopeSelects} footer={<AppSidebarAccount … />}>
       <SidebarNav aria-label="Main" value={pathname} onValueChange={router.push}>
         …
       </SidebarNav>
     </AppSidebar>
   }
-  header={
-    <AppHeader
-      brand={…}
-      actions={
-        <AppHeaderActions>
-          <ColorModePicker value={preference} onValueChange={setPreference} />
-          <AppHeaderAccount name={user.name}>…</AppHeaderAccount>
-        </AppHeaderActions>
-      }
-    >
-      <NavBar stretch aria-label="Primary" value={pathname} onValueChange={router.push}>
-        …
-      </NavBar>
-    </AppHeader>
-  }
+  header={<AppHeader brand={brand} actions={actions}>{primaryNavBar}</AppHeader>}
 >
   <View className="gap-l p-m md:p-l">{screen}</View>
 </AppSidebarLayout>;
 ```
 
-- `children` is plain content in the `main` landmark, on the screen ground, so
-  a screen written for `AppLayout` renders unchanged — never a
-  `ScreenScrollView` inside, which would nest a second scroll view. The layout
-  applies every safe-area inset.
-- The frame fills its parent (`flex-1`): a web root with no height of its own
-  passes `className="h-screen"`.
-- `header` is the navigation under the breakpoint, where the sidebar's
-  destinations are out of reach, in a form fitting their number: a few in a
-  `NavBar` (or an `HeaderNav`); a long navigation behind a menu button opening
-  a drawer.
-- `AppSidebar` pins `brand` + `actions` (one row) and `header` at the top,
-  `footer` at the bottom, and scrolls only `children`. Its width is 280px;
-  `className` overrides it.
-- What the navigation applies to (a team, a site) is a `Select`
-  `variant="tonal"` with a leading `icon` in `header` — a pill lifted off the
-  sidebar rather than a form field (alouette-inputs/SKILL.md).
-- `AppSidebarAccount` is the signed-in footer row: avatar, name and a second
-  line, opening its `MenuItem`s above it, as wide as the row.
-- The light/dark switch is a `ColorModePicker` in each tree: from the
-  breakpoint in the `header` of the `AppSidebarAccount` menu (the brand row has
-  no room for it beside its actions), below it in the `AppHeader` actions as in
-  `AppLayout`.
-  Only the visible one is exposed. Both take the same stored preference, which
-  the app applies by passing it to a `ScopedTheme` around the layout (alouette-theming/SKILL.md). A press in the menu's header does not
-  close the menu. Keyboard users reach the picker with Shift+Tab from the first
-  item, since the menu takes the focus as it opens.
+`children` is plain content in the `main` landmark — never a `ScreenScrollView`.
+The sidebar slot, the `AppSidebar` column and its account row, the color mode
+picker in each tree, the `complementary` landmark and the breakpoint choice:
+[references/app-sidebar-layout.md](references/app-sidebar-layout.md).
 
 Source: packages/alouette/src/ui/layout/AppSidebarLayout.tsx
 

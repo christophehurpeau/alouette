@@ -6,17 +6,17 @@ import { View } from "../primitives/View";
 
 export interface IndeterminateToggleDemoProps {
   boxClassName: string;
-  children: (loading: boolean) => ReactNode;
+  render: (loading: boolean) => ReactNode;
 }
 
 export function IndeterminateToggleDemo({
   boxClassName,
-  children,
+  render,
 }: IndeterminateToggleDemoProps): ReactNode {
   const [loading, setLoading] = useState(false);
   return (
     <View className="flex-row items-center gap-sm">
-      <Box className={boxClassName}>{children(loading)}</Box>
+      <Box className={boxClassName}>{render(loading)}</Box>
       <Button
         accent={loading ? "danger" : "success"}
         text={loading ? "Stop" : "Start"}

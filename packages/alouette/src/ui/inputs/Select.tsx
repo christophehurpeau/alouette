@@ -86,8 +86,11 @@ function SelectInner({
           disabled={disabled}
         />
       </InteractiveBox>
+      {/* Neutral, like the web listbox: the trigger's accent (danger while
+          invalid) is the field's, not the options'. */}
       <Popover
         open={open}
+        accent="neutral"
         aria-label={ariaLabel}
         onClose={() => {
           setOpen(false);
@@ -97,7 +100,7 @@ function SelectInner({
           {/* Pixel maxHeight (not a %) so the ScrollView sizes to its
               content and only scrolls once it exceeds ~70% of the screen. */}
           <ScrollView
-            contentContainerClassName="gap-1"
+            contentContainerClassName="gap-xxs"
             style={{ maxHeight: windowHeight * 0.7 }}
           >
             <ListboxSections

@@ -1,6 +1,13 @@
 import { PlusRegularIcon } from "alouette-icons/phosphor-icons/Plus";
 import { TrashRegularIcon } from "alouette-icons/phosphor-icons/Trash";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   type ArrayPath,
   type Control,
@@ -10,6 +17,7 @@ import {
   type FieldValues,
   useFieldArray,
 } from "react-hook-form";
+import { AccessibilityInfo, Platform, type View as RNView } from "react-native";
 import { Button } from "../actions/Button";
 import { IconButton } from "../actions/IconButton";
 import { StableAccentScope } from "../containers/StableAccentScope";
@@ -74,6 +82,8 @@ export interface FormFieldArrayProps<
   }) => ReactNode;
 }
 
+type PressableElement = ComponentRef<typeof RNView>;
+
 interface FormFieldArrayItemProps<
   TFieldValues extends FieldValues,
   TName extends FormArrayPath<TFieldValues>,
@@ -84,8 +94,19 @@ interface FormFieldArrayItemProps<
   removeLabel: string;
   index: number;
   removable: boolean;
+  removeButtonRef: Ref<PressableElement>;
   onRemove: () => void;
   render: FormFieldArrayProps<TFieldValues, TName>["render"];
+}
+
+// On native, `focus()` is a text-input command; a screen reader's focus is
+// moved by an accessibility event instead.
+function moveFocusTo(element: PressableElement): void {
+  if (Platform.OS === "web") {
+    element.focus();
+  } else {
+    AccessibilityInfo.sendAccessibilityEvent(element, "focus");
+  }
 }
 
 function FormFieldArrayItem<
@@ -98,6 +119,7 @@ function FormFieldArrayItem<
   removeLabel,
   index,
   removable,
+  removeButtonRef,
   onRemove,
   render,
 }: FormFieldArrayItemProps<TFieldValues, TName>): ReactNode {
@@ -114,6 +136,7 @@ function FormFieldArrayItem<
         </View>
         {removable ? (
           <IconButton
+            ref={removeButtonRef}
             variant="soft"
             icon={<TrashRegularIcon />}
             aria-label={removeLabel}
@@ -185,12 +208,35 @@ export function FormFieldArray<
     }
   }, [append, appendedItem, fields.length, minSize]);
 
+  const removeButtonsRef = useRef(new Map<string, PressableElement>());
+  const addButtonRef = useRef<PressableElement>(null);
+
+  // The pressed remove button unmounts with its item, which would drop the
+  // focus on the page: it goes to the remove button taking its place, else to
+  // the one before it, else to the add button.
+  function removeItem(index: number): void {
+    const removeButtons = removeButtonsRef.current;
+    const nextId = fields[index + 1]?.id;
+    const previousId = index - 1 >= minSize ? fields[index - 1]?.id : undefined;
+    const focusTarget =
+      (nextId === undefined ? undefined : removeButtons.get(nextId)) ??
+      (previousId === undefined ? undefined : removeButtons.get(previousId)) ??
+      addButtonRef.current;
+    remove(index);
+    if (focusTarget) moveFocusTo(focusTarget);
+  }
+
   return (
     <FormItem
       label={label}
       details={details}
-      render={() => (
-        <View className="gap-xs">
+      render={({ labelId, describedBy }) => (
+        <View
+          role="group"
+          aria-labelledby={labelId}
+          aria-describedby={describedBy}
+          className="gap-xs"
+        >
           {fields.map((field, index) => (
             <FormFieldArrayItem<TFieldValues, TName>
               key={field.id}
@@ -200,13 +246,21 @@ export function FormFieldArray<
               removeLabel={removeLabel(`${label} ${index + 1}`)}
               index={index}
               removable={index >= minSize}
+              removeButtonRef={(element) => {
+                if (element === null) return;
+                removeButtonsRef.current.set(field.id, element);
+                return () => {
+                  removeButtonsRef.current.delete(field.id);
+                };
+              }}
               render={render}
               onRemove={() => {
-                remove(index);
+                removeItem(index);
               }}
             />
           ))}
           <Button
+            ref={addButtonRef}
             size="sm"
             accent="neutral"
             icon={<PlusRegularIcon />}

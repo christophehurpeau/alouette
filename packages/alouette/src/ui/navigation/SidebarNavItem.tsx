@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { tv } from "../../core/tv";
+import { PressableBox } from "../actions/PressableBox";
 import type { AccentScopeProps } from "../containers/AccentScope";
-import { InteractiveBox } from "../containers/Box";
 import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
@@ -15,49 +15,62 @@ import {
 } from "./NavItemCount";
 import { useSidebarNavContext } from "./SidebarNavContext";
 
-// The selected chip is raised out of the sidebar's lowered ground — the same
-// material as a SegmentedBar chip — and cross-fades on opacity, so its ground
-// and its shadow arrive together. The other rows are soft: no ground at rest,
-// a surface tone on hover. A row is `rounded-sm` rather than a pill, so the
-// navigation reads as a menu apart from the pill controls around it.
+// The rows are `PressableBox`'s `soft` material — no ground at rest, a surface
+// tone on hover — with its inset focus ring, like every soft pressable. The
+// selected one adds a chip raised out of the sidebar's lowered ground — the
+// same material as a SegmentedBar chip — which cross-fades on opacity, so its
+// ground and its shadow arrive together. The chip is painted under the ring:
+// it sits behind the row's content (`-z-1`, above the pressable's own ground),
+// where a chip on the default layer would cover the inset ring of the current
+// row. The pressable drops `soft`'s clip, which would cut the chip's shadow.
+// A row is `rounded-sm` rather than a pill, so the navigation reads as a menu
+// apart from the pill controls around it. It is laid out as a `Select`
+// trigger is (`px-m`, `gap-xs` after a 20px icon), so in an `AppSidebar` the
+// rows' icons, labels and counts line up with the selects' icons, values and
+// carets above them.
 const sidebarNavItemVariants = tv({
   slots: {
     pressable:
-      "group relative flex-row items-center gap-sm rounded-sm px-sm min-h-control-md focus-visible:focus-ring",
-    chip: "absolute inset-0 rounded-sm transition-opacity duration-fast ease-in",
-    foreground: "z-1 transition-[color] duration-fast ease-in",
+      "relative flex-row items-center gap-xs overflow-visible rounded-sm px-m min-h-control-md",
+    chip: "absolute inset-0 -z-1 rounded-sm transition-opacity duration-fast ease-in",
+    foreground: "transition-[color] duration-fast ease-in",
     label: "flex-1 select-none text-base",
   },
   variants: {
     selected: {
-      true: { chip: "opacity-100", foreground: "text-on-emphasis" },
-      false: {
-        pressable:
-          "hover:bg-interactive-soft-hover active:bg-interactive-soft-active",
-        chip: "opacity-0",
-        foreground: "text-muted group-hover:text-sharp",
-      },
+      true: { chip: "opacity-100" },
+      false: { chip: "opacity-0" },
     },
     disabled: {
-      true: {
-        chip: "bg-interactive-filled-disabled",
-        foreground: "text-disabled-muted group-hover:text-disabled-muted",
-      },
+      true: { chip: "bg-interactive-filled-disabled" },
       false: { chip: "bg-emphasis shadow-s" },
     },
   },
+  // The label tint depends on both: an enabled row brightens from muted to
+  // sharp on hover and on keyboard focus, a disabled one never reacts.
   compoundVariants: [
     {
       selected: true,
-      disabled: true,
+      disabled: false,
+      class: { foreground: "text-on-emphasis" },
+    },
+    {
+      selected: false,
+      disabled: false,
       class: {
-        foreground: "text-disabled-sharp group-hover:text-disabled-sharp",
+        foreground:
+          "text-muted group-hover:text-sharp group-focus-visible:text-sharp",
       },
+    },
+    {
+      selected: true,
+      disabled: true,
+      class: { foreground: "text-disabled-sharp" },
     },
     {
       selected: false,
       disabled: true,
-      class: { pressable: "hover:bg-transparent active:bg-transparent" },
+      class: { foreground: "text-disabled-muted" },
     },
   ],
   defaultVariants: { selected: false, disabled: false },
@@ -122,22 +135,18 @@ export function SidebarNavItem({
         };
 
   return (
-    <InteractiveBox
-      withFocusVisibleOutline
+    <PressableBox
+      variant="soft"
+      role="link"
+      // A disabled Pressable never sees the press, so dropping the href is the
+      // only thing that stops the browser from following the link anyway.
+      href={isDisabled ? undefined : href}
+      aria-current={selected ? "page" : undefined}
+      aria-label={navItemAccessibleName(label, count, countLabel)}
+      aria-disabled={isDisabled}
       disabled={isDisabled}
       className={styles.pressable()}
-      // Spread, not written as props: react-native's Pressable types have no
-      // href nor aria-current, while react-native-web forwards both.
-      {...{
-        role: "link",
-        // A disabled Pressable never sees the press, so dropping the href is
-        // the only thing that stops the browser from following the link anyway.
-        href: isDisabled ? undefined : href,
-        "aria-current": selected ? "page" : undefined,
-        "aria-label": navItemAccessibleName(label, count, countLabel),
-        "aria-disabled": isDisabled,
-        onPress: onPress ?? selectHref,
-      }}
+      onPress={onPress ?? selectHref}
     >
       <View className={styles.chip()} />
       {icon ? (
@@ -164,6 +173,6 @@ export function SidebarNavItem({
           disabled={isDisabled}
         />
       ) : null}
-    </InteractiveBox>
+    </PressableBox>
   );
 }

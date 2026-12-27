@@ -2,8 +2,11 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { WarningRegularIcon } from "alouette-icons/phosphor-icons/Warning";
 import { type ReactElement, type ReactNode, useState } from "react";
+import { animationDurationsMs } from "../../animationDurationsMs";
 import { Button } from "../actions/Button";
 import { DecisionBar } from "../actions/DecisionBar";
+import { Menu } from "../actions/Menu";
+import { MenuItem } from "../actions/MenuItem";
 import { PressableListItem } from "../actions/PressableListItem";
 import { Paragraph } from "../primitives/Text";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
@@ -370,6 +373,32 @@ export const ScrollingBodyWithFooterStory: ThisStory = {
   },
 };
 
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+/**
+ * Opens the dialog and waits until react-native-web has faded it in and made
+ * it active: only then does it trap the focus, which leaves the trigger, and
+ * listen to Escape.
+ */
+async function openDialog(trigger: HTMLElement): Promise<HTMLElement> {
+  await userEvent.click(trigger);
+  await waitFor(async () => {
+    await expect(trigger).not.toHaveFocus();
+  });
+  return screen.getByRole("dialog");
+}
+
+async function expectDialogClosed(): Promise<void> {
+  // The panel fades out before react-native-web's Modal unmounts it.
+  await waitFor(async () => {
+    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+}
+
 export const Tests: StoryObj<typeof Modal> = {
   name: "Modal Tests",
   render: () => (
@@ -378,7 +407,6 @@ export const Tests: StoryObj<typeof Modal> = {
         <ModalDemo
           title="Confirm deletion"
           triggerLabel="Open dialog"
-          testID="test-modal"
           closeButtonAriaLabel="Close dialog"
         >
           <Paragraph>Body content.</Paragraph>
@@ -386,27 +414,97 @@ export const Tests: StoryObj<typeof Modal> = {
       </Story.Section>
     </Story>
   ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Open dialog" });
+    const root = canvasElement.ownerDocument.documentElement;
+
+    await step("one named dialog, once active", async () => {
+      // `getByRole` throws on a second dialog: react-native-web's own root
+      // would be one once active, unnamed.
+      const dialog = await openDialog(trigger);
+      await expect(dialog).toHaveAttribute("aria-modal", "true");
+      await expect(dialog).toHaveAccessibleName("Confirm deletion");
+      await expect(
+        within(dialog).getByRole("heading", {
+          level: 2,
+          name: "Confirm deletion",
+        }),
+      ).toBeVisible();
+      // The dialog container is not an interactive control: it must not be a
+      // tab stop (only the close button and body controls should be focusable).
+      await expect(dialog).not.toHaveAttribute("tabindex", "0");
+      // The focus opens on the panel's first control, never on the backdrop.
+      await expect(
+        within(dialog).getByRole("button", { name: "Close dialog" }),
+      ).toHaveFocus();
+      // The page behind does not scroll while the dialog is open.
+      await expect(getComputedStyle(root).overflow).toBe("hidden");
+
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Close dialog" }),
+      );
+      await expectDialogClosed();
+      await expect(getComputedStyle(root).overflow).not.toBe("hidden");
+    });
+
+    await step("a press beside the panel closes it", async () => {
+      const dialog = await openDialog(trigger);
+      // The corner of the viewport is in the backdrop's padding, outside the
+      // panel.
+      const outside = canvasElement.ownerDocument.elementFromPoint(4, 4);
+      if (!(outside instanceof HTMLElement)) {
+        throw new TypeError("No element under the corner of the viewport");
+      }
+      await expect(dialog.contains(outside)).toBe(false);
+      await userEvent.click(outside);
+      await expectDialogClosed();
+    });
+
+    await step("Escape closes it", async () => {
+      await openDialog(trigger);
+      await userEvent.keyboard("{Escape}");
+      await expectDialogClosed();
+    });
+  },
+};
+
+export const MenuInsideTests: StoryObj<typeof Modal> = {
+  name: "Modal With A Menu Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="A menu opened inside the dialog">
+        <ModalDemo title="Project settings" triggerLabel="Open settings">
+          <Menu
+            label="Project actions"
+            render={(trigger) => <Button text="Actions" {...trigger} />}
+          >
+            <MenuItem label="Rename" onPress={fn()} />
+          </Menu>
+        </ModalDemo>
+      </Story.Section>
+    </Story>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const dialog = await openDialog(
+      canvas.getByRole("button", { name: "Open settings" }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Actions" }),
+    );
+    await screen.findByRole("menu", { name: "Project actions" });
 
-    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
-
-    const dialog = await screen.findByRole("dialog");
-    await expect(dialog).toHaveAttribute("aria-modal", "true");
-    await expect(dialog).toHaveAccessibleName("Confirm deletion");
-    // The dialog container is not an interactive control: it must not be a tab
-    // stop (only the close button and body controls should be focusable).
-    await expect(dialog).not.toHaveAttribute("tabindex", "0");
-
-    const closeButton = within(dialog).getByRole("button", {
-      name: "Close dialog",
-    });
-    await userEvent.click(closeButton);
-
-    // The panel fades out before react-native-web's Modal unmounts it.
+    // The first Escape is the menu's: the dialog stays, past its fade.
+    await userEvent.keyboard("{Escape}");
     await waitFor(async () => {
-      await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      await expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
+    await wait(animationDurationsMs.fade * 2);
+    await expect(screen.getByRole("dialog")).toBe(dialog);
+
+    await userEvent.keyboard("{Escape}");
+    await expectDialogClosed();
   },
 };
 

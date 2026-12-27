@@ -11,6 +11,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MagnifyingGlassRegularIcon } from "alouette-icons/phosphor-icons/MagnifyingGlass";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "../actions/Button";
+import { Form } from "../forms/Form";
+import { FormField } from "../forms/FormField";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
@@ -115,6 +117,40 @@ function ReloadedSearchBar({
         }}
       />
     </View>
+  );
+}
+
+interface FavoriteFruitValues {
+  fruit: string;
+}
+
+function FruitFormField(): ReactNode {
+  return (
+    <Form<FavoriteFruitValues>
+      defaultValues={{ fruit: "" }}
+      render={({ control }) => (
+        <FormField
+          control={control}
+          name="fruit"
+          label="Favorite fruit"
+          required="Pick a fruit."
+          render={({ field, labelId, describedBy, invalid, required }) => (
+            <FruitAutocomplete
+              ref={field.ref}
+              value={field.value}
+              aria-labelledby={labelId}
+              aria-describedby={describedBy}
+              aria-required={required}
+              invalid={invalid}
+              placeholder="Search a fruit..."
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+      )}
+      onSubmit={() => {}}
+    />
   );
 }
 
@@ -226,6 +262,12 @@ export const Variants: ThisStory = {
       <Story.Section title="Search bar">
         <Story.SubSection title="icon + ref + onSubmit">
           <FruitSearchBar onSubmit={fn()} onValueChange={fn()} />
+        </Story.SubSection>
+      </Story.Section>
+
+      <Story.Section title="In a FormField">
+        <Story.SubSection title="value + onValueChange + onBlur from the field">
+          <FruitFormField />
         </Story.SubSection>
       </Story.Section>
 
@@ -457,5 +499,42 @@ export const SearchBarTests: ThisStory = {
         await expect(args.onSubmit).toHaveBeenLastCalledWith("a");
       },
     );
+  },
+};
+
+export const FormFieldTests: ThisStory = {
+  name: "InputTextAutocomplete FormField Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+
+  render: () => (
+    <Story noDarkMode>
+      <FruitFormField />
+    </Story>
+  ),
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox", { name: "Favorite fruit" });
+    await expect(input).toHaveAttribute("aria-invalid", "false");
+
+    // Leaving the field marks it touched: the form validates it at once
+    // rather than only on submit.
+    await userEvent.click(input);
+    await userEvent.tab();
+    const message = await canvas.findByText("Pick a fruit.");
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).toHaveAttribute("aria-describedby", message.id);
+
+    // Touched, the field revalidates on every change.
+    await userEvent.type(input, "ban");
+    await userEvent.click(
+      within(screen.getByRole("listbox")).getByRole("option", {
+        name: "Banana",
+      }),
+    );
+    await waitFor(async () => {
+      await expect(input).toHaveAttribute("aria-invalid", "false");
+    });
+    await expect(canvas.queryByText("Pick a fruit.")).toBeNull();
   },
 };

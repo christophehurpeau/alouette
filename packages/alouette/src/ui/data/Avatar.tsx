@@ -68,7 +68,8 @@ function initialsFromName(name: string): string {
 export interface AvatarProps extends AvatarVariantProps {
   /**
    * Rendered as up to two initials, unless {@link icon} or {@link image}
-   * replaces them. Names the image.
+   * replaces them. Names the avatar for assistive tech, which announces it as
+   * an image; without it, the avatar is decorative.
    */
   name?: string;
   icon?: SVGIconElement;
@@ -124,13 +125,19 @@ export function Avatar({
       className={styles.icon()}
     />
   ) : (
-    <Text className={styles.label()}>
+    // The disc is named after the whole name: "GH" spelled out says nothing.
+    <Text aria-hidden className={styles.label()}>
       {name === undefined ? "" : initialsFromName(name)}
     </Text>
   );
 
   return (
-    <Box accent={accent} className={styles.frame({ className })}>
+    <Box
+      accent={accent}
+      role={name === undefined ? undefined : "img"}
+      aria-label={name}
+      className={styles.frame({ className })}
+    >
       {content}
     </Box>
   );

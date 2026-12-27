@@ -30,7 +30,8 @@ export default {
 - \`primary\` is required: an \`ActionButton\` for an async action, a \`FormSubmitButton\` in a \`Form\`, a \`Button\` for a synchronous one
 - \`onDismiss\` renders the dismiss action itself, a neutral \`soft\` Button labelled \`dismissText\` ("Cancel" by default); \`emphasis="dismiss"\` makes it neutral \`filled\` when backing out is the expected answer
 - \`alternative\` is one element, another way to commit; several belong in a \`SplitButton\` or a \`Menu\`
-- Only actions that end the decision: an editor's tools (attach, insert) stay in the editor's own toolbar`,
+- Only actions that end the decision: an editor's tools (attach, insert) stay in the editor's own toolbar
+- Too narrow for one line, the action wrapped onto the next one fills it; a failure under an \`ActionButton\` leaves the buttons on their line`,
       },
     },
   },
@@ -148,7 +149,7 @@ export const DecisionBarVariantsStory: ThisStory = {
         />
       </Story.Section>
 
-      <Story.Section title="Narrow: wraps from the left">
+      <Story.Section title="Narrow: the wrapped action fills its line">
         <View className="w-[280px]">
           <DecisionBar
             primary={<Button text="Publish" onPress={fn()} />}
@@ -198,5 +199,76 @@ export const DecisionBarDefaultDismissTextStory: ThisStory = {
     await expect(
       canvas.getByRole("button", { name: "Cancel" }),
     ).toBeInTheDocument();
+  },
+};
+
+interface ButtonBox {
+  top: number;
+  bottom: number;
+  right: number;
+  width: number;
+}
+
+function boxOf(button: HTMLElement): ButtonBox {
+  const { top, bottom, right, width } = button.getBoundingClientRect();
+  return { top, bottom, right, width };
+}
+
+export const DecisionBarLayoutStory: ThisStory = {
+  name: "DecisionBar Layout",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="A failed primary">
+        <View className="w-[520px]">
+          <DecisionBar
+            dismissText="Discard"
+            primary={
+              <ActionButton
+                expectedDurationMs={100}
+                text="Publish"
+                errorToMessage={errorToMessage}
+                onPress={() => rejectAfter(100, "Publishing is paused")}
+              />
+            }
+            onDismiss={fn()}
+          />
+        </View>
+      </Story.Section>
+      <Story.Section title="Narrow">
+        <View className="w-[280px]">
+          <DecisionBar
+            primary={<Button text="Send" onPress={fn()} />}
+            alternative={
+              <Button accent="neutral" text="Save draft" onPress={fn()} />
+            }
+            dismissText="Cancel"
+            onDismiss={fn()}
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // The error under the failed primary grows its column, not the line: the
+    // dismiss action stays level with it.
+    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
+    await expect(
+      await canvas.findByText("Publishing is paused"),
+    ).toBeInTheDocument();
+    const discard = boxOf(canvas.getByRole("button", { name: "Discard" }));
+    const publish = boxOf(canvas.getByRole("button", { name: "Publish" }));
+    await expect(Math.abs(discard.top - publish.top)).toBeLessThan(1);
+
+    // 280px holds Cancel and Save draft, not Send: it wraps onto a line of
+    // its own and fills it, rather than hanging alone at the end.
+    const cancel = boxOf(canvas.getByRole("button", { name: "Cancel" }));
+    const saveDraft = boxOf(canvas.getByRole("button", { name: "Save draft" }));
+    const send = boxOf(canvas.getByRole("button", { name: "Send" }));
+    await expect(Math.abs(cancel.top - saveDraft.top)).toBeLessThan(1);
+    await expect(send.top).toBeGreaterThanOrEqual(saveDraft.bottom);
+    await expect(Math.abs(send.width - 280)).toBeLessThan(1);
+    await expect(Math.abs(send.right - saveDraft.right)).toBeLessThan(1);
   },
 };

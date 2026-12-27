@@ -39,7 +39,8 @@ export interface DecisionBarProps {
 /**
  * The row of actions ending a decision — a dialog's footer, an inline form's
  * Cancel and Save. It owns their order and alignment, so every decision reads
- * the same: right-aligned, dismiss, alternative, then primary.
+ * the same: right-aligned, dismiss, alternative, then primary. Too narrow for
+ * one line, an action wrapped onto the next one fills its width.
  */
 export function DecisionBar({
   primary,
@@ -50,24 +51,33 @@ export function DecisionBar({
   emphasis = "primary",
   className,
 }: DecisionBarProps): ReactNode {
+  // Top-aligned: a failed action grows its column with the error under it,
+  // and the buttons stay on one line. The spacer takes the first line's free
+  // space, so the actions sit at its end; an action wrapped onto a line of its
+  // own grows across it, rather than hanging alone at the end.
   return (
     <View
       className={twMerge(
-        "w-full flex-row flex-wrap items-center justify-end gap-m",
+        "w-full flex-row flex-wrap items-start gap-m",
         className,
       )}
     >
+      <View className="grow-[9999] basis-0" />
       {onDismiss === undefined ? null : (
-        <Button
-          accent="neutral"
-          variant={emphasis === "dismiss" ? "filled" : "soft"}
-          text={dismissText ?? "Cancel"}
-          disabled={dismissDisabled}
-          onPress={onDismiss}
-        />
+        <View className="grow">
+          <Button
+            accent="neutral"
+            variant={emphasis === "dismiss" ? "filled" : "soft"}
+            text={dismissText ?? "Cancel"}
+            disabled={dismissDisabled}
+            onPress={onDismiss}
+          />
+        </View>
       )}
-      {alternative}
-      {primary}
+      {alternative === undefined ? null : (
+        <View className="grow">{alternative}</View>
+      )}
+      <View className="grow">{primary}</View>
     </View>
   );
 }

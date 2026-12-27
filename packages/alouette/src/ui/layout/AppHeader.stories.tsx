@@ -16,11 +16,12 @@ import { IconButton } from "../actions/IconButton";
 import { MenuItem } from "../actions/MenuItem";
 import { QuestionAlertDialog } from "../containers/AlertDialog";
 import { Box } from "../containers/Box";
+import { DensityScope } from "../containers/DensityScope";
 import { ScopedTheme } from "../containers/ScopedTheme";
 import { ColorModePicker } from "../inputs/ColorModePicker";
 import { HeaderNav } from "../navigation/HeaderNav";
 import { HeaderNavItem } from "../navigation/HeaderNavItem";
-import { NavBar } from "../navigation/NavBar";
+import { NavBar, type NavBarProps } from "../navigation/NavBar";
 import { NavBarItem } from "../navigation/NavBarItem";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
@@ -79,6 +80,7 @@ export default {
 - A signed-in session is one \`AppHeaderAccount\` — an avatar trigger opening a \`Menu\` — not a row of buttons: logging out is the rarest thing the bar offers and the only destructive one, so it belongs behind the avatar with a \`danger\` accent, and confirming it is the app's call (the tests story wires it to a \`QuestionAlertDialog\`)
 - A signed-out session is the mirror image: one action, so it stays in the bar as an \`AppHeaderSignIn\` — never an \`AppHeaderAccount\` named "Guest" wrapping a single "Log in" item, which puts a menu between the visitor and the only thing they came to press. It is a \`Button\` with the bar's sizing: pass it straight as \`actions\`, or beside a secondary neutral \`soft\` "Sign up" inside an \`AppHeaderActions\`. \`href\` is the in-app destination — a real \`<a>\` on web, ignored on native, where expo Router's \`<Link asChild>\` supplies the \`onPress\` (a destination outside the app on native takes an \`ExternalLinkButton\` in the slot instead)
 - A light/dark switch belongs in the actions slot as a \`ColorModePicker\` — a pill of icon-only chips reading as one control, rather than two loose \`IconButton\`s. \`variant="system-lock"\` is the two-chip one used here: the chip the OS currently supplies keeps its sun or moon and adds the system badge, and pressing it toggles the lock. The app owns the preference — it applies it by passing it to a \`ScopedTheme\` and persists it
+- A phone has room for the brand and the session only: below \`sm\` the picker leaves the bar (\`hidden sm:flex\`) for the account menu's \`header\` (\`sm:hidden\`), both bound to the one preference; signed out, the bar keeps the one \`AppHeaderSignIn\` a visitor came for, the picker and a secondary "Sign up" coming back from \`sm\`. Squeezed beside the brand, the actions would wrap onto a line of their own, orphaned under it
 - \`variant="bar"\` (default) is the application bar: its own background plus \`shadow-bar\`, a downward-only shadow cast on the page below. \`variant="transparent"\` is a header integrated into the page it heads (a landing hero) — a brand and the way in, no navigation: the destinations are behind the sign-in, not on the hero. Over a hero of the brand accent, give its \`BrandLogo\` \`accent="neutral"\`: the brand disc is two steps off the hero's ground in dark mode, while the neutral one is black in light mode and white in dark
 - The frame takes the device's top inset unless an ancestor \`SafeAreaScope\` consumed it; wrap the screen below in \`<SafeAreaScope consumedEdges={["top"]}>\``,
       },
@@ -95,11 +97,12 @@ export default {
 
 interface DemoNavProps {
   label: string;
+  variant?: NavBarProps["variant"];
 }
 
-function DemoNav({ label }: DemoNavProps): ReactNode {
+function DemoNav({ label, variant }: DemoNavProps): ReactNode {
   return (
-    <NavBar stretch aria-label={label} defaultValue="/home">
+    <NavBar stretch variant={variant} aria-label={label} defaultValue="/home">
       <NavBarItem href="/home" label="Home" icon={<HouseRegularIcon />} />
       <NavBarItem
         href="/reports"
@@ -197,17 +200,22 @@ function TextNavHeader({
 }
 
 // The mode picker is bar furniture, like the notifications button and the
-// account menu: it belongs in the actions slot of a signed-out header too.
+// account menu: it belongs in the actions slot of a signed-out header too. A
+// phone has room for the brand and one action only, so below sm the bar keeps
+// the one a visitor came for: the picker and the secondary "Sign up" come back
+// from sm.
 function LoggedOutActions(): ReactNode {
   return (
     <AppHeaderActions>
-      <ColorModePicker />
-      <AppHeaderSignIn
-        accent="neutral"
-        variant="soft"
-        label="Sign up"
-        onPress={fn()}
-      />
+      <View className="hidden sm:flex flex-row items-center gap-xs">
+        <ColorModePicker />
+        <AppHeaderSignIn
+          accent="neutral"
+          variant="soft"
+          label="Sign up"
+          onPress={fn()}
+        />
+      </View>
       <AppHeaderSignIn label="Log in" onPress={fn()} />
     </AppHeaderActions>
   );
@@ -217,10 +225,18 @@ interface LoggedInActionsProps {
   onLogOut?: () => void;
 }
 
+// A phone has no room for the picker beside the session: below sm it moves
+// into the account menu's header, as AppSidebarLayout keeps it in the
+// sidebar's account menu. Only the visible one is exposed, and both report the
+// one preference.
 function LoggedInActions({ onLogOut }: LoggedInActionsProps): ReactNode {
+  const [preference, setPreference] = useState<ColorModePreference>("system");
+
   return (
     <AppHeaderActions>
-      <ColorModePicker />
+      <View className="hidden sm:flex">
+        <ColorModePicker value={preference} onValueChange={setPreference} />
+      </View>
       <IconButton
         aria-label="Notifications"
         icon={<BellRegularIcon />}
@@ -230,7 +246,18 @@ function LoggedInActions({ onLogOut }: LoggedInActionsProps): ReactNode {
       />
       <AppHeaderAccount
         name="Camille Hurel"
-        header={<Text className="text-sm text-muted">camille@example.com</Text>}
+        header={
+          <View className="gap-xs">
+            <Text className="text-sm text-muted">camille@example.com</Text>
+            <View className="flex-row items-center justify-between gap-sm sm:hidden">
+              <Text className="text-sm text-muted">Color mode</Text>
+              <ColorModePicker
+                value={preference}
+                onValueChange={setPreference}
+              />
+            </View>
+          </View>
+        }
       >
         <MenuItem label="Profile" icon={<UserCircleRegularIcon />} href="/me" />
         <MenuItem
@@ -508,6 +535,18 @@ export const VariantsAppHeaderStory: ThisStory = {
         </Box>
       </Story.Section>
 
+      <Story.Section title="Density">
+        <Text className="text-sm text-muted">
+          compact — every control of the bar at the compact height
+        </Text>
+        <DensityScope density="compact">
+          <TextNavHeader
+            navLabel="Compact navigation"
+            actions={<LoggedInActions />}
+          />
+        </DensityScope>
+      </Story.Section>
+
       <Story.Section title="Safe area">
         <Text className="text-sm text-muted">
           withSafeAreaTop — native-only, insets are zeros on web
@@ -634,6 +673,15 @@ export const TestsAppHeaderStory: ThisStory = {
       <Story.Section title="Color mode">
         <ThemedAppHeader />
       </Story.Section>
+      <Story.Section title="Compact density">
+        <DensityScope density="compact">
+          <TextNavHeader
+            aria-label="Compact header"
+            navLabel="Compact header navigation"
+            actions={<LoggedInActions />}
+          />
+        </DensityScope>
+      </Story.Section>
       <Story.Section title="Variant">
         <AppHeader
           aria-label="Bar header"
@@ -658,6 +706,11 @@ export const TestsAppHeaderStory: ThisStory = {
     const brand = headerCanvas.getByRole("link", { name: /Alouette/ });
     await expect(brand.tagName).toBe("A");
     await expect(brand).toHaveAttribute("href", "/");
+    // A touch target like every other pressable of the bar, although the
+    // title alone is shorter.
+    await expect(brand.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      44,
+    );
 
     // The bar's pressables carry no ground until they are hovered, and then
     // fill — the soft variant. The fill itself is a CSS `:hover`, which no
@@ -886,6 +939,34 @@ export const TestsAppHeaderStory: ThisStory = {
       systemBackground,
     );
 
+    // Compact, the bar's controls follow the density: its destinations, the
+    // picker and the account trigger are 36px, the brand keeps its title's
+    // height.
+    const compact = canvas.getByRole("banner", { name: "Compact header" });
+    const compactCanvas = within(compact);
+    for (const link of within(
+      compactCanvas.getByRole("navigation", {
+        name: "Compact header navigation",
+      }),
+    ).getAllByRole("link")) {
+      await expect(link.getBoundingClientRect().height).toBe(36);
+    }
+    await expect(
+      compactCanvas
+        .getByRole("radiogroup", { name: "Color mode" })
+        .getBoundingClientRect().height,
+    ).toBe(36);
+    await expect(
+      compactCanvas
+        .getByRole("button", { name: "Camille Hurel" })
+        .getBoundingClientRect().height,
+    ).toBe(36);
+    await expect(
+      compactCanvas
+        .getByRole("link", { name: /Alouette/ })
+        .getBoundingClientRect().height,
+    ).toBeGreaterThanOrEqual(36);
+
     // Signed out, the action is in the bar itself: reachable without opening
     // anything, and a real anchor when given an `href`.
     const signedOut = canvas.getByRole("banner", { name: "Signed out header" });
@@ -894,5 +975,94 @@ export const TestsAppHeaderStory: ThisStory = {
     await expect(signIn.tagName).toBe("A");
     await expect(signIn).toHaveAttribute("href", "/login");
     await expect(within(signedOut).queryByRole("menu")).toBeNull();
+  },
+};
+
+/**
+ * A 375px phone: the bar holds the brand and the session on one line, the
+ * navigation on the next — the picker and the secondary action leave it, rather
+ * than wrapping onto a line of their own under the brand. Four labeled
+ * destinations do not fit the width either, so the navigation is icon-only.
+ */
+export const PhoneAppHeaderStory: ThisStory = {
+  name: "AppHeader Phone",
+  parameters: {
+    viewport: {
+      options: {
+        phone: {
+          name: "Phone (375px)",
+          styles: { width: "375px", height: "667px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: () => (
+    <View className="gap-l">
+      <AppHeader
+        aria-label="Signed in phone header"
+        brand={<DemoBrand />}
+        actions={<LoggedInActions />}
+      >
+        <DemoNav variant="icon" label="Signed in phone navigation" />
+      </AppHeader>
+      <AppHeader
+        aria-label="Signed out phone header"
+        brand={<DemoBrand />}
+        actions={<LoggedOutActions />}
+      >
+        <DemoNav variant="icon" label="Signed out phone navigation" />
+      </AppHeader>
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(document.documentElement.clientWidth).toBe(375);
+    const canvas = within(canvasElement);
+
+    for (const name of ["Signed in phone header", "Signed out phone header"]) {
+      const header = canvas.getByRole("banner", { name });
+      const headerCanvas = within(header);
+      const headerBox = header.getBoundingClientRect();
+      const brandBox = headerCanvas
+        .getByRole("link", { name: /Alouette/ })
+        .getBoundingClientRect();
+      const navBox = headerCanvas
+        .getByRole("navigation")
+        .getBoundingClientRect();
+
+      await expect(
+        headerCanvas.queryByRole("radiogroup", { name: "Color mode" }),
+      ).toBeNull();
+      // Every action on the brand's line, centered on it and inside the bar.
+      for (const action of headerCanvas.getAllByRole("button")) {
+        const actionBox = action.getBoundingClientRect();
+        await expect(
+          Math.abs(
+            actionBox.top +
+              actionBox.height / 2 -
+              (brandBox.top + brandBox.height / 2),
+          ),
+        ).toBeLessThan(1);
+        await expect(actionBox.left).toBeGreaterThanOrEqual(brandBox.right);
+        await expect(actionBox.right).toBeLessThanOrEqual(headerBox.right);
+      }
+      // Two lines: the navigation right under the brand's.
+      await expect(navBox.top).toBeGreaterThanOrEqual(brandBox.bottom);
+      await expect(navBox.top - brandBox.bottom).toBeLessThanOrEqual(16);
+    }
+
+    // The picker is in the account menu's header instead, portaled out of the
+    // bar: the one exposed.
+    await userEvent.click(
+      within(
+        canvas.getByRole("banner", { name: "Signed in phone header" }),
+      ).getByRole("button", { name: "Camille Hurel" }),
+    );
+    await screen.findByRole("menu");
+    const pickers = screen.getAllByRole("radiogroup", { name: "Color mode" });
+    await expect(pickers).toHaveLength(1);
+    await expect(pickers[0]).toBeVisible();
+    await userEvent.keyboard("{Escape}");
   },
 };

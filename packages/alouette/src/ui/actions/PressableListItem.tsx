@@ -25,8 +25,12 @@ const pressableListItemVariants = tv({
       filled: { caret: "text-on-accent-muted" },
       outlined: { caret: "text-muted" },
     },
+    disabled: {
+      true: { caret: "text-disabled-muted" },
+      false: {},
+    },
   },
-  defaultVariants: { variant: "tonal" },
+  defaultVariants: { variant: "tonal", disabled: false },
 });
 
 export interface PressableListItemProps {
@@ -70,6 +74,11 @@ export interface PressableListItemProps {
    * focus. Not for a row with `href`, which navigates.
    */
   action?: ActionHandle;
+  /**
+   * Takes the row out of the tab order and ignores presses, with the disabled
+   * look; a link row drops its `href`, which nothing would cancel.
+   */
+  disabled?: boolean;
   /** Required unless `action` is passed. */
   onPress?: (event: GestureResponderEvent) => void;
 }
@@ -84,13 +93,14 @@ export function PressableListItem({
   children,
   actions,
   action,
+  disabled = false,
   onPress: onPressProp,
 }: PressableListItemProps): ReactNode {
   const { onPress, state, expectedDurationMs } = resolveActionProps({
     action,
     onPress: onPressProp,
   });
-  const styles = pressableListItemVariants({ variant });
+  const styles = pressableListItemVariants({ variant, disabled });
   const caret = (
     <Icon
       className={styles.caret()}
@@ -101,10 +111,14 @@ export function PressableListItem({
   return (
     <PressableBox
       variant={variant}
-      role={role}
+      // Still a link once disabled, its href dropped.
+      role={role ?? (href === undefined ? undefined : "link")}
       accent={accent}
       aria-label={ariaLabel}
-      href={href}
+      // A disabled Pressable never sees the press that would cancel the
+      // navigation, so the href has to go with it.
+      href={disabled ? undefined : href}
+      disabled={disabled}
       className={styles.row({ className })}
       aria-busy={state === "loading"}
       onPress={onPress}

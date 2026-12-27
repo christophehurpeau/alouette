@@ -1,4 +1,4 @@
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import type { Accent, ColorModePreference } from "../../core/AlouetteConfig";
@@ -249,5 +249,20 @@ export const TestsColorModePickerStory: ThisStory = {
     await expect(
       canvas.getByText(`system-lock: ${systemMode}`),
     ).toBeInTheDocument();
+
+    // The arrows press the chip they land on, through its own handler: the
+    // other chip locks its mode, and coming back follows the system again.
+    lock.getByRole("radio", { name: `${systemLabel} (system)` }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(canvas.getByText(`system-lock: ${otherMode}`)).toBeInTheDocument(),
+    );
+    await expect(lock.getByRole("radio", { name: otherLabel })).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() =>
+      expect(
+        lock.getByRole("radio", { name: `${systemLabel} (system)` }),
+      ).toHaveAttribute("aria-checked", "true"),
+    );
   },
 };

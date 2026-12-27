@@ -14,6 +14,15 @@ import { View } from "../primitives/View";
 
 export type ButtonState = "failed" | "loading" | "success";
 
+/**
+ * Whether a button showing `state` ignores presses: while its action runs, and
+ * while its success shows, so a double press on a quick action runs it once. A
+ * failure takes the next press at once, a retry.
+ */
+export function isButtonStatePending(state: ButtonState | undefined): boolean {
+  return state === "loading" || state === "success";
+}
+
 // Pace of the spinner for a `loading` state whose caller gave no
 // `expectedDurationMs` — a pressable driven by a store. The lowest order of
 // magnitude, as for any unknown duration.
@@ -57,9 +66,23 @@ export function useButtonStateOverlay(
 interface TerminalStateIconProps {
   state: "failed" | "success";
   size: number;
+  failedClassName: string | undefined;
 }
 
-function TerminalStateIcon({ state, size }: TerminalStateIconProps): ReactNode {
+function TerminalStateIcon({
+  state,
+  size,
+  failedClassName,
+}: TerminalStateIconProps): ReactNode {
+  if (state === "failed" && failedClassName !== undefined) {
+    return (
+      <Icon
+        icon={<WarningDuotoneIcon />}
+        className={failedClassName}
+        size={size}
+      />
+    );
+  }
   if (state === "success") {
     return (
       <AccentScope accent="success">
@@ -85,6 +108,12 @@ export interface ButtonStateOverlayProps {
   accent?: AccentOrNeutral;
   spinnerSize: CircularProgressSize;
   terminalIconSize: number;
+  /**
+   * The ink of the failure icon over a button's live ground: the button's own,
+   * which its ground is made to carry, where a danger icon would vanish on a
+   * filled one. Defaults to the danger accent, for a slot without a ground.
+   */
+  failedIconClassName?: string;
 }
 
 /**
@@ -98,6 +127,7 @@ export function ButtonStateOverlay({
   accent,
   spinnerSize,
   terminalIconSize,
+  failedIconClassName,
 }: ButtonStateOverlayProps): ReactNode {
   const terminalState =
     state === "success" || state === "failed" ? state : undefined;
@@ -107,13 +137,19 @@ export function ButtonStateOverlay({
     <View className="absolute inset-0 flex-center">
       {showSpinner || terminalState === undefined ? (
         <IndeterminateCircularProgress
+          // The button itself announces the busy state.
+          aria-hidden
           loading={state === "loading"}
           expectedDurationMs={expectedDurationMs ?? unknownLoadingDurationMs}
           accent={accent}
           size={spinnerSize}
         />
       ) : (
-        <TerminalStateIcon state={terminalState} size={terminalIconSize} />
+        <TerminalStateIcon
+          state={terminalState}
+          size={terminalIconSize}
+          failedClassName={failedIconClassName}
+        />
       )}
     </View>
   );

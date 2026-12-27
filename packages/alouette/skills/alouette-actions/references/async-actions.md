@@ -58,7 +58,8 @@ others, never both (a development warning says so). `Button`, `IconButton`,
 it; a `SplitButton`'s action receives the selected value, so its `Action` is
 `Action<string>`. `IconButton` also takes `state` and `expectedDurationMs` by
 hand, as `Button` does: the spinner, then the success or failure icon, take the
-glyph's place.
+place of the glyph, or of a `Button`'s label and icon, the button keeping its
+width and its accessible name.
 
 A `PressableListItem` shows the state in its caret's place. A `MenuItem` shows it
 in its icon's place (at the end of a row without one) and keeps the menu open
@@ -137,11 +138,15 @@ holds the promise pending until it has checked it.
 
 No pressable is `disabled` while it shows a state: react-native-web would set
 the native attribute on the `<button>`, which drops the keyboard focus to the
-page. A `Button` or an `IconButton` with a `state` is `PressableBox`'s
-`pending` instead (the disabled look, presses ignored, still focusable) with
-`aria-busy` while loading, so a keyboard press leaves the focus on the button,
-and the rows keep it too. A custom pressable showing a state passes `pending`
-the same way; a test asserts `aria-busy` and `toHaveFocus()`, never
+page. A `Button` or an `IconButton` whose `state` is `loading` or `success` is
+`PressableBox`'s `pending` instead (the disabled look, presses ignored, still
+focusable), with `aria-busy` while loading, so a keyboard press leaves the focus
+on the button, and the rows keep it too. Ignoring presses while the success
+shows keeps a double press on a quick action from running it twice. A failure
+keeps the button's accent and its live ground, the warning icon in the
+button's own ink (the error message under it carries the danger), and the
+button takes the next press at once — a retry is never ignored. A custom pressable running a promise passes `pending` the
+same way; a test asserts `aria-busy` and `toHaveFocus()`, never
 `toBeDisabled()`.
 
 Source: packages/alouette/src/ui/actions/usePressAsync.ts; ui/actions/PressableBox.tsx
@@ -173,9 +178,10 @@ Source: packages/alouette/src/ui/actions/ActionButton.tsx
 
 Reach for the `state` prop of `Button` or `IconButton` directly only when no `action` fits
 (state driven externally, e.g. by a form or store). `state` drives a transient
-overlay and disables the button: `"loading"` shows an indeterminate spinner,
+overlay: `"loading"` shows an indeterminate spinner,
 `"success"` a check, `"failed"` a warning icon (the spinner closes into a full
-ring and fades out before the terminal icon). Any non-`undefined` `state` disables presses.
+ring and fades out before the terminal icon). Presses are ignored while `"loading"` and
+while `"success"` shows; `"failed"` takes the next press, a retry.
 Pass `expectedDurationMs` with it whenever `state` can be `"loading"`: optional
 on `Button`, `IconButton` and `SplitButton` (the spinner is otherwise paced for 100 ms, the
 lowest order of magnitude), required on `ActionButton`, `ActionSplitButton`,

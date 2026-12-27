@@ -364,6 +364,10 @@ export const HoverHoldsStory: ThisStory = {
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Live")).toBeVisible();
+    // Mounted before there is anything to announce: a live region inserted
+    // with its content is not read.
+    const region = canvas.getByRole("status");
+    await expect(region).toBeEmptyDOMElement();
 
     await step("hovering a row holds the list", async () => {
       await userEvent.hover(canvas.getByRole("button", { name: "Open Row 2" }));
@@ -373,6 +377,10 @@ export const HoverHoldsStory: ThisStory = {
     await step("an insert adds no row and shows the notice", async () => {
       feed(canvas, "Insert row");
       await expectNotice(canvas, "1 update");
+      await expect(canvas.getByRole("status")).toBe(region);
+      await expect(
+        within(region).getByRole("button", { name: "1 update" }),
+      ).toBeVisible();
       await expect(rowLabels(canvas)).toEqual([
         "Open Row 1",
         "Open Row 2",
@@ -402,6 +410,14 @@ export const HoverHoldsStory: ThisStory = {
       await userEvent.click(
         canvas.getByRole("button", { name: "3 updates · 1 urgent" }),
       );
+      // The pill fades out on its last count, not on the first one it showed.
+      await expect(
+        within(region).getByText("3 updates · 1 urgent"),
+      ).toBeInTheDocument();
+      await expect(within(region).queryByText("1 update")).toBeNull();
+      await waitFor(async () => {
+        await expect(region).toBeEmptyDOMElement();
+      });
       await waitFor(async () => {
         await expect(rowLabels(canvas)).toEqual([
           "Open Urgent Row 5",
@@ -557,5 +573,39 @@ export const ReducedMotionStory: ThisStory = {
       (element) => getComputedStyle(element).animationName !== "none",
     );
     await expect(animated).toEqual([]);
+  },
+};
+
+// A notice the app places itself stays mounted at 0, so its first count is
+// announced; its empty region is out of the flow and adds no gap.
+export const NoticeAtZeroStory: ThisStory = {
+  name: "ListHold Notice At Zero",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Count 0 between two rows">
+        <View className="items-start gap-xs">
+          <Text>Above</Text>
+          <PendingUpdatesNotice
+            count={0}
+            urgent={0}
+            label="No update"
+            onApply={fn()}
+          />
+          <Text>Below</Text>
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("status");
+    await expect(region).toBeEmptyDOMElement();
+    await expect(getComputedStyle(region).position).toBe("absolute");
+    const above = canvas.getByText("Above").getBoundingClientRect();
+    const below = canvas.getByText("Below").getBoundingClientRect();
+    const gap = Number.parseFloat(
+      getComputedStyle(region.parentElement ?? region).rowGap,
+    );
+    await expect(below.top - above.bottom).toBe(gap);
   },
 };

@@ -12,6 +12,8 @@ export interface EditableSectionProps extends Pick<BoxProps, "className"> {
   accent?: Accent;
   /** Heading of the section, and the label of the region for assistive tech. */
   title: string;
+  /** Heading level announced for `title` (an `<h2>` on web by default). */
+  titleLevel?: 2 | 3 | 4 | 5 | 6;
   /**
    * Rendered beside the title — a Badge, or anything short. It stays out of
    * the region's accessible name, which is the title alone.
@@ -44,6 +46,7 @@ export interface EditableSectionProps extends Pick<BoxProps, "className"> {
  */
 export function EditableSection({
   title,
+  titleLevel = 2,
   titleBadge,
   details,
   editAriaLabel,
@@ -72,7 +75,12 @@ export function EditableSection({
         <View className="flex-row items-start justify-between gap-sm">
           <View className="shrink items-start">
             <View className="flex-row items-center gap-sm">
-              <Text nativeID={titleId} className="font-heading-bold text-xl">
+              <Text
+                nativeID={titleId}
+                role="heading"
+                aria-level={titleLevel}
+                className="font-heading-bold text-xl"
+              >
                 {title}
               </Text>
               {/* A Badge carries `self-start` so it doesn't stretch in a

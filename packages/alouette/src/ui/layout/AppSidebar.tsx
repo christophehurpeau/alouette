@@ -3,6 +3,7 @@ import { tv } from "../../core/tv";
 import { useScrollEndState } from "../../core/useScrollEndState";
 import { ScrollView } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
+import { AppHeaderBrandPlacementContext } from "./AppHeaderBrand";
 
 // The top and the bottom are pinned and only the body scrolls, so the brand,
 // the selects and the account stay in reach of a long navigation.
@@ -14,13 +15,18 @@ import { View } from "../primitives/View";
 // scrollbar shows only while scrolling; it is transparent at rest, so it never
 // shifts the layout. The content's padding holds the rows' focus ring (2px
 // offset + 2px width) inside the scroll, which clips.
-// The brand row's `pl-m` is a select's own padding: it lines the brand mark up
-// with the selects' icons.
+// The column's leading visuals share one axis, the center of a select's 20px
+// icon (16px in): the brand row's `pl-[10px]` centers a 32px brand mark on it,
+// as `AppSidebarAccount` does its avatar. Its `pr-[6px]` centers the last 38px
+// action on the selects' carets (16px in, 18px wide).
 const appSidebarVariants = tv({
   slots: {
     frame: "w-[280px] flex-1 gap-sm py-m",
     top: "gap-sm px-sm",
-    brandRow: "flex-row items-center justify-between gap-xs pl-m",
+    brandRow: "flex-row items-center justify-between gap-xs pl-[10px] pr-[6px]",
+    // Shrinks so a long brand title truncates inside the column instead of
+    // pushing the actions out of it.
+    brand: "shrink",
     actions: "flex-row items-center gap-xxs",
     body: "flex-1 mr-xxs border-y border-transparent transition-colors duration-fast ease-in",
     bodyContent: "gap-m py-xxs pl-sm pr-xs",
@@ -33,7 +39,11 @@ const appSidebarVariants = tv({
 });
 
 export interface AppSidebarProps {
-  /** Start of the top row — typically an `AppHeaderBrand`. */
+  /**
+   * Start of the top row — typically an `AppHeaderBrand`, whose title takes a
+   * smaller size than in a header and is cut to one line when still longer
+   * than the column leaves it.
+   */
   brand?: ReactNode;
   /** End of the top row — `soft` `IconButton`s (search, notifications). */
   actions?: ReactNode;
@@ -77,7 +87,11 @@ export function AppSidebar({
         <View className={styles.top()}>
           {withTopRow ? (
             <View className={styles.brandRow()}>
-              <View>{brand}</View>
+              <View className={styles.brand()}>
+                <AppHeaderBrandPlacementContext value="sidebar">
+                  {brand}
+                </AppHeaderBrandPlacementContext>
+              </View>
               {actions === undefined ? null : (
                 <View className={styles.actions()}>{actions}</View>
               )}
