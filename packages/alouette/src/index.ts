@@ -187,6 +187,15 @@ export type { InputPasswordProps } from "./ui/inputs/InputPassword";
 export { InputPassword } from "./ui/inputs/InputPassword";
 export type { InputCodeMode, InputCodeProps } from "./ui/inputs/InputCode";
 export { InputCode } from "./ui/inputs/InputCode";
+export type { CalendarProps } from "./ui/inputs/date-time/Calendar";
+export { Calendar } from "./ui/inputs/date-time/Calendar";
+export type { RangeCalendarProps } from "./ui/inputs/date-time/RangeCalendar";
+export { RangeCalendar } from "./ui/inputs/date-time/RangeCalendar";
+export type { DateRange } from "./ui/inputs/date-time/dateRange";
+export type { Weekday } from "./ui/inputs/date-time/isoDate";
+export type { TimePickerProps } from "./ui/inputs/date-time/TimePicker";
+export { TimePicker } from "./ui/inputs/date-time/TimePicker";
+export type { HourCycle } from "./ui/inputs/date-time/timeText";
 export type {
   AutocompleteOption,
   InputTextAutocompleteHandle,
