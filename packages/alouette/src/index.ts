@@ -329,6 +329,8 @@ export type {
 export { Blockquote, BlockquoteFrame } from "./ui/data/Blockquote";
 export type { CitationProps } from "./ui/data/Citation";
 export { Citation } from "./ui/data/Citation";
+export type { ExpandableTextProps } from "./ui/data/ExpandableText";
+export { ExpandableText } from "./ui/data/ExpandableText";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
 export type {
