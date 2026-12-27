@@ -11,10 +11,13 @@ import type {
   SegmentedOrientation,
   SegmentedVariant,
 } from "./SelectionContext";
+import { useSlidingChip } from "./useSlidingChip";
 
-// chip — the selected layer is raised and cross-fades on opacity so the
-// background and shadow animate together with no border. Swapping a bordered
-// variant instead would flash a border on the outgoing segment mid-transition.
+// chip — the selected layer is raised and fades on opacity so the background
+// and shadow animate together with no border. Swapping a bordered variant
+// instead would flash a border on the outgoing segment mid-transition. On web,
+// a selection moving to another item slides the chip there (`useSlidingChip`):
+// the selected pressable is `-z-1` so the chip passes under the other labels.
 // segment — the visible chip (`control-chip`) is shorter than the pressable
 // (`control-md`), so the lowered SegmentedBar shows around it as an inset frame
 // while the tap target keeps the full height. Its border is permanently transparent and only animates color on the
@@ -33,7 +36,7 @@ const segmentedItemVariants = tv({
     pressable: "group justify-center min-h-control-md rounded-full",
     segment:
       "relative flex-row flex-center gap-xxs border border-transparent transition-[border-color] duration-fast ease-standard group-focus-visible:focus-ring",
-    chip: "absolute inset-0 transition-opacity duration-fast ease-standard",
+    chip: "absolute inset-0 native:transition-opacity web:transition-[inset,opacity] duration-fast ease-standard",
     foreground: "z-1 transition-[color] duration-fast ease-standard",
     label: "select-none font-body-bold text-base text-center",
     // indicator — a badge over the glyph's top-right, not beside it: the icon
@@ -55,6 +58,7 @@ const segmentedItemVariants = tv({
     },
     selected: {
       true: {
+        pressable: "web:-z-1",
         chip: "opacity-100",
         foreground: "text-on-emphasis",
         indicator: "bg-emphasis",
@@ -271,6 +275,7 @@ export function SegmentedItem({
   ...props
 }: SegmentedItemProps): ReactNode {
   const density = useDensity();
+  const chipRef = useSlidingChip(selected);
   const styles = segmentedItemVariants({
     density,
     selected,
@@ -293,7 +298,7 @@ export function SegmentedItem({
       {...props}
     >
       <View className={styles.segment()}>
-        <View className={styles.chip()} />
+        <View ref={chipRef} className={styles.chip()} />
         {icon ? (
           <InteractiveIcon
             icon={icon}

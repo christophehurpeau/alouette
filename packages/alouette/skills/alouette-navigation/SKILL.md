@@ -41,7 +41,8 @@ This skill builds on alouette-theming. Read it first for the accent model.
 # alouette — Navigation
 
 Two segmented groups over one shared base (`src/ui/selection/`): a lowered 44px
-bar whose selected item raises a chip. `NavBar` navigates between destinations,
+bar whose selected item raises a chip, which slides to the next one on web and
+cross-fades on native. `NavBar` navigates between destinations,
 `Tabs` switches views on the same screen. They differ only in accessibility
 semantics — pick by what the press does, not by how it looks.
 
@@ -465,7 +466,7 @@ Wrong:
 ```
 
 Correct: use `NavBar` / `Tabs`. The shared `SegmentedBar` / `SegmentedItem`
-already give the 44px tap target inside a 44px bar, the chip cross-fade, the
+already give the 44px tap target inside a 44px bar, the chip sliding to the selection, the
 `focus-visible` outline and the hover/active border — a hand-rolled bar drifts
 from all four.
 
