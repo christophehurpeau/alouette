@@ -26,7 +26,7 @@ Nothing else: `name` and `description` are what an agent reads, `sources` is wha
 `packages/alouette/package.json` still shows the last released version (the GitHub Action that bumps it and tags hasn't fired yet), and HEAD already holds what goes into the next one.
 
 1. `node scripts/skills-status.ts` — diffs from the `alouette@<package.json version>` tag (`--base <ref>` to override) to the working tree, so uncommitted work is included.
-2. For each skill under **changed sources**, run the `git diff` line printed under it. Edit its SKILL.md only where a **public** API moved — an internal refactor of a sourced file needs nothing.
+2. For each skill under **changed sources**, run the `git diff` line printed under it. Edit its SKILL.md only where the code an app writes changes — an internal refactor, a new animation or a restyled component needs nothing.
 3. **new exports** flags exports whose file no skill sources yet: coverage to add (a section in the skill that owns the domain, plus the `sources:` entries). **removed exports** is coverage to delete. **changed but sourced by no skill** is a gap to judge — add the file to a skill's `sources:` if that skill documents it, ignore it if it is genuinely internal.
 4. Watch the **budget** rows: a skill near 500 lines takes its next section as a `references/` split, not as more lines.
 5. Re-run the script once the edits are done: it exits 1 under **invalid skills** (name ≠ directory, description missing or over 1024 chars, SKILL.md over 500 lines, a source that no longer exists).

@@ -1,18 +1,12 @@
 ---
 name: alouette-layout
 description: >
-  Build a screen's structure. A raised card is a Box with the surface
-  utilities, never the removed Surface component; a View with flex classes
-  plus Separator arranges children. page-container is
-  the boxed column of a page; SectionTitle heads a section standing on the
-  screen ground, where a list of pressable rows goes instead of inside a card.
-  ScreenScrollView, ScreenFlatList and ScreenSectionList are a screen's
-  scrollable body, padding the safe-area edges no SafeAreaScope has consumed;
-  ScreenCenterLayout frames a sign-in or splash screen. GradientBackground and
-  GradientScrollView tint the ground, GlowBackground bleeds soft accent glows
-  over it. Spacing, radius and shadow come from the alouette scale, never raw
-  Tailwind numbers. The shell around every screen is alouette-app-shell. Load when building screen structure, cards, a section
-  heading, spacing, a scrollable screen, or a background.
+  Build a screen's structure: cards with the surface utilities on a Box, rows
+  and columns, SectionTitle, the page column, scrollable screens and long
+  lists with their safe areas, centered screens, gradient and glow
+  backgrounds, the spacing, radius and shadow scale. Load when building screen
+  structure, cards, a section heading, spacing, a scrollable screen, or a
+  background. The shell around every screen is alouette-app-shell.
 sources:
   - packages/alouette/src/ui/containers/Box.tsx
   - packages/alouette/scripts/build-css.ts
@@ -70,29 +64,20 @@ and switch direction at a breakpoint with a prefix.
 <View className="flex-col md:flex-row gap-m">…</View>
 ```
 
-`HStack`, `VStack` and `Stack` were removed in 23.0.0;
-`npx alouette-codemod surface-and-stacks src` rewrites them.
-
 ### Surfaces (raised containers)
 
-A raised card is a `Box` with the `surface` utility —
-`overflow-hidden bg-surface shadow-s surface-md transition-colors duration-fast` — plus `accent` on the `Box`
-when it takes one. Every class written after `surface` overrides its own part
-(the utility sorts ahead of them), and every class takes a breakpoint prefix:
+A raised card is a `Box` with the `surface` utility, plus `accent` on the `Box` when
+it takes one. Every class written after `surface` overrides its own part, and
+every class takes a breakpoint prefix:
 
-- size (padding + radius, one class): `surface-xxs` (8px / 8px) · `surface-xs`
-  (12 / 8) · `surface-sm` (16 / 16) · `surface-md` (32 / 16, default) ·
-  `surface-lg` (48 / 32)
+- size (padding + radius, one class): `surface-xxs` · `surface-xs` · `surface-sm`
+  · `surface-md` (default) · `surface-lg`
 - ground: `bg-surface` · `bg-highlight` · `bg-highlight-accent` · `bg-translucent`
-  · `lowered` (utility: the lowered ground **and** its inset shadow, never split)
+  · `lowered` (the lowered ground **and** its inset shadow, never split)
 - elevation: `shadow-s` · `shadow-m` · `shadow-l`
-- roles, used **instead of** `surface`: `surface-flat` — the card with no
-  elevation, a `border-border-muted` hairline in place of the shadow (same
-  ground, clip, size and transition), for a card standing on another card's
-  ground, where a second shadow reads as a card stacked on a card, and for a
-  dense grid of cards ·
-  `surface-popover` — the panel a popover list opens in (overflow, ground,
-  shadow, padding and radius together)
+- used **instead of** `surface`: `surface-flat`, the card with a hairline in place
+  of the shadow, for a card on another card's ground or a dense grid of cards ·
+  `surface-popover`, the panel a popover opens in
 
 ```tsx
 <Box className="surface shadow-m surface-sm md:surface-lg">Elevated</Box>
@@ -104,18 +89,13 @@ when it takes one. Every class written after `surface` overrides its own part
 <Box className="surface-popover">{menuRows}</Box>
 ```
 
-Never write `shadow-none border border-border-muted` after `surface` by hand:
-that is `surface-flat`. The hairline is 1px inside the box, so a flat card and a
-raised one of the same content differ by 2px.
+Never write `shadow-none border border-border-muted` by hand: that is
+`surface-flat`.
 
-A card inside a card is flat only when it stands on the outer card's own
-ground. When a distinct background lies between them — rows with a ground of
-their own (a diff's lines tinted per state), media, a map, a tinted region —
-the inner card stands on that background, not on the outer card, and no double
-elevation appears: keep it raised, so it reads above that background rather
-than as part of it. Write it `surface bg-highlight` when that background may be
-accented: `bg-highlight` is grayscale-only, so it keeps the neutral ground
-inside an `AccentScope`, where `bg-surface` takes the accent's tint.
+A card inside a card is flat only when it stands on the outer card's own ground.
+On a distinct background between them (a diff's tinted lines, media, a map), keep
+it raised, as `surface bg-highlight`: `bg-highlight` stays neutral inside an accent
+scope.
 
 ```tsx
 <Box className="surface surface-xxs">
@@ -125,23 +105,18 @@ inside an `AccentScope`, where `bg-surface` takes the accent's tint.
 </Box>
 ```
 
-Size a surface with a `surface-*` class, not a hand-picked `p-*` + `rounded-*`,
-so every surface of a size matches. Override one side after it when a layout
-needs it (`surface-sm py-0`). The `Surface` component was removed in 23.0.0: it
-was this utility behind props that cannot take a breakpoint prefix.
+Size a surface with a `surface-*` class, not a hand-picked `p-*` + `rounded-*`.
+Override one side after it when a layout needs it (`surface-sm py-0`).
 
 A read-only section behind one edit button is `EditableSection`
 (alouette-data/SKILL.md), not a hand-built heading row on a bare surface.
 
 ### Sections on the screen ground
 
-Never stand raised material on raised material: a `surface` card and a
-`PressableListItem` / `PressableBox` row each carry their own ground, shadow and
-radius, so one on the other's ground reads as a double elevation (a distinct
-background between them lifts this, see Surfaces above). A list of pressable rows therefore stands
-on the screen ground, headed by a `SectionTitle` — a heading (`level` 2 by
-default) with an optional `icon`, tinted by `accent`. Keep `surface` for static
-content.
+Never stand raised material on raised material: a `PressableListItem` or a
+`PressableBox` carries its own ground and shadow, so a list of pressable rows
+stands on the screen ground, headed by a `SectionTitle` (a heading, `level` 2 by
+default). Keep `surface` for static content.
 
 ```tsx
 import { SectionTitle } from "alouette";
@@ -188,10 +163,9 @@ import { GradientBackground, GradientScrollView } from "alouette";
 </GradientScrollView>;
 ```
 
-`GlowBackground` keeps the `bg-screen` ground and bleeds radial glows from the
-top corners instead: `accent` from the top-left, the optional `secondaryAccent`
-from the top-right. It is an absolute, non-interactive overlay, so it goes first
-inside a `relative` (or full-height) container, before the content.
+`GlowBackground` bleeds soft glows from the top corners over `bg-screen` instead:
+`accent` from the left, the optional `secondaryAccent` from the right. It is an
+absolute overlay, so it goes first inside a `relative` (or full-height) container.
 
 ```tsx
 import { GlowBackground } from "alouette";
@@ -204,11 +178,10 @@ import { GlowBackground } from "alouette";
 
 ### Page column
 
-`page-container` is the boxed column of a page: full width up to
-`max-w-page` (1200px), centered, with the `px-m md:px-l` gutter of `AppHeader`'s
-boxed row at its default size — so the content starts under the brand at every
-width. Never rewrite it as `mx-auto max-w-[1200px] px-…`: the copy drifts the
-day the header changes. `max-w-page` alone is the width without the gutter.
+`page-container` is the boxed column of a page: centered, up to `max-w-page`
+(1200px), with the gutter of `AppHeader`, so the content starts under the brand at
+every width. Never rewrite it as `mx-auto max-w-[1200px] px-…`. `max-w-page` alone
+is the width without the gutter.
 
 ```tsx
 <AppLayout header={<AppHeader brand={brand} />}>
@@ -219,10 +192,8 @@ day the header changes. `max-w-page` alone is the width without the gutter.
 ### Screen scroll containers
 
 `ScreenScrollView`, `ScreenFlatList` and `ScreenSectionList` are the scrollable
-body of a screen: a `bg-screen min-h-full` frame, a `grow` content container
-(both extendable — the incoming `className` / `contentContainerClassName` are
-merged with tailwind-merge), and the safe-area insets applied to the **content**,
-so the background bleeds under the system bars while the content clears them.
+body of a screen, with the safe-area insets applied to their content. Extend them
+through `className` / `contentContainerClassName`.
 
 ```tsx
 import { ScreenScrollView, ScreenFlatList } from "alouette";
@@ -237,9 +208,8 @@ import { ScreenScrollView, ScreenFlatList } from "alouette";
 />
 ```
 
-Which edges get padded is decided by context, not by each call site: they pad
-every edge an ancestor `SafeAreaScope` has not declared consumed. Chrome that
-already applies an inset declares it once, and nesting scopes merge:
+They pad every edge an ancestor `SafeAreaScope` has not declared consumed. Your own
+chrome that already applies an inset declares it once; nested scopes merge:
 
 ```tsx
 {
@@ -254,24 +224,12 @@ already applies an inset declares it once, and nesting scopes merge:
 </SafeAreaScope>;
 ```
 
-`edges` overrides the scope for one screen (`edges={["bottom"]}`, `edges={[]}`),
-and `useScreenSafeAreaPadding(edges?)` exposes the same resolution for a custom
-container. Insets are native-only — `useSafeAreaInsets` is stubbed to zeros on
-web — and are only passed as `contentContainerStyle` when non-zero, because on
-native an inline style wins over the className, so an inset edge would override a
-same-edge padding class.
+`edges` overrides the scope for one screen (`edges={["bottom"]}`, `edges={[]}`), and
+`useScreenSafeAreaPadding(edges?)` gives a custom container the same padding.
 
-On iOS the containers pass `contentInsetAdjustmentBehavior="automatic"` and pad
-only the left and right edges by hand: UIKit insets the top and bottom from
-the bars that actually cover the list (status bar, a native header, opaque or
-glass, the home indicator, a tab bar), so `consumedEdges` has no effect on those
-two edges there. Passing `edges` or a `topOverlayHeight` turns it back to
-`"never"` and the manual padding of every edge, as on Android.
-
-A transparent native header (Expo Router 58 makes the iOS 26 header a
-transparent glass bar unless the screen sets `headerTransparent: false` or a
-`headerStyle.backgroundColor`) lays over the content, and only iOS knows it.
-Declare its height so Android clears it as well:
+A transparent native header (the default on iOS 26 with Expo Router 58, unless the
+screen sets `headerTransparent: false` or a `headerStyle.backgroundColor`) lays
+over the content. Declare its height so Android clears it as well:
 
 ```tsx
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -290,18 +248,15 @@ function HeroScreen() {
 }
 ```
 
-The top padding is then the larger of the header height and the top inset. A
-nested scope inherits it unless it consumes the top edge.
-
 ### A long list under the app's header
 
 A screen that is one long virtualized list never goes inside `AppLayout` /
 `AppShell`, which are a `ScrollView`: the nested list stops virtualizing.
 `ScreenFlatList` and `ScreenSectionList` take the shell's `header` and `footer`
-instead, scrolled with the rows. The slots sit in the list's content container,
-so leave it unpadded and give the rows their column (`page-container`). The
-safe-area split, the grounds, the screen's own list header and the sticky
-section headers: [references/long-list-screen.md](references/long-list-screen.md).
+instead, scrolled with the rows. Leave the list's content container unpadded and
+give each row its column (`page-container`). The screen's own list header, the
+safe area and the sticky section headers:
+[references/long-list-screen.md](references/long-list-screen.md).
 
 ### Centered single-purpose screens
 
@@ -321,11 +276,9 @@ import { ScreenCenterLayout, ScreenScrollView } from "alouette";
 </ScreenScrollView>;
 ```
 
-All three slots are required — pass `null` for one that has nothing in it. It
-scrolls nothing and applies no insets: put it in a screen scroll container
-(whose content grows to the screen) or in the shell's `main`, where it takes
-exactly the room the chrome and the padding leave. It is never viewport-sized,
-which would scroll by the height of a header above it.
+All three slots are required: pass `null` for one that has nothing in it. It
+scrolls nothing and applies no insets: put it in a screen scroll container or in
+the shell's `main`.
 
 ### Inside the application shell
 
@@ -337,29 +290,12 @@ screen scroll container.
 
 ## Common Mistakes
 
-### HIGH Reaching for the removed Surface component
+### HIGH Reaching for the removed Surface and stacks
 
-Wrong:
-
-```tsx
-<Surface variant="lowered">Sunken</Surface>
-<Surface variant="highlight" shadow="l" size="sm" className="py-xs">…</Surface>
-```
-
-Correct:
-
-```tsx
-<Box className="surface lowered">Sunken</Box>
-<Box className="surface bg-highlight shadow-l surface-sm py-xs">…</Box>
-```
-
-`Surface` was removed in 23.0.0: its `variant` / `shadow` / `size` props could
-not take a breakpoint prefix. Write the utilities on a `Box`: `surface` is the card,
-`lowered` carries the lowered ground with its inset shadow (`bg-lowered` alone
-loses the shadow), and `surface-sm` is the old `size="sm"` padding + radius as
-one class. A popover list panel is `surface-popover`, not the classes rebuilt.
-
-Source: packages/alouette/scripts/build-css.ts
+`Surface`, `HStack`, `VStack` and `Stack` no longer exist: a card is
+`<Box className="surface …">`, a row `<View className="flex-row …">`. A navigation
+`Stack` (expo-router) is unrelated. Rewriting an app that still uses them:
+alouette-migration/SKILL.md.
 
 ### MEDIUM Using the raw Tailwind numeric scale instead of tokens
 
@@ -375,10 +311,7 @@ Correct:
 <View className="gap-xs p-m rounded-sm">…</View>
 ```
 
-`p-4` / `gap-2` use the default Tailwind scale, not the alouette spacing/radius
-scale, so layouts drift from the design-system rhythm.
-
-Source: src/config/tokens.stories.tsx (see references/spacing-radius-shadow.md)
+The default Tailwind scale drifts from the design-system rhythm.
 
 ### MEDIUM Reaching for expo-linear-gradient for backgrounds
 
@@ -396,34 +329,7 @@ import { GradientBackground } from "alouette";
 <GradientBackground accent="brand" />;
 ```
 
-alouette gradients are pure NativeWind classes; `GradientBackground` /
-`GradientScrollView` need no gradient library, and expo-linear-gradient is not a
-dependency.
-
-Source: packages/alouette/src/ui/layout/GradientBackground.tsx
-
-### MEDIUM Reaching for the removed stacks
-
-Wrong:
-
-```tsx
-<VStack className="gap-m">…</VStack>
-<HStack className="items-center">…</HStack>
-<Stack className="gap-m">…</Stack>
-```
-
-Correct:
-
-```tsx
-<View className="gap-m">…</View>
-<View className="flex-row items-center">…</View>
-<View className="flex-row flex-wrap gap-m">…</View>
-```
-
-`HStack`, `VStack` and `Stack` were wrappers around those classes, removed in
-23.0.0. A navigation `Stack` (expo-router) is unrelated.
-
-Source: packages/alouette/src/ui/primitives/View.tsx
+alouette's gradients need no gradient library.
 
 ## References
 

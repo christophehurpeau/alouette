@@ -1,12 +1,10 @@
 ---
 name: alouette-responsive
 description: >
-  Build adaptive layouts. Prefer Tailwind responsive variant classes (sm:, md:,
-  lg:, xl:) for responsive styling — they work on web and native. alouette
-  customizes the widths: sm 480, md 768, lg 1024, xl 1280. Fall back to
-  SwitchBreakpointsUsingDisplayNone / SwitchBreakpointsUsingNull (and
-  useCurrentBreakpointName) only when a class can't express the change — a
-  different component tree per size, or unmounting a heavy off-screen variant.
+  Build adaptive layouts: responsive classes at alouette's own breakpoint
+  widths (sm 480, md 768, lg 1024, xl 1280), and SwitchBreakpoints for a
+  different component tree per size. Load when a layout changes with the
+  screen size.
 sources:
   - packages/alouette/src/windowSize/SwitchBreakpoints.tsx
   - packages/alouette/src/windowSize/useCurrentBreakpointName.ts
@@ -15,23 +13,8 @@ sources:
 
 # alouette — Responsive design
 
-Use Tailwind responsive variant classes (`sm:`, `md:`, `lg:`, `xl:`) for
-responsive styling. They are the default tool, work on web and native (NativeWind
-evaluates them at runtime), and need no extra component. alouette customizes the
-breakpoint widths: **`sm` 480 · `md` 768 · `lg` 1024 · `xl` 1280** — note `sm` is
-480px, not Tailwind's default 640.
-
-Reach for `SwitchBreakpoints*` only when classes can't express the change: a
-genuinely different component tree per size, or unmounting a heavy off-screen
-variant.
-
-## Setup
-
-```tsx
-import { View } from "alouette";
-
-<View className="flex-col md:flex-row gap-m">…</View>;
-```
+Use Tailwind responsive variant classes: they work on web and native. alouette
+customizes the widths: **`sm` 480 · `md` 768 · `lg` 1024 · `xl` 1280**.
 
 ## Core Patterns
 
@@ -42,8 +25,6 @@ import { View } from "alouette";
 <Text className="text-base md:text-lg" />
 <View className="flex-col md:flex-row" />
 ```
-
-Stack on narrow screens, switch to a row at `md` (768px) and up.
 
 ### Switch whole subtrees when classes aren't enough
 
@@ -85,33 +66,6 @@ Correct:
 <View className="flex-col md:flex-row" />
 ```
 
-Responsive variant classes are the default; they avoid mounting multiple subtrees
-and work on web + native. Use `SwitchBreakpoints*` only when the variants are
-genuinely different components or the off-screen one must be unmounted.
-
-Source: packages/alouette/src/windowSize/SwitchBreakpoints.tsx
-
-### MEDIUM Assuming Tailwind's default breakpoint widths
-
-Wrong:
-
-```tsx
-// expecting sm: to start at 640px
-<View className="sm:flex-row" />
-```
-
-Correct:
-
-```tsx
-// alouette sm: starts at 480px; md 768 / lg 1024 / xl 1280
-<View className="md:flex-row" />
-```
-
-alouette overrides the breakpoint widths, so picking a prefix by Tailwind's
-defaults shifts the layout boundary.
-
-Source: packages/alouette/src/config/Breakpoints.ts
-
 ### MEDIUM Building responsive class names dynamically
 
 Wrong:
@@ -129,24 +83,3 @@ Correct:
 
 Tailwind v4 only emits classes it sees as literal strings, so a runtime-built
 `${bp}:flex-row` is never generated.
-
-Source: packages/alouette/src/windowSize/SwitchBreakpoints.tsx
-
-### MEDIUM SwitchBreakpoints without a base slot
-
-Wrong:
-
-```tsx
-<SwitchBreakpointsUsingNull medium={<Wide />} />
-```
-
-Correct:
-
-```tsx
-<SwitchBreakpointsUsingNull base={<Narrow />} medium={<Wide />} />
-```
-
-When you do use `SwitchBreakpoints`, `base` is required — it is the fallback
-below the smallest defined breakpoint. Omitting it is a type error.
-
-Source: packages/alouette/src/windowSize/SwitchBreakpoints.tsx

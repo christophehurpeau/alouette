@@ -2,10 +2,6 @@
 
 ## Select
 
-One value picked from a list, without typing. Options are data here (`options`,
-an array of `{ label, value, disabled? }`) rather than composed children — that
-is what separates it from the radio families below, whose children are JSX.
-
 ```tsx
 import { Select } from "alouette";
 
@@ -21,35 +17,17 @@ import { Select } from "alouette";
 />;
 ```
 
-The value is controllable (`value` / `defaultValue` / `onValueChange`), and it
-also takes `accent`, `disabled` and `placeholder` (shown until something is
-selected). It renders no label element, so `aria-label` or `aria-labelledby` is
-required — that is the accessible name of the `combobox` it exposes on both
-platforms.
+It renders no label element, so `aria-label` or `aria-labelledby` is required.
+`variant="tonal"` is for a select that is app chrome rather than a form field (the
+team or site an `AppSidebar` applies to); `icon` adds a leading glyph.
 
-The trigger is the `InputText` outlined material at the 44px touch height and
-needs no styling. `variant="tonal"` makes it a pill lifted off its ground — the
-material of a `tonal` button, ringed on keyboard focus only — for a select that
-is app chrome rather than a form field (the team or site an `AppSidebar`
-applies to). `icon` adds a leading glyph to either.
+A label too long for its line is cut at its end. `labelTruncation` changes that:
+`middle` keeps both ends (an `owner/repository`), `start` keeps the end, `none`
+wraps.
 
-A label too long for its line is cut at its end by default, on the trigger and
-in the list. `labelTruncation` (typed `TextTruncation`) moves the cut: `middle` keeps both ends (an
-`owner/repository` whose repository name matters), `start` keeps the end, and
-`none` wraps the label over as many lines as it needs, the trigger and the row
-growing with it. On web, where react-native-web only cuts at the end, `start`
-lays the line out right to left and `middle` splits the label in two halves.
-
-**Groups** title sections of the list, like an `<optgroup>`: an entry of
-`options` may be a `SelectOptionGroup` — `{ label, options, icon?, accent? }`
-— whose header is a `role="group"` name, never an option, so the keyboard and
-type-ahead skip it. `icon` and `accent` are optional and style the header only
-(its label and glyph take the accent's ink, muted without one); the options
-keep the listbox's look. A header sits further from the rows above
-it than from its own options. An ungrouped option before, between or after
-groups stays in place, under no header; a run of them after a group stands
-further apart, so it does not read as the end of that group. Order the groups yourself: they render as
-given.
+**Groups** title sections of the list: an entry of `options` may be
+`{ label, options, icon?, accent? }`, where `accent` styles the header only. They
+render in the order given, ungrouped options included.
 
 ```tsx
 <Select
@@ -67,35 +45,22 @@ given.
 />
 ```
 
-Both platforms open the same `surface-popover` listbox of `ListboxOption` rows.
-Web anchors it under the trigger and drives it with downshift's `useSelect`
-(the ARIA select-only combobox: arrows, Home/End, type-ahead, Enter/Space,
-Escape); native presents it as an overlay over an `InteractiveBox` trigger.
-The web menu is at least as wide as the trigger and widens to its longest
-option, so a trigger sized to a short value never cuts the other labels: don't
-give it a fixed width for the menu's sake.
+The web menu widens to its longest option: don't give the trigger a fixed width for
+the menu's sake.
 
 Inside a `FormField`, bind it as `value={field.value}`
 `onValueChange={field.onChange}` `aria-labelledby={labelId}`. It takes no `ref`
-and no `onBlur`, so those two `field` bindings have nowhere to go — pressing the
-label does not focus it.
+and no `onBlur`.
 
 ## FilterableSelect
 
-`Select`'s trigger, opening on a filter input above the list: for a list too
-long to scan (dozens of repositories), the filter narrows it, the current value
-is checked and the cursor starts on it. It takes all of `Select`'s props
-(`variant`, `icon`, `invalid`, `labelTruncation`, …) plus `filterOption(option, filter)` (default:
-case-insensitive substring of `label`), `filterPlaceholder` (default
-`"Filter"`) and `emptyLabel` (default `"No result"`). Groups filter by their
-options: a group keeps its header while one of its options matches and goes
-with its last match.
+`Select` with a filter input above the list. It takes all of `Select`'s props plus
+`filterOption(option, filter)` (default: case-insensitive substring of `label`),
+`filterPlaceholder` and `emptyLabel` (both to translate).
 
-`filterAction` — `{ icon, activeIcon?, label, onPress(filter) }` — puts a soft
-icon button beside the filter, named `label` and showing it in a tooltip on
-web: typically creating the option the filter did not find. Pressing it closes
-the panel, then calls `onPress` with what the filter held; selecting what it
-created is the caller's (`setValue` in the same handler).
+`filterAction` puts an icon button beside the filter, typically creating the option
+the filter did not find. It closes the panel and calls `onPress` with what the
+filter held; selecting what it created is the caller's.
 
 ```tsx
 <FilterableSelect
@@ -127,33 +92,20 @@ import { FilterableSelect } from "alouette";
 />;
 ```
 
-The panel is a `role="dialog"` named like the trigger, a fixed 320px wide on
-web, holding the filter (a combobox) and the listbox. On web the filter owns the
-keyboard: the arrows, Home/End and Enter (which picks the first match while
-typing), Escape and Tab dismiss, and the trigger takes the focus back. With a
-`filterAction`, Tab moves on to it first, and Tab past it dismisses. The
-trigger opens on press, Enter, Space or the arrows. Native presents the same
-content in the overlay, the keyboard up on the filter.
-
 **Several values**: `multiple` swaps `value` / `onValueChange` for `values` /
-`defaultValues` / `onValuesChange`, as on `CheckboxGroup`. Each row ends with a
-checkbox and the panel stays open while they are pressed. `applyOn` says when
-`onValuesChange` is called:
+`defaultValues` / `onValuesChange`. `applyOn` says when `onValuesChange` is called:
 
-- `"change"` (default): at each press, for a selection applied as it is made
-  (the filters of a list). Escape only closes the panel.
+- `"change"` (default): at each press, for a selection applied as it is made (the
+  filters of a list).
 - `"close"`: once, when the panel closes, and only if the selection changed, for
-  one written in a single request (a pull request's reviewers). Escape, or
-  Android's back gesture, discards it; a press beside the panel or on the
-  trigger, or Tab, applies it. Don't keep that draft in the app. The panel is
-  gone by the time the write fails: show its error where the selection is
-  displayed.
+  one written in a single request (a pull request's reviewers). Escape discards it.
+  Don't keep that draft in the app. The panel is gone by the time the write fails:
+  show its error where the selection is displayed.
 
-**Rows**: `renderOption(option)` draws an option in place of its label, as
-children of a horizontal row (an avatar, a name, a muted detail). Options may
-carry any field besides `label` and `value`; `renderOption` and `filterOption`
-receive them typed. The `label` stays the accessible name and what the trigger
-shows. The row, its cursor and its checkbox stay the listbox's.
+**Rows**: `renderOption(option)` draws the content of a row (an avatar, a name, a
+muted detail). Options may carry any field besides `label` and `value`, typed in
+`renderOption` and `filterOption`. The `label` stays the accessible name and what
+the trigger shows.
 
 **Trigger**: `render(params)` opens the panel from any pressable instead of the
 field, as `Menu` does, for a selection displayed elsewhere (the edit button of a
@@ -207,15 +159,9 @@ value, takes the options of that value, and is reset when it changes.
   value={repository} onValueChange={setRepository} />
 ```
 
-`InputTextAutocomplete` below differs in what the text is: there the typed text
-is the field's own value, here it only narrows the panel and is gone once it
-closes.
-
 ## InputTextAutocomplete
 
-A text field backed by a filtered listbox — use it when the user types to narrow
-a known list. `Select` above stays the right choice when the value is picked from
-the list without typing.
+A text field backed by a filtered listbox, whose text is the field's own value.
 
 ```tsx
 import { InputTextAutocomplete } from "alouette";
@@ -235,24 +181,12 @@ import { InputTextAutocomplete } from "alouette";
 Two values, each independently controllable: the **selection**
 (`value` / `defaultValue` / `onValueChange`, called with `""` when cleared) and
 the **text** (`inputValue` / `defaultInputValue` / `onInputValueChange`).
-`defaultInputValue` falls back to the label of the initially selected option, so
-a caller that only controls the selection still starts on the right text.
+It takes `filterOption`, `emptyLabel`, `icon` and `mode` too, and needs
+`aria-label` or `aria-labelledby`.
 
-Options are filtered by a case-insensitive substring match on `label`; pass
-`filterOption(option, inputValue)` for anything else. `emptyLabel` (default
-`"No result"`) is announced in place of the list when nothing matches. It also
-takes `icon` (a leading glyph, sized and colored by the component), `accent`,
-`disabled`, `mode` (the `InputText` modes) and `aria-label` / `aria-labelledby` —
-it renders no label element of its own, so one of the two is what names both the
-field and the listbox.
-
-**A search bar** adds `onSubmit` and `ref`. Nothing is highlighted while typing,
-so Enter does not pick the first match: `onSubmit(inputValue)` is called instead,
-with the list closed and the selection unchanged, whether or not options have
-loaded. Enter on an option the arrow keys or the pointer highlighted still picks
-it, through `onValueChange`. On native the keyboard's submit key always calls
-`onSubmit`. The `ref` is an `InputTextAutocompleteHandle`, whose `focus()` serves
-a shortcut such as Cmd+K; on native it opens the sheet.
+**A search bar** adds `onSubmit` and `ref`. Enter calls `onSubmit(inputValue)`
+unless an option was highlighted, which it picks through `onValueChange`. The
+`ref`'s `focus()` serves a shortcut such as Cmd+K.
 
 ```tsx
 import {
@@ -276,16 +210,9 @@ const searchRef = useRef<InputTextAutocompleteHandle>(null);
 />;
 ```
 
-The presentation is per platform and needs no handling: web anchors the menu
-under the field with full keyboard navigation, while native opens a sheet holding
-the editable input (a `Modal` resigns the keyboard behind it, so the field left in
-the layout is a read-only trigger).
-
 Inside a `FormField`, bind it as `ref={field.ref}` `value={field.value}`
 `onValueChange={field.onChange}` `onBlur={field.onBlur}`, plus `FormItem`'s
-`aria-labelledby` / `aria-describedby` / `aria-required` / `invalid`. `onBlur`
-is called when the field is left (the sheet closing on native), so the form's
-default validation on touch runs before a submit.
+`aria-labelledby` / `aria-describedby` / `aria-required` / `invalid`.
 
 ## Single-select groups
 
@@ -294,40 +221,17 @@ Three families share one API: the group owns the value (`value`, `defaultValue`,
 passed as an options array, and a child's own `disabled` affects only that
 option. Label the group via `aria-labelledby`.
 
-On web each group is one Tab stop — its checked option, else its first enabled
-one — and the arrow keys move between the enabled options, wrapping, checking
-the one they land on as a press would (an option's own `onPress` runs). Native
-leaves it to the screen reader.
-
-- `RadioGroup` + `Radio` — circle-dot list, for longer or self-evident options.
-  The group is as wide as its widest option and every row stretches to it, so
-  each option has the same target and hover ground whatever its label; pass
-  `className="self-stretch"` to fill a column container (a list in a dialog),
-  `flex-1` to share a row's width.
-- `RadioButtonGroup` + `RadioButton` — segmented pill bar: a lowered 44px track,
-  each pressable filling the tap target around a shorter visible chip. It is a
-  form input; for the same material used to move between destinations or switch
-  views use `NavBar` / `Tabs` (alouette-navigation/SKILL.md). `compact` tightens
-  each chip's horizontal padding so more options fit on one row — the 44px tap
-  target is unchanged. `variant="icon"` makes it a pill of square icon-only
-  chips: the option renders its `icon` alone and its `label` stays the accessible
-  name. A `RadioButton` also takes `activeIcon` (the duotone twin, swapped in
-  while hovered/focused/pressed and for as long as it is checked) with
-  `activeAccent` to tint it, an `indicator` badge over the chip's top-right (icon
-  groups only, and it adds to `icon` rather than replacing it — a badge has no
-  accessible name, so spell the state out in `label`), and its own `onPress`,
-  which replaces the group's `onValueChange` and therefore requires a controlled
-  group.
-- `RadioCardGroup` + `RadioCard` — cards with `icon`, `label`, `description` and
-  a radio indicator, for options that need explaining. `label` names the card and
-  `description` is its accessible description. Group `variant` is the
-  card material, `PressableBox`'s `"tonal"` (default) or `"outlined"`: every
-  card shares it, the selected card takes the accent and
-  the others `accent="neutral"` — with `tonal`, white cards around a pale
-  accented one carrying the accent in its ink. Group `layout` is `"list"` (default, one per row) or
-  `"stack"` (cards wrap and share a row from a 240px basis); both the group and
-  each card take a `className` for layout (widths, wrapping), not for restyling
-  the card material.
+- `RadioGroup` + `Radio`: `className="self-stretch"` fills a column container,
+  `flex-1` shares a row's width.
+- `RadioButtonGroup` + `RadioButton`: a form input; to move between destinations or
+  switch views use `NavBar` / `Tabs` (alouette-navigation/SKILL.md). `compact` fits
+  more options on one row. `variant="icon"` shows the `icon` alone, `label` staying
+  the accessible name; its `indicator` badge has no accessible name, so spell the
+  state out in `label`. An option's own `onPress` replaces the group's
+  `onValueChange` and requires a controlled group.
+- `RadioCardGroup` + `RadioCard`: cards with `icon`, `label`, `description`.
+  `layout` is `"list"` (default) or `"stack"` (cards share a row and wrap).
+  `className` is for layout only.
 
 ```tsx
 <RadioGroup defaultValue="week" onValueChange={setRange} aria-labelledby={labelId}>
@@ -355,22 +259,15 @@ leaves it to the screen reader.
 
 ## Multi-select groups
 
-Two of those families with checkboxes: the group owns `values` (`string[]`),
-`defaultValues` and `onValuesChange(values)`, and each child toggles its `value`
-in or out. Roles are `group` + `checkbox`/`aria-checked`; label the group with
-`aria-label` or `aria-labelledby`.
+The group owns `values` (`string[]`), `defaultValues` and `onValuesChange(values)`;
+label it with `aria-label` or `aria-labelledby`.
 
-- `CheckboxGroup` + `Checkbox` — square-check list, sized like `RadioGroup`
-  (as wide as its widest row, `className="self-stretch"` to fill).
-- `CheckboxCardGroup` + `CheckboxCard` — the cards, same `layout` and `variant`
-  as `RadioCardGroup`: every checked card takes the accent, and `description`
-  is the card's accessible description.
+- `CheckboxGroup` + `Checkbox`: the list, laid out like `RadioGroup`.
+- `CheckboxCardGroup` + `CheckboxCard`: the cards, same `layout` and `variant` as
+  `RadioCardGroup`.
 
-A `Checkbox` rendered outside a `CheckboxGroup` is a standalone boolean:
-`checked`, `defaultChecked`, `onValueChange(checked)` and its own `accent`; its
-row keeps the width of its label. Inside
-a group it requires `value` and ignores those. `CheckboxCard` throws outside a
-group.
+A `Checkbox` rendered outside a `CheckboxGroup` is a standalone boolean: `checked`,
+`defaultChecked`, `onValueChange(checked)`. Inside a group it requires `value`.
 
 ```tsx
 <CheckboxGroup defaultValues={["email"]} onValuesChange={setChannels} aria-labelledby={labelId}>
@@ -383,11 +280,8 @@ group.
 
 ### Composing a row: `CheckboxIndicator` / `RadioIndicator`
 
-Avoid them: a choice is a `Checkbox`, `CheckboxCard`, `Radio` or `RadioCard`
-(in their groups), which hold the role, the checked and disabled states, the
-accessible name, the target, the focus ring and the group's value in one place.
-A label that is only longer, or needs a second line, is a `CheckboxCard` /
-`RadioCard` `description`, not a composed row.
+Avoid them: a choice is a `Checkbox`, `CheckboxCard`, `Radio` or `RadioCard`. A label
+that needs a second line is a card's `description`, not a composed row.
 
 Compose only when those cannot render the content: their `label` is a plain
 string and the whole row is the pressable, so content that is formatted or
@@ -396,13 +290,9 @@ cannot go in it. Then draw the box with `CheckboxIndicator` inside your own
 pressable and lay the content out beside it; `RadioIndicator` is the radio ring,
 for the same case.
 
-The indicator only draws (`selected`, `disabled`, `withPressEffect` to take the
-press on the box alone). Everything the components above handle becomes yours on
-the pressable: `group` in its `className` (the indicator's hover/focus/press
-colors are `group-*`), the role and `aria-checked`, the accessible name, the
-44px target, the focus ring, and `disabled` + `aria-disabled` alongside the
-indicator's `disabled`. Nothing ties it to a `CheckboxGroup` or `RadioGroup`:
-the value lives in your own state.
+The indicator only draws. The pressable must bring `group` in its `className`, the
+role and `aria-checked`, the accessible name, the target size, the focus ring, and
+`disabled` alongside the indicator's. The value lives in your own state.
 
 ```tsx
 import {
@@ -433,10 +323,9 @@ import {
 
 ## ColorModePicker
 
-The ready-made light/dark control built on that icon pill, over a stored
-`ColorModePreference` (`"light" | "dark" | "system"`). It reports the choice
-only — the app applies it, passing the preference as is to a `ScopedTheme`
-(alouette-theming/SKILL.md), which resolves `system` in CSS on web.
+The light/dark control over a stored `ColorModePreference`
+(`"light" | "dark" | "system"`). It reports the choice only: the app passes it as
+is to a `ScopedTheme` (alouette-theming/SKILL.md).
 
 ```tsx
 import { ColorModePicker, ScopedTheme } from "alouette";
@@ -448,17 +337,9 @@ const [preference, setPreference] = useState<ColorModePreference>("system");
 </ScopedTheme>;
 ```
 
-`variant="system-lock"` (the default) is two chips: `system` folds into the chip
-it resolves to, which keeps its sun or moon and adds the system badge, and
-pressing that chip toggles the lock — while coming back to it from the other chip
-follows the system rather than locking the same mode by hand. Because a badge has
-no accessible name, the state is announced through the name instead
-(`"Light (system)"`, from the overridable `followingSystemLabel`).
-`variant="with-system"` is three chips, `system` getting its own. Every label is
-overridable (`lightLabel`, `darkLabel`, `systemLabel`, `aria-label`) for i18n.
-
-`label` is each option's accessible name — required even when a description
-carries the detail.
+By default it has two chips, `system` being a lock on the one it resolves to;
+`variant="with-system"` gives `system` its own. Translate it with `lightLabel`,
+`darkLabel`, `systemLabel`, `followingSystemLabel` and `aria-label`.
 
 ## In a form
 
@@ -467,17 +348,12 @@ the group, not to its options: `value={field.value}` +
 `onValueChange={field.onChange}` (`values` / `onValuesChange` for checkboxes) +
 `aria-labelledby={labelId}` + `aria-describedby={describedBy}` +
 `invalid={invalid}`, plus `aria-required={required}` on the three radio groups
-(ARIA allows it on a `radiogroup`, not on the `group` of checkboxes). No `ref`:
-they are not focusable text. `invalid` puts the options under the danger accent
-and the group in `aria-invalid`. Since `field.value` is typed from `name`, a
-`"day" | "week"` union field arrives as that union, not as a widened `string`.
+(not on checkboxes). No `ref`.
 
 A standalone `Checkbox` (accepting terms) and a `Switch` take the same
 `invalid`, `aria-describedby` and `aria-required` themselves. The checkbox keeps
-its own `label` as its name, so it skips `labelId`; the switch has no label of
-its own and takes `aria-labelledby={labelId}` (or an `aria-label` outside a
-form). An option's own `aria-describedby` (`Radio`, `RadioCard`,
-`CheckboxCard`) describes that option only.
+its own `label` as its name, so it skips `labelId`; the switch takes
+`aria-labelledby={labelId}`.
 
 ```tsx
 <FormField

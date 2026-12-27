@@ -1,16 +1,10 @@
 ---
 name: alouette-styling
 description: >
-  Styling conventions for writing components with alouette: express props keyed
-  on internal state (selected/disabled/loading) or fanning out across slots as
-  tailwind-variants tv() variants instead of a Record lookup, expose a class set
-  the caller could write verbatim through className rather than as an alias
-  variant prop, give one component a single tv() with slots instead of several
-  tv objects, style through className instead of inline style, and write pixel
-  sizes as arbitrary values (w-[380px]) rather than the canonical spacing-scale
-  class. States the alouette design principles every component must satisfy,
-  including that interactivity is a component and never a wrapper. Load when
-  writing, restyling or reviewing a component.
+  Conventions for writing a component with alouette: tv() variants and slots,
+  className over inline style, pixel and control sizes, the design principles,
+  and why interactivity is a component and never a wrapper. Load when writing,
+  restyling or reviewing a component.
 sources:
   - packages/alouette/src/ui/containers/Modal.tsx
   - packages/alouette/src/ui/containers/Box.tsx
@@ -68,26 +62,16 @@ A variant whose branches are classes the caller could type verbatim
 (`variant: { highlight: "bg-highlight" }`, `size: { sm: "p-m rounded-sm" }`) is
 an alias: leave it out and let the caller write the class. A prop cannot take a
 breakpoint prefix, a class can (`surface-sm md:surface-lg`). A pairing that must
-never be split becomes a `@utility` in `build-css.ts` instead — `lowered` (the
-lowered ground + its inset shadow), `surface-{xxs…lg}` (padding + radius) — and
-so does a role several components share (`surface-popover` for the Menu, Select,
-FilterableSelect and InputTextAutocomplete panel, `surface-flat` for the card inside a card), so
-they match by construction rather than by each call site repeating the same
-classes. Give each new utility a class group
-and its conflicts in `src/core/twMerge.ts`.
+never be split, or a role several components share, becomes a `@utility` instead,
+as alouette's `lowered` and `surface-{xxs…lg}`.
 
 Pass the incoming `className` through the call (`chipVariants({ selected, className })`)
-so callers can extend it. Outside a `tv()`, merge with a tailwind-merge
-configured for the alouette scale, never by string concatenation
-(`` `flex-row ${className}` `` emits both `flex-row` and a caller's `flex-col`
-and lets stylesheet order pick): `twMerge` from `alouette`. A `tv()` merges a caller's `className` with
-that same tailwind-merge: stock tailwind-merge does not know `p-m` and `p-xl`
-conflict, nor that `surface` carries a padding and a radius. An app component
-imports both from `alouette`, never the `tv` of `tailwind-variants`, which merges
-with its built-in tables. Inside the library they are `src/core/tv.ts` and
-`src/core/twMerge.ts`. An app adding its own utilities to the merge builds its
-own `tv`: `createTV({ twMerge })` from `tailwind-variants/lite`, over
-tailwind-merge's `extendTailwindMerge`.
+so callers can extend it. Outside a `tv()`, merge with `twMerge` from `alouette`,
+never by string concatenation. Import both from `alouette`, never from
+`tailwind-variants` / `tailwind-merge`: the stock ones do not know that `p-m` and
+`p-xl` conflict. An app adding its own utilities to the merge builds its own `tv`:
+`createTV({ twMerge })` from `tailwind-variants/lite`, over tailwind-merge's
+`extendTailwindMerge`.
 
 ### One component, one `tv()` — use `slots`
 
@@ -136,11 +120,8 @@ thing being reasoned about. This applies to one-off pixel dimensions only;
 padding, gap and radius still use the token scale (`p-m`, `gap-xs`,
 `rounded-sm`).
 
-A control's height is neither: it is a `control-*` token (`min-h-control-md`,
-`w-control-md`, `min-h-control-chip`), which `DensityScope` swaps — 44px
-comfortable, 36px compact for an interface driven by a mouse. A control written
-with `min-h-[44px]` stays 44px in a compact scope. Its label's vertical padding
-is `py-control-inset`, so a single line still fits the compact height.
+A control's height is neither: it is a `control-*` token (`min-h-control-md`), which
+`DensityScope` swaps, and its label's vertical padding is `py-control-inset`.
 
 ### Interactivity is a component, never a wrapper
 
@@ -176,10 +157,7 @@ const chipVariants = tv({
 <Box className={chipVariants({ selected })} />;
 ```
 
-The lookup map duplicates the prop's union type by hand, has no default handling,
-no compound variants and no `className` merge.
-
-Source: packages/alouette/src/ui/selection/SegmentedItem.tsx
+The lookup map has no default, no compound variants and no `className` merge.
 
 ### HIGH An alias variant for a class the caller could write
 
@@ -201,14 +179,8 @@ Correct:
 <Box className="surface bg-highlight surface-sm py-xs md:surface-md" />
 ```
 
-Each branch is a class the caller could type, so the prop only hides it: the
-bundle comes with padding the call site then has to fight, and no branch can be
-switched at a breakpoint. A bundle worth keeping (padding + radius) is a
-`@utility`, which a single class after it still overrides. A component whose
-only job is those defaults is the same alias one level up — `Surface` was
-removed for `<Box className="surface">` for this reason.
-
-Source: packages/alouette/scripts/build-css.ts
+The prop hides a class the caller could type, and no branch can be switched at a
+breakpoint.
 
 ### HIGH Several `tv()` objects for one component
 
@@ -232,11 +204,7 @@ const itemVariants = tv({
 const styles = itemVariants({ selected, disabled });
 ```
 
-Repeating `selected`/`disabled` across separate tv objects means every variant
-change has to be made in three places, and each element is called separately at
-render time.
-
-Source: packages/alouette/src/ui/containers/Modal.tsx
+Every variant change would have to be made in three places.
 
 ### MEDIUM Inline `style` for a static value
 
@@ -252,10 +220,7 @@ Correct:
 <View className="max-w-[460px] px-m" />
 ```
 
-An inline `style` is invisible to variants, state modifiers and theming, and on
-web it wins over the class it silently conflicts with.
-
-Source: packages/alouette/src/ui/containers/Modal.tsx
+An inline `style` is invisible to variants, state modifiers and theming.
 
 ### HIGH A `base` class a variant then has to override
 
@@ -279,11 +244,8 @@ tv({
 });
 ```
 
-`base` holds only what every variant keeps. A property one variant cancels
-belongs on each variant instead — the neutralizing class (`gap-0`, `p-0`,
-`border-0`) hides which value actually applies and depends on merge order to win.
-
-Source: packages/alouette/src/ui/selection/SegmentedBar.tsx
+`base` holds only what every variant keeps: a neutralizing class hides which value
+applies.
 
 ### MEDIUM Collapsing a pixel size to the spacing-scale class
 
@@ -300,12 +262,6 @@ Correct:
 <View className="w-[380px]" />
 <Pressable className="min-h-control-md" />
 ```
-
-`w-95` is the same pixels but reads as a scale step; the explicit arbitrary value
-keeps the measurement legible. A control's height is the `control-md` token,
-which follows the `DensityScope`; a hardcoded 44px ignores it.
-
-Source: packages/alouette/src/ui/actions/Button.tsx
 
 See also: alouette-theming/SKILL.md (which classes), alouette-layout/SKILL.md
 (spacing/radius/shadow scale).
