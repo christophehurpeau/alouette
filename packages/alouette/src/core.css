@@ -96,21 +96,26 @@
   /* the boxed width of a page: AppHeader's boxed row and page-container */
   --container-page: 1200px;
 
+  /* easings, read by the ease-* utilities */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
   /* animations — NativeWind runs the @keyframes on native via Reanimated. A CSS animation
      cannot play on unmount: pair an exit animation with <Presence>, which keeps
      the outgoing child mounted. */
   --animate-slide-in: slide-in 600ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-slide-out: slide-out 600ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-collapse-in: collapse-in 800ms ease-out;
-  --animate-collapse-out: collapse-out 800ms ease-out;
+  --animate-slide-out: slide-out 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-collapse-in: collapse-in 400ms cubic-bezier(0.2, 0, 0, 1);
+  --animate-collapse-out: collapse-out 400ms cubic-bezier(0.2, 0, 0, 1) forwards;
   --animate-disclose-in: collapse-in 250ms cubic-bezier(0.2, 0, 0, 1);
-  --animate-disclose-out: collapse-out 250ms cubic-bezier(0.2, 0, 0, 1);
+  --animate-disclose-out: collapse-out 250ms cubic-bezier(0.2, 0, 0, 1) forwards;
   --animate-caret-blink: caret-blink 1000ms step-end infinite;
   --animate-pulse: pulse 2000ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-crawl: crawl 6000ms linear infinite;
-  --animate-fade-in: fade-in 300ms ease-out;
-  --animate-fade-out: fade-out 300ms ease-in forwards;
-  --animate-highlight: fade-out 1200ms ease-in;
+  --animate-fade-in: fade-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-out: fade-out 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-highlight: fade-out 1200ms cubic-bezier(0.4, 0, 1, 1);
 }
 
 @layer theme {
@@ -157,7 +162,7 @@
     /* named transition durations, read by the duration-* utilities — variables
        so that reduced motion can zero them (see the @media block below) */
     --motion-duration-slide: 600ms;
-    --motion-duration-collapse: 800ms;
+    --motion-duration-collapse: 400ms;
     --motion-duration-disclose: 250ms;
     --motion-duration-progress: 600ms;
     --motion-duration-fade: 300ms;
@@ -294,10 +299,14 @@
   }
 }
 
+/* The padding folds with the height: left alone it would hold its room until
+   the unmount, then let the neighbors jump. */
 @keyframes collapse-in {
   from {
     opacity: 0;
     height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
   }
   to {
     opacity: 1;
@@ -313,6 +322,8 @@
   to {
     opacity: 0;
     height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
   }
 }
 

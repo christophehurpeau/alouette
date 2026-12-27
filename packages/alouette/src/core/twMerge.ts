@@ -80,6 +80,7 @@ export const twMergeConfig: ConfigExtension<
       ],
       shadow: ["s", "m", "l", "lowered", "bar"],
       container: ["page"],
+      ease: ["standard", "enter", "exit"],
     },
     classGroups: {
       "font-family": [

@@ -26,8 +26,8 @@ const headerNavItemVariants = tv({
     pressable:
       "relative flex-row items-center gap-xs min-h-control-md rounded-sm px-xs md:px-sm",
     underline:
-      "absolute inset-x-xs md:inset-x-sm bottom-xxs h-[2px] rounded-full transition-opacity duration-fast ease-in",
-    foreground: "transition-[color] duration-fast ease-in",
+      "absolute inset-x-xs md:inset-x-sm bottom-xxs h-[2px] rounded-full transition-opacity duration-fast ease-standard",
+    foreground: "transition-[color] duration-fast ease-standard",
     label: "select-none font-body-bold text-sm lg:text-base",
     // `Badge` pins itself with `self-start`, which wins over the row's
     // `items-center` and hangs it from the top of the 44px target. This wrapper

@@ -40,7 +40,7 @@ const inputCodeVariants = tv({
     cells: "flex-row gap-xs",
     cell: [
       "flex-center w-control-md h-control-lg rounded-sm border",
-      "transition-[border-color,background-color,outline-color] duration-fast ease-in",
+      "transition-[border-color,background-color,outline-color] duration-fast ease-standard",
       "outline-interactive-outlined-pressable",
     ].join(" "),
     char: "font-mono-bold text-xl",

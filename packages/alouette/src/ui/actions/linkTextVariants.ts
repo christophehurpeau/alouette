@@ -21,7 +21,7 @@ export const linkTextVariants = tv({
     frame:
       "group flex-row items-center gap-xxs self-start focus-visible:focus-ring",
     span: "group focus-visible:focus-ring",
-    text: "shrink font-body-bold underline transition-[color] duration-fast ease-in",
+    text: "shrink font-body-bold underline transition-[color] duration-fast ease-standard",
     icon: "",
   },
   variants: {

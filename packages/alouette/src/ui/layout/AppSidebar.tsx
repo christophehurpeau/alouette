@@ -28,7 +28,7 @@ const appSidebarVariants = tv({
     // pushing the actions out of it.
     brand: "shrink",
     actions: "flex-row items-center gap-xxs",
-    body: "flex-1 mr-xxs border-y border-transparent transition-colors duration-fast ease-in",
+    body: "flex-1 mr-xxs border-y border-transparent transition-colors duration-fast ease-standard",
     bodyContent: "gap-m py-xxs pl-sm pr-xs",
     footer: "px-sm",
   },

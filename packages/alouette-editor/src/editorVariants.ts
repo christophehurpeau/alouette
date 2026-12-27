@@ -16,7 +16,7 @@ export const editorVariants = tv({
       field: {
         frame: [
           "rounded-xs border bg-highlight",
-          "transition-[border-color,background-color,outline-color] duration-fast ease-in",
+          "transition-[border-color,background-color,outline-color] duration-fast ease-standard",
           "border-interactive-outlined-pressable outline-interactive-outlined-pressable",
         ],
       },

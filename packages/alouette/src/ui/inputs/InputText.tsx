@@ -32,7 +32,7 @@ const inputVariants = tv({
     input: [
       "bg-highlight font-body text-sharp",
       "border",
-      "transition-[border-color,background-color,outline-color] duration-fast ease-in",
+      "transition-[border-color,background-color,outline-color] duration-fast ease-standard",
       "outline-interactive-outlined-pressable", // to have proper outline color transition
       process.env.EXPO_PUBLIC_STORYBOOK_ENABLED
         ? ""

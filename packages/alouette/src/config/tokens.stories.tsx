@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { tv } from "../core/tv";
+import { Button } from "../ui/actions/Button";
 import { Text } from "../ui/primitives/Text";
 import { View } from "../ui/primitives/View";
 import { Story } from "../ui/story-components/Story";
@@ -72,6 +73,135 @@ function ShadowSwatch({ name }: ShadowSwatchProps): ReactNode {
   );
 }
 
+const motions = tv({
+  slots: {
+    track: "w-full max-w-[380px] rounded-full bg-lowered p-xxs",
+    dot: "size-[24px] rounded-full bg-accent transition-transform",
+  },
+  variants: {
+    easing: {
+      standard: { dot: "ease-standard" },
+      enter: { dot: "ease-enter" },
+      exit: { dot: "ease-exit" },
+    },
+    duration: {
+      fast: { dot: "duration-fast" },
+      disclose: { dot: "duration-disclose" },
+      fade: { dot: "duration-fade" },
+      collapse: { dot: "duration-collapse" },
+      slide: { dot: "duration-slide" },
+    },
+    moved: {
+      true: { dot: "translate-x-[340px]" },
+      false: { dot: "translate-x-0" },
+    },
+  },
+});
+
+interface MotionSwatchProps {
+  name: string;
+  easing: "enter" | "exit" | "standard";
+  duration: "collapse" | "disclose" | "fade" | "fast" | "slide";
+  moved: boolean;
+}
+
+function MotionSwatch({
+  name,
+  easing,
+  duration,
+  moved,
+}: MotionSwatchProps): ReactNode {
+  const styles = motions({ easing, duration, moved });
+  return (
+    <View className="gap-xxs">
+      <Text className="font-mono text-xs text-muted">{name}</Text>
+      <View className={styles.track()}>
+        <View className={styles.dot()} />
+      </View>
+    </View>
+  );
+}
+
+function EasingSwatches(): ReactNode {
+  const [moved, setMoved] = useState(false);
+  return (
+    <View className="gap-sm">
+      <MotionSwatch
+        name="ease-standard"
+        easing="standard"
+        duration="slide"
+        moved={moved}
+      />
+      <MotionSwatch
+        name="ease-enter"
+        easing="enter"
+        duration="slide"
+        moved={moved}
+      />
+      <MotionSwatch
+        name="ease-exit"
+        easing="exit"
+        duration="slide"
+        moved={moved}
+      />
+      <Button
+        size="sm"
+        className="self-start"
+        text="Play easings"
+        onPress={() => {
+          setMoved((current) => !current);
+        }}
+      />
+    </View>
+  );
+}
+
+function DurationSwatches(): ReactNode {
+  const [moved, setMoved] = useState(false);
+  return (
+    <View className="gap-sm">
+      <MotionSwatch
+        name="duration-fast"
+        easing="standard"
+        duration="fast"
+        moved={moved}
+      />
+      <MotionSwatch
+        name="duration-disclose"
+        easing="standard"
+        duration="disclose"
+        moved={moved}
+      />
+      <MotionSwatch
+        name="duration-fade"
+        easing="standard"
+        duration="fade"
+        moved={moved}
+      />
+      <MotionSwatch
+        name="duration-collapse"
+        easing="standard"
+        duration="collapse"
+        moved={moved}
+      />
+      <MotionSwatch
+        name="duration-slide"
+        easing="standard"
+        duration="slide"
+        moved={moved}
+      />
+      <Button
+        size="sm"
+        className="self-start"
+        text="Play durations"
+        onPress={() => {
+          setMoved((current) => !current);
+        }}
+      />
+    </View>
+  );
+}
+
 export default {
   title: "alouette/Config/Tokens",
   parameters: {
@@ -112,6 +242,14 @@ export const Tokens: StoryObj = {
           <ShadowSwatch name="l" />
           <ShadowSwatch name="lowered" />
         </StoryGrid.Row>
+      </Story.Section>
+
+      <Story.Section title="Easings">
+        <EasingSwatches />
+      </Story.Section>
+
+      <Story.Section title="Durations">
+        <DurationSwatches />
       </Story.Section>
     </Story>
   ),

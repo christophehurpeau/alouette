@@ -10,8 +10,8 @@ import { SelectionIndicatorAccentScope } from "./SelectionAccentScope";
 // radio ring's circle, and the corners are what tells the two apart by shape.
 const checkboxIndicatorVariants = tv({
   slots: {
-    box: "size-[22px] rounded-[6px] border-2 items-center justify-center transition-[border-color,background-color] duration-fast ease-in",
-    check: "transition-transform duration-fast ease-in",
+    box: "size-[22px] rounded-[6px] border-2 items-center justify-center transition-[border-color,background-color] duration-fast ease-standard",
+    check: "transition-transform duration-fast ease-standard",
     glyph: "",
   },
   variants: {

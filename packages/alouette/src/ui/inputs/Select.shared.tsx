@@ -91,7 +91,7 @@ export interface SelectProps {
 export const selectTriggerVariants = tv({
   base: [
     "flex flex-row items-center justify-between gap-xs px-m py-control-inset min-h-control-md",
-    "transition-[border-color,outline-color,background-color,box-shadow] duration-fast ease-in",
+    "transition-[border-color,outline-color,background-color,box-shadow] duration-fast ease-standard",
   ].join(" "),
   variants: {
     variant: {

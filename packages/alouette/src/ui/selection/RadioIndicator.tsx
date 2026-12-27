@@ -5,8 +5,8 @@ import { SelectionIndicatorAccentScope } from "./SelectionAccentScope";
 
 const radioIndicatorVariants = tv({
   slots: {
-    ring: "size-[22px] rounded-full border-2 items-center justify-center transition-[border-color] duration-fast ease-in",
-    dot: "size-[10px] rounded-full transition-[transform,background-color] duration-fast ease-in",
+    ring: "size-[22px] rounded-full border-2 items-center justify-center transition-[border-color] duration-fast ease-standard",
+    dot: "size-[10px] rounded-full transition-[transform,background-color] duration-fast ease-standard",
   },
   variants: {
     selected: {
