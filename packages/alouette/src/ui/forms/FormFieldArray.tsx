@@ -31,7 +31,9 @@ import { foldingRowClassName, unfoldClassName } from "./foldingRowClassName";
 
 // The row carries the gap under it, which then folds with it.
 const rowVariants = tv({
-  base: "pb-xs",
+  // `will-change-animation`: native remounts the children of a view that loses
+  // its animation, and the field just added would lose the focus.
+  base: "pb-xs will-change-animation",
   variants: {
     unfolding: { true: [foldingRowClassName, unfoldClassName], false: "" },
   },

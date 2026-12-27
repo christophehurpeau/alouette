@@ -46,6 +46,7 @@
   --color-interactive-filled-pressable: #262626;
   --color-interactive-filled-hover: #4d4d4d;
   --color-interactive-filled-active: #5d5d5d;
+  --color-interactive-soft-pressable: #dbdbdb00;
   --color-interactive-soft-hover: #eeeeee;
   --color-interactive-soft-active: #dbdbdb;
   --color-interactive-outlined-pressable: #5d5d5d;
@@ -105,6 +106,7 @@
       --color-interactive-filled-pressable: #262626;
       --color-interactive-filled-hover: #4d4d4d;
       --color-interactive-filled-active: #5d5d5d;
+      --color-interactive-soft-pressable: #dbdbdb00;
       --color-interactive-soft-hover: #eeeeee;
       --color-interactive-soft-active: #dbdbdb;
       --color-interactive-outlined-pressable: #5d5d5d;
@@ -162,6 +164,7 @@
       --color-interactive-filled-pressable: #f2f2f2;
       --color-interactive-filled-hover: #ffffff;
       --color-interactive-filled-active: #d2d2d2;
+      --color-interactive-soft-pressable: #48484800;
       --color-interactive-soft-hover: #3d3d3d;
       --color-interactive-soft-active: #484848;
       --color-interactive-outlined-pressable: #555555;
@@ -196,6 +199,7 @@
       --color-interactive-filled-pressable: #0a6783;
       --color-interactive-filled-hover: #0e7a9a;
       --color-interactive-filled-active: #2493b7;
+      --color-interactive-soft-pressable: #bde2f100;
       --color-interactive-soft-hover: #e2f1f7;
       --color-interactive-soft-active: #bde2f1;
       --color-interactive-outlined-pressable: #0a6783;
@@ -230,6 +234,7 @@
       --color-interactive-filled-pressable: #0a668b;
       --color-interactive-filled-hover: #0d78a3;
       --color-interactive-filled-active: #2391c1;
+      --color-interactive-soft-pressable: #c3e0f100;
       --color-interactive-soft-hover: #e4f0f7;
       --color-interactive-soft-active: #c3e0f1;
       --color-interactive-outlined-pressable: #0a668b;
@@ -264,6 +269,7 @@
       --color-interactive-filled-pressable: #0a721f;
       --color-interactive-filled-hover: #0e8626;
       --color-interactive-filled-active: #24a037;
+      --color-interactive-soft-pressable: #a2f2a400;
       --color-interactive-soft-hover: #daf8d9;
       --color-interactive-soft-active: #a2f2a4;
       --color-interactive-outlined-pressable: #0a721f;
@@ -298,6 +304,7 @@
       --color-interactive-filled-pressable: #916f0c;
       --color-interactive-filled-hover: #9f7a0f;
       --color-interactive-filled-active: #e2b930;
+      --color-interactive-soft-pressable: #f5e7b700;
       --color-interactive-soft-hover: #f7eece;
       --color-interactive-soft-active: #f5e7b7;
       --color-interactive-outlined-pressable: #916f0c;
@@ -332,6 +339,7 @@
       --color-interactive-filled-pressable: #af0d23;
       --color-interactive-filled-hover: #cd112c;
       --color-interactive-filled-active: #f1293f;
+      --color-interactive-soft-pressable: #f1d2d100;
       --color-interactive-soft-hover: #f7eaea;
       --color-interactive-soft-active: #f1d2d1;
       --color-interactive-outlined-pressable: #af0d23;
@@ -366,6 +374,7 @@
       --color-interactive-filled-pressable: #184f61;
       --color-interactive-filled-hover: #1f6d87;
       --color-interactive-filled-active: #1f6d87;
+      --color-interactive-soft-pressable: #184f6100;
       --color-interactive-soft-hover: #163d4b;
       --color-interactive-soft-active: #184f61;
       --color-interactive-outlined-pressable: #1f6d87;
@@ -400,6 +409,7 @@
       --color-interactive-filled-pressable: #184e67;
       --color-interactive-filled-hover: #1f6b8e;
       --color-interactive-filled-active: #1f6b8e;
+      --color-interactive-soft-pressable: #184e6700;
       --color-interactive-soft-hover: #163d50;
       --color-interactive-soft-active: #184e67;
       --color-interactive-outlined-pressable: #1f6b8e;
@@ -434,6 +444,7 @@
       --color-interactive-filled-pressable: #19561f;
       --color-interactive-filled-hover: #1f772a;
       --color-interactive-filled-active: #1f772a;
+      --color-interactive-soft-pressable: #19561f00;
       --color-interactive-soft-hover: #16431a;
       --color-interactive-soft-active: #19561f;
       --color-interactive-outlined-pressable: #1f772a;
@@ -468,6 +479,7 @@
       --color-interactive-filled-pressable: #846724;
       --color-interactive-filled-hover: #8f7021;
       --color-interactive-filled-active: #8f7021;
+      --color-interactive-soft-pressable: #84672400;
       --color-interactive-soft-hover: #785f28;
       --color-interactive-soft-active: #846724;
       --color-interactive-outlined-pressable: #8f7021;
@@ -502,6 +514,7 @@
       --color-interactive-filled-pressable: #811c20;
       --color-interactive-filled-hover: #b2242d;
       --color-interactive-filled-active: #b2242d;
+      --color-interactive-soft-pressable: #811c2000;
       --color-interactive-soft-hover: #64191a;
       --color-interactive-soft-active: #811c20;
       --color-interactive-outlined-pressable: #b2242d;
@@ -559,6 +572,7 @@
       --color-interactive-filled-pressable: #262626;
       --color-interactive-filled-hover: #4d4d4d;
       --color-interactive-filled-active: #5d5d5d;
+      --color-interactive-soft-pressable: #dbdbdb00;
       --color-interactive-soft-hover: #eeeeee;
       --color-interactive-soft-active: #dbdbdb;
       --color-interactive-outlined-pressable: #5d5d5d;
@@ -593,6 +607,7 @@
       --color-interactive-filled-pressable: #0a6783;
       --color-interactive-filled-hover: #0e7a9a;
       --color-interactive-filled-active: #2493b7;
+      --color-interactive-soft-pressable: #bde2f100;
       --color-interactive-soft-hover: #e2f1f7;
       --color-interactive-soft-active: #bde2f1;
       --color-interactive-outlined-pressable: #0a6783;
@@ -627,6 +642,7 @@
       --color-interactive-filled-pressable: #0a668b;
       --color-interactive-filled-hover: #0d78a3;
       --color-interactive-filled-active: #2391c1;
+      --color-interactive-soft-pressable: #c3e0f100;
       --color-interactive-soft-hover: #e4f0f7;
       --color-interactive-soft-active: #c3e0f1;
       --color-interactive-outlined-pressable: #0a668b;
@@ -661,6 +677,7 @@
       --color-interactive-filled-pressable: #0a721f;
       --color-interactive-filled-hover: #0e8626;
       --color-interactive-filled-active: #24a037;
+      --color-interactive-soft-pressable: #a2f2a400;
       --color-interactive-soft-hover: #daf8d9;
       --color-interactive-soft-active: #a2f2a4;
       --color-interactive-outlined-pressable: #0a721f;
@@ -695,6 +712,7 @@
       --color-interactive-filled-pressable: #916f0c;
       --color-interactive-filled-hover: #9f7a0f;
       --color-interactive-filled-active: #e2b930;
+      --color-interactive-soft-pressable: #f5e7b700;
       --color-interactive-soft-hover: #f7eece;
       --color-interactive-soft-active: #f5e7b7;
       --color-interactive-outlined-pressable: #916f0c;
@@ -729,6 +747,7 @@
       --color-interactive-filled-pressable: #af0d23;
       --color-interactive-filled-hover: #cd112c;
       --color-interactive-filled-active: #f1293f;
+      --color-interactive-soft-pressable: #f1d2d100;
       --color-interactive-soft-hover: #f7eaea;
       --color-interactive-soft-active: #f1d2d1;
       --color-interactive-outlined-pressable: #af0d23;
@@ -787,6 +806,7 @@
         --color-interactive-filled-pressable: #f2f2f2;
         --color-interactive-filled-hover: #ffffff;
         --color-interactive-filled-active: #d2d2d2;
+        --color-interactive-soft-pressable: #48484800;
         --color-interactive-soft-hover: #3d3d3d;
         --color-interactive-soft-active: #484848;
         --color-interactive-outlined-pressable: #555555;
@@ -844,6 +864,7 @@
         --color-interactive-filled-pressable: #f2f2f2;
         --color-interactive-filled-hover: #ffffff;
         --color-interactive-filled-active: #d2d2d2;
+        --color-interactive-soft-pressable: #48484800;
         --color-interactive-soft-hover: #3d3d3d;
         --color-interactive-soft-active: #484848;
         --color-interactive-outlined-pressable: #555555;
@@ -878,6 +899,7 @@
         --color-interactive-filled-pressable: #184f61;
         --color-interactive-filled-hover: #1f6d87;
         --color-interactive-filled-active: #1f6d87;
+        --color-interactive-soft-pressable: #184f6100;
         --color-interactive-soft-hover: #163d4b;
         --color-interactive-soft-active: #184f61;
         --color-interactive-outlined-pressable: #1f6d87;
@@ -912,6 +934,7 @@
         --color-interactive-filled-pressable: #184e67;
         --color-interactive-filled-hover: #1f6b8e;
         --color-interactive-filled-active: #1f6b8e;
+        --color-interactive-soft-pressable: #184e6700;
         --color-interactive-soft-hover: #163d50;
         --color-interactive-soft-active: #184e67;
         --color-interactive-outlined-pressable: #1f6b8e;
@@ -946,6 +969,7 @@
         --color-interactive-filled-pressable: #19561f;
         --color-interactive-filled-hover: #1f772a;
         --color-interactive-filled-active: #1f772a;
+        --color-interactive-soft-pressable: #19561f00;
         --color-interactive-soft-hover: #16431a;
         --color-interactive-soft-active: #19561f;
         --color-interactive-outlined-pressable: #1f772a;
@@ -980,6 +1004,7 @@
         --color-interactive-filled-pressable: #846724;
         --color-interactive-filled-hover: #8f7021;
         --color-interactive-filled-active: #8f7021;
+        --color-interactive-soft-pressable: #84672400;
         --color-interactive-soft-hover: #785f28;
         --color-interactive-soft-active: #846724;
         --color-interactive-outlined-pressable: #8f7021;
@@ -1014,6 +1039,7 @@
         --color-interactive-filled-pressable: #811c20;
         --color-interactive-filled-hover: #b2242d;
         --color-interactive-filled-active: #b2242d;
+        --color-interactive-soft-pressable: #811c2000;
         --color-interactive-soft-hover: #64191a;
         --color-interactive-soft-active: #811c20;
         --color-interactive-outlined-pressable: #b2242d;

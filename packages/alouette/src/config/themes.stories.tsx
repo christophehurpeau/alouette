@@ -40,6 +40,7 @@ const tokenSwatchVariants = tv({
       "interactive-tonal-pressable": "bg-(--color-interactive-tonal-pressable)",
       "interactive-tonal-hover": "bg-(--color-interactive-tonal-hover)",
       "interactive-tonal-active": "bg-(--color-interactive-tonal-active)",
+      "interactive-soft-pressable": "bg-(--color-interactive-soft-pressable)",
       "interactive-soft-hover": "bg-(--color-interactive-soft-hover)",
       "interactive-soft-active": "bg-(--color-interactive-soft-active)",
       "interactive-outlined-pressable":
@@ -97,6 +98,7 @@ interface TokenSwatchProps {
     | "interactive-pressable"
     | "interactive-soft-active"
     | "interactive-soft-hover"
+    | "interactive-soft-pressable"
     | "interactive-tonal-active"
     | "interactive-tonal-disabled"
     | "interactive-tonal-hover"

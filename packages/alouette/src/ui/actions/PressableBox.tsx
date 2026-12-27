@@ -90,13 +90,15 @@ const pressableBoxVariants = tv({
         "disabled:border-interactive-outlined-disabled",
         "aria-disabled:border-interactive-outlined-disabled",
       ].join(" "),
-      // No ground and no border at rest: the affordance is the fill arriving
-      // on hover, like a listbox row (ListboxOption). The fill is a tone of
-      // the surrounding surface, not the accent, so the label keeps its own
-      // color. No radius either (twMerge is off here, so a variant radius
+      // No border and no visible ground at rest: the affordance is the fill
+      // arriving on hover, like a listbox row (ListboxOption). The fill is a
+      // tone of the surrounding surface, not the accent, so the label keeps its
+      // own color. No radius either (twMerge is off here, so a variant radius
       // would collide with the caller's own).
       soft: [
-        process.env.EXPO_PUBLIC_STORYBOOK_ENABLED ? "" : "bg-transparent",
+        process.env.EXPO_PUBLIC_STORYBOOK_ENABLED
+          ? ""
+          : "bg-interactive-soft-pressable",
         "hover:bg-interactive-soft-hover",
         "active:bg-interactive-soft-active",
         "disabled:bg-transparent",
@@ -197,7 +199,7 @@ const pressableBoxVariants = tv({
         {
           variant: "soft",
           forceStyle: undefined,
-          className: "bg-transparent",
+          className: "bg-interactive-soft-pressable",
         },
         {
           variant: "soft",
@@ -207,7 +209,7 @@ const pressableBoxVariants = tv({
         {
           variant: "soft",
           forceStyle: "focus",
-          className: "bg-transparent focus-ring-inset",
+          className: "bg-interactive-soft-pressable focus-ring-inset",
         },
         {
           variant: "soft",

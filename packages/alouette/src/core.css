@@ -105,21 +105,24 @@
      cannot play on unmount: pair an exit animation with <Presence>, which keeps
      the outgoing child mounted. */
   --animate-slide-in: slide-in 600ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-slide-out: slide-out 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-slide-out: slide-out 600ms cubic-bezier(0.16, 1, 0.3, 1) 0s 1
+    forwards;
   --animate-collapse-in: collapse-in 400ms cubic-bezier(0.2, 0, 0, 1);
-  --animate-collapse-out: collapse-out 400ms cubic-bezier(0.2, 0, 0, 1) forwards;
+  --animate-collapse-out: collapse-out 400ms cubic-bezier(0.2, 0, 0, 1) 0s 1
+    forwards;
   --animate-disclose-in: collapse-in 250ms cubic-bezier(0.2, 0, 0, 1);
-  --animate-disclose-out: collapse-out 250ms cubic-bezier(0.2, 0, 0, 1) forwards;
+  --animate-disclose-out: collapse-out 250ms cubic-bezier(0.2, 0, 0, 1) 0s 1
+    forwards;
   --animate-panel-in: panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-panel-out: panel-out 120ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-panel-out: panel-out 120ms cubic-bezier(0.4, 0, 1, 1) 0s 1 forwards;
   --animate-rise-in: rise-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-caret-blink: caret-blink 1000ms step-end infinite;
   --animate-pulse: pulse 2000ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-crawl: crawl 6000ms linear infinite;
   --animate-fade-in: fade-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-fade-out: fade-out 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-fade-out: fade-out 300ms cubic-bezier(0.4, 0, 1, 1) 0s 1 forwards;
   --animate-zoom-in: zoom-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-zoom-out: zoom-out 120ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-zoom-out: zoom-out 120ms cubic-bezier(0.4, 0, 1, 1) 0s 1 forwards;
   --animate-count-up: count-up 200ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-count-down: count-down 200ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-page-next: page-next 200ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -299,14 +302,16 @@
 }
 
 /* keyframes */
+/* A squeeze rather than a rotateY, which looks the same without a perspective:
+   iOS sorts a view turned in 3D by depth, and it hides half of the screen. */
 @keyframes slide-in {
   from {
     opacity: 0;
-    transform: translateX(-100%) rotateY(-90deg);
+    transform: translateX(-100%) scaleX(0);
   }
   to {
     opacity: 1;
-    transform: translateX(0) rotateY(0deg);
+    transform: translateX(0) scaleX(1);
   }
 }
 

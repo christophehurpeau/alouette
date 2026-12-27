@@ -28,6 +28,7 @@ import { View } from "../primitives/View";
 import { Separator } from "../stacks/Separator";
 import { Story } from "../story-components/Story";
 import { finishAnimations } from "../story-components/finishAnimations";
+import { transparentColor } from "../story-components/transparentColor";
 import { AppHeader, type AppHeaderProps } from "./AppHeader";
 import { AppHeaderAccount } from "./AppHeaderAccount";
 import { AppHeaderActions } from "./AppHeaderActions";
@@ -717,8 +718,8 @@ export const TestsAppHeaderStory: ThisStory = {
     // The bar's pressables carry no ground until they are hovered, and then
     // fill — the soft variant. The fill itself is a CSS `:hover`, which no
     // synthetic pointer event triggers, so the rule is asserted as the class.
-    await expect(getComputedStyle(brand).backgroundColor).toBe(
-      "rgba(0, 0, 0, 0)",
+    await expect(getComputedStyle(brand).backgroundColor).toMatch(
+      transparentColor,
     );
     await expect(brand).toHaveClass("hover:bg-interactive-soft-hover");
 

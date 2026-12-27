@@ -52,7 +52,7 @@ const ringVariants = tv({
   slots: {
     frame: "relative transition-opacity duration-fade",
     track: "absolute inset-0",
-    fill: "absolute inset-0",
+    fill: "absolute inset-0 will-change-animation",
   },
   variants: {
     hidden: {

@@ -11,6 +11,7 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { CheckboxIndicator } from "../selection/CheckboxIndicator";
 import { Story } from "../story-components/Story";
+import { transparentColor } from "../story-components/transparentColor";
 import { Checkbox } from "./Checkbox";
 import { CheckboxGroup } from "./CheckboxGroup";
 
@@ -214,12 +215,12 @@ export const TestsCheckboxGroupStory: ThisStory = {
     );
     if (!dayBox) throw new Error("No checkbox box in the row");
     const restBoxColor = getComputedStyle(dayBox).backgroundColor;
-    await expect(getComputedStyle(day).backgroundColor).toBe(
-      "rgba(0, 0, 0, 0)",
+    await expect(getComputedStyle(day).backgroundColor).toMatch(
+      transparentColor,
     );
     day.focus();
-    await expect(getComputedStyle(day).backgroundColor).toBe(
-      "rgba(0, 0, 0, 0)",
+    await expect(getComputedStyle(day).backgroundColor).toMatch(
+      transparentColor,
     );
     // The row wears the `soft` material, so it is ringed inside its edge.
     await expect(getComputedStyle(day).outlineWidth).toBe("2px");

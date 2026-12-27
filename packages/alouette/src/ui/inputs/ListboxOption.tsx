@@ -43,7 +43,9 @@ const optionVariants = tv({
       // while the arrow keys move elsewhere.
       rest: {},
       highlighted: { row: "bg-interactive-soft-hover" },
-      hover: { row: "hover:bg-interactive-soft-hover" },
+      hover: {
+        row: "bg-interactive-soft-pressable hover:bg-interactive-soft-hover",
+      },
     },
     // As a disabled `MenuItem`: the pressable's dimmed row, its ink on the
     // disabled tokens.

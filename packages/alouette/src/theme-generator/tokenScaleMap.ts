@@ -185,6 +185,9 @@ export const tokenScaleMap: Record<string, TokenResolver> = {
   // (PressableBox's `soft`): the fill stays a tone of the surrounding surface —
   // toward the screen in light mode, a step up in dark — so the label keeps its
   // own color instead of flipping onto an accent fill.
+  // At rest, the press ground at no opacity rather than `transparent`: native
+  // interpolates the channels as they are, and would fade in from black.
+  "interactive-soft-pressable": self(6, 4, "00"),
   "interactive-soft-hover": self(5, 3),
   "interactive-soft-active": self(6, 4),
 

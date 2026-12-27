@@ -21,7 +21,7 @@ const labelVariants = tv({
 // form below moves by nothing but the fold.
 const formItemErrorVariants = tv({
   slots: {
-    frame: "overflow-hidden",
+    frame: "overflow-hidden will-change-animation",
     inset: "px-m pt-xxs",
   },
   variants: {
