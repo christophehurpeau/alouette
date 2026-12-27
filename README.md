@@ -3,7 +3,6 @@
 </h1>
 
 [![Coverage of alouette-monorepo](https://reviewtools.chapplications.com/api/badges/6b313f2ce85935b948faa2b1/coverage.svg?project=alouette-monorepo)](https://reviewtools.chapplications.com/repositories/6b313f2ce85935b948faa2b1)
-[![Tests of alouette-monorepo](https://reviewtools.chapplications.com/api/badges/6b313f2ce85935b948faa2b1/tests.svg?project=alouette-monorepo)](https://reviewtools.chapplications.com/repositories/6b313f2ce85935b948faa2b1)
 
 <h3>📦 Packages</h3>
 
