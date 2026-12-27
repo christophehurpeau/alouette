@@ -9,6 +9,7 @@ import { Menu } from "../actions/Menu";
 import { MenuItem } from "../actions/MenuItem";
 import { PressableListItem } from "../actions/PressableListItem";
 import { Paragraph } from "../primitives/Text";
+import { View } from "../primitives/View";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
 import { finishAnimations } from "../story-components/finishAnimations";
@@ -60,7 +61,7 @@ export default {
   },
   argTypes: {
     title: { control: "text" },
-    size: { control: "select", options: ["sm", "md", "lg"] },
+    size: { control: "select", options: ["sm", "md", "lg", "full"] },
     accent: { control: "select", options: accentsWithoutNeutral },
     hideCloseButton: { control: "boolean" },
   },
@@ -94,12 +95,48 @@ export const PreviewModalStory: ThisStory = {
   ),
 };
 
-type ModalSize = NonNullable<ModalProps["size"]>;
+type ModalSize = Exclude<NonNullable<ModalProps["size"]>, "full">;
 
 // One panel per size: the size drives the panel width, the panel/scroll
 // padding, and the header close-button size together.
 interface SizePanelsProps {
   render: (size: ModalSize) => ReactElement;
+}
+
+interface FullPanelProps {
+  title: string;
+  children: ReactNode;
+}
+
+/** `full` takes its height from its frame: the screen, in an open `Modal`. */
+function FullPanel({ title, children }: FullPanelProps): ReactNode {
+  return (
+    <View className="h-[420px]">
+      <ModalPanel
+        size="full"
+        title={title}
+        footer={
+          <DecisionBar
+            dismissText="Request changes"
+            primary={<Button text="Approve" onPress={fn()} />}
+            onDismiss={fn()}
+          />
+        }
+        onClose={fn()}
+      >
+        {children}
+      </ModalPanel>
+    </View>
+  );
+}
+
+function LongBody(): ReactNode {
+  return Array.from({ length: 80 }, (_, index) => (
+    <Paragraph key={index}>
+      Paragraph {index + 1}. A body longer than the panel scrolls under its
+      header and its footer.
+    </Paragraph>
+  ));
 }
 
 function SizePanels({ render }: SizePanelsProps): ReactNode {
@@ -211,6 +248,28 @@ export const Variants: ThisStory = {
             </Paragraph>
           ))}
         </ModalPanel>
+      </Story.Section>
+
+      <Story.Section title="Full, short body">
+        <FullPanel title="Changes">
+          <Paragraph>
+            The panel keeps its height, and the footer stays at its bottom.
+          </Paragraph>
+        </FullPanel>
+      </Story.Section>
+
+      <Story.Section title="Full, scrolling body">
+        <FullPanel title="Changes">
+          <LongBody />
+        </FullPanel>
+      </Story.Section>
+
+      <Story.Section title="Full, narrow with a long title">
+        <View className="w-[320px]">
+          <FullPanel title="Changes since the last review of the wetlands survey">
+            <LongBody />
+          </FullPanel>
+        </View>
       </Story.Section>
 
       <Story.Section title="Accents">
@@ -400,6 +459,117 @@ async function expectDialogClosed(): Promise<void> {
     await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 }
+
+export const FullTests: StoryObj<typeof Modal> = {
+  name: "Modal Full Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Full">
+        <ModalDemo
+          size="full"
+          title="Short changes"
+          triggerLabel="Open short"
+          footer={
+            <DecisionBar primary={<Button text="Approve" onPress={fn()} />} />
+          }
+        >
+          <Paragraph>One line.</Paragraph>
+        </ModalDemo>
+        <ModalDemo size="full" title="Long changes" triggerLabel="Open long">
+          <LongBody />
+        </ModalDemo>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const { documentElement } = canvasElement.ownerDocument;
+
+    const expectFillsScreen = async (dialog: HTMLElement): Promise<void> => {
+      const { top, left, right, bottom } = dialog.getBoundingClientRect();
+      await expect(top).toBeGreaterThan(0);
+      await expect(left).toBeCloseTo(top, 0);
+      await expect(documentElement.clientWidth - right).toBeCloseTo(top, 0);
+      await expect(documentElement.clientHeight - bottom).toBeCloseTo(top, 0);
+    };
+
+    await step(
+      "a short body fills the screen, footer at the bottom",
+      async () => {
+        const dialog = await openDialog(
+          canvas.getByRole("button", { name: "Open short" }),
+        );
+        finishAnimations();
+        await expectFillsScreen(dialog);
+        const footer = findStickyAncestor(
+          within(dialog).getByRole("button", { name: "Approve" }),
+        );
+        const { scrollBox } = readModalRegions(dialog);
+        // Off by the body's gutter, were the footer not pushed down.
+        await expect(footer.getBoundingClientRect().bottom).toBeCloseTo(
+          scrollBox.getBoundingClientRect().bottom,
+          0,
+        );
+        await expect(scrollBox.scrollHeight).toBe(scrollBox.clientHeight);
+        await userEvent.keyboard("{Escape}");
+        await expectDialogClosed();
+      },
+    );
+
+    await step("a long body scrolls inside the panel", async () => {
+      const dialog = await openDialog(
+        canvas.getByRole("button", { name: "Open long" }),
+      );
+      finishAnimations();
+      await expectFillsScreen(dialog);
+      const { scrollBox } = readModalRegions(dialog);
+      await expect(scrollBox.scrollHeight).toBeGreaterThan(
+        scrollBox.clientHeight,
+      );
+      await expect(scrollBox.getBoundingClientRect().bottom).toBeLessThan(
+        dialog.getBoundingClientRect().bottom,
+      );
+    });
+
+    await step("a press in the margin closes it", async () => {
+      const outside = canvasElement.ownerDocument.elementFromPoint(4, 4);
+      if (!(outside instanceof HTMLElement)) {
+        throw new TypeError("No element under the corner of the viewport");
+      }
+      await userEvent.click(outside);
+      await expectDialogClosed();
+    });
+  },
+};
+
+export const FullOpenStory: ThisStory = {
+  name: "Modal Full Open",
+  render: () => (
+    <ModalDemo
+      size="full"
+      title="Changes"
+      triggerLabel="Open changes"
+      footer={
+        <DecisionBar
+          dismissText="Request changes"
+          primary={<Button text="Approve" onPress={fn()} />}
+          onDismiss={fn()}
+        />
+      }
+    >
+      <LongBody />
+    </ModalDemo>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Open changes" }),
+    );
+    await expect(
+      await screen.findByRole("dialog", { name: "Changes" }),
+    ).toBeInTheDocument();
+    finishAnimations();
+  },
+};
 
 export const Tests: StoryObj<typeof Modal> = {
   name: "Modal Tests",

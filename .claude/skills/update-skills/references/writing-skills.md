@@ -74,7 +74,9 @@ Leave out:
 - behavior that needs nothing from the app: ARIA roles, focus moves, motion,
   safe-area arithmetic. At most "the keyboard is handled", where an agent would
   otherwise rebuild it,
-- history of the API: it belongs to `alouette-migration`.
+- history: how the API used to look (it belongs to `alouette-migration`), and what an
+  app did before a component or an option existed. Say what the option is for; warn
+  only against a mistake a reader who knows the option could still make.
 
 No `Source:` lines: the frontmatter `sources` drive the reconciliation, and the
 reader cannot use them.
