@@ -300,8 +300,10 @@ export const ErrorPlacedByTheCaller: ThisStory = {
   },
 };
 
+// In the button's own ink, so no accent scope tells it apart; the button has no
+// icon of its own, and the spinner is drawn with circles.
 const failedIconOf = (button: HTMLElement): Element | null =>
-  button.querySelector('[data-theme$="_danger"]');
+  button.querySelector("svg path");
 
 export const RefusalReadFromTheAnswer: ThisStory = {
   render: () => (
