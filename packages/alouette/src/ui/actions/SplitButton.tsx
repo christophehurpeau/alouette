@@ -1,10 +1,10 @@
-import { CaretDownRegularIcon } from "alouette-icons/phosphor-icons/CaretDown";
 import { type ReactNode, useMemo } from "react";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import { useControllableValue } from "../../core/useControllableValue";
-import { Icon, type SVGIconElement } from "../primitives/Icon";
+import type { SVGIconElement } from "../primitives/Icon";
+import { MenuCaret } from "../primitives/MenuCaret";
 import { View } from "../primitives/View";
 import {
   Button,
@@ -229,8 +229,8 @@ export function SplitButton({
             className={styles.caret()}
             {...trigger}
           >
-            <Icon
-              icon={<CaretDownRegularIcon />}
+            <MenuCaret
+              open={trigger["aria-expanded"]}
               size={caretIconSize[size]}
               className={styles.caretIcon()}
             />

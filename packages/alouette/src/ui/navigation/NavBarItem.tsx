@@ -10,8 +10,8 @@ import {
   NavItemCountBadge,
   NavItemCountDot,
   type NavItemCountProps,
-  isVisibleCount,
   navItemAccessibleName,
+  useVisibleNavItemCount,
 } from "./NavItemCount";
 
 export interface NavBarItemProps extends NavItemCountProps {
@@ -60,6 +60,7 @@ export function NavBarItem({
     stretch,
     variant,
   } = useNavBarContext();
+  const visibleCount = useVisibleNavItemCount(count);
   const selected = href !== undefined && currentValue === href;
   const isDisabled = disabled === true || navBarDisabled === true;
 
@@ -87,9 +88,9 @@ export function NavBarItem({
       activeIcon={activeIcon}
       activeAccent={activeAccent}
       badge={
-        isVisibleCount(count) ? (
+        visibleCount ? (
           <NavItemCountBadge
-            count={count}
+            {...visibleCount}
             accent={countAccent}
             disabled={isDisabled}
             // The chip's `gap-xxs` suits an icon; a count needs more air.
@@ -98,8 +99,12 @@ export function NavBarItem({
         ) : null
       }
       dot={
-        isVisibleCount(count) ? (
-          <NavItemCountDot accent={countAccent} disabled={isDisabled} />
+        visibleCount ? (
+          <NavItemCountDot
+            phase={visibleCount.phase}
+            accent={countAccent}
+            disabled={isDisabled}
+          />
         ) : null
       }
       selected={selected}

@@ -14,6 +14,7 @@ import {
 import type { TooltipProps } from "../containers/Tooltip";
 import { mergeTooltipTriggerProps } from "../containers/mergeTooltipTriggerProps";
 import type { CircularProgressSize } from "../feedback/CircularProgress";
+import { CountText } from "../primitives/CountText";
 import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
@@ -313,12 +314,11 @@ export function ButtonPressable({
         {text}
       </Text>
       {count === undefined ? null : (
-        <Text
+        <CountText
+          count={count}
           aria-disabled={isDisabled}
-          className={styles.text({ className: "font-body tabular-nums" })}
-        >
-          {count}
-        </Text>
+          className={styles.text({ className: "font-body" })}
+        />
       )}
     </PressableBox>
   );

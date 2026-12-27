@@ -1,11 +1,11 @@
-import { CaretUpRegularIcon } from "alouette-icons/phosphor-icons/CaretUp";
 import type { ReactNode } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { Menu } from "../actions/Menu";
 import { PressableBox } from "../actions/PressableBox";
 import { Avatar } from "../data/Avatar";
-import { Icon, type SVGIconElement } from "../primitives/Icon";
+import type { SVGIconElement } from "../primitives/Icon";
+import { MenuCaret } from "../primitives/MenuCaret";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 
@@ -80,8 +80,9 @@ export function AppSidebarAccount({
               </Text>
             )}
           </View>
-          <Icon
-            icon={<CaretUpRegularIcon />}
+          <MenuCaret
+            open={triggerProps["aria-expanded"]}
+            side="top"
             size={18}
             className={styles.caret()}
           />

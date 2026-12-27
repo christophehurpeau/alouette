@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import { animationDurationsMs } from "../../animationDurationsMs";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
+import { type FoldingPhase, useFoldingValue } from "../../core/useFoldingValue";
 import { Box } from "../containers/Box";
-import { Text } from "../primitives/Text";
+import { CountText } from "../primitives/CountText";
 
 export interface NavItemCountProps {
   /**
@@ -22,7 +24,7 @@ export interface NavItemCountProps {
   countLabel?: (count: number) => string;
 }
 
-export function isVisibleCount(count: number | undefined): count is number {
+function isVisibleCount(count: number | undefined): count is number {
   return count !== undefined && count > 0;
 }
 
@@ -32,6 +34,22 @@ export function navItemAccessibleName(
   countLabel: (count: number) => string = String,
 ): string {
   return isVisibleCount(count) ? `${label}, ${countLabel(count)}` : label;
+}
+
+export interface VisibleNavItemCount {
+  count: number;
+  phase: FoldingPhase;
+}
+
+/** The count to show, kept while it leaves, or `null` when there is none. */
+export function useVisibleNavItemCount(
+  count: number | undefined,
+): VisibleNavItemCount | null {
+  const { shown, phase } = useFoldingValue(
+    isVisibleCount(count) ? count : null,
+    animationDurationsMs.dismiss,
+  );
+  return shown === null ? null : { count: shown, phase };
 }
 
 // The ground is the accent's ink rather than its fill: `accent` clears 3:1
@@ -52,11 +70,16 @@ const navItemCountVariants = tv({
       true: { pill: "bg-disabled-sharp", dot: "bg-disabled-sharp" },
       false: { pill: "bg-accent", dot: "bg-accent" },
     },
+    phase: {
+      idle: {},
+      present: {},
+      entering: { pill: "animate-zoom-in", dot: "animate-zoom-in" },
+      leaving: { pill: "animate-zoom-out", dot: "animate-zoom-out" },
+    },
   },
 });
 
-interface NavItemCountBadgeProps {
-  count: number;
+interface NavItemCountBadgeProps extends VisibleNavItemCount {
   accent?: AccentOrNeutral;
   disabled: boolean;
   className?: string;
@@ -64,30 +87,33 @@ interface NavItemCountBadgeProps {
 
 export function NavItemCountBadge({
   count,
+  phase,
   accent,
   disabled,
   className,
 }: NavItemCountBadgeProps): ReactNode {
   const resolvedAccent = useAccentOrInheritedOrBrand(accent);
-  const styles = navItemCountVariants({ disabled });
+  const styles = navItemCountVariants({ disabled, phase });
   return (
     <Box
       aria-hidden
       accent={resolvedAccent}
       className={styles.pill({ class: className })}
     >
-      <Text className={styles.digits()}>{count}</Text>
+      <CountText count={count} className={styles.digits()} />
     </Box>
   );
 }
 
 interface NavItemCountDotProps {
+  phase: FoldingPhase;
   accent?: AccentOrNeutral;
   disabled: boolean;
 }
 
 /** The pill as a dot, for an icon-only item with no room for digits. */
 export function NavItemCountDot({
+  phase,
   accent,
   disabled,
 }: NavItemCountDotProps): ReactNode {
@@ -96,7 +122,7 @@ export function NavItemCountDot({
     <Box
       aria-hidden
       accent={resolvedAccent}
-      className={navItemCountVariants({ disabled }).dot()}
+      className={navItemCountVariants({ disabled, phase }).dot()}
     />
   );
 }

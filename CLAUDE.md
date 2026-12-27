@@ -396,6 +396,13 @@ assertions are untouched. The opacity classes live on the wrapping `View`s and
 never on `Icon`, which drops its `className` on native and reads only the `text-*`
 tint from it.
 
+## Carets and counts move through one component each
+
+A trigger that opens a panel draws its caret with `MenuCaret`
+(`primitives/`), which turns while the panel is open. A number that changes in
+place is a `CountText`: the new value rises as it grows and drops as it shrinks,
+and one there from the mount stands still.
+
 ## Depth: inset track + emphasis element
 
 Build depth by pairing a lowered container with a raised child, as `Switch` does:

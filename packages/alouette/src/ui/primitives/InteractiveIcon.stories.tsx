@@ -192,7 +192,7 @@ export const InteractiveIconTestsStory: ThisStory = {
     // counts as keyboard input for `:focus-visible`).
     favorite.focus();
     await waitFor(() => expect(getComputedStyle(active).opacity).toBe("1"));
-    await expect(getComputedStyle(rest).opacity).toBe("0");
+    await waitFor(() => expect(getComputedStyle(rest).opacity).toBe("0"));
 
     // `active` keeps the active glyph at rest.
     const [favoritedRest, favoritedActive] = glyphLayers(
