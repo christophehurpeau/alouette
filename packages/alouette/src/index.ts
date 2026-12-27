@@ -356,6 +356,9 @@ export {
   CircularProgress,
   IndeterminateCircularProgress,
 } from "./ui/feedback/CircularProgress";
+export type { LoadingOverlayProps } from "./ui/feedback/LoadingOverlay";
+export { LoadingOverlay } from "./ui/feedback/LoadingOverlay";
+export { loadingOverlayTimingsMs } from "./ui/feedback/useDelayedBusy";
 export type { MessageProps } from "./ui/feedback/Message";
 export {
   ErrorMessage,

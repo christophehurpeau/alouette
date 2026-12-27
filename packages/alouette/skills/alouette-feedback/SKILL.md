@@ -4,10 +4,10 @@ description: >
   Tell the user what happened or what is going on, in place: InfoMessage,
   ConfirmationMessage, WarningMessage and ErrorMessage banners,
   ConnectionState for the network, progress bars and rings with a known or
-  unknown percentage, skeleton placeholders, EmptyState. Load when showing
-  inline status, alerts, dismissible notices, connection status, progress, a
-  loading state, or an empty list. A button or a form already renders its own
-  failure.
+  unknown percentage, skeleton placeholders, LoadingOverlay over content that
+  refreshes, EmptyState. Load when showing inline status, alerts, dismissible
+  notices, connection status, progress, a loading or refetching state, a busy
+  region, or an empty list. A button or a form already renders its own failure.
 sources:
   - packages/alouette/src/ui/feedback/Message.tsx
   - packages/alouette/src/ui/feedback/Message.stories.tsx
@@ -16,6 +16,11 @@ sources:
   - packages/alouette/src/ui/feedback/LinearProgress.tsx
   - packages/alouette/src/ui/feedback/CircularProgress.tsx
   - packages/alouette/src/ui/feedback/useSimulatedProgress.ts
+  - packages/alouette/src/ui/feedback/LoadingOverlay.tsx
+  - packages/alouette/src/ui/feedback/LoadingOverlay.stories.tsx
+  - packages/alouette/src/ui/feedback/useDelayedBusy.ts
+  - packages/alouette/src/ui/feedback/useInertContent.ts
+  - packages/alouette/src/ui/feedback/useInertContent.web.ts
   - packages/alouette/src/ui/feedback/progressbar.ts
   - packages/alouette/src/ui/feedback/EmptyState.tsx
   - packages/alouette/src/ui/feedback/EmptyState.stories.tsx
@@ -163,6 +168,16 @@ import { ConnectionState } from "alouette";
 
 `state={null}` renders nothing. `children` is the required label, on one line.
 
+## Which loading state
+
+| What is waited for                                         | Use                                                                              |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Content that is not there yet (a first fetch)              | `skeleton` blocks                                                                |
+| Content already there, not to be used until it is replaced | `LoadingOverlay`                                                                 |
+| Content already there, still usable meanwhile              | `IndeterminateLinearProgress`                                                    |
+| A task of its own (an upload, a sync)                      | `LinearProgress` / `CircularProgress`, or their `Indeterminate…` form            |
+| The action of a button                                     | `ActionButton` (alouette-actions), `FormSubmitButton` in a form (alouette-forms) |
+
 ## Progress indicators
 
 `LinearProgress` (a thin bar pinned to the top of its positioned ancestor) and
@@ -222,8 +237,34 @@ stand in for. A bar is mute, so the region carries `role="status"` and an
 
 A placeholder sits where the content will: on the screen ground for rows that
 are raised on their own, inside the `surface` for a card's lines. Once data has
-been shown, a refetch keeps it and uses an `IndeterminateLinearProgress` instead
-of swapping back to skeletons.
+been shown, a refetch keeps it instead of swapping back to skeletons.
+
+## Refreshing content: LoadingOverlay
+
+`LoadingOverlay` wraps content that is already there. While `loading`, it stays
+in place, dimmed under a ring, and cannot be pressed, focused or read by assistive
+tech; it is never unmounted, so its scroll and fields are kept. `label` says what
+is loading and is announced once.
+
+```tsx
+import { LoadingOverlay } from "alouette";
+
+<LoadingOverlay loading={isRefetching} label="Loading results">
+  <ResultList results={results} />
+</LoadingOverlay>;
+```
+
+- Nothing shows before `delayMs`, so a fast refetch changes nothing on screen, and
+  once busy the region stays so for `minDurationMs`, so it never flickers. The
+  defaults are `loadingOverlayTimingsMs`: set them for a reason, not by habit.
+- The content is still usable during the delay: what must not run twice (a submit)
+  guards itself, as `ActionButton` and `FormSubmitButton` do.
+- Keep what triggers the refresh (a filter, a search field, a refresh button)
+  outside, or it is inert too. A focus held inside comes back when the refresh
+  ends.
+- Wrap the region that refreshes, a card or a list, never the whole screen.
+  `className` sizes it (`flex-1` around a list that scrolls).
+- `expectedDurationMs` paces the ring, as on `IndeterminateCircularProgress`.
 
 ## Empty state
 
@@ -301,6 +342,27 @@ Correct:
 
 A fixed value reads as a stalled operation. When the wait belongs to a button press,
 use `ActionButton`.
+
+### HIGH Replacing shown content with a spinner on a refetch
+
+Wrong:
+
+```tsx
+if (isFetching)
+  return <IndeterminateCircularProgress loading expectedDurationMs={1_000} />;
+return <ResultList results={results} />;
+```
+
+Correct:
+
+```tsx
+<LoadingOverlay loading={isFetching} label="Loading results">
+  <ResultList results={results} />
+</LoadingOverlay>
+```
+
+Unmounting the list loses its scroll, its fields and the focus, and the page jumps
+twice.
 
 See also: alouette-animation/SKILL.md — render messages in PresenceList for
 animated add/remove; alouette-data/SKILL.md — Badge, for an inline status pill
