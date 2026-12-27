@@ -210,6 +210,7 @@ function getRingColor(card: HTMLElement): string {
 
 export const TestsRadioCardGroupStory: ThisStory = {
   name: "RadioCardGroup Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Uncontrolled">
@@ -293,6 +294,7 @@ export const TestsRadioCardGroupStory: ThisStory = {
 
 export const TestsStackRadioCardGroupStory: ThisStory = {
   name: "RadioCardGroup Stack Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Stack">
@@ -325,6 +327,7 @@ export const TestsStackRadioCardGroupStory: ThisStory = {
 
 export const TestsDisabledRadioCardGroupStory: ThisStory = {
   name: "RadioCardGroup Disabled Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Disabled option">

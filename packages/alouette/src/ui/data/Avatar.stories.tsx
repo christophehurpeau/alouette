@@ -211,6 +211,7 @@ function ChangingPicture(): ReactNode {
 
 export const TestsAvatarStory: ThisStory = {
   name: "Avatar Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Initials">

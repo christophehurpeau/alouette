@@ -319,6 +319,7 @@ function MergeDemo(): ReactNode {
 
 export const SplitButtonTestsStory: ThisStory = {
   name: "SplitButton Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Merge">

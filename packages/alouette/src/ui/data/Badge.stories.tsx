@@ -91,6 +91,7 @@ export const BadgeVariantsStory: ThisStory = {
 
 export const BadgeTestsStory: ThisStory = {
   name: "Badge Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="In a column">

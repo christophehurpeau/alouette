@@ -243,6 +243,7 @@ export const EditableSectionVariantsStory: ThisStory = {
 
 export const EditableSectionTestsStory: ThisStory = {
   name: "EditableSection Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Edit affordance">

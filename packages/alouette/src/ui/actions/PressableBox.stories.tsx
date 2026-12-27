@@ -77,6 +77,7 @@ export const Variants: ThisStory = {
 };
 
 export const Tests: ThisStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Roles">

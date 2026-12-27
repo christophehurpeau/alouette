@@ -180,6 +180,7 @@ export const VariantsStory: StoryObj = {
 
 export const TestsStory: StoryObj = {
   name: "ScreenSectionList Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <ContactScreenSectionListWithChrome />

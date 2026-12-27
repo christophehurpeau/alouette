@@ -100,6 +100,7 @@ export const CitationVariantsStory: ThisStory = {
 
 export const CitationTestsStory: ThisStory = {
   name: "Citation Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Plain">

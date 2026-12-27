@@ -394,6 +394,7 @@ function horizontalCenter(element: Element | null | undefined): number {
 
 export const TestsAppSidebarStory: ThisStory = {
   name: "AppSidebar Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Full sidebar">

@@ -113,6 +113,7 @@ export const LinearProgressVariantsStory: ThisStory = {
 
 export const LinearProgressTestsStory: ThisStory = {
   name: "LinearProgress Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Determinate">

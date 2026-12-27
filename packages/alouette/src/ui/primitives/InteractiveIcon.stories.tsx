@@ -152,6 +152,7 @@ function glyphLayers(pressable: HTMLElement): HTMLElement[] {
 
 export const InteractiveIconTestsStory: ThisStory = {
   name: "InteractiveIcon Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="States">

@@ -199,6 +199,7 @@ async function expectFilledWithoutOverflow(region: HTMLElement): Promise<void> {
 
 export const TestsScreenCenterLayoutStory: ThisStory = {
   name: "ScreenCenterLayout Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Under the application header">

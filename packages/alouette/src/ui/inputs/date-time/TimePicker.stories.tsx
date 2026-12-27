@@ -115,6 +115,7 @@ export const TimePickerVariantsStory: ThisStory = {
 
 export const TimePickerTestsStory: ThisStory = {
   name: "TimePicker Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
     <Story noDarkMode>

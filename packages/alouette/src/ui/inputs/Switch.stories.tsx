@@ -109,6 +109,7 @@ function LabelledSwitch(): ReactNode {
 
 export const Tests: StoryObj<typeof Switch> = {
   name: "Switch Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render() {
     return (
       <Story noDarkMode>

@@ -407,6 +407,7 @@ function MenuDemo(): ReactNode {
 
 export const TestsMenuStory: ThisStory = {
   name: "Menu Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Document actions">

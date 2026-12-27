@@ -210,6 +210,7 @@ export const Variants: ThisStory = {
 
 export const Tests: ThisStory = {
   name: "FormItem Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <NameField details="Enter your full name." />

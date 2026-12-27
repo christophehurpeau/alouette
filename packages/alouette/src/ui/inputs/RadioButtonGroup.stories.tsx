@@ -253,6 +253,7 @@ export const VariantsRadioButtonGroupStory: ThisStory = {
 
 export const TestsRadioButtonGroupStory: StoryObj<typeof RadioButtonGroup> = {
   name: "RadioButtonGroup Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Uncontrolled">
@@ -446,6 +447,7 @@ async function selectAndHoldSlide(option: HTMLElement): Promise<Animation[]> {
 
 export const SlideTestsRadioButtonGroupStory: ThisStory = {
   name: "RadioButtonGroup Slide Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Slide">

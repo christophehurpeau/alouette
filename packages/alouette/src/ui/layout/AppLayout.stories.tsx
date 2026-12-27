@@ -370,6 +370,7 @@ export const VariantsAppLayoutStory: ThisStory = {
   ),
 };
 
+// Snapshotted, unlike other tests: no other story shows a boxed page.
 export const TestsAppLayoutStory: ThisStory = {
   name: "AppLayout Tests",
   render: () => (

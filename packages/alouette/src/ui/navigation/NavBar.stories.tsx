@@ -402,6 +402,7 @@ function NavBarRouterDemo(): ReactNode {
 
 export const TestsNavBarStory: ThisStory = {
   name: "NavBar Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Uncontrolled">
@@ -846,6 +847,7 @@ async function expectDigitsCentered(pill: HTMLElement): Promise<void> {
 
 export const CountTestsNavBarStory: ThisStory = {
   name: "NavBar Count Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Live count">

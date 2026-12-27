@@ -117,6 +117,7 @@ function ControlledDemo({
 
 export const InputPasswordTestsStory: ThisStory = {
   name: "InputPassword Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Toggle">

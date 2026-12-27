@@ -271,6 +271,7 @@ export const VariantsAppShellStory: ThisStory = {
   ),
 };
 
+// Snapshotted, unlike other tests: no other story shows a shell under a transparent native header.
 export const TestsAppShellStory: ThisStory = {
   name: "AppShell Tests",
   render: () => (

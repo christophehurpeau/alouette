@@ -246,6 +246,7 @@ function SaveWithFailure(): ReactNode {
 
 export const MessageTestsStory: ThisStory = {
   name: "Message Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Live regions">

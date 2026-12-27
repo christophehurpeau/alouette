@@ -181,6 +181,7 @@ function EditCounter(props: Partial<EditableItemProps>): ReactNode {
 
 export const EditableItemTestsStory: ThisStory = {
   name: "EditableItem Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Edit affordance">

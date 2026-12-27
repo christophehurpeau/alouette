@@ -157,6 +157,7 @@ export const InputDateOpenStory: ThisStory = {
 
 export const InputDateTestsStory: ThisStory = {
   name: "InputDate Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   args: { onValueChange: fn(), onTextErrorChange: fn(), onBlur: fn() },
   render: ({ onValueChange, onTextErrorChange, onBlur }) => (
     <Story noDarkMode>

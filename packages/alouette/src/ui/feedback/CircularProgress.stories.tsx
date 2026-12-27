@@ -250,7 +250,7 @@ export const IndeterminateCircularProgressCrawlStory: ThisStory = {
 
 export const CircularProgressTestsStory: ThisStory = {
   name: "CircularProgress Tests",
-  parameters: { layout: "padded" },
+  parameters: { chromatic: { disableSnapshot: true }, layout: "padded" },
   render: () => (
     <View className="flex-row items-center gap-m">
       <CircularProgress progress={66.6} aria-label="Uploading photo" />

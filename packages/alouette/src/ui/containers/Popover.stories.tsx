@@ -295,6 +295,7 @@ async function expectClosed(name: string): Promise<void> {
 }
 
 export const PopoverTests: ThisStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Anchored">

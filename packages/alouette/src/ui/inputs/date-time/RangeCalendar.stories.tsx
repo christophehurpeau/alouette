@@ -108,6 +108,7 @@ export const RangeCalendarVariantsStory: ThisStory = {
 
 export const RangeCalendarTestsStory: ThisStory = {
   name: "RangeCalendar Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
     <Story noDarkMode>
