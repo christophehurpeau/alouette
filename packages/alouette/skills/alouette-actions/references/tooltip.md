@@ -5,8 +5,9 @@ and renders this itself, and `TooltipIconButton` shows an icon-only button's
 own label. `Tooltip` is for any other element, or for a detail the label does
 not carry: a truncated value, what an action will change. Its content is the
 element's description, read after its name, so it never repeats the label. It
-takes a `render` prop and hands it the props to spread on the described
-element:
+is plain text: a rich preview of what a link leads to is a `HoverCard`
+(alouette-dialogs). It takes a `render` prop and hands it the props to spread
+on the described element:
 
 ```tsx
 import { Tooltip } from "alouette";

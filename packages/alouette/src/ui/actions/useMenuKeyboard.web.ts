@@ -1,18 +1,10 @@
 import { useEffect, useEffectEvent } from "react";
+import { tabStopSelector } from "../../core/tabStopSelector";
 import type { UseMenuKeyboardParams } from "./useMenuKeyboard";
 
 const enabledItemSelector = [
   '[role="menuitem"]:not([aria-disabled="true"])',
   '[role="menuitemradio"]:not([aria-disabled="true"])',
-].join(", ");
-
-const tabStopSelector = [
-  "a[href]",
-  "button:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  "textarea:not([disabled])",
-  '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
 // The panel holds the header above the menu and nothing else, so a tab stop

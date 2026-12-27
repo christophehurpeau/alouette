@@ -3,18 +3,23 @@ name: alouette-dialogs
 description: >
   Content above the screen: Modal for a general dialog, AlertDialog and its
   presets for a confirmation or an acknowledgement, async ones included,
-  Popover for content that must escape a clipping ancestor. Load when adding a
-  modal, a confirmation, an alert dialog, or a custom dropdown panel. A list
-  of actions off a trigger is alouette-menus.
+  Popover for content that must escape a clipping ancestor, HoverCard for a
+  preview beside a link on hover. Load when adding a modal, a confirmation, an
+  alert dialog, a custom dropdown panel, or a person's card behind a mention. A
+  list of actions off a trigger is alouette-menus.
 sources:
   - packages/alouette/src/ui/containers/Modal.tsx
   - packages/alouette/src/ui/containers/AlertDialog.tsx
   - packages/alouette/src/ui/containers/Popover.tsx
   - packages/alouette/src/ui/containers/Popover.web.tsx
+  - packages/alouette/src/ui/containers/HoverCard.tsx
+  - packages/alouette/src/ui/containers/HoverCard.web.tsx
+  - packages/alouette/src/ui/containers/hoverCardDelaysMs.ts
   - packages/alouette/src/ui/containers/PortalAccentScope.tsx
   - packages/alouette/src/ui/containers/Modal.stories.tsx
   - packages/alouette/src/ui/containers/AlertDialog.stories.tsx
   - packages/alouette/src/ui/containers/Popover.stories.tsx
+  - packages/alouette/src/ui/containers/HoverCard.stories.tsx
   - packages/alouette/src/ui/containers/useDocumentScrollLock.web.ts
 ---
 
@@ -306,7 +311,71 @@ when the content is itself a named widget, such as a `menu` or a `listbox`.
 For a list of actions hanging off a trigger, use `Menu` + `MenuItem`
 (alouette-menus/SKILL.md), which adds the roles, the keyboard and close-on-select.
 
+### HoverCard — a preview beside a link
+
+`HoverCard` shows what a link or a name leads to (the person behind a mention,
+the summary of a reference) once the pointer or the keyboard focus has rested on
+it. Pick by content:
+
+- plain text hint: `Tooltip` (alouette-actions)
+- content the user must reach, opened on press: `Popover`
+- a list of actions: `Menu` (alouette-menus)
+- a rich preview nobody misses when it does not open: `HoverCard`
+
+```tsx
+import { HoverCard, LinkText } from "alouette";
+
+<HoverCard
+  content={<PersonSummary person={person} />}
+  render={(triggerProps) => (
+    <LinkText
+      {...triggerProps}
+      href={`/people/${person.id}`}
+      text={person.name}
+    />
+  )}
+/>;
+```
+
+`render` returns the trigger, which keeps its own press, and spreads the trigger
+props onto it last, or merges them with
+`mergeTooltipTriggerProps(ownProps, triggerProps)`. In a sentence, a `LinkText`
+trigger needs its `href`: without one it takes no hover handler.
+
+- `content` is the inside of the card, without a panel nor padding of its own, up
+  to 320px wide. It mounts as the card opens, so a query in it runs only then;
+  give its loading state the height of the loaded one, since the side is chosen
+  once. `null` renders the trigger alone.
+- A button in the card is `soft` or accented: a neutral `tonal` one dissolves into
+  its ground.
+- `side` is `"top"` by default, and flips when the card does not fit.
+- `openDelayMs` and `closeDelayMs` default to `hoverCardDelaysMs`, long enough to
+  skim a list of names without opening a card. One card is open at a time, so
+  don't nest one in the content of another.
+- Links and buttons in the card work, and Tab goes through them right after the
+  trigger. Nothing on the trigger announces the card, and there is none on native
+  nor on touch, where a tap follows the trigger: whatever it holds must also be on
+  the destination.
+
 ## Common Mistakes
+
+### HIGH Content or an action found only in a HoverCard
+
+Wrong:
+
+```tsx
+<HoverCard
+  content={<Button text="Remove from the team" onPress={remove} />}
+  render={(triggerProps) => (
+    <LinkText {...triggerProps} href={personHref} text={person.name} />
+  )}
+/>
+```
+
+Correct: the action on the person's page or in a `Menu` on the row, the card
+only a shortcut to it if it shows it at all.
+
+Touch and native never open the card.
 
 ### MEDIUM Putting the action buttons in children instead of footer
 
