@@ -9,7 +9,7 @@ import { Text } from "../primitives/Text";
 
 const badgeVariants = tv({
   slots: {
-    frame: "border flex-row items-center self-start rounded-full",
+    frame: "border flex-row items-center self-start rounded-xs",
     text: "font-body-bold",
     icon: "",
   },
