@@ -169,3 +169,36 @@ export const InputTimeOpenStory: ThisStory = {
     await body.findByRole("dialog", { name: "Start time" });
   },
 };
+
+export const InputTimeOpen24HoursStory: ThisStory = {
+  name: "InputTime Open 24 Hours",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Open, over 24 hours">
+        <View className="w-[320px] min-h-[400px]">
+          <DemoInputTime clearable locale="fr-FR" defaultValue="14:30" />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      canvas.getByRole("textbox", { name: "Start time" }),
+    ).toHaveValue("14:30");
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Choose a time" }),
+    );
+    const dialog = within(
+      await body.findByRole("dialog", { name: "Start time" }),
+    );
+    await expect(dialog.getAllByRole("listbox")).toHaveLength(2);
+    const hours = within(dialog.getByRole("listbox", { name: "Hours" }));
+    await expect(hours.getAllByRole("option")).toHaveLength(24);
+    await waitFor(async () => {
+      await expect(hours.getByRole("option", { name: "14" })).toHaveFocus();
+    });
+  },
+};
