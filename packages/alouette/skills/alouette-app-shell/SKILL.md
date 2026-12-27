@@ -8,18 +8,20 @@ description: >
   once in a root layout, each route deciding whether it has a rail.
   AppSidebarLayout is for an application (a dashboard, a back office)
   navigated from a fixed AppSidebar, falling back to a header on small
-  screens. AppHeader is the banner, filled from caller-composed slots:
+  screens. PeekRail is a side column that folds to a strip and peeks back over
+  the content. AppHeader is the banner, filled from caller-composed slots:
   AppHeaderBrand with a BrandLogo, HeaderNav for text destinations on the bar,
   AppHeaderActions, and the session — AppHeaderAccount signed in,
   AppHeaderSignIn signed out, never a "Guest" account menu. Load when building
-  an app header or top bar, a site or app shell, a sidebar layout, a brand
-  logo, or the sign-in button or account menu of a header.
+  an app header, a site or app shell, a sidebar layout, a collapsible column,
+  a brand logo, or the sign-in button or account menu of a header.
 sources:
   - packages/alouette/src/ui/layout/AppLayout.tsx
   - packages/alouette/src/ui/layout/AppShell.tsx
   - packages/alouette/src/ui/layout/AppSidebarLayout.tsx
   - packages/alouette/src/ui/layout/AppSidebar.tsx
   - packages/alouette/src/ui/layout/AppSidebarAccount.tsx
+  - packages/alouette/src/ui/layout/PeekRail.tsx
   - packages/alouette/src/ui/layout/AppHeader.tsx
   - packages/alouette/src/ui/layout/AppHeaderBrand.tsx
   - packages/alouette/src/ui/navigation/HeaderNav.tsx
@@ -302,6 +304,43 @@ picker in each tree, the `complementary` landmark and the breakpoint choice:
 [references/app-sidebar-layout.md](references/app-sidebar-layout.md).
 
 Source: packages/alouette/src/ui/layout/AppSidebarLayout.tsx
+
+## PeekRail — a column that folds away
+
+A screen with a list beside its content (places, conversations, files) runs out
+of width before a phone does. `PeekRail` is that first column: docked, it is in
+the row; `collapsed`, a strip stays at its edge and the content shows over what
+is beside it, on hover or once pinned by the strip's button (keyboard, touch),
+until pressed again or Escape.
+
+```tsx
+const [width, setWidth] = useState<number>();
+
+<View
+  className="flex-1 flex-row"
+  onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+>
+  <PeekRail
+    collapsed={width !== undefined && width < 900}
+    aria-label="Conversations"
+    className="w-[260px]"
+  >
+    <ConversationList />
+  </PeekRail>
+  <View className="min-w-0 flex-1">{conversation}</View>
+</View>;
+```
+
+- The app decides `collapsed`, from the row's own width rather than a
+  breakpoint (the window says nothing of what other columns take), or from a
+  shortcut.
+- The content is never remounted: its state and its scroll position survive
+  collapsing, docking and peeking. Never render it twice, once per state.
+- It pushes nothing while it peeks and dims nothing: it is not a dialog. On a
+  phone, where the strip alone costs too much, the navigation goes in the
+  header (`AppSidebarLayout`).
+
+Source: packages/alouette/src/ui/layout/PeekRail.tsx
 
 ## A screen that scrolls its own parts — `fill`
 
