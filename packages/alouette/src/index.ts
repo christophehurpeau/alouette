@@ -308,6 +308,8 @@ export type { AvatarProps } from "./ui/data/Avatar";
 export { Avatar } from "./ui/data/Avatar";
 export type { AvatarImageProps } from "./ui/data/AvatarImage";
 export { AvatarImage } from "./ui/data/AvatarImage";
+export type { ImageAsset, ImageProps, ImageSource } from "./ui/data/Image";
+export { Image } from "./ui/data/Image";
 export type { BadgeProps } from "./ui/data/Badge";
 export { Badge } from "./ui/data/Badge";
 export type { BulletProps } from "./ui/data/Bullet";

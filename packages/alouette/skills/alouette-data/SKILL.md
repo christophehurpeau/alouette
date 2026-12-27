@@ -2,10 +2,11 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
+  Avatar, Image (a photo or cover with its loading and failure states), Bullet,
+  EditableItem and EditableSection (a value behind an edit button), Code and
+  CodeBlock, Blockquote and Citation, Disclosure (collapsible content). Load
+  when showing a status chip, an icon list, an avatar, a picture, a thumbnail or
+  a card cover, a value or section with an edit affordance, code, a quote,
   collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
@@ -22,6 +23,9 @@ sources:
   - packages/alouette/src/ui/data/Citation.tsx
   - packages/alouette/src/ui/data/Avatar.tsx
   - packages/alouette/src/ui/data/AvatarImage.tsx
+  - packages/alouette/src/ui/data/Image.tsx
+  - packages/alouette/src/ui/data/ImagePicture.tsx
+  - packages/alouette/src/ui/data/ImagePicture.web.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
 ---
 
@@ -112,6 +116,37 @@ import { Avatar, AvatarImage } from "alouette";
   image={team.avatarUrl ? <AvatarImage src={team.avatarUrl} /> : undefined}
 />
 ```
+
+## Image
+
+`Image` is a picture of the content: a product photo, a cover, an attachment
+preview. It handles loading and failure; the picture of a person or an account is
+an `Avatar`. Its box never takes the size of the picture: give it an `aspectRatio`
+or `h-*` / `aspect-*` classes, or it has no height.
+
+```tsx
+import { Box, Image, Text, View } from "alouette";
+
+<Box className="surface p-0">
+  <Image
+    source={product.photoUrl}
+    alt="Walnut desk, seen from the front"
+    aspectRatio={4 / 3}
+  />
+  <View className="p-m">
+    <Text className="font-body-bold">{product.name}</Text>
+  </View>
+</Box>;
+```
+
+- `source` is a URL or an imported image file. Pass a missing one as is (`null`):
+  the fallback shows.
+- `alt` says what the picture shows. `alt=""` only when the text beside it already
+  says it.
+- `fallback` replaces the broken picture icon. It is read as `alt`, so a "Retry"
+  button goes beside the image, never in it.
+- `priority` on the picture in view as the page opens (a hero, a cover), never on
+  the items of a list.
 
 ## Bullet
 
