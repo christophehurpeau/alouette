@@ -1,7 +1,9 @@
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckRegularIcon } from "alouette-icons/phosphor-icons/Check";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import { Text } from "../primitives/Text";
+import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { ActionButton } from "./ActionButton";
 
@@ -41,6 +43,33 @@ function rejectAfter(ms: number, message: string): Promise<never> {
       reject(new Error(message));
     }, ms);
   });
+}
+
+const successIconOf = (button: HTMLElement): Element | null =>
+  button.querySelector('[data-theme$="_success"]');
+
+// The rows it adds show the success, so the button takes no outcome icon and
+// the next press at once.
+function LoadMoreList(): ReactNode {
+  const [rowCount, setRowCount] = useState(2);
+  return (
+    <View className="gap-xs items-start">
+      <Text>{`Rows: ${rowCount}`}</Text>
+      <ActionButton
+        accent="neutral"
+        text="Load more"
+        expectedDurationMs={100}
+        outcomeOf={() => "neutral"}
+        errorToMessage={(error) =>
+          error instanceof Error ? error.message : "Unknown error"
+        }
+        onPress={async () => {
+          await delay(300);
+          setRowCount((previousCount) => previousCount + 2);
+        }}
+      />
+    </View>
+  );
 }
 
 export const ActionButtonPreviewStory: ThisStory = {
@@ -88,6 +117,10 @@ export const ActionButtonVariantsStory: ThisStory = {
           }
           onPress={() => rejectAfter(1500, "Simulated failure")}
         />
+      </Story.Section>
+
+      <Story.Section title="No outcome icon (outcomeOf)">
+        <LoadMoreList />
       </Story.Section>
 
       <Story.Section title="Sizes">
@@ -245,8 +278,8 @@ export const ActionButtonRetriesStory: ThisStory = {
   },
 };
 
-// A quick action pressed twice runs once: the success shows for a while and
-// the button ignores presses meanwhile, still holding the focus.
+// A quick action pressed twice runs once: the button ignores presses just after
+// a success, still holding the focus, then runs again while the success shows.
 export const ActionButtonDoublePressStory: ThisStory = {
   name: "ActionButton Double Press",
   args: {
@@ -275,6 +308,36 @@ export const ActionButtonDoublePressStory: ThisStory = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onPress).toHaveBeenCalledTimes(1);
     await expect(button).toHaveFocus();
+
+    await delay(600);
+    await waitFor(() => expect(successIconOf(button)).not.toBeNull());
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPress).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "false"));
+  },
+};
+
+export const ActionButtonLoadMoreStory: ThisStory = {
+  name: "ActionButton Load More",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="No outcome icon">
+        <LoadMoreList />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Load more" });
+
+    await userEvent.click(button);
+    await expect(await canvas.findByText("Rows: 4")).toBeInTheDocument();
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "false"));
+    await expect(successIconOf(button)).toBeNull();
+
+    await userEvent.click(button);
+    await expect(await canvas.findByText("Rows: 6")).toBeInTheDocument();
   },
 };
 

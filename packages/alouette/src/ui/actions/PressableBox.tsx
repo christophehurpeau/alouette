@@ -111,7 +111,8 @@ const pressableBoxVariants = tv({
     raised: { true: "", false: "" },
     // The disabled look, without `disabled`: each ground, the hover and the
     // press included, is replaced by the disabled one.
-    pending: { true: "cursor-not-allowed opacity-70", false: "" },
+    pending: { true: "opacity-70", false: "" },
+    blocked: { true: "cursor-not-allowed", false: "" },
   },
   // A forced `focus` is the keyboard focus: the rest ground under the ring,
   // which `focus-visible` never fires for in a story.
@@ -225,7 +226,11 @@ const pressableBoxVariants = tv({
   },
 });
 
-type PressableBoxVariantProps = VariantProps<typeof pressableBoxVariants>;
+// `blocked` is derived from `pending`, never passed by a caller.
+type PressableBoxVariantProps = Omit<
+  VariantProps<typeof pressableBoxVariants>,
+  "blocked"
+>;
 
 export type PressableBoxVariant = NonNullable<
   PressableBoxVariantProps["variant"]
@@ -269,10 +274,15 @@ export interface PressableBoxProps
   /**
    * Ignores presses and renders the disabled look, but keeps the pressable
    * focusable: react-native-web turns `disabled` into the native attribute,
-   * which drops the focus. For a button whose `state` is `loading` or
-   * `success`.
+   * which drops the focus. For a button whose action runs, or has just
+   * succeeded.
    */
   pending?: boolean;
+  /**
+   * The look of `pending`, under the icon of a success, but presses run: the
+   * action is over, and may be run again. `pending` wins over it.
+   */
+  settled?: boolean;
   /** Untyped by react-native; web only in effect. */
   "aria-describedby"?: string;
   ref?: Ref<ComponentRef<typeof RNView>>;
@@ -306,6 +316,7 @@ export function PressableBox({
   forceStyle,
   raised,
   pending = false,
+  settled = false,
   accent,
   href,
   role,
@@ -322,7 +333,7 @@ export function PressableBox({
     (props as { "aria-haspopup"?: unknown })["aria-haspopup"] !== undefined;
   const warningRef = useTonalGroundWarningRef(ref, {
     variant,
-    disabled: props.disabled === true || pending,
+    disabled: props.disabled === true || pending || settled,
     forced: forceStyle !== undefined,
   });
   // Spread, not written as a prop: react-native's Pressable types have no
@@ -345,7 +356,8 @@ export function PressableBox({
           className,
           forceStyle,
           raised,
-          pending,
+          pending: pending || settled,
+          blocked: pending,
         })}
         {...linkProps}
         {...props}

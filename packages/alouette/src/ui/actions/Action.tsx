@@ -8,9 +8,11 @@ import {
   type UseActionOptions,
   useAction,
 } from "./useAction";
+import type { UsePressAsyncOptions } from "./usePressAsync";
 
-export interface ActionProps<T> extends UseActionOptions {
-  onPress: (arg: T) => unknown;
+export interface ActionProps<T, TResult = unknown>
+  extends UseActionOptions, UsePressAsyncOptions<TResult> {
+  onPress: (arg: T) => TResult;
   /** Renders the pressable; pass it the `action` as its `action` prop. */
   render: (action: ActionHandle<T>) => ReactNode;
   errorToMessage: (error: unknown) => string;
@@ -27,14 +29,15 @@ export interface ActionProps<T> extends UseActionOptions {
  * for a row of a list where a hook cannot be called. Where the failure must
  * read elsewhere than under the pressable, use those two directly.
  */
-export function Action<T = GestureResponderEvent>({
+export function Action<T = GestureResponderEvent, TResult = unknown>({
   onPress,
   expectedDurationMs,
+  outcomeOf,
   render,
   errorToMessage,
   errorMessageVariant,
-}: ActionProps<T>): ReactNode {
-  const action = useAction(onPress, { expectedDurationMs });
+}: ActionProps<T, TResult>): ReactNode {
+  const action = useAction(onPress, { expectedDurationMs, outcomeOf });
 
   return (
     <View className="shrink">

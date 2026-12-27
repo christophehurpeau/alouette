@@ -21,7 +21,6 @@ import { View } from "../primitives/View";
 import {
   type ButtonState,
   ButtonStateOverlay,
-  isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
 import {
@@ -30,6 +29,7 @@ import {
 } from "./DisabledReasonTooltip";
 import { PressableBox, type PressableBoxProps } from "./PressableBox";
 import { type ActionHandle, resolveActionProps } from "./useAction";
+import { useButtonStatePending } from "./useButtonStatePending";
 
 export type { ButtonState } from "./ButtonStateOverlay";
 
@@ -225,14 +225,13 @@ interface LinkButtonHrefParams extends IsButtonDisabledParams {
 
 // A Pressable that ignores the press never sees the one that would cancel the
 // navigation, so the href has to go with it.
-function linkButtonHref({
+function useLinkButtonHref({
   href,
   state,
   ...disabledParams
 }: LinkButtonHrefParams): string | undefined {
-  return isButtonDisabled(disabledParams) || isButtonStatePending(state)
-    ? undefined
-    : href;
+  const isPending = useButtonStatePending(state);
+  return isButtonDisabled(disabledParams) || isPending ? undefined : href;
 }
 
 /**
@@ -270,13 +269,14 @@ export function ButtonPressable({
   const overlay = useButtonStateOverlay(state);
 
   const isDisabled = isButtonDisabled({ disabled });
-  const isPending = isButtonStatePending(state);
+  const isPending = useButtonStatePending(state);
+  const isSettled = state === "success";
   const { iconSize, terminalIconSize, spinnerSize } =
     buttonSizeMetrics[density][size];
   const styles = buttonVariants({
     size,
     variant,
-    disabled: isDisabled || isPending,
+    disabled: isDisabled || isPending || isSettled,
     covered: overlay.visible,
   });
 
@@ -286,6 +286,7 @@ export function ButtonPressable({
       variant={variant}
       disabled={isDisabled}
       pending={isPending}
+      settled={isSettled}
       aria-busy={state === "loading"}
       forceStyle={forceStyle}
       className={styles.frame({ className })}
@@ -308,7 +309,7 @@ export function ButtonPressable({
             // A pinned state in a story has to swap the glyph too, the CSS
             // hover/focus/press the swap listens on never firing there.
             active={iconActive || forceStyle !== undefined}
-            disabled={isDisabled || isPending}
+            disabled={isDisabled || isPending || isSettled}
             className={styles.icon()}
             size={iconSize}
           />
@@ -373,11 +374,12 @@ export function ExternalLinkButton({
   onPress,
   ...buttonProps
 }: ExternalLinkButtonProps): ReactNode {
+  const linkHref = useLinkButtonHref({ ...buttonProps, href });
   return (
     <ExternalLink
       as={Button}
       // ExternalLink drops a falsy href on both platforms.
-      href={linkButtonHref({ ...buttonProps, href }) ?? ""}
+      href={linkHref ?? ""}
       openLinkBehavior={openLinkBehavior}
       role="link"
       onPress={onPress ?? undefined}
@@ -401,11 +403,6 @@ export function InternalLinkButton({
   href,
   ...buttonProps
 }: InternalLinkButtonProps): ReactNode {
-  return (
-    <Button
-      {...buttonProps}
-      href={linkButtonHref({ ...buttonProps, href })}
-      role="link"
-    />
-  );
+  const linkHref = useLinkButtonHref({ ...buttonProps, href });
+  return <Button {...buttonProps} href={linkHref} role="link" />;
 }

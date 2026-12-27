@@ -144,7 +144,7 @@ then crawls, so it never claims the action is about to finish
 promise settled within the press's tick (synchronous work wrapped in a
 promise) shows no spinner. Inside a raised surface (a `surface` card, a modal
 panel), pass `errorMessageVariant="flat"` so the error does not read as a card
-on a card.
+on a card. `outcomeOf={() => "neutral"}` drops the success icon ("Load more").
 
 Don't drive loading UI yourself (spinner + manual `disabled`): when the state
 comes from elsewhere (a store, a form), set `Button`'s `state` instead. The

@@ -58,8 +58,10 @@ export interface UsePressAsyncResult<T> extends PressAsyncState {
 
 export interface UsePressAsyncOptions<TResult> {
   /**
-   * Reads the outcome from what `onPress` answered, when an answer can be a
-   * refusal. Defaults to a success for any answer; a rejection always fails.
+   * Reads the outcome from what `onPress` answered: `"failed"` for a refusal,
+   * which has no error to show, so the caller words it; `"neutral"` to show no
+   * outcome icon, when the result shows by itself ("Load more"). Defaults to a
+   * success for any answer; a rejection always fails.
    */
   outcomeOf?: (result: Awaited<TResult>) => ActionOutcome;
 }

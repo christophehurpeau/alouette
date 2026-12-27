@@ -88,10 +88,29 @@ Source: packages/alouette/src/ui/actions/Action.tsx; ui/actions/useAction.ts; ui
 ## An answer that is not a success
 
 A promise that resolves is a success, a rejection a failure. When the call
-resolves with its refusals (`{ status: "invalid", error }`), `useAction`'s
-`outcomeOf` reads the outcome from the answer: `"success"`, `"failed"`, or
-`"neutral"` for an answer that is neither (a conflict the user has to resolve),
-which shows no icon. A menu item closes its menu on a success only.
+resolves with its refusals (`{ status: "invalid", error }`), the `outcomeOf` of
+`ActionButton`, `Action` and `useAction` reads the outcome from the answer:
+`"success"`, `"failed"`, or `"neutral"` for an answer that is neither (a conflict
+the user has to resolve), which shows no icon. A menu item closes its menu on a
+success only.
+
+`"neutral"` also fits an action whose result shows by itself: the rows a "Load
+more" adds say it worked, and a success icon would cover the label for a few
+seconds. The button takes the next press as soon as the promise resolves, and a
+rejection still shows:
+
+```tsx
+<ActionButton
+  accent="neutral"
+  text="Load more"
+  expectedDurationMs={100}
+  outcomeOf={() => "neutral"}
+  onPress={() => fetchNextPage()}
+  errorToMessage={toMessage}
+/>
+```
+
+A refusal needs `useAction`, whose `reset()` clears it:
 
 ```tsx
 const [refusal, setRefusal] = useState<string | null>(null);
@@ -138,16 +157,18 @@ holds the promise pending until it has checked it.
 
 No pressable is `disabled` while it shows a state: react-native-web would set
 the native attribute on the `<button>`, which drops the keyboard focus to the
-page. A `Button` or an `IconButton` whose `state` is `loading` or `success` is
-`PressableBox`'s `pending` instead (the disabled look, presses ignored, still
-focusable), with `aria-busy` while loading, so a keyboard press leaves the focus
-on the button, and the rows keep it too. Ignoring presses while the success
-shows keeps a double press on a quick action from running it twice. A failure
+page. A `Button` or an `IconButton` whose `state` is `loading`, or has been
+`success` for less than half a second, is `PressableBox`'s `pending` instead
+(the disabled look, presses ignored, still focusable), with `aria-busy` while
+loading, so a keyboard press leaves the focus on the button, and the rows keep
+it too. That half second keeps a double press on a quick action from running it
+twice; past it the button is `settled`, the same look under the success icon,
+and a press runs the action again (what was edited meanwhile is saved). A failure
 keeps the button's accent and its live ground, the warning icon in the
 button's own ink (the error message under it carries the danger), and the
-button takes the next press at once — a retry is never ignored. A custom pressable running a promise passes `pending` the
-same way; a test asserts `aria-busy` and `toHaveFocus()`, never
-`toBeDisabled()`.
+button takes the next press at once — a retry is never ignored. A custom
+pressable running a promise passes `pending` and `settled` the same way; a test
+asserts `aria-busy` and `toHaveFocus()`, never `toBeDisabled()`.
 
 Source: packages/alouette/src/ui/actions/usePressAsync.ts; ui/actions/PressableBox.tsx
 

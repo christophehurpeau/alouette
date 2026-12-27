@@ -3,12 +3,13 @@ import type { GestureResponderEvent } from "react-native";
 import type { MessageVariant } from "../feedback/Message";
 import { Action } from "./Action";
 import { Button, type ButtonProps } from "./Button";
+import type { UsePressAsyncOptions } from "./usePressAsync";
 
-export interface ActionButtonProps extends Omit<
-  ButtonProps,
-  "action" | "expectedDurationMs" | "onPress" | "state"
-> {
-  onPress: (event: GestureResponderEvent) => unknown;
+export interface ActionButtonProps<TResult = unknown>
+  extends
+    Omit<ButtonProps, "action" | "expectedDurationMs" | "onPress" | "state">,
+    UsePressAsyncOptions<TResult> {
+  onPress: (event: GestureResponderEvent) => TResult;
   /**
    * The order of magnitude, in ms, `onPress`'s promise is expected to take
    * (`100`, `1_000`, `10_000`, `60_000`…), which paces the spinner's fill.
@@ -25,16 +26,18 @@ export interface ActionButtonProps extends Omit<
   errorMessageVariant?: MessageVariant;
 }
 
-export function ActionButton({
+export function ActionButton<TResult = unknown>({
   onPress,
   expectedDurationMs,
+  outcomeOf,
   errorToMessage,
   errorMessageVariant,
   ...buttonProps
-}: ActionButtonProps): ReactNode {
+}: ActionButtonProps<TResult>): ReactNode {
   return (
     <Action
       expectedDurationMs={expectedDurationMs}
+      outcomeOf={outcomeOf}
       errorToMessage={errorToMessage}
       errorMessageVariant={errorMessageVariant}
       render={(action) => <Button {...buttonProps} action={action} />}

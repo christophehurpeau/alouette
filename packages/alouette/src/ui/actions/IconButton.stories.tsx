@@ -379,14 +379,16 @@ export const ActionPress: ThisStory = {
     await expect(await canvas.findByText("Refreshes: 1")).toBeInTheDocument();
     await expect(button).toHaveAttribute("aria-busy", "false");
     await expect(button).toHaveFocus();
-    await delay(600);
-    await expect(canvas.getByText("Refreshes: 1")).toBeInTheDocument();
 
-    // The success shows for a while and ignores presses: a double press on a
-    // quick action runs it once.
+    // Just after the success, a press is ignored: a double press on a quick
+    // action runs it once.
     await userEvent.click(button);
     await delay(600);
     await expect(canvas.getByText("Refreshes: 1")).toBeInTheDocument();
+
+    // Past that, a press runs it again, even if the success still shows.
+    await userEvent.click(button);
+    await expect(await canvas.findByText("Refreshes: 2")).toBeInTheDocument();
     await expect(button).toHaveFocus();
   },
 };

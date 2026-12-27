@@ -12,7 +12,6 @@ import {
   type ButtonSize,
   type ButtonState,
 } from "./Button";
-import { isButtonStatePending } from "./ButtonStateOverlay";
 import { Menu } from "./Menu";
 import { PressableBox } from "./PressableBox";
 import {
@@ -20,6 +19,7 @@ import {
   type SplitButtonContextValue,
 } from "./SplitButtonContext";
 import { type ActionHandle, resolveActionProps } from "./useAction";
+import { useButtonStatePending } from "./useButtonStatePending";
 
 // The radius of each segment's inner edge is dropped after the pill radius
 // `Button` and `PressableBox` set: a side utility sorts after the shorthand.
@@ -110,7 +110,8 @@ interface SplitButtonBaseProps {
   disabled?: boolean;
   /**
    * The main button's state; the caret is disabled while the button ignores
-   * presses (`loading`, `success`), so a running action cannot be swapped.
+   * presses (`loading`, then just after a `success`), so a running action
+   * cannot be swapped.
    */
   state?: ButtonState;
   /** Paces the main button's spinner — see Button's. */
@@ -181,11 +182,13 @@ export function SplitButton({
     [value, onSelect],
   );
 
-  const isCaretDisabled = disabled === true || isButtonStatePending(state);
+  const isPending = useButtonStatePending(state);
+  const isSettled = state === "success";
+  const isCaretDisabled = disabled === true || isPending;
   const styles = splitButtonVariants({
     size,
     variant,
-    disabled: isCaretDisabled,
+    disabled: isCaretDisabled || isSettled,
   });
 
   return (
@@ -219,6 +222,8 @@ export function SplitButton({
             accent={accent}
             variant={variant}
             disabled={isCaretDisabled}
+            // The look of the main button beside it while the success shows.
+            settled={isSettled}
             raised={false}
             withFocusVisibleOutline="inset"
             className={styles.caret()}

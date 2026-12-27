@@ -12,12 +12,12 @@ import { View } from "../primitives/View";
 import {
   type ButtonState,
   ButtonStateOverlay,
-  isButtonStatePending,
   useButtonStateOverlay,
 } from "./ButtonStateOverlay";
 import { DisabledReasonTooltip } from "./DisabledReasonTooltip";
 import { PressableBox, type PressableBoxProps } from "./PressableBox";
 import { type ActionHandle, resolveActionProps } from "./useAction";
+import { useButtonStatePending } from "./useButtonStatePending";
 
 const iconButtonVariants = tv({
   slots: {
@@ -168,10 +168,11 @@ export function IconButtonPressable({
   const diameter =
     typeof size === "number" ? size : controlHeightsPx[density][size];
   const glyphSize = diameter * (iconSize === "fill" ? 0.8 : 0.55);
-  const isPending = isButtonStatePending(state);
+  const isPending = useButtonStatePending(state);
+  const isSettled = state === "success";
   const styles = iconButtonVariants({
     variant,
-    disabled: disabled === true || isPending,
+    disabled: disabled === true || isPending || isSettled,
     forced: forceStyle !== undefined,
     covered: overlay.visible,
   });
@@ -181,6 +182,7 @@ export function IconButtonPressable({
       variant={variant}
       disabled={disabled === true}
       pending={isPending}
+      settled={isSettled}
       aria-busy={state === "loading"}
       forceStyle={forceStyle}
       className={styles.frame({ className })}
@@ -203,7 +205,7 @@ export function IconButtonPressable({
           // A pinned state in a story has to swap the glyph too, the CSS
           // hover/focus/press the swap listens on never firing there.
           active={forceStyle !== undefined}
-          disabled={disabled === true || isPending}
+          disabled={disabled === true || isPending || isSettled}
           size={glyphSize}
           className={styles.icon()}
         />
