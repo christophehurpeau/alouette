@@ -1,11 +1,14 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { tv } from "../../core/tv";
 import { Box, type BoxProps } from "../containers/Box";
+import { LeavingChipContext } from "./LeavingChipContext";
 import type {
   SegmentedOrientation,
   SegmentedVariant,
 } from "./SelectionContext";
 
+// `isolate` keeps the selected item, `-z-1` under its siblings on web, above
+// the bar's own ground.
 // Horizontal: no vertical padding, so each item's pressable fills the
 // `control-md` height. Vertical: the chips stretch to the bar's width, so the
 // frame at the two ends is the bar's own `py-xs` — which is also what leaves
@@ -19,7 +22,7 @@ import type {
 // of its chips and clip the last ones. A `flex-1` passed in `className` still
 // wins the merge.
 const segmentedBarVariants = tv({
-  base: "surface lowered shrink-0 items-stretch px-xs",
+  base: "isolate surface lowered shrink-0 items-stretch px-xs",
   variants: {
     orientation: {
       horizontal: "flex-row py-0 min-h-control-md rounded-full",
@@ -65,15 +68,18 @@ export function SegmentedBar({
   className,
   ...props
 }: SegmentedBarProps): ReactNode {
+  const leavingChipRef = useRef<HTMLElement | undefined>(undefined);
   return (
-    <Box
-      className={segmentedBarVariants({
-        orientation,
-        stretch,
-        variant,
-        className,
-      })}
-      {...props}
-    />
+    <LeavingChipContext value={leavingChipRef}>
+      <Box
+        className={segmentedBarVariants({
+          orientation,
+          stretch,
+          variant,
+          className,
+        })}
+        {...props}
+      />
+    </LeavingChipContext>
   );
 }

@@ -59,6 +59,9 @@ import { InteractiveBox, Text } from "alouette";
 </InteractiveBox>;
 ```
 
+The chip of a segmented group (`RadioButtonGroup`, `NavBar`, `Tabs`) slides to
+the new selection by itself on web, and cross-fades on native. Nothing to wire.
+
 For a custom transition, add `transition-*` utilities on an alouette component
 that forwards `className` so it composes with the built-in ones. Use the named
 `duration-*` tokens, never raw numbers — they mirror `animationDurationsMs`

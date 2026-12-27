@@ -471,7 +471,7 @@ is a real `control-md` bar with **zero vertical padding** (`py-0` overriding the
 `surface` padding, `min-h-control-md`), so each item pressable (`min-h-control-md`)
 fills the full height as the tap target, and centers a shorter visible chip
 (`min-h-control-chip`) — leaving 6px (4px compact) of the lowered surface showing
-above/below each chip as the inset frame. No absolute track, no z-order tricks, no inline `style`. `RadioButtonGroup`,
+above/below each chip as the inset frame. No absolute track, no inline `style`. `RadioButtonGroup`,
 `NavBar` and `Tabs` all build on it, and each one's `play` test measures both the
 container (== 44) and each item (>= 44) so the geometry can't regress.
 `SegmentedBar` also has an `orientation` variant, exposed only on `NavBar`
@@ -479,6 +479,14 @@ container (== 44) and each item (>= 44) so the geometry can't regress.
 its tap target and its chip stretches to the bar's width and stands taller
 (`min-h-control-chip-stacked`), so the frame at the two ends comes from the bar's own `py-xs`
 rather than from the chip's shortfall.
+
+At rest each item paints its own chip, so nothing is measured and a prerendered
+page or a resized bar is right. When the selection moves, `useSlidingChip` (web)
+starts the new chip from the box the previous one is painted in, slide in flight
+included, and moves its insets back to `inset-0`: never a transform, whose scale
+would stretch the radius and the shadow. The selected pressable is `web:-z-1` in
+the `isolate` bar, so the chip passes under the other labels. Native
+cross-fades the two chips.
 
 A horizontal bar is a pill: `rounded-full` on the track, the pressable and the
 chip; a vertical one is `rounded-md`. `variant="icon"` (on `RadioButtonGroup`,

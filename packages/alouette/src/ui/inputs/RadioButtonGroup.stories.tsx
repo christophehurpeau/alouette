@@ -12,8 +12,10 @@ import {
   SunDuotoneIcon,
   SunRegularIcon,
 } from "alouette-icons/phosphor-icons/Sun";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
+import { ReducedMotionContext } from "../../core/ReducedMotionContext";
+import { Button } from "../actions/Button";
 import { DensityScope } from "../containers/DensityScope";
 import { Text } from "../primitives/Text";
 import type { SegmentedVariant } from "../selection/SelectionContext";
@@ -377,5 +379,138 @@ export const TestsRadioButtonGroupStory: StoryObj<typeof RadioButtonGroup> = {
     await userEvent.keyboard("{ArrowLeft}");
     await expect(week).toHaveFocus();
     await waitFor(() => expect(week).toHaveAttribute("aria-checked", "true"));
+  },
+};
+
+function ClearablePeriodGroup(): ReactNode {
+  const [period, setPeriod] = useState<string | undefined>("day");
+  return (
+    <>
+      <RadioButtonGroup
+        aria-label="Clearable"
+        value={period ?? ""}
+        onValueChange={setPeriod}
+      >
+        <RadioButton value="day" label="Day" />
+        <RadioButton value="fortnight" label="Two weeks" />
+      </RadioButtonGroup>
+      <Button
+        size="sm"
+        className="self-start"
+        text="Clear"
+        onPress={() => {
+          setPeriod(undefined);
+        }}
+      />
+    </>
+  );
+}
+
+function chipOf(option: HTMLElement): HTMLElement {
+  const chip = option.firstElementChild?.firstElementChild;
+  if (!(chip instanceof HTMLElement)) throw new TypeError("expected a chip");
+  return chip;
+}
+
+function slidesOf(chip: HTMLElement): Animation[] {
+  return chip
+    .getAnimations()
+    .filter(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        animation.transitionProperty !== "opacity",
+    );
+}
+
+async function expectSameBox(
+  actual: DOMRect,
+  expected: DOMRect,
+): Promise<void> {
+  await expect(actual.left).toBeCloseTo(expected.left, 0);
+  await expect(actual.top).toBeCloseTo(expected.top, 0);
+  await expect(actual.width).toBeCloseTo(expected.width, 0);
+  await expect(actual.height).toBeCloseTo(expected.height, 0);
+}
+
+/** Selects `option` and holds its chip at the first frame of its slide. */
+async function selectAndHoldSlide(option: HTMLElement): Promise<Animation[]> {
+  option.click();
+  await waitFor(() => expect(option).toHaveAttribute("aria-checked", "true"));
+  const slides = slidesOf(chipOf(option));
+  for (const slide of slides) {
+    slide.pause();
+    slide.currentTime = 0;
+  }
+  return slides;
+}
+
+export const SlideTestsRadioButtonGroupStory: ThisStory = {
+  name: "RadioButtonGroup Slide Tests",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Slide">
+        <RadioButtonGroup aria-label="Period" defaultValue="day">
+          <RadioButton value="day" label="Day" />
+          <RadioButton value="fortnight" label="Two weeks" />
+          <RadioButton value="month" label="Month" />
+        </RadioButtonGroup>
+        <ClearablePeriodGroup />
+      </Story.Section>
+      <Story.Section title="Reduced motion">
+        <ReducedMotionContext value>
+          <RadioButtonGroup aria-label="Reduced" defaultValue="day">
+            <RadioButton value="day" label="Day" />
+            <RadioButton value="month" label="Month" />
+          </RadioButtonGroup>
+        </ReducedMotionContext>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const period = within(canvas.getByRole("radiogroup", { name: "Period" }));
+    const day = period.getByRole("radio", { name: "Day" });
+    const fortnight = period.getByRole("radio", { name: "Two weeks" });
+    const month = period.getByRole("radio", { name: "Month" });
+    // The boxes are compared across frames: a font swap would move them.
+    await document.fonts.ready;
+    const dayBox = chipOf(day).getBoundingClientRect();
+    const fortnightBox = chipOf(fortnight).getBoundingClientRect();
+    const monthBox = chipOf(month).getBoundingClientRect();
+
+    // The chip leaves from the box of the previous one, which is gone at once.
+    const slides = await selectAndHoldSlide(fortnight);
+    await expect(slides.length).toBeGreaterThan(0);
+    await expectSameBox(chipOf(fortnight).getBoundingClientRect(), dayBox);
+    await expect(getComputedStyle(chipOf(day)).opacity).toBe("0");
+    await expect(getComputedStyle(chipOf(fortnight)).opacity).toBe("1");
+
+    // Interrupted halfway, it carries on from where it is painted.
+    for (const slide of slides) slide.currentTime = 40;
+    const interruptedBox = chipOf(fortnight).getBoundingClientRect();
+    await expect(interruptedBox.left).toBeGreaterThan(dayBox.left);
+    await expect(interruptedBox.left).toBeLessThan(fortnightBox.left);
+    const nextSlides = await selectAndHoldSlide(month);
+    await expectSameBox(chipOf(month).getBoundingClientRect(), interruptedBox);
+    for (const slide of nextSlides) slide.finish();
+    await expectSameBox(chipOf(month).getBoundingClientRect(), monthBox);
+
+    // A selection cleared has no chip to slide from: the next one fades in.
+    const clearable = within(
+      canvas.getByRole("radiogroup", { name: "Clearable" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Clear" }));
+    const clearableDay = clearable.getByRole("radio", { name: "Day" });
+    await expect(clearableDay).toHaveAttribute("aria-checked", "false");
+    await expect(
+      await selectAndHoldSlide(
+        clearable.getByRole("radio", { name: "Two weeks" }),
+      ),
+    ).toHaveLength(0);
+
+    const reduced = within(canvas.getByRole("radiogroup", { name: "Reduced" }));
+    await expect(
+      await selectAndHoldSlide(reduced.getByRole("radio", { name: "Month" })),
+    ).toHaveLength(0);
   },
 };
