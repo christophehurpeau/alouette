@@ -49,14 +49,15 @@ for this.
    ```
 
    ```sh
-   gh pr edit <pr> --body-file <dir>/body.md \
-     --attach <dir>/<file>.png --attach <dir>/<other>.png
+   cd <dir> && gh pr edit <pr> -R <owner>/<repo> --body-file body.md \
+     --attach ./<file>.png --attach ./<other>.png
    ```
 
-   `gh` rewrites each `./<file>.png` reference to the uploaded URL (paths
-   resolve from the body file's directory). Check with `gh pr view <pr>` that
-   no `./` reference is left. Never commit screenshots to the repository or to
-   a branch.
+   `gh` rewrites a reference to the uploaded URL only where it is the same
+   text as the `--attach` path, which it resolves from the current directory:
+   run it from `<dir>`. It appends any other attachment to the end of the body.
+   Check with `gh pr view <pr>` that no `./` reference is left. Never commit
+   screenshots to the repository or to a branch.
 
 ## No story shows the change
 
