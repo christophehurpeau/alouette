@@ -325,6 +325,22 @@ export type { CitationProps } from "./ui/data/Citation";
 export { Citation } from "./ui/data/Citation";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
+export type { TableProps } from "./ui/data/Table";
+export { Table } from "./ui/data/Table";
+export type { TableBodyProps } from "./ui/data/TableBody";
+export { TableBody } from "./ui/data/TableBody";
+export type { TableCellProps } from "./ui/data/TableCell";
+export { TableCell } from "./ui/data/TableCell";
+export type { TableColumnHeaderProps } from "./ui/data/TableColumnHeader";
+export { TableColumnHeader } from "./ui/data/TableColumnHeader";
+export type { TableHeaderProps } from "./ui/data/TableHeader";
+export { TableHeader } from "./ui/data/TableHeader";
+export type { TableRowProps } from "./ui/data/TableRow";
+export { TableRow } from "./ui/data/TableRow";
+export type {
+  TableColumnAlign,
+  TableSortDirection,
+} from "./ui/data/tableColumns";
 export type {
   ConnectionStateProps,
   ConnectionStateStatus,
