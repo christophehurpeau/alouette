@@ -15,7 +15,7 @@ import { PresenceList, PresenceOne } from "./Presence";
 // outgoing child mounted for `exitDurationMs` (the framework's
 // `animationDurationsMs.slide`, matching the slide-in / slide-out keyframes) so
 // the previous content slides out to the right while the new one slides in from
-// the left with a rotateY flip.
+// the left with a horizontal squeeze.
 
 // PresenceOne merges the animation classes onto a single style-forwarding child
 // via cloneElement — no wrapper View. The cloned card is `absolute inset-0`, so

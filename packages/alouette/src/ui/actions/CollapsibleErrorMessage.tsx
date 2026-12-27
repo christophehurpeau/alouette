@@ -13,7 +13,7 @@ import { View } from "../primitives/View";
 const collapsibleErrorMessageVariants = tv({
   slots: {
     region: "",
-    frame: "overflow-hidden",
+    frame: "overflow-hidden will-change-animation",
     inset: "p-sm",
   },
   variants: {

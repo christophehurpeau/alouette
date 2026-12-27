@@ -35,6 +35,7 @@ import { View } from "../primitives/View";
 import { Separator } from "../stacks/Separator";
 import { Story } from "../story-components/Story";
 import { finishAnimations } from "../story-components/finishAnimations";
+import { transparentColor } from "../story-components/transparentColor";
 import { ActionErrorMessage } from "./ActionErrorMessage";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
@@ -474,7 +475,7 @@ export const TestsMenuStory: ThisStory = {
     await expect(
       getComputedStyle(within(menu).getByRole("menuitem", { name: "Delete" }))
         .backgroundColor,
-    ).toBe("rgba(0, 0, 0, 0)");
+    ).toMatch(transparentColor);
     await userEvent.keyboard("{End}");
     await expect(
       within(menu).getByRole("menuitem", { name: "Delete" }),

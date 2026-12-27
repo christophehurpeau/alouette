@@ -59,21 +59,25 @@ const easings = {
   exit: "cubic-bezier(0.4, 0, 1, 1)",
 } as const;
 
-// Every exit holds its last frame (`forwards`), so nothing flashes back between
-// its end and the unmount.
+// Every exit ends with it, so nothing flashes back between its end and the
+// unmount. The delay and the count are the defaults, spelled out for
+// react-native-css: it matches the shorthand of a variable by position, and
+// drops the whole animation of a shorter one that has a fill mode.
+const holdLastFrame = "0s 1 forwards";
+
 const animateTokens = {
   "slide-in": `slide-in ${animationDurationsMs.slide}ms ${easings.enter}`,
-  "slide-out": `slide-out ${animationDurationsMs.slide}ms ${easings.enter} forwards`,
+  "slide-out": `slide-out ${animationDurationsMs.slide}ms ${easings.enter} ${holdLastFrame}`,
   "collapse-in": `collapse-in ${animationDurationsMs.collapse}ms ${easings.standard}`,
-  "collapse-out": `collapse-out ${animationDurationsMs.collapse}ms ${easings.standard} forwards`,
+  "collapse-out": `collapse-out ${animationDurationsMs.collapse}ms ${easings.standard} ${holdLastFrame}`,
   // Disclosure: the collapse keyframes at a pace that answers a press, shared
   // with the caret's rotation (`duration-disclose`).
   "disclose-in": `collapse-in ${animationDurationsMs.disclose}ms ${easings.standard}`,
-  "disclose-out": `collapse-out ${animationDurationsMs.disclose}ms ${easings.standard} forwards`,
+  "disclose-out": `collapse-out ${animationDurationsMs.disclose}ms ${easings.standard} ${holdLastFrame}`,
   // A panel over the page: it grows from its trigger (the element sets the
   // transform-origin) and leaves faster than it came.
   "panel-in": `panel-in ${animationDurationsMs.panel}ms ${easings.enter}`,
-  "panel-out": `panel-out ${animationDurationsMs.dismiss}ms ${easings.exit} forwards`,
+  "panel-out": `panel-out ${animationDurationsMs.dismiss}ms ${easings.exit} ${holdLastFrame}`,
   // A dialog, whose modal already fades: the panel only moves into place.
   "rise-in": `rise-in ${animationDurationsMs.fade}ms ${easings.enter}`,
   // The drawn caret of InputCode: a step, like a real text caret.
@@ -86,10 +90,10 @@ const animateTokens = {
   crawl: `crawl ${animationDurationsMs.crawl}ms linear infinite`,
   // An element entering or leaving in place.
   "fade-in": `fade-in ${animationDurationsMs.fade}ms ${easings.enter}`,
-  "fade-out": `fade-out ${animationDurationsMs.fade}ms ${easings.exit} forwards`,
+  "fade-out": `fade-out ${animationDurationsMs.fade}ms ${easings.exit} ${holdLastFrame}`,
   // A glyph answering an action: a button's outcome.
   "zoom-in": `zoom-in ${animationDurationsMs.fade}ms ${easings.enter}`,
-  "zoom-out": `zoom-out ${animationDurationsMs.dismiss}ms ${easings.exit} forwards`,
+  "zoom-out": `zoom-out ${animationDurationsMs.dismiss}ms ${easings.exit} ${holdLastFrame}`,
   // A count taking its new value, rising as it grows and dropping as it shrinks.
   "count-up": `count-up ${animationDurationsMs.fast}ms ${easings.enter}`,
   "count-down": `count-down ${animationDurationsMs.fast}ms ${easings.enter}`,
@@ -362,14 +366,16 @@ ${Object.entries(variables)
 }
 
 /* keyframes */
+/* A squeeze rather than a rotateY, which looks the same without a perspective:
+   iOS sorts a view turned in 3D by depth, and it hides half of the screen. */
 @keyframes slide-in {
   from {
     opacity: 0;
-    transform: translateX(-100%) rotateY(-90deg);
+    transform: translateX(-100%) scaleX(0);
   }
   to {
     opacity: 1;
-    transform: translateX(0) rotateY(0deg);
+    transform: translateX(0) scaleX(1);
   }
 }
 

@@ -35,7 +35,7 @@ const pickerCellVariants = tv({
       selected: false,
       unavailable: false,
       class: {
-        chip: "bg-transparent group-hover:bg-interactive-soft-hover group-active:bg-interactive-soft-active",
+        chip: "bg-interactive-soft-pressable group-hover:bg-interactive-soft-hover group-active:bg-interactive-soft-active",
         text: "text-sharp",
         currentMark: "bg-accent",
       },

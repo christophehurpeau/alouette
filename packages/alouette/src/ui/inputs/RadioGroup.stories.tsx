@@ -8,6 +8,7 @@ import { FormField } from "../forms/FormField";
 import { FormSubmitButton } from "../forms/FormSubmitButton";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { transparentColor } from "../story-components/transparentColor";
 import { Radio } from "./Radio";
 import { RadioGroup } from "./RadioGroup";
 
@@ -186,12 +187,12 @@ export const TestsRadioGroupStory: StoryObj<typeof RadioGroup> = {
     );
     if (!dayRing) throw new Error("No radio ring in the row");
     const restRingColor = getComputedStyle(dayRing).borderTopColor;
-    await expect(getComputedStyle(day).backgroundColor).toBe(
-      "rgba(0, 0, 0, 0)",
+    await expect(getComputedStyle(day).backgroundColor).toMatch(
+      transparentColor,
     );
     day.focus();
-    await expect(getComputedStyle(day).backgroundColor).toBe(
-      "rgba(0, 0, 0, 0)",
+    await expect(getComputedStyle(day).backgroundColor).toMatch(
+      transparentColor,
     );
     // The row wears the `soft` material, so it is ringed inside its edge.
     await expect(getComputedStyle(day).outlineWidth).toBe("2px");

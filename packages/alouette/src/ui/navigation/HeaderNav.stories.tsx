@@ -23,6 +23,7 @@ import { BrandLogo } from "../layout/BrandLogo";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { transparentColor } from "../story-components/transparentColor";
 import { HeaderNav } from "./HeaderNav";
 import { HeaderNavItem, type HeaderNavItemProps } from "./HeaderNavItem";
 
@@ -374,8 +375,8 @@ export const TestsHeaderNavStory: ThisStory = {
     // Nothing at rest: the affordance is the soft fill arriving on hover, the
     // same one the brand and the actions carry. A CSS `:hover` is not triggered
     // by a synthetic pointer event, so the rule is asserted as the class.
-    await expect(getComputedStyle(home).backgroundColor).toBe(
-      "rgba(0, 0, 0, 0)",
+    await expect(getComputedStyle(home).backgroundColor).toMatch(
+      transparentColor,
     );
     await expect(home).toHaveClass("hover:bg-interactive-soft-hover");
 

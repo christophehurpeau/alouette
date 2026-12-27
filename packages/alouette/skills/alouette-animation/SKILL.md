@@ -60,6 +60,11 @@ Three easings, by what the motion does:
 Never `ease-in` on a state change: nothing shows for the first third of it,
 which reads as lag.
 
+On native, a view that gains or loses an `animate-*` class after its first
+render has its children remounted: an input inside loses the focus. Put
+`will-change-animation` on it from the start. `PresenceOne` and `PresenceList`
+already do.
+
 ## Presence: swap a single child
 
 ```tsx

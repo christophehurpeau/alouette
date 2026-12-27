@@ -24,7 +24,7 @@ export const selectionRowVariants = tv({
     disabled: {
       true: { label: "text-disabled-sharp" },
       false: {
-        row: "hover:bg-interactive-soft-hover active:bg-interactive-soft-active",
+        row: "bg-interactive-soft-pressable hover:bg-interactive-soft-hover active:bg-interactive-soft-active",
         label: "text-sharp",
       },
     },

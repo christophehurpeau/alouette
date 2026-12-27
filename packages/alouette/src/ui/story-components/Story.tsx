@@ -8,6 +8,7 @@ import { AccentScope } from "../containers/AccentScope";
 import { Box } from "../containers/Box";
 import { ScopedTheme } from "../containers/ScopedTheme";
 import { ScrollView } from "../primitives/ScrollView";
+import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { styled } from "../styled";
 import { StoryTitle } from "./StoryTitle";
@@ -104,7 +105,7 @@ export function Story({
     <ScrollView>
       {documentation ? (
         <Box accent="info" className="surface mb-xxl">
-          {documentation}
+          <Text>{documentation}</Text>
         </Box>
       ) : null}
       {(["light", ...(noDarkMode ? [] : ["dark"])] as ("dark" | "light")[]).map(

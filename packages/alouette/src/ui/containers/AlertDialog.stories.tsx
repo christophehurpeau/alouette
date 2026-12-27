@@ -10,6 +10,7 @@ import { FormItem } from "../forms/FormItem";
 import { InputText } from "../inputs/InputText";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
+import { transparentColor } from "../story-components/transparentColor";
 import {
   AlertDialog,
   type AlertDialogProps,
@@ -788,11 +789,11 @@ export const Tests: StoryObj<typeof AlertDialog> = {
           .getAllByRole("button")
           .map((button) => button.textContent),
       ).toEqual(["Cancel", "Delete"]);
-      await expect(getComputedStyle(cancelButton).backgroundColor).not.toBe(
-        "rgba(0, 0, 0, 0)",
+      await expect(getComputedStyle(cancelButton).backgroundColor).not.toMatch(
+        transparentColor,
       );
-      await expect(getComputedStyle(deleteButton).backgroundColor).toBe(
-        "rgba(0, 0, 0, 0)",
+      await expect(getComputedStyle(deleteButton).backgroundColor).toMatch(
+        transparentColor,
       );
       await userEvent.click(cancelButton);
       await expectAlertDialogClosed();

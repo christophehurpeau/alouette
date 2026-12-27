@@ -13,6 +13,10 @@ import { useReducedMotion } from "../../core/ReducedMotionContext";
 import { twMerge } from "../../core/twMerge";
 import { View } from "../primitives/View";
 
+// Native remounts the children of a view whose class gains or loses an
+// animation after its first render, unless it carries this one.
+const keepMountedClassName = "will-change-animation";
+
 export interface PresenceBaseProps {
   /**
    * Identity of the current child. When it changes, the previous child is kept
@@ -257,6 +261,7 @@ export function PresenceList({
         <View
           key={item.key}
           className={twMerge(
+            keepMountedClassName,
             className,
             item.exiting ? exitClassName : enterAnimationClassName,
           )}
@@ -307,12 +312,18 @@ export function PresenceOne({
         const node = item.node as StyledElement;
         return cloneElement(node, {
           key: item.key,
-          className: twMerge(node.props.className, className, exitClassName),
+          className: twMerge(
+            keepMountedClassName,
+            node.props.className,
+            className,
+            exitClassName,
+          ),
         });
       })}
       {cloneElement(children, {
         key: activeKey,
         className: twMerge(
+          keepMountedClassName,
           children.props.className,
           className,
           reducedMotion ? undefined : enterClassName,

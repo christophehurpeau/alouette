@@ -11,6 +11,7 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid, stateTitle } from "../story-components/StoryGrid";
+import { transparentColor } from "../story-components/transparentColor";
 import {
   Button,
   type ButtonProps,
@@ -596,8 +597,8 @@ export const NeutralAccent: ThisStory = {
     // The secondary action of the pair is a text button: no ground, no shadow,
     // and achromatic ink.
     const cancel = canvas.getByRole("button", { name: "Cancel" });
-    await expect(getComputedStyle(cancel).backgroundColor).toBe(
-      "rgba(0, 0, 0, 0)",
+    await expect(getComputedStyle(cancel).backgroundColor).toMatch(
+      transparentColor,
     );
     await expect(getComputedStyle(cancel).boxShadow).toBe("none");
     await expect(
