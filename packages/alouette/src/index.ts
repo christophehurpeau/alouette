@@ -221,6 +221,8 @@ export type { TextAreaProps } from "./ui/inputs/TextArea";
 export { TextArea } from "./ui/inputs/TextArea";
 export type { SwitchProps } from "./ui/inputs/Switch";
 export { Switch } from "./ui/inputs/Switch";
+export type { SliderProps } from "./ui/inputs/Slider";
+export { Slider } from "./ui/inputs/Slider";
 export type {
   SelectItem,
   SelectOption,
