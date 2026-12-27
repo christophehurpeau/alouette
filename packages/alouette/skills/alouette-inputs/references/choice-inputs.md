@@ -342,14 +342,46 @@ By default it has two chips, `system` being a lock on the one it resolves to;
 `variant="with-system"` gives `system` its own. Translate it with `lightLabel`,
 `darkLabel`, `systemLabel`, `followingSystemLabel` and `aria-label`.
 
+## ColorSwatchPicker
+
+One color among a fixed set: the color of a label, a calendar or a project, or the
+accent of the app. It has the API of the single-select groups, without `accent`,
+and is named with `aria-label` or `aria-labelledby`.
+
+```tsx
+import { ColorSwatch, ColorSwatchPicker } from "alouette";
+
+<ColorSwatchPicker
+  aria-label="Label color"
+  value={color}
+  onValueChange={setColor}
+>
+  <ColorSwatch value="info" accent="info" label="Blue" />
+  <ColorSwatch value="success" accent="success" label="Green" />
+  <ColorSwatch value="violet" color="#7c3aed" label="Violet" />
+</ColorSwatchPicker>;
+```
+
+A swatch takes one of the two:
+
+- `accent`: an accent of the theme, `neutral` included. It follows the color mode
+  and a custom palette, so store the accent's name and render what carries the color
+  with the `accent` prop or an `AccentScope`.
+- `color`: a color the app owns, the same in both modes. In hex (`#rgb` or
+  `#rrggbb`) only, or the check on it may be unreadable.
+
+`label` names the color, never its hex code: it is what a screen reader reads, and
+it is not shown. Show the name of the selected color beside the group when it
+matters to everyone. A color typed freely is not covered.
+
 ## In a form
 
 Render any group from a `FormField` `render` prop and wire `FormItem`'s state to
 the group, not to its options: `value={field.value}` +
 `onValueChange={field.onChange}` (`values` / `onValuesChange` for checkboxes) +
 `aria-labelledby={labelId}` + `aria-describedby={describedBy}` +
-`invalid={invalid}`, plus `aria-required={required}` on the three radio groups
-(not on checkboxes). No `ref`.
+`invalid={invalid}`, plus `aria-required={required}` on the radio groups and
+`ColorSwatchPicker` (not on checkboxes). No `ref`.
 
 A standalone `Checkbox` (accepting terms) and a `Switch` take the same
 `invalid`, `aria-describedby` and `aria-required` themselves. The checkbox keeps
