@@ -4,8 +4,9 @@ description: >
   The chrome around every screen of an app: AppLayout or a per-route AppShell
   for a header, an optional rail and a footer; AppSidebarLayout for an
   application (a dashboard, a back office) navigated from a fixed sidebar;
-  AppHeader with its brand, navigation, actions and session slots. Load when
-  building an app header or top bar, a site or app shell, a sidebar layout, a
+  PeekRail for a side column that folds away; AppHeader with its brand,
+  navigation, actions and session slots. Load when building an app header or
+  top bar, a site or app shell, a sidebar layout, a collapsible side column, a
   brand logo, or the sign-in button or account menu of a header.
 sources:
   - packages/alouette/src/ui/layout/AppLayout.tsx
@@ -13,6 +14,7 @@ sources:
   - packages/alouette/src/ui/layout/AppSidebarLayout.tsx
   - packages/alouette/src/ui/layout/AppSidebar.tsx
   - packages/alouette/src/ui/layout/AppSidebarAccount.tsx
+  - packages/alouette/src/ui/layout/PeekRail.tsx
   - packages/alouette/src/ui/layout/AppHeader.tsx
   - packages/alouette/src/ui/layout/AppHeaderBrand.tsx
   - packages/alouette/src/ui/navigation/HeaderNav.tsx
@@ -242,6 +244,37 @@ hidden and `header` takes over. Crossing the breakpoint keeps the screen mounted
 The `AppSidebar` column and its account row, the color mode picker in each tree and
 the breakpoint choice:
 [references/app-sidebar-layout.md](references/app-sidebar-layout.md).
+
+## PeekRail — a side column that folds away
+
+The first column of a row (places, conversations, files) that has to give its
+width back to the content. `collapsed`, it leaves a strip at its edge and shows
+over the content on hover, or from the strip's button for keyboard and touch.
+
+```tsx
+const [width, setWidth] = useState<number>();
+
+<View
+  className="flex-1 flex-row"
+  onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+>
+  <PeekRail
+    collapsed={width !== undefined && width < 900}
+    aria-label="Conversations"
+    className="w-[260px]"
+  >
+    <ConversationList />
+  </PeekRail>
+  <View className="min-w-0 flex-1">{conversation}</View>
+</View>;
+```
+
+- The app decides `collapsed`, from the row's own width or a shortcut, never from
+  a breakpoint: the window says nothing of what the other columns take.
+- Render the content once, whatever the state: it stays mounted and keeps its
+  scroll position.
+- Not for a phone's navigation, where the strip costs too much width: that goes in
+  the header (`AppSidebarLayout`).
 
 ## A screen that scrolls its own parts — `fill`
 

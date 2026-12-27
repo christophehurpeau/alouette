@@ -375,6 +375,8 @@ export type {
 export { AppSidebarLayout } from "./ui/layout/AppSidebarLayout";
 export type { AppSidebarProps } from "./ui/layout/AppSidebar";
 export { AppSidebar } from "./ui/layout/AppSidebar";
+export type { PeekRailProps } from "./ui/layout/PeekRail";
+export { PeekRail } from "./ui/layout/PeekRail";
 export type { AppSidebarAccountProps } from "./ui/layout/AppSidebarAccount";
 export { AppSidebarAccount } from "./ui/layout/AppSidebarAccount";
 export type { AppHeaderProps } from "./ui/layout/AppHeader";
