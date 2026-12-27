@@ -198,6 +198,7 @@ function ResumeDemo({ menuLabel, rejectWith }: ResumeDemoProps): ReactNode {
   );
 }
 
+// Snapshotted, unlike other tests: no other story shows an action that failed, with its message.
 export const ActionSplitButtonTestsStory: ThisStory = {
   name: "ActionSplitButton Tests",
   render: () => (

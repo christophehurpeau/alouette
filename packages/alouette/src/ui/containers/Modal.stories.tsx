@@ -560,6 +560,7 @@ const refresh = fn();
 
 export const HeaderActionsTests: StoryObj<typeof Modal> = {
   name: "Modal Header Actions Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="In a dialog">
@@ -631,6 +632,7 @@ export const HeaderActionsTests: StoryObj<typeof Modal> = {
 
 export const FullTests: StoryObj<typeof Modal> = {
   name: "Modal Full Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Full">
@@ -742,6 +744,7 @@ export const FullOpenStory: ThisStory = {
 
 export const Tests: StoryObj<typeof Modal> = {
   name: "Modal Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Accessibility & dismiss">
@@ -812,6 +815,7 @@ export const Tests: StoryObj<typeof Modal> = {
 
 export const MenuInsideTests: StoryObj<typeof Modal> = {
   name: "Modal With A Menu Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="A menu opened inside the dialog">
@@ -853,6 +857,7 @@ const rowPress = fn();
 
 export const InsidePressableRowTests: StoryObj<typeof Modal> = {
   name: "Modal Inside A Pressable Row Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Opened from a row's actions">

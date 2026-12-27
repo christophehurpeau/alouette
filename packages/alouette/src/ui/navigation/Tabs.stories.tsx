@@ -220,6 +220,7 @@ function TabsWithPanels(): ReactNode {
 
 export const TestsTabsStory: ThisStory = {
   name: "Tabs Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Uncontrolled">

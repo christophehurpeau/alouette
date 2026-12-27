@@ -301,6 +301,7 @@ export const Variants: ThisStory = {
 
 export const Tests: StoryObj<typeof InputTextAutocomplete> = {
   name: "InputTextAutocomplete Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
 
   render: () => (
     <Story noDarkMode>

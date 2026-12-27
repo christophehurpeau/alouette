@@ -246,6 +246,7 @@ function BreadcrumbsRouterDemo(): ReactNode {
 
 export const BreadcrumbsTestsStory: ThisStory = {
   name: "Breadcrumbs Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Trail">

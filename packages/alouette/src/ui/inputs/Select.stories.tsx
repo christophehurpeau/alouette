@@ -433,6 +433,7 @@ export const MenuWidthStory: ThisStory = {
 
 export const Tests: StoryObj<typeof Select> = {
   name: "Select Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
 
   render: () => (
     <Story noDarkMode>

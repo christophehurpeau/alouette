@@ -154,6 +154,7 @@ function getContainerWidth(element: HTMLElement): number {
 
 export const TestsCheckboxGroupStory: ThisStory = {
   name: "CheckboxGroup Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   args: { onValuesChange: fn() },
   render: (args) => (
     <Story noDarkMode>
@@ -258,6 +259,7 @@ export const TestsCheckboxGroupStory: ThisStory = {
 
 export const TestsStandaloneCheckboxStory: ThisStory = {
   name: "Checkbox Standalone Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Standalone">

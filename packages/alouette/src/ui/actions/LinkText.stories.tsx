@@ -232,6 +232,7 @@ export const LinkTextInParagraphStory: ThisStory = {
 
 export const LinkTextTestsStory: ThisStory = {
   name: "LinkText Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Links">

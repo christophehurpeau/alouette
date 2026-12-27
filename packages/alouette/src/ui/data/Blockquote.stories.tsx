@@ -127,6 +127,7 @@ export const BlockquoteVariantsStory: ThisStory = {
 
 export const BlockquoteTestsStory: ThisStory = {
   name: "Blockquote Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Semantics">

@@ -233,6 +233,7 @@ function ToggledRail(): ReactNode {
 
 export const TestsPeekRailStory: ThisStory = {
   name: "PeekRail Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Peeking">

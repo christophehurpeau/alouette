@@ -613,6 +613,7 @@ async function expectStillOpen(dialog: HTMLElement): Promise<void> {
 
 export const Tests: StoryObj<typeof AlertDialog> = {
   name: "AlertDialog Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Confirm variant">

@@ -134,6 +134,7 @@ export const VariantsColorModePickerStory: ThisStory = {
 
 export const TestsColorModePickerStory: ThisStory = {
   name: "ColorModePicker Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="with-system">

@@ -116,6 +116,7 @@ function scrollContent(region: HTMLElement): HTMLElement {
 
 export const TestsGradientBackgroundStory: StoryObj = {
   name: "GradientBackground Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="GradientScrollView">

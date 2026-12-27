@@ -167,6 +167,7 @@ export const VariantsExternalLinkTextStory: ThisStory = {
 
 export const TestsExternalLinkTextStory: ThisStory = {
   name: "ExternalLinkText Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Enabled">

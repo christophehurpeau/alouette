@@ -130,6 +130,7 @@ function getContainerWidth(element: HTMLElement): number {
 
 export const TestsRadioGroupStory: StoryObj<typeof RadioGroup> = {
   name: "RadioGroup Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Uncontrolled">

@@ -582,6 +582,7 @@ export const VariantsAppSidebarLayoutStory: ThisStory = {
 
 export const TestsAppSidebarLayoutStory: ThisStory = {
   name: "AppSidebarLayout Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Full layout">

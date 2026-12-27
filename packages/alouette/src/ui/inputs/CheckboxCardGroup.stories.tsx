@@ -217,6 +217,7 @@ function getBoxBorderColor(card: HTMLElement): string {
 
 export const TestsCheckboxCardGroupStory: ThisStory = {
   name: "CheckboxCardGroup Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Uncontrolled">
@@ -284,6 +285,7 @@ export const TestsCheckboxCardGroupStory: ThisStory = {
 
 export const TestsDisabledCheckboxCardGroupStory: ThisStory = {
   name: "CheckboxCardGroup Disabled Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Disabled group">
@@ -320,6 +322,7 @@ export const TestsDisabledCheckboxCardGroupStory: ThisStory = {
 
 export const TestsStackCheckboxCardGroupStory: ThisStory = {
   name: "CheckboxCardGroup Stack Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Stack">

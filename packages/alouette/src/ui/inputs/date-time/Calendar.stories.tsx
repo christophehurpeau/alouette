@@ -185,6 +185,7 @@ function ControlledCalendar({
 
 export const CalendarTestsStory: ThisStory = {
   name: "Calendar Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
     <Story noDarkMode>

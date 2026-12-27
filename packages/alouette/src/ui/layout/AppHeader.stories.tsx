@@ -610,6 +610,7 @@ function SessionHeader(): ReactNode {
   );
 }
 
+// Snapshotted, unlike other tests: no other story shows a crowded header.
 export const TestsAppHeaderStory: ThisStory = {
   name: "AppHeader Tests",
   render: () => (

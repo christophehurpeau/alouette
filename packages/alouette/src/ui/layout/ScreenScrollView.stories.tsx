@@ -118,6 +118,7 @@ export const VariantsStory: StoryObj = {
 
 export const Tests: StoryObj = {
   name: "ScreenScrollView Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Composed defaults">

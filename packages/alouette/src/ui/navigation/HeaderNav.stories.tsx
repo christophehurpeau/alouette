@@ -310,6 +310,7 @@ function RouterDemo(): ReactNode {
 
 export const TestsHeaderNavStory: ThisStory = {
   name: "HeaderNav Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Uncontrolled">

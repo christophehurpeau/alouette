@@ -267,6 +267,7 @@ export const VariantsStory: StoryObj = {
   ),
 };
 
+// Snapshotted, unlike other tests: no other story shows a header slot that renders nothing.
 export const TestsStory: StoryObj = {
   name: "ScreenFlatList Tests",
   render: () => (

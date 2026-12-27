@@ -152,6 +152,7 @@ export const VariantsStory: ThisStory = {
   },
 };
 
+// Snapshotted, unlike other tests: no other story shows an italic text.
 export const Tests: ThisStory = {
   name: "Text Tests",
   render: () => (

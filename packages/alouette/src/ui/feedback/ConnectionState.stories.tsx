@@ -135,6 +135,7 @@ export const ConnectionStateVariantsStory: ThisStory = {
 
 export const ConnectionStateTestsStory: ThisStory = {
   name: "ConnectionState Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Short label">

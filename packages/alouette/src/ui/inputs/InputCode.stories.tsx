@@ -207,6 +207,7 @@ function caretOf(cells: HTMLElement): Element | undefined {
 
 export const TestsInputCodeStory: ThisStory = {
   name: "InputCode Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   args: { onValueChange: fn(), onComplete: fn() },
   render: (args) => (
     <Story noDarkMode>

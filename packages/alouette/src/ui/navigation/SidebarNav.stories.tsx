@@ -309,6 +309,7 @@ export const VariantsSidebarNavStory: ThisStory = {
 
 export const TestsSidebarNavStory: ThisStory = {
   name: "SidebarNav Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Sections">
@@ -458,6 +459,7 @@ async function expectDigitsCentered(pill: HTMLElement): Promise<void> {
 
 export const CountTestsSidebarNavStory: ThisStory = {
   name: "SidebarNav Count Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Live count">

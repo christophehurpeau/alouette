@@ -78,6 +78,7 @@ export const CodeVariantsStory: ThisStory = {
 
 export const CodeTestsStory: ThisStory = {
   name: "Code Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Semantics">

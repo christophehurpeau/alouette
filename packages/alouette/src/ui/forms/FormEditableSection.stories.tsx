@@ -238,6 +238,7 @@ export const FormEditableSectionVariantsStory: ThisStory = {
   ),
 };
 
+// Snapshotted, unlike other tests: no other story shows a submit the server rejected, in its dialog.
 export const FormEditableSectionTestsStory: ThisStory = {
   name: "FormEditableSection Tests",
   render: () => (

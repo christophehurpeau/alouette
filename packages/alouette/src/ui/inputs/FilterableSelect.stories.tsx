@@ -506,6 +506,7 @@ export const FilterableSelectVariantsStory: ThisStory = {
 
 export const FilterableSelectTestsStory: ThisStory = {
   name: "FilterableSelect Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
 
   render: () => (
     <Story noDarkMode>
@@ -787,6 +788,7 @@ const filterSpies = { onChange: fn(), onClose: fn() };
 
 export const FilterableSelectMultipleTestsStory: ThisStory = {
   name: "FilterableSelect Multiple Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
 
   render: () => (
     <Story noDarkMode>
