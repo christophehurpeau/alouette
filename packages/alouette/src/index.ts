@@ -347,6 +347,8 @@ export {
   IndeterminateLinearProgress,
   LinearProgress,
 } from "./ui/feedback/LinearProgress";
+export type { MeterProps, MeterStatus } from "./ui/feedback/Meter";
+export { Meter } from "./ui/feedback/Meter";
 export type {
   CircularProgressProps,
   CircularProgressSize,
