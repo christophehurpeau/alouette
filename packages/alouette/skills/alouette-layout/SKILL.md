@@ -1,16 +1,20 @@
 ---
 name: alouette-layout
 description: >
-  Build a screen's structure: cards with the surface utilities on a Box, rows
-  and columns, SectionTitle, the page column, scrollable screens and long
-  lists with their safe areas, centered screens, gradient and glow
-  backgrounds, the spacing, radius and shadow scale. Load when building screen
-  structure, cards, a section heading, spacing, a scrollable screen, or a
-  background. The shell around every screen is alouette-app-shell.
+  Build a screen's structure: PageHeader (a screen's title, its actions and the
+  way back), cards with the surface utilities on a Box, rows and columns,
+  SectionTitle, the page column, scrollable screens and long lists with their
+  safe areas, centered screens, gradient and glow backgrounds, the spacing,
+  radius and shadow scale. Load when building screen structure, a page title
+  with buttons, a back button, cards, a section heading, spacing, a scrollable
+  screen, or a background. The shell around every screen is
+  alouette-app-shell.
 sources:
   - packages/alouette/src/ui/containers/Box.tsx
   - packages/alouette/scripts/build-css.ts
   - packages/alouette/src/ui/stacks/Separator.tsx
+  - packages/alouette/src/ui/layout/PageHeader.tsx
+  - packages/alouette/src/ui/layout/PageHeaderBack.tsx
   - packages/alouette/src/ui/layout/SectionTitle.tsx
   - packages/alouette/src/ui/layout/GradientBackground.tsx
   - packages/alouette/src/ui/layout/GradientScrollView.tsx
@@ -128,6 +132,48 @@ import { SectionTitle } from "alouette";
   {rows}
 </View>;
 ```
+
+### Page header
+
+`PageHeader` opens the content of a screen: its level 1 heading, one per screen,
+and what can be done on the page. It arranges the actions for any title length
+and width, so never put them in a `flex-row` beside a title by hand.
+
+```tsx
+import { Button, PageHeader, PageHeaderBack } from "alouette";
+
+<View className="page-container gap-l py-l">
+  <PageHeader
+    title="Repositories"
+    back={
+      <Link asChild href="/organizations/alouette">
+        <PageHeaderBack label="Back to alouette" />
+      </Link>
+    }
+    actions={
+      <>
+        <Button accent="neutral" text="Import" onPress={openImport} />
+        <Button variant="filled" text="New repository" onPress={create} />
+      </>
+    }
+  />
+  {content}
+</View>;
+```
+
+- `actions`: one button, or several as the direct children of a fragment (a
+  component returning two buttons counts as one action), the primary one last.
+  Beyond three, group the others in a `Menu` (alouette-menus/SKILL.md).
+- `back` takes a `PageHeaderBack`, whose `label` says where it leads. To go back in
+  the history, give it an `onPress` and no `href`.
+- `breadcrumbs` takes a `Breadcrumbs` (alouette-navigation/SKILL.md), for a deep
+  hierarchy. One or the other, rarely both.
+- `description`: leave it out unless it says what the title does not.
+- `Tabs` go under the header, as its sibling.
+
+A section inside the screen is headed by a `SectionTitle`. `AppHeader`
+(alouette-app-shell/SKILL.md) is the bar with the brand and the app's navigation,
+the same on every screen: a page's title and actions never go in it.
 
 ### Boxes
 
