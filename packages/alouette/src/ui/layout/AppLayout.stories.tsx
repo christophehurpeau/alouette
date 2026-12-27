@@ -230,6 +230,19 @@ function DemoEmptyScreen(): ReactNode {
   );
 }
 
+function BoxedShell(): ReactNode {
+  return (
+    <AppLayout
+      aria-label="Boxed shell"
+      header={<AppHeader brand={<AppHeaderBrand title="Boxed" />} />}
+    >
+      <View className="page-container py-m">
+        <Text className="text-base">Boxed content</Text>
+      </View>
+    </AppLayout>
+  );
+}
+
 export const PreviewAppLayoutStory: ThisStory = {
   name: "AppLayout Preview",
   parameters: { chromatic: { disableSnapshot: true } },
@@ -365,14 +378,37 @@ export const VariantsAppLayoutStory: ThisStory = {
             <DemoEmptyScreen />
           </AppLayout>
         </DemoFrame>
+        <Text className="text-sm text-muted">
+          Narrow: the screen wraps its text instead of widening the row
+        </Text>
+        <NarrowFrame>
+          <AppLayout
+            header={<DemoHeader />}
+            sidebar={
+              <DemoSidebar label="Narrow screen" className="w-[220px]" />
+            }
+            footer={<DemoFooter />}
+          >
+            <DemoEmptyScreen />
+          </AppLayout>
+        </NarrowFrame>
+      </Story.Section>
+
+      <Story.Section title="Boxed page">
+        <Text className="text-sm text-muted">
+          `page-container`: the content starts under the brand of a boxed header
+        </Text>
+        <DemoFrame>
+          <BoxedShell />
+        </DemoFrame>
       </Story.Section>
     </Story>
   ),
 };
 
-// Snapshotted, unlike other tests: no other story shows a boxed page.
 export const TestsAppLayoutStory: ThisStory = {
   name: "AppLayout Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Full shell">
@@ -421,14 +457,7 @@ export const TestsAppLayoutStory: ThisStory = {
       </Story.Section>
       <Story.Section title="Boxed page">
         <DemoFrame>
-          <AppLayout
-            aria-label="Boxed shell"
-            header={<AppHeader brand={<AppHeaderBrand title="Boxed" />} />}
-          >
-            <View className="page-container py-m">
-              <Text className="text-base">Boxed content</Text>
-            </View>
-          </AppLayout>
+          <BoxedShell />
         </DemoFrame>
       </Story.Section>
       <Story.Section title="Sticky rail">

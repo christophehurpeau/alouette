@@ -263,13 +263,21 @@ export const VariantsStory: StoryObj = {
       <Story.Section title="Short list — the footer stays at the bottom">
         <ShortContactScreenListWithChrome />
       </Story.Section>
+
+      <Story.Section title="Header slot rendering nothing">
+        <WithoutHeaderContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Under a transparent native header">
+        <UnderNativeHeaderContactScreenList />
+      </Story.Section>
     </Story>
   ),
 };
 
-// Snapshotted, unlike other tests: no other story shows a header slot that renders nothing.
 export const TestsStory: StoryObj = {
   name: "ScreenFlatList Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Long list">

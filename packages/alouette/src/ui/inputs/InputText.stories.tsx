@@ -214,9 +214,9 @@ export const Variants: ThisStory = {
   ),
 };
 
-// Snapshotted, unlike other tests: no other story shows an invalid input.
 export const Tests: StoryObj<typeof InputText> = {
   name: "InputText Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
 
   render: () => (
     <Story noDarkMode>

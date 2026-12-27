@@ -1,11 +1,13 @@
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
+import type { Control } from "react-hook-form";
 import type { EditableSectionProps } from "../containers/EditableSection";
 import { Badge } from "../data/Badge";
 import { InputText } from "../inputs/InputText";
 import { Paragraph, Text } from "../primitives/Text";
 import { View } from "../primitives/View";
+import { RejectedFormEditor } from "../story-components/RejectedFormEditor";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
 import { FormValidationError } from "./Form";
 import {
@@ -24,6 +26,52 @@ function submitErrorToMessage(error: unknown): string {
 interface EventFormValues {
   date: string;
   notes: string;
+}
+
+interface EventFieldsProps {
+  control: Control<EventFormValues>;
+}
+
+function EventFields({ control }: EventFieldsProps): ReactNode {
+  return (
+    <View className="gap-m">
+      <FormField
+        control={control}
+        name="date"
+        label="Date"
+        required="A date is required."
+        render={({ field, labelId, describedBy, invalid, required }) => (
+          <InputText
+            ref={field.ref}
+            value={field.value}
+            aria-labelledby={labelId}
+            aria-describedby={describedBy}
+            aria-required={required}
+            invalid={invalid}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+          />
+        )}
+      />
+      <FormField
+        control={control}
+        name="notes"
+        label="Before you come"
+        render={({ field, labelId, describedBy, invalid, required }) => (
+          <InputText
+            ref={field.ref}
+            value={field.value}
+            aria-labelledby={labelId}
+            aria-describedby={describedBy}
+            aria-required={required}
+            invalid={invalid}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+          />
+        )}
+      />
+    </View>
+  );
 }
 
 interface EventSectionProps extends Partial<
@@ -77,45 +125,7 @@ function EventSection({
       closeButtonAriaLabel="Close editor"
       submitErrorToMessage={submitErrorToMessage}
       defaultValues={{ date, notes }}
-      render={({ control }) => (
-        <View className="gap-m">
-          <FormField
-            control={control}
-            name="date"
-            label="Date"
-            required="A date is required."
-            render={({ field, labelId, describedBy, invalid, required }) => (
-              <InputText
-                ref={field.ref}
-                value={field.value}
-                aria-labelledby={labelId}
-                aria-describedby={describedBy}
-                aria-required={required}
-                invalid={invalid}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-              />
-            )}
-          />
-          <FormField
-            control={control}
-            name="notes"
-            label="Before you come"
-            render={({ field, labelId, describedBy, invalid, required }) => (
-              <InputText
-                ref={field.ref}
-                value={field.value}
-                aria-labelledby={labelId}
-                aria-describedby={describedBy}
-                aria-required={required}
-                invalid={invalid}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-              />
-            )}
-          />
-        </View>
-      )}
+      render={({ control }) => <EventFields control={control} />}
       onSubmit={(values) => {
         if (failing) throw new Error("The server rejected the change.");
         setDate(values.date);
@@ -233,14 +243,22 @@ export const FormEditableSectionVariantsStory: ThisStory = {
           title="Rejected by the server"
           editAriaLabel="Edit rejected"
         />
+        <RejectedFormEditor<EventFormValues>
+          title="Rejected by the server"
+          defaultValues={{
+            date: "12 August 2026",
+            notes: "The gate closes at 19:00.",
+          }}
+          render={({ control }) => <EventFields control={control} />}
+        />
       </Story.Section>
     </Story>
   ),
 };
 
-// Snapshotted, unlike other tests: no other story shows a submit the server rejected, in its dialog.
 export const FormEditableSectionTestsStory: ThisStory = {
   name: "FormEditableSection Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Edit lifecycle">

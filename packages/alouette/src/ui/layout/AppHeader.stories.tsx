@@ -279,6 +279,25 @@ function LoggedInActions({ onLogOut }: LoggedInActionsProps): ReactNode {
   );
 }
 
+function CrowdedHeader(): ReactNode {
+  return (
+    <View className="w-[1152px]">
+      <SegmentedNavHeader
+        aria-label="Crowded header"
+        navLabel="Crowded navigation"
+        brand={
+          <AppHeaderBrand
+            href="/"
+            brandLogo={<BrandLogo icon={<BirdRegularIcon />} />}
+            title="Alouette Design System"
+          />
+        }
+        actions={<LoggedInActions />}
+      />
+    </View>
+  );
+}
+
 // The picker reports the stored preference and a ScopedTheme applies it, so choosing an option re-themes the
 // header and the page under it — what an app wires to its own stored value. The
 // `system-lock` variant is the two-chip one: it starts on `system`, where the chip the
@@ -473,6 +492,14 @@ export const VariantsAppHeaderStory: ThisStory = {
         />
       </Story.Section>
 
+      <Story.Section title="Crowded">
+        <Text className="text-sm text-muted">
+          Each slot keeps the width of what it holds: the title never runs under
+          the navigation
+        </Text>
+        <CrowdedHeader />
+      </Story.Section>
+
       <Story.Section title="Brand">
         <Text className="text-sm text-muted">Link (href)</Text>
         <AppHeader brand={<DemoBrand />} contentWidth="full" />
@@ -611,9 +638,9 @@ function SessionHeader(): ReactNode {
   );
 }
 
-// Snapshotted, unlike other tests: no other story shows a crowded header.
 export const TestsAppHeaderStory: ThisStory = {
   name: "AppHeader Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Full header">
@@ -658,20 +685,7 @@ export const TestsAppHeaderStory: ThisStory = {
         />
       </Story.Section>
       <Story.Section title="Crowded">
-        <View className="w-[1200px]">
-          <SegmentedNavHeader
-            aria-label="Crowded header"
-            navLabel="Crowded navigation"
-            brand={
-              <AppHeaderBrand
-                href="/"
-                brandLogo={<BrandLogo icon={<BirdRegularIcon />} />}
-                title="Alouette Design System"
-              />
-            }
-            actions={<LoggedInActions />}
-          />
-        </View>
+        <CrowdedHeader />
       </Story.Section>
       <Story.Section title="Color mode">
         <ThemedAppHeader />
