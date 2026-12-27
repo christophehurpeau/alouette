@@ -2,6 +2,7 @@ import { expect, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SwatchesRegularIcon } from "alouette-icons/phosphor-icons/Swatches";
 import { type ReactNode, useState } from "react";
+import { controlHeightsPx } from "../../controlSizes";
 import { Button } from "../actions/Button";
 import { DecisionBar } from "../actions/DecisionBar";
 import { Text } from "../primitives/Text";
@@ -184,23 +185,40 @@ export const Variants: ThisStory = {
       </Story.Section>
     </Story>
   ),
-  play: async ({ canvasElement }) => {
-    // The dismiss button is a full control, yet a dismissible message is no
-    // taller than one without it.
+  play: async ({ canvasElement, globals }) => {
+    const controlHeights =
+      controlHeightsPx[
+        globals.density === "compact" ? "compact" : "comfortable"
+      ];
+
+    // The dismiss button is a full control, yet the icon and the text alone
+    // give a dismissible message its height. Not compared with the message
+    // without the button: on a phone, only one of the two may wrap.
     for (const size of SIZES) {
       for (const group of within(canvasElement).getAllByLabelText(
         `${size} messages`,
       )) {
-        const [plain, dismissible] = [...group.children].map(laidOutBox);
-        if (!plain || !dismissible) throw new Error("Expected two messages");
-        await expect(dismissible.getBoundingClientRect().height).toBe(
-          plain.getBoundingClientRect().height,
+        const dismissible = group.lastElementChild;
+        if (!dismissible) throw new Error("Expected a dismissible message");
+        const frame = laidOutBox(dismissible);
+        const icon = frame.querySelector("svg");
+        const text = frame.querySelector("p");
+        if (!icon || !text) throw new Error("Expected an icon and a text");
+        const { paddingTop, paddingBottom } = getComputedStyle(frame);
+        await expect(frame.getBoundingClientRect().height).toBeCloseTo(
+          Number.parseFloat(paddingTop) +
+            Math.max(
+              icon.getBoundingClientRect().height,
+              text.getBoundingClientRect().height,
+            ) +
+            Number.parseFloat(paddingBottom),
+          1,
         );
         const dismiss = within(group).getByRole("button", {
           name: "Close message",
         });
         await expect(dismiss.getBoundingClientRect().height).toBe(
-          size === "lg" ? 44 : 38,
+          controlHeights[size === "lg" ? "md" : "sm"],
         );
       }
     }
