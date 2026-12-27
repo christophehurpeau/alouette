@@ -23,6 +23,7 @@ import type {
   SegmentedVariant,
 } from "../selection/SelectionContext";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { NavBar } from "./NavBar";
 import { NavBarItem, type NavBarItemProps } from "./NavBarItem";
 
@@ -791,6 +792,12 @@ function LiveCountNavBar(): ReactNode {
           }}
         />
         <Button
+          text="Receive 1 more"
+          onPress={() => {
+            setCount((current) => current + 1);
+          }}
+        />
+        <Button
           text="Read all"
           onPress={() => {
             setCount(0);
@@ -892,6 +899,8 @@ export const CountTestsNavBarStory: ThisStory = {
     await expect(hiddenDecorations(iconInbox)).toHaveLength(1);
 
     const pill = countPill(inbox, "3");
+    await expect(getComputedStyle(pill).animationName).toBe("zoom-in");
+    finishAnimations();
     await expect(within(inbox).getByText("Inbox")).toBeVisible();
     await expect(inbox).toHaveAttribute("aria-current", "page");
     await expect(inbox).toHaveAttribute("href", "/inbox");
@@ -907,12 +916,22 @@ export const CountTestsNavBarStory: ThisStory = {
     // The glyphs, not a line box, sit in the middle of the pill.
     await expectDigitsCentered(pill);
 
+    // Another count in the pill already there: only the digits move.
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Receive 1 more" }),
+    );
+    await expect(countPill(inbox, "4")).toBe(pill);
+    await expect(
+      getComputedStyle(within(inbox).getByText("4")).animationName,
+    ).toBe("count-up");
+
     await userEvent.click(canvas.getByRole("button", { name: "Read all" }));
 
+    // The name drops the count at once, while the pill leaves.
     await waitFor(() =>
       expect(liveCanvas.getByRole("link", { name: "Inbox" })).toBe(inbox),
     );
-    await expect(liveCanvas.queryByText("3")).toBeNull();
+    await waitFor(() => expect(within(inbox).queryByText("4")).toBeNull());
     await expect(hiddenDecorations(iconInbox)).toHaveLength(0);
 
     // A disabled group keeps the count in the name and drops the href.

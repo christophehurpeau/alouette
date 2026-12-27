@@ -518,6 +518,7 @@ function FilterableSelectField<TOption extends SelectOption>({
               variant={variant}
               labelTruncation={labelTruncation}
               disabled={disabled}
+              open={open}
             />
           </InteractiveBox>
         </StableAccentScope>

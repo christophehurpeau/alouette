@@ -89,6 +89,10 @@ const animateTokens = {
   "fade-out": `fade-out ${animationDurationsMs.fade}ms ${easings.exit} forwards`,
   // A glyph answering an action: a button's outcome.
   "zoom-in": `zoom-in ${animationDurationsMs.fade}ms ${easings.enter}`,
+  "zoom-out": `zoom-out ${animationDurationsMs.dismiss}ms ${easings.exit} forwards`,
+  // A count taking its new value, rising as it grows and dropping as it shrinks.
+  "count-up": `count-up ${animationDurationsMs.fast}ms ${easings.enter}`,
+  "count-down": `count-down ${animationDurationsMs.fast}ms ${easings.enter}`,
   // A row that just arrived (HeldListItem): a ring fading from full to its
   // resting opacity-0, which changes no layout and leaves the text alone.
   highlight: `fade-out ${animationDurationsMs.highlight}ms ${easings.exit}`,
@@ -468,6 +472,39 @@ ${Object.entries(variables)
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes zoom-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes count-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes count-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

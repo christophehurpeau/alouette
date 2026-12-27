@@ -22,7 +22,7 @@ Two mechanisms, on web and native, with no animation library in your code:
 - **Transitions**: `transition-*` + `duration-*` + `ease-*` for a change of state.
 - **Presence**: `PresenceOne` / `PresenceList` play keyframes on mount and unmount
   (`animate-slide-in/out`, `animate-collapse-in/out`, `animate-fade-in/out`).
-  `animate-zoom-in` is an entrance alone, for a glyph answering an action.
+  `animate-zoom-in/out` is for a glyph or a badge.
 
 Overlays (`Popover`, `Menu`, `Select`, `Tooltip`, `Modal`) are already animated: never
 wrap their content in a presence.

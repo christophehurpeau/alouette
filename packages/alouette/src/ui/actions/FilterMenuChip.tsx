@@ -1,4 +1,3 @@
-import { CaretDownRegularIcon } from "alouette-icons/phosphor-icons/CaretDown";
 import type { ReactNode } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { useDensity } from "../../core/DensityContext";
@@ -6,8 +5,8 @@ import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import type { TooltipProps } from "../containers/Tooltip";
 import type { SVGIconElement } from "../primitives/Icon";
-import { Icon } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
+import { MenuCaret } from "../primitives/MenuCaret";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { DisabledReasonTooltip } from "./DisabledReasonTooltip";
@@ -24,7 +23,6 @@ const filterMenuChipVariants = tv({
     label: "text-xs",
     value: "text-sm",
     icon: "",
-    caretFrame: "shrink-0 transition-transform duration-fast",
     caret: "",
   },
   variants: {
@@ -33,10 +31,6 @@ const filterMenuChipVariants = tv({
       false: { value: "font-body" },
     },
     disabled: { true: {}, false: {} },
-    expanded: {
-      true: { caretFrame: "rotate-180" },
-      false: {},
-    },
     compact: {
       true: { label: "leading-tight", value: "leading-tight" },
       false: {},
@@ -132,7 +126,6 @@ export function FilterMenuChip({
         const styles = filterMenuChipVariants({
           active,
           disabled: isDisabled,
-          expanded: triggerParams["aria-expanded"],
           compact: density === "compact",
         });
         return (
@@ -164,13 +157,11 @@ export function FilterMenuChip({
                 {value ?? placeholder}
               </Text>
             </View>
-            <View className={styles.caretFrame()}>
-              <Icon
-                icon={<CaretDownRegularIcon />}
-                size={16}
-                className={styles.caret()}
-              />
-            </View>
+            <MenuCaret
+              open={triggerParams["aria-expanded"]}
+              size={16}
+              className={styles.caret()}
+            />
           </PressableBox>
         );
       }}

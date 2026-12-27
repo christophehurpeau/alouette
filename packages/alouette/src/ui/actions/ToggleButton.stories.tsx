@@ -4,7 +4,7 @@ import {
   StarFillIcon,
   StarRegularIcon,
 } from "alouette-icons/phosphor-icons/Star";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { DensityScope } from "../containers/DensityScope";
 import { View } from "../primitives/View";
@@ -140,18 +140,39 @@ function SizesRow(): ReactNode {
   );
 }
 
+interface ReactionProps {
+  emoji: string;
+  name: string;
+  othersCount: number;
+  defaultPressed?: boolean;
+}
+
+function Reaction({
+  emoji,
+  name,
+  othersCount,
+  defaultPressed = false,
+}: ReactionProps): ReactNode {
+  const [pressed, setPressed] = useState(defaultPressed);
+  const count = othersCount + (pressed ? 1 : 0);
+  return (
+    <ToggleButton
+      pressed={pressed}
+      size="sm"
+      text={emoji}
+      count={count}
+      aria-label={`${name}, ${count}`}
+      onPressedChange={setPressed}
+    />
+  );
+}
+
 function ReactionsRow(): ReactNode {
   return (
     <View className="flex-row flex-wrap gap-xs">
-      <ToggleButton
-        defaultPressed
-        size="sm"
-        text="❤️"
-        count={4}
-        aria-label="Like, 4"
-      />
-      <ToggleButton size="sm" text="🎉" count={12} aria-label="Hooray, 12" />
-      <ToggleButton size="sm" text="👀" count={1} aria-label="Eyes, 1" />
+      <Reaction defaultPressed emoji="❤️" name="Like" othersCount={3} />
+      <Reaction emoji="🎉" name="Hooray" othersCount={12} />
+      <Reaction emoji="👀" name="Eyes" othersCount={1} />
     </View>
   );
 }
@@ -282,5 +303,28 @@ export const ToggleButtonDisabledReasonStory: ThisStory = {
     await userEvent.click(favorite, { pointerEventsCheck: 0 });
     await expect(favorite).toHaveAttribute("aria-pressed", "false");
     await expect(args.onPressedChange).not.toHaveBeenCalled();
+  },
+};
+
+export const ToggleButtonCountMotionStory: ThisStory = {
+  name: "ToggleButton Count Motion",
+  parameters: { layout: "padded" },
+  render: () => <ReactionsRow />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const countAnimation = (digits: string): string =>
+      getComputedStyle(canvas.getByText(digits)).animationName;
+
+    // Counts there from the start stand still.
+    await expect(countAnimation("12")).toBe("none");
+
+    const hooray = canvas.getByRole("button", { name: "Hooray, 12" });
+    await userEvent.click(hooray);
+    await expect(countAnimation("13")).toBe("count-up");
+    await expect(hooray).toHaveFocus();
+
+    await userEvent.click(hooray);
+    await expect(countAnimation("12")).toBe("count-down");
+    await expect(countAnimation("4")).toBe("none");
   },
 };

@@ -10,8 +10,8 @@ import { View } from "../primitives/View";
 import {
   NavItemCountBadge,
   type NavItemCountProps,
-  isVisibleCount,
   navItemAccessibleName,
+  useVisibleNavItemCount,
 } from "./NavItemCount";
 import { useSidebarNavContext } from "./SidebarNavContext";
 
@@ -120,6 +120,7 @@ export function SidebarNavItem({
     onSelect,
     disabled: navDisabled,
   } = useSidebarNavContext();
+  const visibleCount = useVisibleNavItemCount(count);
   const selected = href !== undefined && currentValue === href;
   const isDisabled = disabled === true || navDisabled === true;
   const styles = sidebarNavItemVariants({ selected, disabled: isDisabled });
@@ -166,9 +167,9 @@ export function SidebarNavItem({
       >
         {label}
       </Text>
-      {isVisibleCount(count) ? (
+      {visibleCount ? (
         <NavItemCountBadge
-          count={count}
+          {...visibleCount}
           accent={countAccent}
           disabled={isDisabled}
         />

@@ -485,6 +485,11 @@ export const Tests: StoryObj<typeof Select> = {
     await userEvent.click(select);
     const listbox = await body.findByRole("listbox");
     await expect(select).toHaveAttribute("aria-expanded", "true");
+    finishAnimations();
+    const caret = select.lastElementChild;
+    if (!caret) throw new Error("expected a caret in the trigger");
+    await expect(getComputedStyle(caret).rotate).toBe("180deg");
+
     await expect(
       within(listbox).getByRole("option", { name: "Banana" }),
     ).toHaveAttribute("aria-selected", "true");

@@ -84,6 +84,7 @@ function SelectInner({
           variant={variant}
           labelTruncation={labelTruncation}
           disabled={disabled}
+          open={open}
         />
       </InteractiveBox>
       {/* Neutral, like the web listbox: the trigger's accent (danger while

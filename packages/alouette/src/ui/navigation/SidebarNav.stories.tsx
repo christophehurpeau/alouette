@@ -26,6 +26,7 @@ import { Button } from "../actions/Button";
 import { DensityScope } from "../containers/DensityScope";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { SidebarNav } from "./SidebarNav";
 import { SidebarNavItem } from "./SidebarNavItem";
 import { SidebarNavSection } from "./SidebarNavSection";
@@ -492,6 +493,7 @@ export const CountTestsSidebarNavStory: ThisStory = {
       dashboardLive,
     );
     const pill = countPill(proposals, "3");
+    finishAnimations();
     await expect(pill.getBoundingClientRect().height).toBe(22);
     // The glyphs, not a line box, sit in the middle of the pill.
     await expectDigitsCentered(pill);
@@ -515,7 +517,7 @@ export const CountTestsSidebarNavStory: ThisStory = {
     await waitFor(() =>
       expect(live.getByRole("link", { name: "Proposals" })).toBe(proposals),
     );
-    await expect(live.queryByText("3")).toBeNull();
+    await waitFor(() => expect(live.queryByText("3")).toBeNull());
     await expect(proposals).toHaveAttribute("aria-current", "page");
 
     const nav = within(canvas.getByRole("navigation", { name: "Counts" }));

@@ -151,6 +151,7 @@ export function Select({
             variant={variant}
             labelTruncation={labelTruncation}
             disabled={disabled}
+            open={isOpen}
           />
         </div>
       </StableAccentScope>

@@ -1,8 +1,8 @@
-import { CaretDownRegularIcon } from "alouette-icons/phosphor-icons/CaretDown";
 import type { ReactNode } from "react";
 import type { Accent, AccentOrNeutral } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
+import { MenuCaret } from "../primitives/MenuCaret";
 import { Text } from "../primitives/Text";
 import {
   type TextTruncation,
@@ -187,6 +187,8 @@ export interface SelectTriggerContentProps {
   disabled?: boolean;
   /** What the trigger opens, for a panel that is not a list. */
   panelIcon?: SVGIconElement;
+  /** Turns the caret; without effect on a `panelIcon`. */
+  open?: boolean;
 }
 
 export function SelectTriggerContent({
@@ -197,6 +199,7 @@ export function SelectTriggerContent({
   variant,
   disabled,
   panelIcon,
+  open = false,
 }: SelectTriggerContentProps): ReactNode {
   const state = ((): "disabled" | "placeholder" | "value" => {
     // Placeholder keeps its own color even when disabled (mirrors InputText,
@@ -232,11 +235,7 @@ export function SelectTriggerContent({
           <Icon icon={panelIcon} size={20} className={glyphStyles.caret()} />
         </View>
       ) : (
-        <Icon
-          icon={<CaretDownRegularIcon />}
-          size={18}
-          className={glyphStyles.caret()}
-        />
+        <MenuCaret open={open} size={18} className={glyphStyles.caret()} />
       )}
     </>
   );

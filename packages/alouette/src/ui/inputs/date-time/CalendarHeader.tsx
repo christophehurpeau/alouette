@@ -1,11 +1,9 @@
-import { CaretDownRegularIcon } from "alouette-icons/phosphor-icons/CaretDown";
 import { CaretLeftRegularIcon } from "alouette-icons/phosphor-icons/CaretLeft";
 import { CaretRightRegularIcon } from "alouette-icons/phosphor-icons/CaretRight";
-import { CaretUpRegularIcon } from "alouette-icons/phosphor-icons/CaretUp";
 import type { ReactNode } from "react";
 import { IconButton } from "../../actions/IconButton";
 import { PressableBox } from "../../actions/PressableBox";
-import { Icon } from "../../primitives/Icon";
+import { MenuCaret } from "../../primitives/MenuCaret";
 import { Text } from "../../primitives/Text";
 import { View } from "../../primitives/View";
 
@@ -50,13 +48,7 @@ export function CalendarHeader({
         >
           {monthLabel}
         </Text>
-        <Icon
-          icon={
-            choosingYear ? <CaretUpRegularIcon /> : <CaretDownRegularIcon />
-          }
-          size={16}
-          className="text-muted"
-        />
+        <MenuCaret open={choosingYear} size={16} className="text-muted" />
       </PressableBox>
       {choosingYear ? null : (
         <View className="flex-row">

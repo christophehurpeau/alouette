@@ -1,11 +1,11 @@
-import { CaretDownRegularIcon } from "alouette-icons/phosphor-icons/CaretDown";
 import type { ReactNode } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { Menu } from "../actions/Menu";
 import { PressableBox } from "../actions/PressableBox";
 import { Avatar } from "../data/Avatar";
-import { Icon, type SVGIconElement } from "../primitives/Icon";
+import type { SVGIconElement } from "../primitives/Icon";
+import { MenuCaret } from "../primitives/MenuCaret";
 
 // The disc is shorter than the row it sits in: the pressable keeps the full
 // touch target while the visible chip stays as compact as the bar needs.
@@ -55,8 +55,8 @@ export function AppHeaderAccount({
           {...triggerProps}
         >
           <Avatar name={name} icon={icon} accent={accent} variant="enabled" />
-          <Icon
-            icon={<CaretDownRegularIcon />}
+          <MenuCaret
+            open={triggerProps["aria-expanded"]}
             size={14}
             className="text-muted"
           />
