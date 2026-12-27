@@ -7,6 +7,7 @@ import type { GestureResponderEvent, PressableProps } from "react-native";
 const spaceActivatedRoles = new Set<string>([
   "checkbox",
   "combobox",
+  "option",
   "radio",
   "switch",
   "tab",
