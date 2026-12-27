@@ -74,7 +74,7 @@ interface Recording {
   frames: Frame[];
 }
 
-function parseStep(arg: string): Step {
+function parseStep(arg: string, index: number): Step {
   const separatorIndex = arg.indexOf(":");
   const action = stepActions.find(
     (stepAction) => stepAction === arg.slice(0, separatorIndex),
@@ -86,7 +86,7 @@ function parseStep(arg: string): Step {
   if (action === "wait" && !(Number(argument) > 0)) {
     throw new Error(`Invalid step "${arg}": wait takes milliseconds`);
   }
-  return { label: arg, action, argument };
+  return { label: `${index + 1}. ${arg}`, action, argument };
 }
 
 function parseSize(size: string): { width: number; height: number } {
