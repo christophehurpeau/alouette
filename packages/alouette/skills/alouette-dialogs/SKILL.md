@@ -32,7 +32,7 @@ buttons). Read them first.
 
 `Modal` is a themed, accessible overlay you control with `visible` / `onClose`.
 `AlertDialog` builds on it for the confirm/alert/required decision pattern with a
-prebuilt footer. Both render through react-native's `Modal`, animate a fade, and
+prebuilt footer. Both render through react-native's `Modal`, fade in as the panel rises, and
 dismiss on backdrop press, the close button, the Android back button, and Escape
 (web). On web the page behind stops scrolling while one is open, and the focus
 opens on the panel's first control; on iOS the panel shrinks above the keyboard,

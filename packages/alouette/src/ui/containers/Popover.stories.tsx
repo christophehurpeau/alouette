@@ -1,11 +1,13 @@
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ComponentRef, type ReactNode, useRef, useState } from "react";
+import { ReducedMotionContext } from "../../core/ReducedMotionContext";
 import { Button } from "../actions/Button";
 import { Paragraph, Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { Box } from "./Box";
 import { Popover, type PopoverCloseReason, type PopoverProps } from "./Popover";
 
@@ -359,9 +361,100 @@ export const PopoverTests: ThisStory = {
     await step("without an anchor, an overlay", async () => {
       await userEvent.click(canvas.getByRole("button", { name: "Open sheet" }));
       const sheet = await screen.findByRole("dialog", { name: "Sheet" });
+      finishAnimations();
       await expect(within(sheet).getByText("Sheet content")).toBeVisible();
       await userEvent.keyboard("{Escape}");
       await expectClosed("Sheet");
     });
+  },
+};
+
+function playingAnimationsOf(element: Element): string[] {
+  return element
+    .getAnimations({ subtree: true })
+    .filter((animation) => animation instanceof CSSAnimation)
+    .map((animation) => animation.animationName);
+}
+
+const scrollToEnd = (element: HTMLElement | null): void => {
+  if (element) element.scrollTop = element.scrollHeight;
+};
+
+export const PopoverMotionStory: ThisStory = {
+  name: "Popover Motion",
+  parameters: { layout: "padded" },
+  render: () => (
+    <PopoverDemo aria-label="Filters" width="content" triggerLabel="Filters">
+      <div ref={scrollToEnd} className="h-[80px] overflow-y-auto">
+        <View className="h-[200px] justify-end">
+          <Text>Last filter</Text>
+        </View>
+      </div>
+    </PopoverDemo>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Filters" });
+    const queryPopover = (): HTMLElement | null =>
+      screen.queryByRole("dialog", { name: "Filters", hidden: true });
+
+    await step("enters", async () => {
+      await userEvent.click(trigger);
+      const popover = await screen.findByRole("dialog", { name: "Filters" });
+      await expect(playingAnimationsOf(popover)).toEqual(["panel-in"]);
+    });
+
+    await step("leaves as an inert picture of what it showed", async () => {
+      await userEvent.click(trigger);
+      await expect(queryPopover()).toBeNull();
+      const leaving = screen.getByText("Last filter");
+      const ghost = leaving.closest<HTMLElement>("body > *");
+      if (!ghost) throw new Error("expected a leaving panel");
+      await expect(ghost.inert).toBe(true);
+      await expect(playingAnimationsOf(ghost)).toEqual(["panel-out"]);
+      await expect(ghost.querySelector(".overflow-y-auto")?.scrollTop).toBe(
+        120,
+      );
+    });
+
+    await step("opens again while it leaves", async () => {
+      await userEvent.click(trigger);
+      const popover = await screen.findByRole("dialog", { name: "Filters" });
+      await waitFor(async () => {
+        await expect(screen.getAllByText("Last filter")).toHaveLength(1);
+      });
+      await expect(popover).toBeVisible();
+    });
+
+    await step("is gone once it has left", async () => {
+      await userEvent.click(trigger);
+      await waitFor(async () => {
+        await expect(screen.queryByText("Last filter")).toBeNull();
+      });
+    });
+  },
+};
+
+export const PopoverReducedMotionStory: ThisStory = {
+  name: "Popover Reduced Motion",
+  parameters: { layout: "padded" },
+  render: () => (
+    <ReducedMotionContext value>
+      <PopoverDemo aria-label="Filters" width="content" triggerLabel="Filters">
+        <Text>Last filter</Text>
+      </PopoverDemo>
+    </ReducedMotionContext>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button", {
+      name: "Filters",
+    });
+
+    await userEvent.click(trigger);
+    const popover = await screen.findByRole("dialog", { name: "Filters" });
+    await expect(playingAnimationsOf(popover)).toEqual([]);
+
+    await userEvent.click(trigger);
+    await expect(screen.queryByText("Last filter")).toBeNull();
   },
 };

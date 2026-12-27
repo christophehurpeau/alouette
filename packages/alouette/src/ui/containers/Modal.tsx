@@ -81,6 +81,10 @@ const modalVariants = tv({
     withFooter: {
       true: { scrollContent: "pb-0" },
     },
+    // Moves only: the modal around it already fades.
+    animated: {
+      true: { panel: "animate-rise-in" },
+    },
     // Native has no sticky positioning, so the footer sits below the scroll box
     // instead of inside it — outside the scroll content container it has to
     // carry that container's horizontal padding itself to stay aligned with the
@@ -143,6 +147,8 @@ export interface ModalPanelProps extends Omit<
 > {
   /** `true` under `Modal`; a panel rendered in flow is a non-modal dialog. */
   "aria-modal"?: boolean;
+  /** The panel rises into place as it mounts. */
+  animated?: boolean;
 }
 
 /**
@@ -160,6 +166,7 @@ export function ModalPanel({
   closeButtonAriaLabel = "Close",
   role = "dialog",
   "aria-modal": ariaModal,
+  animated = false,
   "aria-describedby": ariaDescribedby,
   testID,
 }: ModalPanelProps): ReactNode {
@@ -170,6 +177,7 @@ export function ModalPanel({
   const styles = modalVariants({
     size,
     withFooter: footer !== undefined,
+    animated,
     stuck: footer !== undefined && !isScrolledToEnd,
     detachedFooter: !supportsStickyPosition,
   });
@@ -267,7 +275,12 @@ export function Modal({
             className="flex-1 bg-translucent"
           >
             <View className="flex-1 flex-center p-l">
-              <ModalPanel aria-modal {...panelProps} onClose={onClose} />
+              <ModalPanel
+                aria-modal
+                animated={!reducedMotion}
+                {...panelProps}
+                onClose={onClose}
+              />
               {/* Backdrop is an absolutely-filled sibling behind the panel, so
                   it catches outside clicks without wrapping the panel — clicks
                   inside the panel never reach it. aria-hidden keeps this

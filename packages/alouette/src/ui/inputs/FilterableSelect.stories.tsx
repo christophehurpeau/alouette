@@ -17,6 +17,7 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
+import { finishAnimations } from "../story-components/finishAnimations";
 import {
   type FilterableMultipleSelectProps,
   FilterableSelect,
@@ -548,6 +549,7 @@ export const FilterableSelectTestsStory: ThisStory = {
     const dialog = await body.findByRole("dialog", {
       name: "christophehurpeau repository",
     });
+    finishAnimations();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(trigger).toHaveAttribute("aria-controls", dialog.id);
     await expect(dialog.getBoundingClientRect().top).toBeGreaterThan(

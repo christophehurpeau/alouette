@@ -34,6 +34,7 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Separator } from "../stacks/Separator";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { ActionErrorMessage } from "./ActionErrorMessage";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
@@ -429,6 +430,7 @@ export const TestsMenuStory: ThisStory = {
 
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const menu = await screen.findByRole("menu", { name: "Document actions" });
+    finishAnimations();
 
     const items = within(menu).getAllByRole("menuitem");
     const [rename, archive, open] = items;
@@ -646,6 +648,7 @@ export const LongMenuStory: ThisStory = {
       within(canvasElement).getByRole("button", { name: "Scripts" }),
     );
     const menu = await screen.findByRole("menu", { name: "Scripts" });
+    finishAnimations();
     const scroller = scrollParentOf(menu);
     const header = screen.getByText("tasks.json");
     const headerTop = header.getBoundingClientRect().top;

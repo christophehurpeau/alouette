@@ -27,6 +27,7 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Separator } from "../stacks/Separator";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { AppHeader, type AppHeaderProps } from "./AppHeader";
 import { AppHeaderAccount } from "./AppHeaderAccount";
 import { AppHeaderActions } from "./AppHeaderActions";
@@ -1060,6 +1061,7 @@ export const PhoneAppHeaderStory: ThisStory = {
       ).getByRole("button", { name: "Camille Hurel" }),
     );
     await screen.findByRole("menu");
+    finishAnimations();
     const pickers = screen.getAllByRole("radiogroup", { name: "Color mode" });
     await expect(pickers).toHaveLength(1);
     await expect(pickers[0]).toBeVisible();
