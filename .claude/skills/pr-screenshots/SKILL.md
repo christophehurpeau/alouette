@@ -1,6 +1,6 @@
 ---
 name: pr-screenshots
-description: Capture Storybook stories as PNGs and embed them in a pull request. Use when opening or updating a PR that changes how a component looks, or when asked for screenshots.
+description: Capture Storybook stories as PNGs, or their animations as GIFs, and embed them in a pull request. Use when opening or updating a PR that changes how a component looks or moves, or when asked for screenshots or a recording.
 ---
 
 `pnpm -C packages/storybook-native-app screenshots:stories` builds the static
@@ -49,14 +49,15 @@ for this.
    ```
 
    ```sh
-   gh pr edit <pr> --body-file <dir>/body.md \
-     --attach <dir>/<file>.png --attach <dir>/<other>.png
+   cd <dir> && gh pr edit <pr> -R <owner>/<repo> --body-file body.md \
+     --attach ./<file>.png --attach ./<other>.png
    ```
 
-   `gh` rewrites each `./<file>.png` reference to the uploaded URL (paths
-   resolve from the body file's directory). Check with `gh pr view <pr>` that
-   no `./` reference is left. Never commit screenshots to the repository or to
-   a branch.
+   `gh` rewrites a reference to the uploaded URL only where it is the same
+   text as the `--attach` path, which it resolves from the current directory:
+   run it from `<dir>`. It appends any other attachment to the end of the body.
+   Check with `gh pr view <pr>` that no `./` reference is left. Never commit
+   screenshots to the repository or to a branch.
 
 ## No story shows the change
 
@@ -76,3 +77,8 @@ files share a name, so the body references `./before/<file>.png` and
 `gh pr edit`. The `play` asserting the fix fails on the "before" build, so give that
 run a story whose `play` does not assert it, or capture it with the assertion
 temporarily removed.
+
+## Animations
+
+A change of motion (a transition, an enter or exit, a loop) is recorded, not
+only captured: read [references/animations.md](references/animations.md).

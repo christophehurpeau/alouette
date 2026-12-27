@@ -21,6 +21,7 @@
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/storybook-native-app'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/storybook-native-app'",
+    "record:stories": "node scripts/record-stories.ts",
     "screenshots:check": "pnpm run build-storybook && playwright test",
     "screenshots:stories": "node scripts/screenshot-stories.ts",
     "screenshots:update": "pnpm run build-storybook && rm -rf snapshots && playwright install chromium && playwright test --update-snapshots",

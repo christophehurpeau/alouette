@@ -25,7 +25,7 @@ pnpm -C ./packages/storybook-native-app test:e2e Radio   # filter by file
 
 You can't visually validate rendering — only behavior via `play`. Styling/material looks are the user's to confirm.
 
-A PR changing how a component looks embeds screenshots of its stories: invoke the `pr-screenshots` skill.
+A PR changing how a component looks or moves embeds screenshots or recordings of its stories: invoke the `pr-screenshots` skill.
 
 The bar is a design system other apps ship: a visual change is done when the
 component looks right in every state the change reaches, not when the reported
