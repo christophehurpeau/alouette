@@ -111,6 +111,10 @@ export type { EditableSectionProps } from "./ui/containers/EditableSection";
 export { EditableSection } from "./ui/containers/EditableSection";
 export type { ModalProps } from "./ui/containers/Modal";
 export { Modal } from "./ui/containers/Modal";
+export type { LightboxProps } from "./ui/containers/Lightbox";
+export { Lightbox } from "./ui/containers/Lightbox";
+export type { LightboxImageProps } from "./ui/containers/LightboxImage";
+export { LightboxImage } from "./ui/containers/LightboxImage";
 export type {
   AlertDialogProps,
   AlertDialogUsageProps,
