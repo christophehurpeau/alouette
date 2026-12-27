@@ -26,6 +26,14 @@ describe("tv", () => {
     expect(variants({ className: "text-lg" })).toBe("text-sharp text-lg");
   });
 
+  it("replaces an alouette easing", () => {
+    const variants = tv({ base: "transition-colors ease-standard" });
+
+    expect(variants({ className: "ease-exit" })).toBe(
+      "transition-colors ease-exit",
+    );
+  });
+
   it("merges a tv built with extend", () => {
     const parent = tv({ base: "flex-row px-m" });
     const child = tv({ extend: parent, base: "py-m" });

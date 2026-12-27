@@ -62,12 +62,22 @@ import { InteractiveBox, Text } from "alouette";
 For a custom transition, add `transition-*` utilities on an alouette component
 that forwards `className` so it composes with the built-in ones. Use the named
 `duration-*` tokens, never raw numbers — they mirror `animationDurationsMs`
-(`fast` 200, `fade` 300, `slide`/`progress` 600, `collapse` 800), and only they
+(`fast` 200, `fade` 300, `slide`/`progress` 600, `collapse` 400), and only they
 collapse under reduced motion:
 
 ```tsx
-<InteractiveBox className="transition-[background-color] duration-fast ease-in hover:bg-lowered" />
+<InteractiveBox className="transition-[background-color] duration-fast ease-standard hover:bg-lowered" />
 ```
+
+Three easings, by what the motion does:
+
+- `ease-standard`: a change of state on screen (hover, selection, a caret
+  turning, a height).
+- `ease-enter`: what arrives, decelerating into place.
+- `ease-exit`: what leaves, accelerating away.
+
+Never `ease-in` on a state change: nothing shows for the first third of it,
+which reads as lag.
 
 ## Presence: swap a single child
 

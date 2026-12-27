@@ -15,9 +15,9 @@ import { View } from "./View";
 const interactiveIconVariants = tv({
   slots: {
     frame: "relative shrink-0",
-    rest: "transition-opacity duration-fast ease-in group-hover:opacity-0 group-focus-visible:opacity-0 group-active:opacity-0",
+    rest: "transition-opacity duration-fast ease-standard group-hover:opacity-0 group-focus-visible:opacity-0 group-active:opacity-0",
     active:
-      "absolute inset-0 opacity-0 transition-opacity duration-fast ease-in group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100",
+      "absolute inset-0 opacity-0 transition-opacity duration-fast ease-standard group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100",
   },
   variants: {
     active: {

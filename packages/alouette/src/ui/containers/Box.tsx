@@ -39,7 +39,7 @@ export const interactiveBoxVariants = tv({
     // whole pixel, so it lands instantly while the ground fades, and it never
     // animates its way onto a compositing layer — which is what would redraw
     // the label (grayscale antialiasing, baseline re-snapped) and jump it.
-    "transition-[background-color,border-color] duration-fast ease-in",
+    "transition-[background-color,border-color] duration-fast ease-standard",
     "disabled:cursor-not-allowed disabled:opacity-70 aria-disabled:cursor-not-allowed aria-disabled:opacity-70",
   ].join(" "),
   variants: {

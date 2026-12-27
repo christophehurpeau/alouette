@@ -32,8 +32,8 @@ const sidebarNavItemVariants = tv({
   slots: {
     pressable:
       "relative flex-row items-center gap-xs overflow-visible rounded-sm px-m min-h-control-md",
-    chip: "absolute inset-0 -z-1 rounded-sm transition-opacity duration-fast ease-in",
-    foreground: "transition-[color] duration-fast ease-in",
+    chip: "absolute inset-0 -z-1 rounded-sm transition-opacity duration-fast ease-standard",
+    foreground: "transition-[color] duration-fast ease-standard",
     label: "flex-1 select-none text-base",
   },
   variants: {

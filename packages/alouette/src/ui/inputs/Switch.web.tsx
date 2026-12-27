@@ -13,9 +13,9 @@ const switchVariants = tv({
   slots: {
     pressable: "h-control-md w-[58px]",
     track:
-      "relative h-[36px] w-[58px] rounded-full overflow-hidden shadow-lowered pointer-events-auto transition-[background-color] duration-fast ease-in",
+      "relative h-[36px] w-[58px] rounded-full overflow-hidden shadow-lowered pointer-events-auto transition-[background-color] duration-fast ease-standard",
     thumb:
-      "absolute left-[3.6px] top-[3.6px] size-[28.8px] rounded-full transition-transform duration-fast ease-in",
+      "absolute left-[3.6px] top-[3.6px] size-[28.8px] rounded-full transition-transform duration-fast ease-standard",
   },
   variants: {
     checked: {

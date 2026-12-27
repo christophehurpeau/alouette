@@ -16,7 +16,7 @@ const disclosureVariants = tv({
     trigger: "flex-row items-center gap-xs self-start rounded-sm px-xs",
     // Icon reads only the tint from its className, so the rotation sits on a
     // wrapping view.
-    caretFrame: "transition-transform duration-disclose ease-in-out",
+    caretFrame: "transition-transform duration-disclose ease-standard",
     caret: "",
     label: "text-sm text-muted",
     // Clips for the height animation, and carries no padding: a box cannot

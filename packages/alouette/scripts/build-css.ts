@@ -36,7 +36,7 @@ const {
 // Presence's `exitDurationMs` stays in step with the exit animation.
 const animationDurationsMs = {
   slide: 600,
-  collapse: 800,
+  collapse: 400,
   disclose: 250,
   progress: 600,
   fade: 300,
@@ -47,15 +47,27 @@ const animationDurationsMs = {
   highlight: 1200,
 } as const;
 
+// `standard` for a change of state on screen, `enter` for what arrives (it
+// decelerates into place), `exit` for what leaves (it accelerates away). An
+// ease-in on a state change shows nothing for the first third of it, which
+// reads as lag: only what is leaving starts slowly.
+const easings = {
+  standard: "cubic-bezier(0.2, 0, 0, 1)",
+  enter: "cubic-bezier(0.16, 1, 0.3, 1)",
+  exit: "cubic-bezier(0.4, 0, 1, 1)",
+} as const;
+
+// Every exit holds its last frame (`forwards`), so nothing flashes back between
+// its end and the unmount.
 const animateTokens = {
-  "slide-in": `slide-in ${animationDurationsMs.slide}ms cubic-bezier(0.16, 1, 0.3, 1)`,
-  "slide-out": `slide-out ${animationDurationsMs.slide}ms cubic-bezier(0.16, 1, 0.3, 1)`,
-  "collapse-in": `collapse-in ${animationDurationsMs.collapse}ms ease-out`,
-  "collapse-out": `collapse-out ${animationDurationsMs.collapse}ms ease-out`,
+  "slide-in": `slide-in ${animationDurationsMs.slide}ms ${easings.enter}`,
+  "slide-out": `slide-out ${animationDurationsMs.slide}ms ${easings.enter} forwards`,
+  "collapse-in": `collapse-in ${animationDurationsMs.collapse}ms ${easings.standard}`,
+  "collapse-out": `collapse-out ${animationDurationsMs.collapse}ms ${easings.standard} forwards`,
   // Disclosure: the collapse keyframes at a pace that answers a press, shared
   // with the caret's rotation (`duration-disclose`).
-  "disclose-in": `collapse-in ${animationDurationsMs.disclose}ms cubic-bezier(0.2, 0, 0, 1)`,
-  "disclose-out": `collapse-out ${animationDurationsMs.disclose}ms cubic-bezier(0.2, 0, 0, 1)`,
+  "disclose-in": `collapse-in ${animationDurationsMs.disclose}ms ${easings.standard}`,
+  "disclose-out": `collapse-out ${animationDurationsMs.disclose}ms ${easings.standard} forwards`,
   // The drawn caret of InputCode: a step, like a real text caret.
   "caret-blink": `caret-blink ${animationDurationsMs.caret}ms step-end infinite`,
   // Tailwind's own pulse, redeclared so reduced motion zeroes it with the rest.
@@ -64,13 +76,12 @@ const animateTokens = {
   // segment keeps advancing around the track, slowly, so the work reads as
   // ongoing without the ring ever closing before it is done.
   crawl: `crawl ${animationDurationsMs.crawl}ms linear infinite`,
-  // An element entering or leaving in place. The exit holds its last frame,
-  // so nothing flashes back between its end and the unmount.
-  "fade-in": `fade-in ${animationDurationsMs.fade}ms ease-out`,
-  "fade-out": `fade-out ${animationDurationsMs.fade}ms ease-in forwards`,
+  // An element entering or leaving in place.
+  "fade-in": `fade-in ${animationDurationsMs.fade}ms ${easings.enter}`,
+  "fade-out": `fade-out ${animationDurationsMs.fade}ms ${easings.exit} forwards`,
   // A row that just arrived (HeldListItem): a ring fading from full to its
   // resting opacity-0, which changes no layout and leaves the text alone.
-  highlight: `fade-out ${animationDurationsMs.highlight}ms ease-in`,
+  highlight: `fade-out ${animationDurationsMs.highlight}ms ${easings.exit}`,
 } as const;
 
 const reducedMotionVariables = {
@@ -220,6 +231,11 @@ ${Object.entries(controlSizesPx.comfortable)
   /* the boxed width of a page: AppHeader's boxed row and page-container */
   --container-page: 1200px;
 
+  /* easings, read by the ease-* utilities */
+${Object.entries(easings)
+  .map(([name, value]) => `  --ease-${name}: ${value};`)
+  .join("\n")}
+
   /* animations — NativeWind runs the @keyframes on native via Reanimated. A CSS animation
      cannot play on unmount: pair an exit animation with <Presence>, which keeps
      the outgoing child mounted. */
@@ -351,10 +367,14 @@ ${Object.entries(variables)
   }
 }
 
+/* The padding folds with the height: left alone it would hold its room until
+   the unmount, then let the neighbors jump. */
 @keyframes collapse-in {
   from {
     opacity: 0;
     height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
   }
   to {
     opacity: 1;
@@ -370,6 +390,8 @@ ${Object.entries(variables)
   to {
     opacity: 0;
     height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
   }
 }
 

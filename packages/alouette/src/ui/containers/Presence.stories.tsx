@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useRef, useState } from "react";
 import { animationDurationsMs } from "../../animationDurationsMs";
@@ -152,5 +152,33 @@ export const ReducedMotionStory: StoryObj<unknown> = {
     );
     await expect(canvas.queryByText("Item 2")).toBeNull();
     await expect(canvas.getByText("Item 3")).toBeVisible();
+  },
+};
+
+export const CollapseExitStory: StoryObj<unknown> = {
+  name: "Presence Collapse Exit",
+  parameters: { layout: "padded" },
+  render: () => <PresenceListDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Dismiss item 2" }),
+    );
+    const collapse = document
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSAnimation &&
+          animation.animationName === "collapse-out",
+      );
+    if (!(collapse?.effect instanceof KeyframeEffect)) {
+      throw new TypeError("The dismissed item does not collapse");
+    }
+    const row = collapse.effect.target;
+    collapse.finish();
+    // Nothing left to give back when it unmounts: the items below do not jump.
+    await expect(row?.getBoundingClientRect().height).toBe(0);
+    await waitFor(() => expect(canvas.queryByText("Item 2")).toBeNull());
   },
 };

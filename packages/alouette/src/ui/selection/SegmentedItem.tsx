@@ -32,16 +32,16 @@ const segmentedItemVariants = tv({
   slots: {
     pressable: "group justify-center min-h-control-md rounded-full",
     segment:
-      "relative flex-row flex-center gap-xxs border border-transparent transition-[border-color] duration-fast ease-in group-focus-visible:focus-ring",
-    chip: "absolute inset-0 transition-opacity duration-fast ease-in",
-    foreground: "z-1 transition-[color] duration-fast ease-in",
+      "relative flex-row flex-center gap-xxs border border-transparent transition-[border-color] duration-fast ease-standard group-focus-visible:focus-ring",
+    chip: "absolute inset-0 transition-opacity duration-fast ease-standard",
+    foreground: "z-1 transition-[color] duration-fast ease-standard",
     label: "select-none font-body-bold text-base text-center",
     // indicator — a badge over the glyph's top-right, not beside it: the icon
     // chip is a circle and the lunes its glyph leaves in the corners are ~4px
     // wide, too narrow to hold anything. Its halo is the chip's own fill, so the
     // badge punches out of the glyph it overlaps.
     indicator:
-      "absolute z-1 flex-center size-[14px] rounded-full transition-colors duration-fast ease-in",
+      "absolute z-1 flex-center size-[14px] rounded-full transition-colors duration-fast ease-standard",
   },
   variants: {
     // Comfortable, the insets keep the badge's painted circle inside the chip
