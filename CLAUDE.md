@@ -598,6 +598,13 @@ takes the soft hover ground on `focus-visible:` (never `focus:`, which would
 light the first row of a menu opened with the mouse). A `play` asserts that
 ground on the row the arrow keys reached.
 
+## Feedback stays in the flow: no toast, no snackbar
+
+Never add a toast or snackbar component: it floats outside the flow and
+disappears on its own. Feedback renders where the user acted or where the
+content changed, and stays until it is no longer true or is dismissed: the
+button's own state (`ActionButton`), a `Message` beside what it is about.
+
 ## Composite widgets: one Tab stop, arrows inside
 
 A group that announces a composite role is one Tab stop and moves with the

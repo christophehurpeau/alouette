@@ -30,6 +30,12 @@ This skill builds on alouette-theming. Read it first for the accent model.
 Prefer the presets `InfoMessage` / `ConfirmationMessage` / `WarningMessage` /
 `ErrorMessage`, which set the accent and icon for you.
 
+alouette has no toast or snackbar, by design: a notice that floats outside the
+flow and disappears on its own is easily missed. Never build one or add a
+library for it. Put the feedback where the user acted or where the content
+changed: `ActionButton` shows the outcome of its own press (alouette-actions),
+a `Message` sits beside what it is about.
+
 ## Setup
 
 ```tsx
