@@ -1,0 +1,23 @@
+{
+  "extends": [
+    "@pob/root/tsconfigs/strict.json",
+    "@pob/root/tsconfigs/targets/expo.json"
+  ],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vite/*.ts", "./*.ts"],
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsc/tsbuildinfo",
+    "incremental": true,
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "types": ["vite/client", "mdx"],
+    "paths": {
+      "alouette-icons": ["../../packages/alouette-icons/lib"],
+      "alouette-icons/*": ["../../packages/alouette-icons/lib/*"],
+      "alouette": ["../../packages/alouette/src"],
+      "alouette/*": ["../../packages/alouette/src/*"],
+      "alouette-editor": ["../../packages/alouette-editor/src"]
+    }
+  }
+}

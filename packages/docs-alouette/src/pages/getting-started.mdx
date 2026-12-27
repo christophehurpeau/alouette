@@ -1,0 +1,57 @@
+import { Example } from "../components/Example.tsx";
+import { DecisionActions } from "../examples/DecisionActions.tsx";
+import decisionActionsSource from "../examples/DecisionActions.tsx?raw";
+
+# Getting started
+
+alouette is a design system for React Native and the web, styled with
+NativeWind v5 and Tailwind CSS v4. One codebase renders on iOS, Android and
+web.
+
+## Install
+
+```bash
+npm install alouette
+npm install nativewind@5.0.0-rc.2 tailwindcss@^4 react-native-reanimated react-native-svg
+```
+
+## Wire the app
+
+```js
+// metro.config.cjs
+const { withAlouetteConfig } = require("alouette/metro.cjs");
+const { getDefaultConfig } = require("expo/metro-config");
+
+module.exports = withAlouetteConfig(getDefaultConfig(__dirname));
+```
+
+```css
+/* src/global.css */
+@import "alouette/global.css";
+
+@source "./**/*.{ts,tsx}";
+@source "../node_modules/alouette/src/**/*.{ts,tsx,js}";
+```
+
+```tsx
+import "./global.css";
+import { AlouetteProvider, Button } from "alouette";
+import { themeVariables } from "alouette/defaultThemeVariables";
+
+export function App() {
+  return (
+    <AlouetteProvider themeVariables={themeVariables}>
+      <Button text="Save" onPress={save} />
+    </AlouetteProvider>
+  );
+}
+```
+
+## A first component
+
+The example below is a file of this site: it runs here, and its source is shown
+as it is.
+
+<Example source={decisionActionsSource}>
+  <DecisionActions />
+</Example>

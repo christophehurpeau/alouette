@@ -8,6 +8,8 @@ export default [
       "**/.tamagui/**",
       "**/.storybook/**",
       "**/storybook-static/**",
+      "**/docs-starlight/public/storybook/**",
+      "**/.astro/**",
       "**/.rnstorybook/**",
       "**/alouette-icons/lib/**",
       "**/.design-sync/**",
@@ -92,6 +94,24 @@ export default [
     ],
     rules: {
       "import-x/no-unresolved": ["error", { ignore: ["^alouette(/|$)"] }],
+    },
+  },
+  // The documentation prototypes: docs-alouette resolves alouette and
+  // alouette-editor to their sources (vite.config.ts), docs-starlight imports
+  // Astro's virtual modules.
+  {
+    files: ["packages/docs-alouette/**/*.{ts,tsx}"],
+    rules: {
+      "import-x/no-unresolved": [
+        "error",
+        { ignore: ["^alouette(-editor)?(/|$)"] },
+      ],
+    },
+  },
+  {
+    files: ["packages/docs-starlight/**/*.ts"],
+    rules: {
+      "import-x/no-unresolved": ["error", { ignore: ["^astro:"] }],
     },
   },
   // react-native-css (NativeWind v5's native engine) breaks at runtime with

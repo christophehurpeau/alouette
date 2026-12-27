@@ -1,0 +1,6 @@
+/.astro/
+/dist/
+# Written by scripts/prepare.ts: the guides come from the skills, the stories
+# from the Storybook build.
+/src/content/docs/guides/
+/public/storybook/

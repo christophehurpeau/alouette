@@ -1,0 +1,8 @@
+import { Markdown, Meta } from "@storybook/addon-docs/blocks";
+import skill from "../../alouette/skills/alouette-theming/SKILL.md?raw";
+
+<Meta title="Docs/Theming" />
+
+{/* The guide is the skill shipped to AI agents, minus its frontmatter: one source for both readers. */}
+
+<Markdown>{skill.replace(/^---\n[\s\S]*?\n---\n/, "")}</Markdown>

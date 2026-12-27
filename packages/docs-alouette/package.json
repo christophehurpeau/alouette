@@ -1,0 +1,50 @@
+{
+  "name": "docs-alouette",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Documentation prototype: a site built with alouette itself (Vite + MDX)",
+  "license": "ISC",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "tsc": "tsrs"
+  },
+  "dependencies": {
+    "@expo/metro-config": "58.0.29",
+    "@react-native/metro-config": "0.88.2",
+    "alouette": "workspace:*",
+    "alouette-editor": "workspace:*",
+    "alouette-icons": "workspace:*",
+    "nativewind": "5.0.0-rc.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-css": "4.0.0-rc.1",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "0.21.4",
+    "react-native-worklets": "0.13.3",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.21",
+    "@mdx-js/rollup": "3.1.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/mdx": "2.0.14",
+    "@types/react": "19.3.0",
+    "react-docgen-typescript": "2.4.0",
+    "remark-frontmatter": "5.0.0",
+    "remark-gfm": "4.0.1",
+    "rollup": "5.2.1",
+    "tsrs": "7.1.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "8.4.5",
+    "vite-plugin-rnw": "0.0.13"
+  },
+  "engines": {
+    "node": "^24.24.0 || >=26.15.0"
+  }
+}

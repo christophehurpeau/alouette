@@ -1,0 +1,32 @@
+---
+title: Button
+description: A press that runs an action.
+---
+
+import PropsTable from "../../../components/PropsTable.astro";
+import StoryEmbed from "../../../components/StoryEmbed.astro";
+
+A press that runs an action. It carries its hover, press, focus and disabled
+states, and takes the accent of the nearest accent scope.
+
+## The secondary action is neutral soft
+
+Beside a primary action, the other one is `accent="neutral" variant="soft"`: a
+text button with no ground to compete with the primary.
+
+```tsx
+<Button accent="neutral" variant="soft" text="Cancel" onPress={close} />
+<Button text="Save" onPress={save} />
+```
+
+<StoryEmbed
+  id="alouette-actions-button--neutral-accent"
+  title="Neutral buttons"
+  height={400}
+/>
+
+## Props
+
+Read from `ButtonProps` and its JSDoc when the site is built.
+
+<PropsTable file="ui/actions/Button.tsx" name="Button" />

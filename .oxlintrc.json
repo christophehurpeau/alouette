@@ -19,6 +19,7 @@
     "**/*.d.ts",
     "/rollup.config.mjs",
     "**/storybook-static/",
+    "**/docs-starlight/public/storybook/",
     "**/.rnstorybook/",
     "**/storybook.requires.ts",
     "/.design-sync/",
@@ -26,6 +27,11 @@
     "/ds-bundle/"
   ],
   "overrides": [
+    {
+      "files": ["**/*.astro"],
+      "env": { "browser": true },
+      "globals": { "Astro": "readonly" }
+    },
     {
       "files": ["**/*.test.{ts,tsx}"],
       "rules": {
