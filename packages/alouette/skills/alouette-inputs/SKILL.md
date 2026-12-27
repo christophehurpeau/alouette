@@ -5,10 +5,11 @@ description: >
   InputPassword, InputSearch, InputCode (a one-time code), InputNumber (a number
   with minus and plus buttons), Select, FilterableSelect, InputTextAutocomplete,
   Switch, Checkbox, radio, segmented and card choices for one or several values,
-  ColorModePicker. Load when adding a text field, a password or code field, a
-  quantity stepper or number field, a search bar, a dropdown, a searchable
-  picker, a toggle, checkboxes, radio buttons, a segmented choice, or a
-  light/dark switch. Form binding is alouette-forms.
+  Rating and RatingDisplay (stars), ColorModePicker. Load when adding a text
+  field, a password or code field, a quantity stepper or number field, a search
+  bar, a dropdown, a searchable picker, a toggle, checkboxes, radio buttons, a
+  segmented choice, a star rating or review score, or a light/dark switch. Form
+  binding is alouette-forms.
 sources:
   - packages/alouette/src/ui/inputs/InputText.tsx
   - packages/alouette/src/ui/inputs/InputPassword.tsx
@@ -53,6 +54,9 @@ sources:
   - packages/alouette/src/ui/selection/MultiSelectionContext.tsx
   - packages/alouette/src/ui/selection/useRovingFocus.web.ts
   - packages/alouette/src/ui/selection/RadioIndicator.tsx
+  - packages/alouette/src/ui/inputs/Rating.tsx
+  - packages/alouette/src/ui/inputs/RatingDisplay.tsx
+  - packages/alouette/src/ui/inputs/ratingValue.ts
   - packages/alouette/src/ui/inputs/ColorModePicker.tsx
   - packages/alouette/src/ui/inputs/ColorModePicker.stories.tsx
 ---
@@ -185,12 +189,37 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | picks several visible options                         | `CheckboxGroup` or `CheckboxCardGroup` |
 | opts in, in a form                                    | a standalone `Checkbox`                |
 | turns a setting on, applied at once                   | `Switch`                               |
+| gives a score, as stars                               | `Rating`                               |
 | picks light, dark or system                           | `ColorModePicker`                      |
 
 The two selects and the autocomplete take `options` as data; the groups compose
 their children, never an options array.
 
 Props, platform behavior, form wiring and examples: [references/choice-inputs.md](references/choice-inputs.md).
+
+### Rating: ask for a score, or show one
+
+```tsx
+<Rating
+  aria-label="Your score"
+  allowClear
+  value={score}
+  onValueChange={setScore}
+/>
+<RatingDisplay size="sm" value={4.3} />
+```
+
+`Rating` is an input: its value is a whole number of stars, or `null` for no
+score yet. In a `FormField`, start it at `null`, so that `required` rejects it,
+and wire it like a radio group. `allowClear` lets a second press on the score
+take it back. Keep `max` at 5 on a phone: more stars wrap.
+
+`RatingDisplay` shows a score nobody edits there (an average), to the nearest
+half star; `size="sm"` fits a list row. Never a `disabled` `Rating`: it is
+announced as a form field, and dimmed.
+
+Translate the names with `getItemLabel={(value, max) => …}` on `Rating` and
+`aria-label` on `RatingDisplay`.
 
 ## Common Mistakes
 
