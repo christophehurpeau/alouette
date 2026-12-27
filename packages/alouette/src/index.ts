@@ -107,6 +107,13 @@ export type { TooltipTriggerProps } from "./ui/containers/mergeTooltipTriggerPro
 export { mergeTooltipTriggerProps } from "./ui/containers/mergeTooltipTriggerProps";
 export type { DisclosureProps } from "./ui/containers/Disclosure";
 export { Disclosure } from "./ui/containers/Disclosure";
+export type {
+  AccordionProps,
+  MultipleAccordionProps,
+} from "./ui/containers/Accordion";
+export { Accordion } from "./ui/containers/Accordion";
+export type { AccordionItemProps } from "./ui/containers/AccordionItem";
+export { AccordionItem } from "./ui/containers/AccordionItem";
 export type { EditableSectionProps } from "./ui/containers/EditableSection";
 export { EditableSection } from "./ui/containers/EditableSection";
 export type { ModalProps } from "./ui/containers/Modal";

@@ -1,27 +1,19 @@
-import { CaretRightRegularIcon } from "alouette-icons/phosphor-icons/CaretRight";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId } from "react";
 import type { VariantProps } from "tailwind-variants";
-import { animationDurationsMs } from "../../animationDurationsMs";
 import { tv } from "../../core/tv";
 import { useControllableChecked } from "../../core/useControllableChecked";
 import { PressableBox } from "../actions/PressableBox";
-import { Icon } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
-import { PresenceList } from "./Presence";
+import { DisclosureCaret } from "./DisclosureCaret";
+import { DisclosurePanel } from "./DisclosurePanel";
 
 const disclosureVariants = tv({
   slots: {
     root: "",
     trigger: "flex-row items-center gap-xs self-start rounded-sm px-xs",
-    // Icon reads only the tint from its className, so the rotation sits on a
-    // wrapping view.
-    caretFrame: "transition-transform duration-disclose ease-standard",
     caret: "",
     label: "text-sm text-muted",
-    // Clips for the height animation, and carries no padding: a box cannot
-    // be shorter than its padding, so the height would start and end on it.
-    clip: "overflow-hidden",
     // The sides leave room inside the clip for the shadow and focus ring of a
     // surface in the content.
     content: "pr-xs pt-xxs pb-sm",
@@ -37,10 +29,6 @@ const disclosureVariants = tv({
       true: { content: "ml-[15px] border-l border-border-muted pl-md" },
       false: { content: "pl-xl" },
     },
-    expanded: {
-      true: { caretFrame: "rotate-90" },
-      false: { caretFrame: "rotate-0" },
-    },
     disabled: {
       true: { caret: "text-disabled-muted" },
       false: { caret: "text-muted" },
@@ -49,7 +37,6 @@ const disclosureVariants = tv({
   defaultVariants: {
     size: "md",
     guide: false,
-    expanded: false,
     disabled: false,
   },
 });
@@ -117,11 +104,7 @@ export function Disclosure({
     defaultChecked: defaultExpanded,
     onValueChange: onExpandedChange,
   });
-  // Content open on the first render is already in place: it animates in only
-  // once it has been closed.
-  const [enterAnimated, setEnterAnimated] = useState(!expanded);
-  if (!enterAnimated && !expanded) setEnterAnimated(true);
-  const styles = disclosureVariants({ size, guide, expanded, disabled });
+  const styles = disclosureVariants({ size, guide, disabled });
 
   return (
     <View className={styles.root({ className })}>
@@ -138,13 +121,7 @@ export function Disclosure({
           setExpanded(!expanded);
         }}
       >
-        <View className={styles.caretFrame()}>
-          <Icon
-            icon={<CaretRightRegularIcon />}
-            size={16}
-            className={styles.caret()}
-          />
-        </View>
+        <DisclosureCaret expanded={expanded} className={styles.caret()} />
         <Text
           className={styles.label({
             className: [labelClassName, disabled && "text-disabled-muted"],
@@ -153,21 +130,9 @@ export function Disclosure({
           {label}
         </Text>
       </PressableBox>
-      {/* Mounted in both states, so `aria-controls` always resolves. */}
-      <View id={contentId}>
-        <PresenceList
-          exitDurationMs={animationDurationsMs.disclose}
-          enterClassName={enterAnimated ? "animate-disclose-in" : undefined}
-          exitClassName="animate-disclose-out"
-          className={styles.clip()}
-        >
-          {expanded ? (
-            <View key="content" className={styles.content()}>
-              {children}
-            </View>
-          ) : null}
-        </PresenceList>
-      </View>
+      <DisclosurePanel id={contentId} expanded={expanded}>
+        <View className={styles.content()}>{children}</View>
+      </DisclosurePanel>
     </View>
   );
 }

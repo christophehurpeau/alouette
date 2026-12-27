@@ -4,9 +4,10 @@ description: >
   Show a value the app already holds: Badge (status, count or category pill),
   Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
   button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  (one collapsible content), Accordion (a group of collapsible sections). Load
+  when showing a status chip, an icon list, an avatar, a value or section with
+  an edit affordance, code, a quote, collapsible details, an accordion or a
+  FAQ, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
@@ -23,6 +24,9 @@ sources:
   - packages/alouette/src/ui/data/Avatar.tsx
   - packages/alouette/src/ui/data/AvatarImage.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
+  - packages/alouette/src/ui/containers/Accordion.tsx
+  - packages/alouette/src/ui/containers/AccordionItem.tsx
+  - packages/alouette/src/ui/containers/Accordion.stories.tsx
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -159,6 +163,39 @@ When to `wrap`, `variant`, `BlockquoteFrame` and `Citation`'s link:
 `Disclosure` shows or hides its children under a caret row. Its `label` is
 inline text naming the trigger (nested `Text` and `Code` runs, **never a link**).
 A markdown `<details>`: [references/disclosure.md](references/disclosure.md).
+
+## Accordion
+
+`Accordion` is a card of titled sections read one after the other (a FAQ, the
+parts of a settings page). A lone collapsible content is a `Disclosure`; views
+the user switches between are `Tabs` (alouette-navigation/SKILL.md).
+
+```tsx
+import { Accordion, AccordionItem, Paragraph } from "alouette";
+import { PackageRegularIcon } from "alouette-icons/phosphor-icons/Package";
+
+<Accordion collapsible defaultValue="delivery">
+  <AccordionItem value="delivery" title="Delivery">
+    <Paragraph>Orders placed before noon ship the same day.</Paragraph>
+  </AccordionItem>
+  <AccordionItem value="returns" title="Returns" icon={<PackageRegularIcon />}>
+    <Paragraph>Send an item back within 30 days.</Paragraph>
+  </AccordionItem>
+</Accordion>;
+```
+
+- One item at a time by default: `value` (`null` for none) / `defaultValue` /
+  `onValueChange`. Without `collapsible`, the expanded item only closes as
+  another one expands, so start with a `defaultValue`.
+- `type="multiple"` expands any number: `values` / `defaultValues` /
+  `onValuesChange`.
+- `level` (default 3) is the heading level of the headers: one below the heading
+  the accordion sits under.
+- It is a card already: never wrap it in a `surface`. Inside a card, pass
+  `className="surface-flat p-0"`.
+- `title` is inline text like a `Disclosure`'s `label`: **never a link**. An
+  item's content mounts only while it is expanded, so what a field in it holds
+  must live above the accordion.
 
 ## EditableItem and EditableSection
 
