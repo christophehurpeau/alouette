@@ -111,6 +111,8 @@ export type { EditableSectionProps } from "./ui/containers/EditableSection";
 export { EditableSection } from "./ui/containers/EditableSection";
 export type { ModalProps } from "./ui/containers/Modal";
 export { Modal } from "./ui/containers/Modal";
+export type { DrawerProps } from "./ui/containers/Drawer";
+export { Drawer } from "./ui/containers/Drawer";
 export type {
   AlertDialogProps,
   AlertDialogUsageProps,
