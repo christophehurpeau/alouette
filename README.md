@@ -2,6 +2,9 @@
   Alouette is a modern, customizable design system built on top of NativeWind v5. It provides a comprehensive set of components and tools to build consistent, accessible, and performant user interfaces for React and React Native applications.
 </h1>
 
+[![Bundle size of alouette](https://reviewtools.chapplications.com/api/badges/6b313f2ce85935b948faa2b1/size.svg?project=alouette)](https://reviewtools.chapplications.com/repositories/6b313f2ce85935b948faa2b1)
+[![Tests of alouette-monorepo](https://reviewtools.chapplications.com/api/badges/6b313f2ce85935b948faa2b1/tests.svg?project=alouette-monorepo)](https://reviewtools.chapplications.com/repositories/6b313f2ce85935b948faa2b1)
+
 <h3>📦 Packages</h3>
 
 This repository is a monorepo using workspaces.
