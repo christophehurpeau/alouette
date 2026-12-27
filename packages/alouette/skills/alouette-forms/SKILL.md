@@ -2,15 +2,18 @@
 name: alouette-forms
 description: >
   Validated forms over react-hook-form: Form or SimpleVForm, FormField around
-  any input, FormFieldArray for a repeatable group, FormSubmitButton,
+  any input, Fieldset for a named group of related fields, FormFieldArray for a
+  repeatable group, FormSubmitButton,
   FormEditableItem and FormEditableSection to edit a row or a section in a
   modal. Load when building a form with validation or a submit button,
-  submitting it with the return key, a repeatable list of fields, or an
+  submitting it with the return key, sections of fields in a long form, a
+  repeatable list of fields, or an
   edit-in-a-modal row. The controls themselves are alouette-inputs.
 sources:
   - packages/alouette/src/ui/forms/Form.tsx
   - packages/alouette/src/ui/forms/FormField.tsx
   - packages/alouette/src/ui/forms/FormItem.tsx
+  - packages/alouette/src/ui/forms/Fieldset.tsx
   - packages/alouette/src/ui/forms/FormFieldArray.tsx
   - packages/alouette/src/ui/forms/FormSubmitButton.tsx
   - packages/alouette/src/ui/forms/SimpleVForm.tsx
@@ -20,6 +23,7 @@ sources:
   - packages/alouette/src/ui/forms/FormField.stories.tsx
   - packages/alouette/src/ui/forms/FormSubmitButton.stories.tsx
   - packages/alouette/src/ui/forms/SimpleVForm.stories.tsx
+  - packages/alouette/src/ui/forms/Fieldset.stories.tsx
   - packages/alouette/src/ui/forms/FormFieldArray.stories.tsx
   - packages/alouette/src/ui/forms/FormEditableItem.stories.tsx
   - packages/alouette/src/ui/forms/FormEditableSection.stories.tsx
@@ -124,6 +128,34 @@ receives `{ control, submit, submission }`, and a `FormSubmitButton` takes
 split into their own component take a `control: Control<Values>` prop, not
 `useFormContext`. Example in
 [references/custom-form-layout.md](references/custom-form-layout.md).
+
+### Groups of related fields
+
+A long form is cut into `Fieldset`s, directly in the form's stack. The legend names
+the group for assistive tech, which a `SectionTitle` above the fields does not.
+
+```tsx
+<SimpleVForm<Values>
+  …
+  render={({ control }) => (
+    <>
+      <Fieldset legend="Billing address" description="Printed on the invoice.">
+        <FormField control={control} name="street" label="Street" … />
+        <FormField control={control} name="city" label="City" … />
+      </Fieldset>
+      <Fieldset legend="Notifications">…</Fieldset>
+    </>
+  )}
+/>
+```
+
+- It stacks its fields and keeps its distance from what follows: no gap to add, no
+  card around it. As the last block of a container with its own padding, pass
+  `className="pb-0"`.
+- A single `RadioGroup` or `CheckboxGroup` needs none: its `FormField` label already
+  names the group.
+- It has no `disabled`, unlike the HTML element: disable each input, and the submit
+  button.
 
 ### Repeatable item lists and edit-in-a-modal rows
 
