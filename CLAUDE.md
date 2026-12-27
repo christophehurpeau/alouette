@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 pnpm storybook          # Start Storybook dev server (main development workflow)
 pnpm build              # Build all packages (rollup + type definitions)
 pnpm watch              # Rebuild on changes
-pnpm lint               # Prettier + ESLint
+pnpm lint               # oxfmt + oxlint + ESLint
 pnpm test               # Run unit tests (vitest, from the repo root)
 pnpm -C ./packages/storybook-native-app test:e2e # Run storybook stories tests
 pnpm tsc                # TypeScript check
