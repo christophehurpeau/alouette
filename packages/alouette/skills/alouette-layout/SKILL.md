@@ -3,14 +3,18 @@ name: alouette-layout
 description: >
   Build a screen's structure: cards with the surface utilities on a Box, rows
   and columns, SectionTitle, the page column, scrollable screens and long
-  lists with their safe areas, centered screens, gradient and glow
-  backgrounds, the spacing, radius and shadow scale. Load when building screen
-  structure, cards, a section heading, spacing, a scrollable screen, or a
-  background. The shell around every screen is alouette-app-shell.
+  lists with their safe areas, Carousel for slides to page through, centered
+  screens, gradient and glow backgrounds, the spacing, radius and shadow scale.
+  Load when building screen structure, cards, a section heading, spacing, a
+  scrollable screen, a carousel, slider or gallery of photos, onboarding pages
+  to swipe, or a background. The shell around every screen is alouette-app-shell.
 sources:
   - packages/alouette/src/ui/containers/Box.tsx
   - packages/alouette/scripts/build-css.ts
   - packages/alouette/src/ui/stacks/Separator.tsx
+  - packages/alouette/src/ui/containers/Carousel.tsx
+  - packages/alouette/src/ui/containers/CarouselSlide.tsx
+  - packages/alouette/src/ui/containers/CarouselSlide.shared.ts
   - packages/alouette/src/ui/layout/SectionTitle.tsx
   - packages/alouette/src/ui/layout/GradientBackground.tsx
   - packages/alouette/src/ui/layout/GradientScrollView.tsx
@@ -257,6 +261,51 @@ instead, scrolled with the rows. Leave the list's content container unpadded and
 give each row its column (`page-container`). The screen's own list header, the
 safe area and the sticky section headers:
 [references/long-list-screen.md](references/long-list-screen.md).
+
+### Carousel
+
+A row of slides swiped, scrolled, or paged with the buttons under it: photos,
+onboarding pages, a set of cards. `aria-label` names it, and each direct child is
+one slide: a `CarouselSlide`, or a component rendering one. Map over an array or
+write them out, but never group several in a fragment, which counts as one.
+
+```tsx
+import { Carousel, CarouselSlide } from "alouette";
+import { Image } from "react-native";
+
+<Carousel aria-label="Product photos">
+  {photos.map((photo) => (
+    <CarouselSlide key={photo.id}>
+      <Image
+        source={{ uri: photo.url }}
+        aria-label={photo.description}
+        className="h-[240px] w-full rounded-sm"
+      />
+    </CarouselSlide>
+  ))}
+</Carousel>;
+```
+
+A slide takes the whole width. Give it a narrower one, a percentage of the
+carousel (`w-4/5`) or pixels, to leave the next slides in view. Slides stretch to
+the tallest one, so a card fills its slide with `grow`:
+
+```tsx
+<CarouselSlide className="w-4/5 md:w-2/5">
+  <Box className="surface grow">…</Box>
+</CarouselSlide>
+```
+
+It holds its own index (`defaultIndex`), or takes it through `index` +
+`onIndexChange`. The index is the last slide as soon as the end is reached, even
+with several slides in view, so `index === count - 1` can turn an onboarding's
+"Skip" into "Start". Translate `previousLabel`, `nextLabel`, `positionLabel`,
+`roleDescription` and `slideRoleDescription` in an app that is not in English.
+
+There is no auto-play, and none to add with a timer: content that moves on its own
+needs a way to pause it. Views of one screen the user chooses by name are `Tabs`
+(alouette-navigation/SKILL.md), and content everyone has to read is never behind
+a slide.
 
 ### Centered single-purpose screens
 

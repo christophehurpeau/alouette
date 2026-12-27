@@ -107,6 +107,10 @@ export type { TooltipTriggerProps } from "./ui/containers/mergeTooltipTriggerPro
 export { mergeTooltipTriggerProps } from "./ui/containers/mergeTooltipTriggerProps";
 export type { DisclosureProps } from "./ui/containers/Disclosure";
 export { Disclosure } from "./ui/containers/Disclosure";
+export type { CarouselProps } from "./ui/containers/Carousel";
+export { Carousel } from "./ui/containers/Carousel";
+export type { CarouselSlideProps } from "./ui/containers/CarouselSlide.shared";
+export { CarouselSlide } from "./ui/containers/CarouselSlide";
 export type { EditableSectionProps } from "./ui/containers/EditableSection";
 export { EditableSection } from "./ui/containers/EditableSection";
 export type { ModalProps } from "./ui/containers/Modal";
