@@ -56,6 +56,13 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      COVERAGE_OPTIONS: >-
+        --coverage
+        --coverage.reporter=lcovonly
+        --coverage.include=packages/alouette*/src/**/*.{ts,tsx}
+        --coverage.exclude=**/*.stories.tsx
+        --coverage.exclude=**/*.test.*
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,7 +79,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Dependencies
-        run: pnpm exec reviewtools dependencies --project alouette-monorepo
+        run: pnpm exec reviewtools dependencies --project alouette-monorepo --audit
 
       - name: Build
         run: pnpm run build
@@ -91,7 +98,20 @@ jobs:
         run: pnpm --dir packages/storybook-native-app exec playwright install --with-deps --only-shell chromium
 
       - name: Test
-        run: pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml
+        run: >-
+          pnpm exec vitest run
+          --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml
+          $COVERAGE_OPTIONS --coverage.reportsDirectory=coverage/unit
+        env:
+          TZ: UTC
+
+      # Most components are only tested by the play functions of their stories.
+      - name: Test the stories
+        if: ${{ !cancelled() }}
+        run: >-
+          pnpm exec vitest run
+          --config packages/storybook-native-app/vite.config.ts --root .
+          $COVERAGE_OPTIONS --coverage.reportsDirectory=coverage/stories
         env:
           TZ: UTC
 
@@ -99,3 +119,6 @@ jobs:
         # Also when the step above failed: that is when it matters.
         if: ${{ !cancelled() }}
         run: pnpm exec reviewtools tests --project alouette-monorepo coverage/junit.xml
+
+      - name: Coverage
+        run: pnpm exec reviewtools coverage --project alouette-monorepo coverage/unit/lcov.info coverage/stories/lcov.info
