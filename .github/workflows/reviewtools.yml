@@ -79,7 +79,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Dependencies
-        run: pnpm exec reviewtools dependencies --project alouette-monorepo
+        run: pnpm exec reviewtools dependencies --project alouette-monorepo --audit
 
       - name: Build
         run: pnpm run build
