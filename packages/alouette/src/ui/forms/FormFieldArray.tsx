@@ -18,11 +18,24 @@ import {
   useFieldArray,
 } from "react-hook-form";
 import { AccessibilityInfo, Platform, type View as RNView } from "react-native";
+import { animationDurationsMs } from "../../animationDurationsMs";
+import { useReducedMotion } from "../../core/ReducedMotionContext";
+import { tv } from "../../core/tv";
 import { Button } from "../actions/Button";
 import { IconButton } from "../actions/IconButton";
 import { StableAccentScope } from "../containers/StableAccentScope";
 import { View } from "../primitives/View";
 import { FormItem } from "./FormItem";
+import { foldAwayRow } from "./foldAwayRow";
+import { foldingRowClassName, unfoldClassName } from "./foldingRowClassName";
+
+// The row carries the gap under it, which then folds with it.
+const rowVariants = tv({
+  base: "pb-xs",
+  variants: {
+    unfolding: { true: [foldingRowClassName, unfoldClassName], false: "" },
+  },
+});
 
 /**
  * Every path in the form whose value is an array. react-hook-form's own
@@ -94,6 +107,9 @@ interface FormFieldArrayItemProps<
   removeLabel: string;
   index: number;
   removable: boolean;
+  /** Whether the row was just added, read as it mounts. */
+  added: boolean;
+  onUnfolded: () => void;
   removeButtonRef: Ref<PressableElement>;
   onRemove: () => void;
   render: FormFieldArrayProps<TFieldValues, TName>["render"];
@@ -119,6 +135,8 @@ function FormFieldArrayItem<
   removeLabel,
   index,
   removable,
+  added,
+  onUnfolded,
   removeButtonRef,
   onRemove,
   render,
@@ -128,29 +146,52 @@ function FormFieldArrayItem<
   // the scope mounted across the toggle so the inputs don't remount.
   const [pendingRemoval, setPendingRemoval] = useState(false);
 
+  const reducedMotion = useReducedMotion();
+  const rowRef = useRef<ComponentRef<typeof RNView>>(null);
+  const [unfolding, setUnfolding] = useState(added && !reducedMotion);
+  const onUnfoldedRef = useRef(onUnfolded);
+  onUnfoldedRef.current = onUnfolded;
+  useEffect(() => {
+    if (!unfolding) return undefined;
+    const timer = setTimeout(() => {
+      setUnfolding(false);
+      onUnfoldedRef.current();
+    }, animationDurationsMs.disclose);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [unfolding]);
+
   return (
-    <StableAccentScope accent={pendingRemoval ? "danger" : undefined}>
-      <View className="flex-row gap-sm items-center p-xxs">
-        <View className="grow shrink basis-0">
-          {render({ control, name, index, label: itemLabel })}
+    <View ref={rowRef} className={rowVariants({ unfolding })}>
+      <StableAccentScope accent={pendingRemoval ? "danger" : undefined}>
+        <View className="flex-row gap-sm items-center p-xxs">
+          <View className="grow shrink basis-0">
+            {render({ control, name, index, label: itemLabel })}
+          </View>
+          {removable ? (
+            <IconButton
+              ref={removeButtonRef}
+              variant="soft"
+              icon={<TrashRegularIcon />}
+              aria-label={removeLabel}
+              onHoverIn={() => {
+                setPendingRemoval(true);
+              }}
+              onHoverOut={() => {
+                setPendingRemoval(false);
+              }}
+              onPress={() => {
+                if (rowRef.current && !reducedMotion) {
+                  foldAwayRow(rowRef.current);
+                }
+                onRemove();
+              }}
+            />
+          ) : null}
         </View>
-        {removable ? (
-          <IconButton
-            ref={removeButtonRef}
-            variant="soft"
-            icon={<TrashRegularIcon />}
-            aria-label={removeLabel}
-            onHoverIn={() => {
-              setPendingRemoval(true);
-            }}
-            onHoverOut={() => {
-              setPendingRemoval(false);
-            }}
-            onPress={onRemove}
-          />
-        ) : null}
-      </View>
-    </StableAccentScope>
+      </StableAccentScope>
+    </View>
   );
 }
 
@@ -208,6 +249,10 @@ export function FormFieldArray<
     }
   }, [append, appendedItem, fields.length, minSize]);
 
+  // The row to unfold as it mounts, cleared once it has: rows replaced later (a
+  // reset gives them new ids, hence new mounts) stand still.
+  const [addedIndex, setAddedIndex] = useState<number | null>(null);
+
   const removeButtonsRef = useRef(new Map<string, PressableElement>());
   const addButtonRef = useRef<PressableElement>(null);
 
@@ -222,6 +267,7 @@ export function FormFieldArray<
       (nextId === undefined ? undefined : removeButtons.get(nextId)) ??
       (previousId === undefined ? undefined : removeButtons.get(previousId)) ??
       addButtonRef.current;
+    setAddedIndex(null);
     remove(index);
     if (focusTarget) moveFocusTo(focusTarget);
   }
@@ -235,7 +281,6 @@ export function FormFieldArray<
           role="group"
           aria-labelledby={labelId}
           aria-describedby={describedBy}
-          className="gap-xs"
         >
           {fields.map((field, index) => (
             <FormFieldArrayItem<TFieldValues, TName>
@@ -246,6 +291,7 @@ export function FormFieldArray<
               removeLabel={removeLabel(`${label} ${index + 1}`)}
               index={index}
               removable={index >= minSize}
+              added={index === addedIndex}
               removeButtonRef={(element) => {
                 if (element === null) return;
                 removeButtonsRef.current.set(field.id, element);
@@ -254,6 +300,9 @@ export function FormFieldArray<
                 };
               }}
               render={render}
+              onUnfolded={() => {
+                setAddedIndex(null);
+              }}
               onRemove={() => {
                 removeItem(index);
               }}
@@ -268,6 +317,7 @@ export function FormFieldArray<
             className="self-start"
             disabled={disableAdd}
             onPress={() => {
+              setAddedIndex(fields.length);
               append(appendedItem);
             }}
           />
