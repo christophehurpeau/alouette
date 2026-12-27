@@ -325,7 +325,9 @@ export const Tests: ThisStory = {
     // Leaving an item empty reports a per-item error once it is touched.
     await userEvent.click(secondGuest);
     await userEvent.tab();
-    await expect(canvas.getByText("Guest name is required.")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByText("Guest name is required.")).toBeVisible(),
+    );
 
     // Removing the offending row drops it and clears its error.
     await userEvent.click(

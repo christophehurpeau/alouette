@@ -87,6 +87,8 @@ const animateTokens = {
   // An element entering or leaving in place.
   "fade-in": `fade-in ${animationDurationsMs.fade}ms ${easings.enter}`,
   "fade-out": `fade-out ${animationDurationsMs.fade}ms ${easings.exit} forwards`,
+  // A glyph answering an action: a button's outcome.
+  "zoom-in": `zoom-in ${animationDurationsMs.fade}ms ${easings.enter}`,
   // A row that just arrived (HeldListItem): a ring fading from full to its
   // resting opacity-0, which changes no layout and leaves the text alone.
   highlight: `fade-out ${animationDurationsMs.highlight}ms ${easings.exit}`,
@@ -455,6 +457,17 @@ ${Object.entries(variables)
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 

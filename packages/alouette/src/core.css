@@ -118,6 +118,7 @@
   --animate-crawl: crawl 6000ms linear infinite;
   --animate-fade-in: fade-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-fade-out: fade-out 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-zoom-in: zoom-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-highlight: fade-out 1200ms cubic-bezier(0.4, 0, 1, 1);
 }
 
@@ -211,6 +212,7 @@
     --animate-crawl: none;
     --animate-fade-in: none;
     --animate-fade-out: none;
+    --animate-zoom-in: none;
     --animate-highlight: none;
   }
 }
@@ -390,6 +392,17 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 

@@ -191,17 +191,19 @@ export const SimpleVFormStory: ThisStory = {
     // Invalid values are rejected and reported inline.
     await userEvent.type(nameInput, "A");
     await userEvent.tab();
-    await expect(
-      canvas.getByText("Name must be at least 2 characters."),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        canvas.getByText("Name must be at least 2 characters."),
+      ).toBeVisible(),
+    );
 
     await userEvent.clear(nameInput);
     await userEvent.type(nameInput, "Ada Lovelace");
     await userEvent.type(emailInput, "not-an-email");
     await userEvent.type(ageInput, "12");
-    await expect(
-      canvas.getByText("Enter a valid email address."),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByText("Enter a valid email address.")).toBeVisible(),
+    );
 
     // Fix the email, then submit via Enter on the last field.
     await userEvent.clear(emailInput);

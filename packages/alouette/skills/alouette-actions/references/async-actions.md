@@ -164,8 +164,8 @@ loading, so a keyboard press leaves the focus on the button, and the rows keep
 it too. That half second keeps a double press on a quick action from running it
 twice; past it the button is `settled`, the same look under the success icon,
 and a press runs the action again (what was edited meanwhile is saved). A failure
-keeps the button's accent and its live ground, the warning icon in the
-button's own ink (the error message under it carries the danger), and the
+keeps the button's accent and its live ground under a red warning icon,
+whatever the accent (on a small ground of its own over a `filled` button), and the
 button takes the next press at once — a retry is never ignored. A custom
 pressable running a promise passes `pending` and `settled` the same way; a test
 asserts `aria-busy` and `toHaveFocus()`, never `toBeDisabled()`.
@@ -201,7 +201,7 @@ Reach for the `state` prop of `Button` or `IconButton` directly only when no `ac
 (state driven externally, e.g. by a form or store). `state` drives a transient
 overlay: `"loading"` shows an indeterminate spinner,
 `"success"` a check, `"failed"` a warning icon (the spinner closes into a full
-ring and fades out before the terminal icon). Presses are ignored while `"loading"` and
+ring, which the icon then replaces, zooming in; one set from the mount shows still). Presses are ignored while `"loading"` and
 while `"success"` shows; `"failed"` takes the next press, a retry.
 Pass `expectedDurationMs` with it whenever `state` can be `"loading"`: optional
 on `Button`, `IconButton` and `SplitButton` (the spinner is otherwise paced for 100 ms, the

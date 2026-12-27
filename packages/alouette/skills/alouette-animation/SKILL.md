@@ -30,7 +30,8 @@ mechanisms:
 - **Presence (keyframes)** — `PresenceOne` / `PresenceList` play enter/exit
   keyframe animations on mount/unmount (`animate-slide-in/out`,
   `animate-collapse-in/out`, `animate-fade-in/out`), with durations from
-  `animationDurationsMs`.
+  `animationDurationsMs`. `animate-zoom-in` is an entrance alone, for a glyph
+  answering an action (a button's outcome).
 
 Overlays are already animated: a `Popover` (so `Menu`, `Select`, `Tooltip`)
 grows from its trigger and fades out faster than it came, a `Modal`'s panel

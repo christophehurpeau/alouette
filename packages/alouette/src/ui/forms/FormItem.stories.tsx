@@ -1,6 +1,6 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ComponentRef, type ReactNode, useRef } from "react";
+import { type ComponentRef, type ReactNode, useRef, useState } from "react";
 import type { TextInput as RNTextInput } from "react-native";
 import { InputText } from "../inputs/InputText";
 import { Story } from "../story-components/Story";
@@ -269,5 +269,79 @@ export const Tests: ThisStory = {
     // Pressing the label focuses the input, like a native <label for>.
     await userEvent.click(canvas.getByText("Password"));
     await expect(input).toHaveFocus();
+  },
+};
+
+function EmailField(): ReactNode {
+  const [value, setValue] = useState("");
+  return (
+    <FormItem
+      label="Email"
+      error={((): ReactNode => {
+        if (value === "" || value.includes("@")) return undefined;
+        return value.includes(" ")
+          ? "An email address has no space."
+          : "Enter a valid email address.";
+      })()}
+      render={({ labelId, describedBy, invalid }) => (
+        <InputText
+          aria-labelledby={labelId}
+          aria-describedby={describedBy}
+          invalid={invalid}
+          value={value}
+          onChangeText={setValue}
+        />
+      )}
+    />
+  );
+}
+
+const frameOf = (message: HTMLElement): HTMLElement => {
+  const frame = message.closest<HTMLElement>(".overflow-hidden");
+  if (!frame) throw new Error("The message has no frame to fold");
+  return frame;
+};
+
+// The error unfolds under the field and folds away once fixed; replaced by
+// another, its text alone changes. An error there from the start stands still.
+export const ErrorMotionStory: StoryObj = {
+  name: "FormItem Error Motion",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Typed, then fixed">
+        <EmailField />
+        <NameField />
+      </Story.Section>
+      <Story.Section title="In error from the start">
+        <RequiredOtherErrorField />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      getComputedStyle(
+        frameOf(canvas.getByText("Password must be at least 8 characters.")),
+      ).animationName,
+    ).toBe("none");
+
+    const input = canvas.getByLabelText("Email");
+    await userEvent.type(input, "ada");
+    const message = canvas.getByText("Enter a valid email address.");
+    const frame = frameOf(message);
+    await expect(getComputedStyle(frame).animationName).toBe("collapse-in");
+    await expect(input).toHaveAttribute("aria-describedby", message.id);
+
+    const unfold = frame.getAnimations()[0];
+    await userEvent.type(input, " ");
+    await expect(message).toHaveTextContent("An email address has no space.");
+    await expect(frame.getAnimations()[0]).toBe(unfold);
+
+    // Fixed: the message folds away, no longer announced nor describing.
+    await userEvent.type(input, "@");
+    await expect(input).not.toHaveAttribute("aria-describedby");
+    await expect(getComputedStyle(frame).animationName).toBe("collapse-out");
+    await expect(within(frame.parentElement!).queryByRole("alert")).toBeNull();
+    await waitFor(() => expect(message).not.toBeInTheDocument());
   },
 };

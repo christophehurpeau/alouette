@@ -6,6 +6,7 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { ActionButton } from "./ActionButton";
+import { Button } from "./Button";
 
 type ThisStory = StoryObj<typeof ActionButton>;
 
@@ -394,5 +395,48 @@ export const ActionButtonErrorMotionStory: ThisStory = {
       timeout: 2000,
     });
     await expect(getComputedStyle(region).position).toBe("absolute");
+  },
+};
+
+// The outcome takes the place of the ring as it fades, zooming in; a button
+// mounted with one shows it still.
+export const ActionButtonOutcomeMotionStory: ThisStory = {
+  name: "ActionButton Outcome Motion",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Quick success">
+        <ActionButton
+          text="Save"
+          expectedDurationMs={100}
+          errorToMessage={() => "Unknown error"}
+          onPress={() => delay(100)}
+        />
+      </Story.Section>
+      <Story.Section title="Mounted with an outcome">
+        <Button text="Saved" state="success" />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const outcomeOf = (name: string): HTMLElement | null | undefined =>
+      canvas
+        .getByRole("button", { name })
+        .querySelector('[data-theme$="_success"]')?.parentElement;
+
+    await expect(getComputedStyle(outcomeOf("Saved")!).animationName).toBe(
+      "none",
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(
+      async () => {
+        await expect(outcomeOf("Save")).toBeTruthy();
+      },
+      { timeout: 2000 },
+    );
+    await expect(getComputedStyle(outcomeOf("Save")!).animationName).toBe(
+      "zoom-in",
+    );
   },
 };

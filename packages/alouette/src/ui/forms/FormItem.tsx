@@ -2,7 +2,9 @@ import { AsteriskSimpleRegularIcon } from "alouette-icons/phosphor-icons/Asteris
 import { WarningRegularIcon } from "alouette-icons/phosphor-icons/Warning";
 import { type ReactNode, useId } from "react";
 import { Pressable } from "react-native";
+import { animationDurationsMs } from "../../animationDurationsMs";
 import { tv } from "../../core/tv";
+import { useFoldingValue } from "../../core/useFoldingValue";
 import { AccentScope } from "../containers/AccentScope";
 import { Icon } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
@@ -14,6 +16,52 @@ const labelVariants = tv({
     invalid: { true: "text-accent", false: "" },
   },
 });
+
+// The message brings its own gap with it, inside the clipped frame, so the
+// form below moves by nothing but the fold.
+const formItemErrorVariants = tv({
+  slots: {
+    frame: "overflow-hidden",
+    inset: "px-m pt-xxs",
+  },
+  variants: {
+    phase: {
+      idle: {},
+      present: {},
+      entering: { frame: "animate-disclose-in" },
+      leaving: { frame: "animate-disclose-out" },
+    },
+  },
+});
+
+interface FormItemErrorProps {
+  error: ReactNode;
+  errorId: string;
+}
+
+function FormItemError({ error, errorId }: FormItemErrorProps): ReactNode {
+  const { shown, phase } = useFoldingValue(
+    error || null,
+    animationDurationsMs.disclose,
+  );
+  if (shown === null) return null;
+  const isLeaving = phase === "leaving";
+  const styles = formItemErrorVariants({ phase });
+  return (
+    <View aria-hidden={isLeaving} className={styles.frame()}>
+      <View className={styles.inset()}>
+        <Text
+          nativeID={isLeaving ? undefined : errorId}
+          role="alert"
+          accent="danger"
+          className="text-accent text-sm"
+        >
+          {shown}
+        </Text>
+      </View>
+    </View>
+  );
+}
 
 export interface FormItemProps {
   label: string;
@@ -131,51 +179,42 @@ export function FormItem({
   })();
 
   return (
-    <View className="gap-xxs">
-      <Pressable tabIndex={-1} onPress={onLabelPress}>
-        <View>
-          <View className="flex-row gap-xxs items-center">
-            <Text
-              nativeID={labelId}
-              accent={invalid ? "danger" : undefined}
-              className={labelVariants({ invalid })}
-            >
-              {label}
-            </Text>
-            {marker ? (
-              <View aria-hidden>
-                {invalid ? (
-                  <AccentScope accent="danger">{marker}</AccentScope>
-                ) : (
-                  marker
-                )}
-              </View>
+    <View>
+      <View className="gap-xxs">
+        <Pressable tabIndex={-1} onPress={onLabelPress}>
+          <View>
+            <View className="flex-row gap-xxs items-center">
+              <Text
+                nativeID={labelId}
+                accent={invalid ? "danger" : undefined}
+                className={labelVariants({ invalid })}
+              >
+                {label}
+              </Text>
+              {marker ? (
+                <View aria-hidden>
+                  {invalid ? (
+                    <AccentScope accent="danger">{marker}</AccentScope>
+                  ) : (
+                    marker
+                  )}
+                </View>
+              ) : null}
+            </View>
+            {details ? (
+              <Text nativeID={detailsId} className="text-muted text-sm">
+                {details}
+              </Text>
             ) : null}
           </View>
-          {details ? (
-            <Text nativeID={detailsId} className="text-muted text-sm">
-              {details}
-            </Text>
-          ) : null}
-        </View>
-      </Pressable>
-      {indented ? (
-        <View className="border-l border-border-muted pl-m">{content}</View>
-      ) : (
-        content
-      )}
-      {error ? (
-        <View className="px-m">
-          <Text
-            nativeID={errorId}
-            role="alert"
-            accent="danger"
-            className="text-accent text-sm"
-          >
-            {error}
-          </Text>
-        </View>
-      ) : null}
+        </Pressable>
+        {indented ? (
+          <View className="border-l border-border-muted pl-m">{content}</View>
+        ) : (
+          content
+        )}
+      </View>
+      <FormItemError error={error} errorId={errorId} />
     </View>
   );
 }

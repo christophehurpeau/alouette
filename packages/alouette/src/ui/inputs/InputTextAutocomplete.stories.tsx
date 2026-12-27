@@ -535,6 +535,6 @@ export const FormFieldTests: ThisStory = {
     await waitFor(async () => {
       await expect(input).toHaveAttribute("aria-invalid", "false");
     });
-    await expect(canvas.queryByText("Pick a fruit.")).toBeNull();
+    await waitFor(() => expect(canvas.queryByText("Pick a fruit.")).toBeNull());
   },
 };

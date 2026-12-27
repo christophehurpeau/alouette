@@ -319,9 +319,8 @@ export const FormEditableItemTestsStory: ThisStory = {
     await userEvent.click(
       within(invalid).getByRole("button", { name: "Save" }),
     );
-    await expect(
-      await within(invalid).findByText("A name is required."),
-    ).toBeVisible();
+    const nameError = await within(invalid).findByText("A name is required.");
+    await waitFor(() => expect(nameError).toBeVisible());
     await userEvent.click(
       within(invalid).getByRole("button", { name: "Cancel" }),
     );

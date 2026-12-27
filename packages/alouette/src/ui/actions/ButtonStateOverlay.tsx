@@ -1,6 +1,7 @@
 import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircle";
 import { WarningDuotoneIcon } from "alouette-icons/phosphor-icons/Warning";
 import { type ReactNode, useEffect, useState } from "react";
+import { animationDurationsMs } from "../../animationDurationsMs";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { AccentScope } from "../containers/AccentScope";
@@ -21,59 +22,82 @@ const unknownLoadingDurationMs = 100;
 
 interface ButtonStateOverlayVisibility {
   showSpinner: boolean;
+  showOutcome: boolean;
   /** Whether the overlay covers the content, which then dims or hides. */
   visible: boolean;
+  /** Whether what shows came after the mount, and so animates in. */
+  animated: boolean;
 }
 
+type SpinnerPhase = "closing" | "fading" | "hidden" | "spinning";
+
 /**
- * Keeps the spinner mounted past `state` leaving "loading" so the ring's
- * complete-then-fade animation can finish, and the ground transitions back in
- * step with it, instead of both being cut off mid-animation.
+ * Keeps the spinner mounted past `state` leaving "loading": the ring closes,
+ * then the outcome takes its place, or it fades out when there is none to show.
  */
 export function useButtonStateOverlay(
   state: ButtonState | undefined,
 ): ButtonStateOverlayVisibility {
   const isLoading = state === "loading";
-  const [showSpinner, setShowSpinner] = useState(isLoading);
+  const [previousState, setPreviousState] = useState(state);
+  const [animated, setAnimated] = useState(false);
+  if (state !== previousState) {
+    setPreviousState(state);
+    setAnimated(true);
+  }
+  const [spinnerPhase, setSpinnerPhase] = useState<SpinnerPhase>(
+    isLoading ? "spinning" : "hidden",
+  );
   useEffect(() => {
     if (isLoading) {
-      setShowSpinner(true);
+      setSpinnerPhase("spinning");
       return undefined;
     }
-    const timer = setTimeout(() => {
-      setShowSpinner(false);
+    setSpinnerPhase((phase) => (phase === "hidden" ? "hidden" : "closing"));
+    const fadeTimer = setTimeout(() => {
+      setSpinnerPhase((phase) => (phase === "hidden" ? "hidden" : "fading"));
+    }, animationDurationsMs.progress);
+    const hideTimer = setTimeout(() => {
+      setSpinnerPhase("hidden");
     }, indeterminateCircularProgressExitDurationMs);
     return () => {
-      clearTimeout(timer);
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
     };
   }, [isLoading]);
 
+  const hasOutcome = state === "success" || state === "failed";
+  const showOutcome =
+    hasOutcome && (spinnerPhase === "hidden" || spinnerPhase === "fading");
+  const showSpinner = spinnerPhase !== "hidden" && !showOutcome;
   return {
     showSpinner,
-    visible: showSpinner || state === "success" || state === "failed",
+    showOutcome,
+    visible: showSpinner || hasOutcome,
+    animated,
   };
 }
+
+const failedIconVariants = tv({
+  base: "flex-center rounded-full",
+  variants: {
+    // Red has no contrast on a filled ground, a danger one least of all: the
+    // icon brings its own.
+    onFilledGround: { true: "bg-highlight", false: "" },
+  },
+});
 
 interface TerminalStateIconProps {
   state: "failed" | "success";
   size: number;
-  failedClassName: string | undefined;
+  onFilledGround: boolean;
 }
 
 function TerminalStateIcon({
   state,
   size,
-  failedClassName,
+  onFilledGround,
 }: TerminalStateIconProps): ReactNode {
-  if (state === "failed" && failedClassName !== undefined) {
-    return (
-      <Icon
-        icon={<WarningDuotoneIcon />}
-        className={failedClassName}
-        size={size}
-      />
-    );
-  }
   if (state === "success") {
     return (
       <AccentScope accent="success">
@@ -87,24 +111,43 @@ function TerminalStateIcon({
   }
   return (
     <AccentScope accent="danger">
-      <Icon icon={<WarningDuotoneIcon />} className="text-accent" size={size} />
+      <View
+        className={failedIconVariants({ onFilledGround })}
+        style={{ width: size, height: size }}
+      >
+        <Icon
+          icon={<WarningDuotoneIcon />}
+          className="text-accent"
+          size={onFilledGround ? size * 0.7 : size}
+        />
+      </View>
     </AccentScope>
   );
 }
 
+const buttonStateOverlayVariants = tv({
+  slots: {
+    spinner: "absolute inset-0 flex-center",
+    outcome: "absolute inset-0 flex-center",
+  },
+  variants: {
+    animated: {
+      true: { spinner: "animate-fade-in", outcome: "animate-zoom-in" },
+      false: {},
+    },
+  },
+});
+
 export interface ButtonStateOverlayProps {
   state: ButtonState | undefined;
-  showSpinner: boolean;
+  /** What `useButtonStateOverlay` answered for the same `state`. */
+  overlay: ButtonStateOverlayVisibility;
   expectedDurationMs: number | undefined;
   accent?: AccentOrNeutral;
   spinnerSize: CircularProgressSize;
   terminalIconSize: number;
-  /**
-   * The ink of the failure icon over a button's live ground: the button's own,
-   * which its ground is made to carry, where a danger icon would vanish on a
-   * filled one. Defaults to the danger accent, for a slot without a ground.
-   */
-  failedIconClassName?: string;
+  /** The pressable keeps a `filled` ground while it shows a failure. */
+  onFilledGround?: boolean;
 }
 
 /**
@@ -113,36 +156,39 @@ export interface ButtonStateOverlayProps {
  */
 export function ButtonStateOverlay({
   state,
-  showSpinner,
+  overlay: { showSpinner, showOutcome, animated },
   expectedDurationMs,
   accent,
   spinnerSize,
   terminalIconSize,
-  failedIconClassName,
+  onFilledGround = false,
 }: ButtonStateOverlayProps): ReactNode {
-  const terminalState =
-    state === "success" || state === "failed" ? state : undefined;
-  if (!showSpinner && terminalState === undefined) return null;
+  const styles = buttonStateOverlayVariants({ animated });
 
   return (
-    <View className="absolute inset-0 flex-center">
-      {showSpinner || terminalState === undefined ? (
-        <IndeterminateCircularProgress
-          // The button itself announces the busy state.
-          aria-hidden
-          loading={state === "loading"}
-          expectedDurationMs={expectedDurationMs ?? unknownLoadingDurationMs}
-          accent={accent}
-          size={spinnerSize}
-        />
-      ) : (
-        <TerminalStateIcon
-          state={terminalState}
-          size={terminalIconSize}
-          failedClassName={failedIconClassName}
-        />
-      )}
-    </View>
+    <>
+      {showSpinner ? (
+        <View className={styles.spinner()}>
+          <IndeterminateCircularProgress
+            // The button itself announces the busy state.
+            aria-hidden
+            loading={state === "loading"}
+            expectedDurationMs={expectedDurationMs ?? unknownLoadingDurationMs}
+            accent={accent}
+            size={spinnerSize}
+          />
+        </View>
+      ) : null}
+      {showOutcome && (state === "success" || state === "failed") ? (
+        <View className={styles.outcome()}>
+          <TerminalStateIcon
+            state={state}
+            size={terminalIconSize}
+            onFilledGround={onFilledGround}
+          />
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -190,7 +236,7 @@ export function ActionStateSlot({
       )}
       <ButtonStateOverlay
         state={state}
-        showSpinner={overlay.showSpinner}
+        overlay={overlay}
         expectedDurationMs={expectedDurationMs}
         spinnerSize="xs"
         terminalIconSize={terminalIconSize}
