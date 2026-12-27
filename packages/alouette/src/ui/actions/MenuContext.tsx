@@ -12,7 +12,9 @@ export const MenuContextProvider = MenuContext.Provider;
 export function useMenuContext(): MenuContextValue {
   const context = use(MenuContext);
   if (!context) {
-    throw new Error("MenuItem must be rendered inside a Menu.");
+    throw new Error(
+      "MenuItem must be rendered inside a Menu or a ContextMenu.",
+    );
   }
   return context;
 }

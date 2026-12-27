@@ -81,6 +81,9 @@ export interface PressableListItemProps {
   disabled?: boolean;
   /** Required unless `action` is passed. */
   onPress?: (event: GestureResponderEvent) => void;
+  /** Set by a `ContextMenu` on native, where it replaces the row's press. */
+  onLongPress?: PressableBoxProps["onLongPress"];
+  ref?: PressableBoxProps["ref"];
 }
 
 export function PressableListItem({
@@ -95,6 +98,8 @@ export function PressableListItem({
   action,
   disabled = false,
   onPress: onPressProp,
+  onLongPress,
+  ref,
 }: PressableListItemProps): ReactNode {
   const { onPress, state, expectedDurationMs } = resolveActionProps({
     action,
@@ -110,6 +115,7 @@ export function PressableListItem({
   );
   return (
     <PressableBox
+      ref={ref}
       variant={variant}
       // Still a link once disabled, its href dropped.
       role={role ?? (href === undefined ? undefined : "link")}
@@ -122,6 +128,7 @@ export function PressableListItem({
       className={styles.row({ className })}
       aria-busy={state === "loading"}
       onPress={onPress}
+      onLongPress={onLongPress}
     >
       <View className={styles.content()}>
         {children}

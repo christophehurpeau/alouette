@@ -167,6 +167,11 @@ export { FilterMenuChip } from "./ui/actions/FilterMenuChip";
 export type { MenuItemProps } from "./ui/actions/MenuItem";
 export { MenuItem } from "./ui/actions/MenuItem";
 export type {
+  ContextMenuProps,
+  ContextMenuTargetParams,
+} from "./ui/actions/ContextMenu";
+export { ContextMenu } from "./ui/actions/ContextMenu";
+export type {
   SplitButtonControlledProps,
   SplitButtonProps,
   SplitButtonUncontrolledProps,
