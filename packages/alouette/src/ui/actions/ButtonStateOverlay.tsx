@@ -128,7 +128,7 @@ function TerminalStateIcon({
 const buttonStateOverlayVariants = tv({
   slots: {
     spinner: "absolute inset-0 flex-center",
-    outcome: "absolute inset-0 flex-center",
+    outcome: "absolute inset-0 flex-row flex-center",
   },
   variants: {
     animated: {
@@ -146,6 +146,8 @@ export interface ButtonStateOverlayProps {
   accent?: AccentOrNeutral;
   spinnerSize: CircularProgressSize;
   terminalIconSize: number;
+  /** Beside the success icon. */
+  successLabel?: ReactNode;
   /** The pressable keeps a `filled` ground while it shows a failure. */
   onFilledGround?: boolean;
 }
@@ -161,6 +163,7 @@ export function ButtonStateOverlay({
   accent,
   spinnerSize,
   terminalIconSize,
+  successLabel,
   onFilledGround = false,
 }: ButtonStateOverlayProps): ReactNode {
   const styles = buttonStateOverlayVariants({ animated });
@@ -186,6 +189,7 @@ export function ButtonStateOverlay({
             size={terminalIconSize}
             onFilledGround={onFilledGround}
           />
+          {state === "success" ? successLabel : null}
         </View>
       ) : null}
     </>

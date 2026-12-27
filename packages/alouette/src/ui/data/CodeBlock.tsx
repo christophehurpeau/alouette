@@ -57,7 +57,7 @@ export interface CodeBlockProps extends CodeBlockVariantProps {
  * A block of code on the lowered layer: an inset track holding mono text that
  * scrolls horizontally rather than wrapping. `variant="flat"` lays it flush
  * inside a raised surface instead. Display-only — never wrap it in a
- * pressable to make it copyable, put an IconButton beside it instead.
+ * pressable to make it copyable, put a CopyButton beside it instead.
  *
  * `wrap` wraps long lines instead, for content read end to end rather than
  * scanned by column — a shell command. Line breaks and indentation are kept.

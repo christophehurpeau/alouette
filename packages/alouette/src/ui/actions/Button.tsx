@@ -68,20 +68,40 @@ const buttonVariants = tv({
     text: "font-body-bold text-center shrink transition-opacity duration-fade",
     glyph: "shrink-0 transition-opacity duration-fade",
     icon: "",
+    // Column stacking the content over a sizer, never seen, that is as wide as
+    // the success icon and text: the button keeps its width when they show.
+    sizedContent: "shrink items-center",
+    content: "flex-row flex-center",
+    successSizer: "h-0 flex-row overflow-hidden opacity-0",
+    successSizerText: "font-body-bold",
+    // Sharp: the success ink is too pale to read on the settled ground.
+    successText: "font-body-bold text-sharp",
   },
   variants: {
     size: {
       sm: {
         frame: "rounded-full px-sm gap-xxs min-h-control-sm",
         text: "text-sm py-xxs",
+        content: "gap-xxs",
+        successSizer: "gap-xxs",
+        successSizerText: "text-sm",
+        successText: "text-sm ml-xxs",
       },
       md: {
         frame: "rounded-full px-m gap-xs min-h-control-md",
         text: "text-base py-control-inset",
+        content: "gap-xs",
+        successSizer: "gap-xs",
+        successSizerText: "text-base",
+        successText: "text-base ml-xs",
       },
       lg: {
         frame: "rounded-full px-l gap-sm min-h-control-lg",
         text: "text-lg py-control-inset",
+        content: "gap-sm",
+        successSizer: "gap-sm",
+        successSizerText: "text-lg",
+        successText: "text-lg ml-sm",
       },
     },
     variant: {
@@ -241,6 +261,11 @@ export interface ButtonPressableProps extends Omit<
   iconActive?: boolean;
   /** A number after the label, in tabular figures (a reaction's count). */
   count?: number;
+  /**
+   * Takes the label's place beside the success icon. Pass an `aria-label` too:
+   * native names a pressable after every text in it.
+   */
+  successText?: string;
 }
 
 export function ButtonPressable({
@@ -248,6 +273,7 @@ export function ButtonPressable({
   activeIcon,
   iconActive = false,
   count,
+  successText,
   text,
   disabled,
   state,
@@ -274,6 +300,27 @@ export function ButtonPressable({
     disabled: isDisabled || isPending || isSettled,
     covered: overlay.visible,
   });
+  const content = (
+    <>
+      {icon ? (
+        <View className={styles.glyph()}>
+          <InteractiveIcon
+            icon={icon}
+            activeIcon={activeIcon}
+            // A pinned state in a story has to swap the glyph too, the CSS
+            // hover/focus/press the swap listens on never firing there.
+            active={iconActive || forceStyle !== undefined}
+            disabled={isDisabled || isPending || isSettled}
+            className={styles.icon()}
+            size={iconSize}
+          />
+        </View>
+      ) : null}
+      <Text aria-disabled={isDisabled} className={styles.text()}>
+        {text}
+      </Text>
+    </>
+  );
 
   return (
     <PressableBox
@@ -293,26 +340,31 @@ export function ButtonPressable({
         expectedDurationMs={expectedDurationMs}
         accent={accent}
         spinnerSize={spinnerSize}
-        terminalIconSize={terminalIconSize}
+        terminalIconSize={
+          isSettled && successText !== undefined ? iconSize : terminalIconSize
+        }
+        successLabel={
+          successText === undefined ? null : (
+            <Text numberOfLines={1} className={styles.successText()}>
+              {successText}
+            </Text>
+          )
+        }
         onFilledGround={variant === "filled"}
       />
-      {icon ? (
-        <View className={styles.glyph()}>
-          <InteractiveIcon
-            icon={icon}
-            activeIcon={activeIcon}
-            // A pinned state in a story has to swap the glyph too, the CSS
-            // hover/focus/press the swap listens on never firing there.
-            active={iconActive || forceStyle !== undefined}
-            disabled={isDisabled || isPending || isSettled}
-            className={styles.icon()}
-            size={iconSize}
-          />
+      {successText === undefined ? (
+        content
+      ) : (
+        <View className={styles.sizedContent()}>
+          <View className={styles.content()}>{content}</View>
+          <View aria-hidden className={styles.successSizer()}>
+            <View style={{ width: iconSize }} />
+            <Text numberOfLines={1} className={styles.successSizerText()}>
+              {successText}
+            </Text>
+          </View>
         </View>
-      ) : null}
-      <Text aria-disabled={isDisabled} className={styles.text()}>
-        {text}
-      </Text>
+      )}
       {count === undefined ? null : (
         <CountText
           count={count}

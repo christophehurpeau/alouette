@@ -136,8 +136,8 @@ import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircl
 block form, scrolling long lines (or wrapping them with `wrap`), with
 `variant="flat"` inside a raised surface. `Blockquote` is a quoted excerpt whose
 children are inline text; `BlockquoteFrame` holds block content. `Citation` is the
-attribution, a link when given `href`. A copy action is an `IconButton` beside the
-block, never a pressable around it.
+attribution, a link when given `href`. A copy action is a `CopyButton`
+(alouette-actions/SKILL.md) beside the block, never a pressable around it.
 
 ```tsx
 import { Blockquote, Citation, Code, CodeBlock, Paragraph } from "alouette";

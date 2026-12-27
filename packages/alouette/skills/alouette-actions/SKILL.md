@@ -4,11 +4,11 @@ description: >
   Everything the user presses: Button, IconButton, ActionButton for an async
   press (pending, success and failure states), Action for any other pressable,
   DecisionBar for the actions ending a decision (a dialog footer, a form's
-  Cancel and Save), ToggleButton for one that stays pressed, link buttons and
-  inline text links, Tooltip, and PressableBox / PressableListItem for a
+  Cancel and Save), ToggleButton for one that stays pressed, CopyButton for the
+  clipboard, link buttons and inline text links, Tooltip, and PressableBox / PressableListItem for a
   custom pressable card or row. Load for buttons, an async action, dialog or
   form actions, text links, a tooltip, a disabled button with a reason, a
-  toggle, or a pressable card or list row. Menus of actions are
+  toggle, copying to the clipboard, or a pressable card or list row. Menus of actions are
   alouette-menus.
 sources:
   - packages/alouette/src/ui/actions/DisabledReasonTooltip.tsx
@@ -22,6 +22,8 @@ sources:
   - packages/alouette/src/ui/actions/IconButton.tsx
   - packages/alouette/src/ui/actions/ToggleButton.tsx
   - packages/alouette/src/ui/actions/TooltipIconButton.tsx
+  - packages/alouette/src/ui/actions/CopyButton.tsx
+  - packages/alouette/src/ui/actions/useCopyToClipboard.ts
   - packages/alouette/src/ui/actions/PressableBox.tsx
   - packages/alouette/src/ui/actions/PressableListItem.tsx
   - packages/alouette/src/ui/actions/LinkText.tsx
@@ -152,6 +154,42 @@ import { RowsRegularIcon } from "alouette-icons/phosphor-icons/Rows";
   onPress={showUnified}
 />;
 ```
+
+### Copy to the clipboard
+
+`CopyButton` copies a key, a link or an identifier and confirms it in the button,
+then returns to rest: never a toast, nor a "Copied" state of your own. It is an
+icon button, or a button when given a `text`, and takes the `variant`, `accent`
+and `size` of either.
+
+```tsx
+import { Code, CopyButton, View } from "alouette";
+
+<View className="flex-row items-center gap-xs">
+  <Code>{apiKey}</Code>
+  <CopyButton
+    variant="soft"
+    size="sm"
+    aria-label="Copy the API key"
+    value={apiKey}
+  />
+</View>;
+
+<CopyButton
+  text="Copy link"
+  value={async () => createShareLink(projectId)}
+  onCopyError={reportError}
+/>;
+```
+
+- Pass `aria-label` on an icon-only one, saying what it copies; it is "Copy"
+  otherwise.
+- A value to fetch is a `value` function, never awaited first in a handler of
+  yours: Safari then refuses the copy.
+- The button shows a failure by itself. `onCopyError` receives the error, which is
+  an unhandled rejection without it.
+- `copiedLabel` and `failedLabel` translate the outcome.
+- In a field, it goes in the `endSlot`, icon only, `soft` and `sm`.
 
 ### Disabled with a reason
 
