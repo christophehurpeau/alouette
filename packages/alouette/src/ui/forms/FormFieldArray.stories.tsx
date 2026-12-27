@@ -1,12 +1,21 @@
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
-import { type Control, Controller, useWatch } from "react-hook-form";
+import {
+  type Control,
+  Controller,
+  useFieldArray,
+  useWatch,
+} from "react-hook-form";
+import { ReducedMotionContext } from "../../core/ReducedMotionContext";
+import { Button } from "../actions/Button";
 import { Box } from "../containers/Box";
 import { ConfirmationMessage } from "../feedback/Message";
 import { InputText } from "../inputs/InputText";
+import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { finishAnimations } from "../story-components/finishAnimations";
 import { Form } from "./Form";
 import { FormField } from "./FormField";
 import { FormFieldArray } from "./FormFieldArray";
@@ -334,7 +343,9 @@ export const Tests: ThisStory = {
       canvas.getByRole("button", { name: "Remove Guests 2" }),
     );
     await expect(canvas.queryByLabelText("Guests 2")).toBeNull();
-    await expect(canvas.queryByText("Guest name is required.")).toBeNull();
+    await waitFor(() =>
+      expect(canvas.queryByText("Guest name is required.")).toBeNull(),
+    );
     // The pressed button left with its row; the first row has none, so the
     // focus lands on the add button rather than on the page.
     await expect(
@@ -406,11 +417,17 @@ export const MinSizeTests: ThisStory = {
     const canvas = within(canvasElement);
 
     await userEvent.click(canvas.getByRole("button", { name: "Add guest" }));
-    await expect(canvas.getByLabelText("Guests 1")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByLabelText("Guests 1")).toBeVisible(),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Add guest" }));
-    await expect(canvas.getByLabelText("Guests 2")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByLabelText("Guests 2")).toBeVisible(),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Add guest" }));
-    await expect(canvas.getByLabelText("Guests 3")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByLabelText("Guests 3")).toBeVisible(),
+    );
     await expect(canvas.queryByLabelText("Guests 4")).toBeNull();
   },
 };
@@ -427,12 +444,20 @@ export const MultiFieldTests: ThisStory = {
     const canvas = within(canvasElement);
 
     await userEvent.click(canvas.getByRole("button", { name: "Add person" }));
-    await expect(canvas.getByLabelText("People 1 first name")).toBeVisible();
-    await expect(canvas.getByLabelText("People 1 last name")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByLabelText("People 1 first name")).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(canvas.getByLabelText("People 1 last name")).toBeVisible(),
+    );
 
     await userEvent.click(canvas.getByRole("button", { name: "Add person" }));
-    await expect(canvas.getByLabelText("People 2 first name")).toBeVisible();
-    await expect(canvas.getByLabelText("People 2 last name")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByLabelText("People 2 first name")).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(canvas.getByLabelText("People 2 last name")).toBeVisible(),
+    );
 
     // Removing the second person drops both of its fields.
     await userEvent.click(
@@ -469,5 +494,192 @@ export const RawStringTests: ThisStory = {
     await userEvent.click(addButton);
     await expect(canvas.getByLabelText("Guests 2")).toHaveDisplayValue("");
     await expect(addButton).toBeDisabled();
+  },
+};
+
+interface ResettableGuestFieldsProps {
+  control: Control<GuestListValues>;
+}
+
+function ResettableGuestFields({
+  control,
+}: ResettableGuestFieldsProps): ReactNode {
+  const { replace } = useFieldArray({ control, name: "guests" });
+  const guests = useWatch({ control, name: "guests" });
+  return (
+    <View className="gap-m">
+      <FormFieldArray
+        control={control}
+        name="guests"
+        label="Guests"
+        emptyValue={{ value: "" }}
+        addLabel="Add guest"
+        render={({ name, label }) => (
+          <FormField
+            control={control}
+            name={`${name}.value`}
+            label={label}
+            render={({ field, labelId }) => (
+              <InputText
+                ref={field.ref}
+                value={field.value}
+                aria-labelledby={labelId}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
+        )}
+      />
+      <Text>Values: {guests.map((guest) => guest.value).join(", ")}</Text>
+      <Button
+        size="sm"
+        text="Replace all"
+        onPress={() => {
+          replace([{ value: "Edsger" }, { value: "Barbara" }]);
+        }}
+      />
+    </View>
+  );
+}
+
+function ResettableGuestListForm(): ReactNode {
+  return (
+    <Form<GuestListValues>
+      defaultValues={{
+        guests: [{ value: "Ada" }, { value: "Grace" }, { value: "Joan" }],
+      }}
+      render={({ control }) => <ResettableGuestFields control={control} />}
+      onSubmit={() => {}}
+    />
+  );
+}
+
+function runningFolds(name: "collapse-in" | "collapse-out"): HTMLElement[] {
+  return document
+    .getAnimations()
+    .flatMap((animation) =>
+      animation instanceof CSSAnimation &&
+      animation.animationName === name &&
+      animation.effect instanceof KeyframeEffect &&
+      animation.effect.target instanceof HTMLElement
+        ? [animation.effect.target]
+        : [],
+    );
+}
+
+const removeGuest = (canvasElement: HTMLElement, index: number) =>
+  userEvent.click(
+    within(canvasElement).getByRole("button", {
+      name: `Remove Guests ${index}`,
+    }),
+  );
+
+const inputsIn = (element: Element | undefined): string[] =>
+  [...(element?.querySelectorAll("input") ?? [])].map((input) => input.value);
+
+export const RowMotionTests: ThisStory = {
+  name: "FormFieldArray Row Motion Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <Story noDarkMode>
+      <ResettableGuestListForm />
+    </Story>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("group", { name: "Guests" });
+    const addButton = canvas.getByRole("button", { name: "Add guest" });
+
+    await step("rows there from the mount stand still", async () => {
+      await expect(runningFolds("collapse-in")).toHaveLength(0);
+    });
+
+    await step("a removed row leaves the form at once", async () => {
+      await userEvent.type(canvas.getByLabelText("Guests 2"), " H.");
+      await removeGuest(canvasElement, 2);
+      await expect(canvas.getByText("Values: Ada, Joan")).toBeInTheDocument();
+      await expect(canvas.getAllByRole("textbox")).toHaveLength(2);
+      await expect(canvas.queryByLabelText("Guests 3")).toBeNull();
+      await expect(canvas.getByLabelText("Guests 2")).toHaveDisplayValue(
+        "Joan",
+      );
+    });
+
+    await step(
+      "an inert copy, still showing its value, folds to nothing",
+      async () => {
+        const [leavingRow, ...others] = runningFolds("collapse-out");
+        await expect(others).toHaveLength(0);
+        await expect(inputsIn(leavingRow)).toEqual(["Grace H."]);
+        await expect(leavingRow?.inert).toBe(true);
+        await expect(leavingRow?.previousElementSibling).toContainElement(
+          canvas.getByLabelText("Guests 1"),
+        );
+
+        finishAnimations();
+        await expect(leavingRow?.getBoundingClientRect().height).toBe(0);
+        const settledHeight = group.getBoundingClientRect().height;
+        await waitFor(() => expect(leavingRow?.isConnected).toBe(false));
+        await expect(group.getBoundingClientRect().height).toBe(settledHeight);
+      },
+    );
+
+    await step("an added row unfolds, focused, without scrolling", async () => {
+      await userEvent.click(addButton);
+      const [row, ...others] = runningFolds("collapse-in");
+      await expect(others).toHaveLength(0);
+      const added = canvas.getByLabelText("Guests 3");
+      await expect(row).toContainElement(added);
+      await expect(added).toHaveFocus();
+      await expect(row?.scrollTop).toBe(0);
+      await waitFor(() =>
+        expect(getComputedStyle(row!).overflowY).toBe("visible"),
+      );
+    });
+
+    await step("rows removed in a row, and one added meanwhile", async () => {
+      await removeGuest(canvasElement, 3);
+      await removeGuest(canvasElement, 1);
+      await userEvent.click(addButton);
+      await userEvent.type(canvas.getByLabelText("Guests 2"), "Alan");
+      await expect(canvas.getByText("Values: Joan, Alan")).toBeInTheDocument();
+      await waitFor(() => expect(group.querySelector("[inert]")).toBeNull());
+      await expect(canvas.getAllByRole("textbox")).toHaveLength(2);
+    });
+
+    await step("values replaced as a whole stand still", async () => {
+      await waitFor(() => expect(runningFolds("collapse-in")).toHaveLength(0));
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Replace all" }),
+      );
+      await expect(
+        canvas.getByText("Values: Edsger, Barbara"),
+      ).toBeInTheDocument();
+      await expect(runningFolds("collapse-in")).toHaveLength(0);
+      await expect(runningFolds("collapse-out")).toHaveLength(0);
+    });
+  },
+};
+
+export const RowReducedMotionTests: ThisStory = {
+  name: "FormFieldArray Row Reduced Motion Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <ReducedMotionContext value>
+      <Story noDarkMode>
+        <ResettableGuestListForm />
+      </Story>
+    </ReducedMotionContext>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await removeGuest(canvasElement, 2);
+    await expect(canvas.queryByDisplayValue("Grace")).toBeNull();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Add guest" }));
+    await expect(canvas.getByLabelText("Guests 3")).toBeVisible();
+    await expect(runningFolds("collapse-in")).toHaveLength(0);
   },
 };

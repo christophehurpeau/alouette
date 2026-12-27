@@ -1,47 +1,19 @@
 import { type RefCallback, type RefObject, useCallback } from "react";
 import { animationDurationsMs } from "../../animationDurationsMs";
 import { useReducedMotion } from "../../core/ReducedMotionContext";
+import { type InertCopy, createInertCopy } from "./createInertCopy";
 
 export const enterAnimationClassName = "animate-panel-in";
 const exitAnimationClassName = "animate-panel-out";
 
-interface ScrolledElement {
-  element: Element;
-  scrollTop: number;
-}
-
-interface Ghost {
-  node: HTMLElement;
-  scrolledElements: ScrolledElement[];
-}
-
-/** A picture of the panel: no id, no role, nothing to focus or press. */
-function createGhost(panel: HTMLElement): Ghost {
-  const node = panel.cloneNode(true) as HTMLElement;
-  const originals = [panel, ...panel.querySelectorAll("*")];
-  const scrolledElements: ScrolledElement[] = [];
-  [node, ...node.querySelectorAll("*")].forEach((element, index) => {
-    element.removeAttribute("id");
-    element.removeAttribute("role");
-    const scrollTop = originals[index]?.scrollTop ?? 0;
-    if (scrollTop > 0) scrolledElements.push({ element, scrollTop });
-  });
-  node.setAttribute("aria-hidden", "true");
-  node.inert = true;
-  return { node, scrolledElements };
-}
-
-function playExit({ node, scrolledElements }: Ghost): void {
+function playExit({ node, restoreScroll }: InertCopy): void {
   node
     .querySelector(`.${enterAnimationClassName}`)
     ?.classList.replace(enterAnimationClassName, exitAnimationClassName);
   // First in the body, so that a panel opening meanwhile, at the same z-index,
   // is painted over it.
   document.body.prepend(node);
-  // Only once in the page: a detached element does not scroll.
-  for (const { element, scrollTop } of scrolledElements) {
-    element.scrollTop = scrollTop;
-  }
+  restoreScroll();
   setTimeout(() => {
     node.remove();
   }, animationDurationsMs.dismiss);
@@ -69,7 +41,7 @@ export function useExitGhost(
         // React detaches a ref before it removes the node, so the scroll
         // positions are still there. It also detaches one it keeps (a new
         // callback, StrictMode): only a node gone from the page has left.
-        const ghost = createGhost(node);
+        const ghost = createInertCopy(node);
         queueMicrotask(() => {
           if (!node.isConnected) playExit(ghost);
         });
