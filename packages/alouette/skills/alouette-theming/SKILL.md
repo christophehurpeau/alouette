@@ -1,21 +1,13 @@
 ---
 name: alouette-theming
 description: >
-  Re-theme a subtree with accents (brand, danger, info, success, warning) and
-  light/dark modes. Use the accent prop, AccentScope, or ScopedTheme; children
-  always consume base tokens (bg-surface, text-accent, text-sharp, text-muted,
-  border-muted). Tokens are className-only: alouette exports no JS token-read
-  hook. Read the current mode with useCurrentMode. For an accent that toggles at
-  runtime without remounting, use StableAccentScope; inside a portal (a modal,
-  any overlay), where the scope escapes the themed subtree, use
-  PortalAccentScope. All three, and the pressables, take accent="neutral": the plain
-  mode theme, which drops an inherited accent; with variant="soft" it makes a
-  Button the secondary beside an accented one. A stored light/dark choice is a
-  ColorModePreference ("light" | "dark" | "system") the app passes to
-  ScopedTheme as is: "system" is resolved in CSS on web, so a prerendered page
-  never flashes the wrong mode. Load when
-  applying colors, accents or dark mode, or when shipping a custom palette.
+  Color with alouette: accents (brand, danger, info, success, warning,
+  neutral), light/dark modes, the token names, a stored color mode preference,
+  a custom palette. Load when applying colors, accents or dark mode, or when
+  shipping a custom palette.
 sources:
+  - packages/alouette/src/core/AlouetteProvider.web.tsx
+  - packages/alouette/src/ui/containers/Box.tsx
   - packages/alouette/src/ui/containers/AccentScope.tsx
   - packages/alouette/src/ui/containers/StableAccentScope.tsx
   - packages/alouette/src/ui/containers/PortalAccentScope.tsx
@@ -43,9 +35,7 @@ tree: components use **base tokens** (`bg-surface`, `text-accent`, `text-sharp`,
 `text-muted`, `border-muted`) and inherit the resolved value from the nearest
 scope. Setting an accent re-themes a whole subtree.
 
-`Accent` = `"brand" | "danger" | "info" | "success" | "warning"`, and
-`AccentOrNeutral` adds `"neutral"` — both exported, and `AccentOrNeutral` is what
-every public `accent` prop takes.
+`Accent` and `AccentOrNeutral` (what every public `accent` prop takes) are exported.
 
 ## Setup
 
@@ -78,21 +68,10 @@ import { AccentScope } from "alouette";
 
 ### Tokens are className-only
 
-alouette exports **no** hook to read a token value in JS. Apply every color
-through a className (`bg-surface`, `text-accent`, `border-muted`) — that is the
-only path that works on both platforms, because the two resolve a theme
-differently:
-
-- **web** — `ScopedTheme` renders a `display: contents` element carrying the
-  theme name as a className; the palette CSS resolves the variables. The
-  `themeVariables` map is not consulted at all.
-- **native** — `ScopedTheme` pushes the theme's variables through NativeWind's
-  `VariableContextProvider`, from the `themeVariables` map given to
-  `AlouetteProvider`.
-
-The handful of props that cannot take a className (native `Switch` colors,
-`placeholderTextColor`, SVG tint, the Expo browser chrome) are handled inside
-alouette itself, on native only; web styles them with CSS.
+Apply every color through a className (`bg-surface`, `text-accent`): alouette
+exports **no** hook to read a token value in JS, and web and native resolve a theme
+differently. Props that cannot take a className (`placeholderTextColor`, SVG tint)
+are handled inside alouette.
 
 ### Force a mode on a subtree
 
@@ -122,18 +101,9 @@ it renders no scope at all and the ancestor's accent keeps cascading.
 </AccentScope>
 ```
 
-`InputTextAutocomplete` and `FilterableSelect` use it for their panel: the field
-is accented, the listbox that opens next to it is not.
-
-The pressables take it too — `Button`, `IconButton`, `PressableBox`,
-`PressableListItem` — where it is more than an escape hatch: `accent="neutral"` is
-the **neutral button**, the same material (ground, shadow, hover/focus/press) on
-the grayscale palette — an accent like any other: a white card with sharp ink
-for the default `tonal` variant, and for `filled` the sharp ink turned into a
-ground (black under a white label in light mode, white under a dark label in
-dark).
-Beside an accented action, the secondary one is neutral **and** `soft` — a
-neutral text button — never `variant="outlined"` (alouette-actions/SKILL.md).
+The pressables take it too: `accent="neutral"` is the neutral button. Beside an
+accented action, the secondary one is neutral **and** `soft`
+(alouette-actions/SKILL.md).
 
 ```tsx
 <Button accent="neutral" variant="soft" text="Cancel" onPress={close} />
@@ -149,10 +119,7 @@ const mode = useCurrentMode(); // "light" | "dark"
 const theme = useCurrentTheme(); // e.g. "dark_brand"
 ```
 
-Both resolve a `system` scope to the OS mode. On web they are hydration-safe:
-they read `light` during the server render and hydration, then the client's mode
-on the next render — so a JS read (a status bar style, a computed color) never
-mismatches the prerendered HTML.
+Both resolve a `system` scope to the OS mode, and are hydration-safe on web.
 
 ### Apply a stored light/dark preference
 
@@ -161,18 +128,10 @@ Applying it is the app's job — pass it **as is** to a `ScopedTheme` around the
 tree; `ColorModePicker` (alouette-inputs/SKILL.md) is the ready-made control that
 reports the choice. `AlouetteProvider` already applies `system`.
 
-A `system` scope renders the `system` class (and `system_<accent>` under an
-accent), which the palette CSS resolves with `prefers-color-scheme`: the
-prerendered HTML and the hydration render are identical, and a dark-mode visitor
-never sees the light page first. `:root` follows it as long as a `system` scope
-is in the document, for `html` and `body`. An explicit `light` / `dark` keeps its
-own classes, which the media query never touches. Native has no prerender and
-resolves `system` with `useColorScheme`.
-
 Never resolve the preference before applying it: a `ScopedTheme` given
 `useResolvedColorMode(preference)` renders `light` on the server, and the page
-flashes. `useResolvedColorMode(preference)` and `useSystemColorMode()` are for
-what reads the mode in JS, and are hydration-safe like `useCurrentMode`.
+flashes. `useResolvedColorMode(preference)` and `useSystemColorMode()` are only for
+what reads the mode in JS.
 
 ```tsx
 import {
@@ -206,11 +165,9 @@ const [pendingRemoval, setPendingRemoval] = useState(false);
 
 ### Theme a portalled subtree
 
-A portal renders outside the themed DOM subtree, so on web the theme className of
-its ancestors no longer applies and the accent has to be rebuilt from the base
-mode. `PortalAccentScope` does that — it is what `Modal` uses internally, so
-`Modal`'s own `accent` prop already works. Reach for it directly only when you
-portal something yourself:
+A portal renders outside the themed DOM subtree, so its accent has to be rebuilt.
+`Modal` and `Popover` do it from their own `accent` prop; use `PortalAccentScope`
+only when you portal something yourself:
 
 ```tsx
 import { PortalAccentScope } from "alouette";
@@ -220,17 +177,8 @@ import { PortalAccentScope } from "alouette";
 </RNModal>;
 ```
 
-Web nests two scopes — the outer one re-declares the full `light`/`dark` token
-set the portal escaped, the inner one layers the accent on top — and both stay
-mounted, so toggling `accent` never remounts the subtree. Native has no portal
-problem (`ScopedTheme` pushes merged variables through React context, which
-crosses wherever the host renders the tree), so there it is a single
-`StableAccentScope`.
-
 Both `StableAccentScope` and `PortalAccentScope` take `mode` to force light or
-dark, as `AccentScope` does. Without an `accent` they keep the inherited accent
-and re-apply it in that mode: `<PortalAccentScope mode="dark">` under
-`light_danger` renders `dark_danger`.
+dark, as `AccentScope` does; without an `accent` they keep the inherited one.
 
 ### Ship a custom palette for the existing accents
 
@@ -239,9 +187,7 @@ An app re-colors the existing accents (`brand`, `danger`, `info`, `success`,
 `alouette/theme-generator` (node-only, never imported by app code) writes the
 palette CSS, an optional OKLCH overlay and the `themeVariables` map. The app
 then imports `alouette/core.css` + its palette instead of `alouette/global.css`,
-and passes **its own** map to `AlouetteProvider` — the CSS and the map are two
-halves of one theme, and the default map under a custom palette leaves every
-native token read on the default colors. The accent set is fixed: this
+and passes **its own** map to `AlouetteProvider`. The accent set is fixed: this
 re-colors accents, it never adds one.
 
 ```ts
@@ -259,29 +205,9 @@ parameters: [references/custom-palette.md](references/custom-palette.md).
 
 ### Color format: OKLCH on web, hex on native
 
-Every palette is computed in OKLCH and emitted twice — sRGB hex (what native
-renders; React Native's color parser takes hex/rgb/hsl/hwb only) and OKLCH with
-display-p3 chroma headroom (what web renders: same lightness and hue ramp, more
-vivid accents on wide-gamut screens). Hex is the baseline; OKLCH is a separate
-opt-in stylesheet, imported after the hex palette:
-
-|        | palette CSS                                                             | `themeVariables` map               |
-| ------ | ----------------------------------------------------------------------- | ---------------------------------- |
-| web    | `palette-oklch.css` / `alouette/default-palette-oklch.css`, if imported | not read — web theming is CSS only |
-| native | `palette.css` (plain hex)                                               | `themeVariables.ts` (hex)          |
-
-The OKLCH CSS is additive — it re-declares the same variables behind
-`@supports (color: oklch(0 0 0))`, and the native compiler drops the feature query
-and keeps the hex. The palette CSS uses the same trick for the `.<theme>`
-blocks (the twelve explicit ones and the six `.system*` ones), which are a web-only mechanism (native themes through
-`VariableContextProvider`, not classNames): they sit behind
-`@supports (display: contents)` and never reach the native bundle — which is why
-native needs the `themeVariables` map at all.
-
-The map has no OKLCH variant: the web build of `AlouetteProvider` ignores
-`themeVariables` entirely, so `writeTheme` emits the hex map only — the one
-native consumes. The default is `alouette/defaultThemeVariables` (hex, every
-platform).
+The default palette is sRGB hex on every platform. For more vivid accents on
+wide-gamut screens, web can add the OKLCH overlay after it:
+`@import "alouette/default-palette-oklch.css"`. Native never renders it.
 
 ## Common Mistakes
 
@@ -303,34 +229,8 @@ Correct:
 </Box>
 ```
 
-Raw palette classes (`bg-blue-500`, `text-gray-600`) ignore the alouette theme,
-so they do not adapt to mode or accent and break dark mode.
-
-Source: CLAUDE.md (Theming and semantic roles); src/ui/containers/AccentScope.tsx
-
-### MEDIUM Setting color manually instead of an accent
-
-Wrong:
-
-```tsx
-<Box>
-  <Text style={{ color: "#c00" }}>Error</Text>
-</Box>
-```
-
-Correct:
-
-```tsx
-<Box accent="danger">
-  <Text className="text-accent">Error</Text>
-</Box>
-```
-
-Setting `accent` re-themes the subtree so children resolve base tokens against
-the accent + current mode; a hardcoded color duplicates theme logic and skips
-mode adaptation.
-
-Source: packages/alouette/src/ui/containers/Box.tsx, AccentScope.tsx
+Raw palette classes and hardcoded colors ignore the mode and the accent, and break
+dark mode.
 
 ### MEDIUM Wrapping an accent-capable component in AccentScope
 
@@ -350,11 +250,8 @@ Correct:
 </Text>
 ```
 
-`Text`, `Box`, `Button`, `Message` and others accept `accent`
-directly. Reserve `AccentScope` for grouping several children or wrapping ones
-that don't take the prop.
-
-Source: packages/alouette/src/ui/primitives/Text.tsx, ui/containers/AccentScope.tsx
+Reserve `AccentScope` for grouping several children or wrapping ones that don't
+take the prop.
 
 ### HIGH Reading a token value in JS instead of applying a className
 
@@ -372,13 +269,8 @@ Correct:
 <Text className="text-accent">Hi</Text>
 ```
 
-alouette exports no token-read hook (`useThemeToken` was removed in 21.0.0).
-Reaching into NativeWind's variable context directly is a native-only path: on
-web the theme is a className resolved by the palette CSS and nothing populates
-that context, so the read comes back `undefined` and the text falls back to an
-unthemed color. Style with the token className on both platforms.
-
-Source: packages/alouette/src/ui/containers/ScopedTheme.web.tsx, core/AlouetteProvider.web.tsx
+On web nothing populates NativeWind's variable context, so the read comes back
+`undefined`.
 
 ### MEDIUM Custom palette CSS paired with the default themeVariables
 
@@ -402,16 +294,9 @@ import { themeVariables } from "./themeVariables"; // writeTheme output
 </AlouetteProvider>;
 ```
 
-A theme has two coupled outputs: the palette CSS (className tokens, the only
-thing web uses) and the `themeVariables` map (native token reads — gradients,
-`Switch`, `placeholderTextColor`, SVG tint). The prop is required, so this fails
-silently rather than loudly, and **only on device**: the default map type-checks
-fine, classNames use the custom palette, and the few native reads resolve to the
-default colors — so native gradients and controls mismatch the rest of the UI
-while web looks correct. Both must come from the same `writeTheme` call — that is
-why it writes the pair.
-
-Source: packages/alouette/src/core/NativeThemeVariablesContext.ts, theme-generator/writeTheme.ts
+The CSS drives web, the map drives native: both must come from the same
+`writeTheme` call. The default map type-checks, so the mismatch shows **only on
+device**.
 
 ### MEDIUM Expecting var() chains to resolve on native
 
@@ -427,11 +312,7 @@ Correct:
 --color-accent: #2563eb;
 ```
 
-On native, NativeWind resolves CSS variables from a lookup table and cannot
-follow a `var()` that points at another `var()`. alouette sub-themes use
-concrete hex values per mode+accent for this reason.
-
-Source: CLAUDE.md (Native constraint: no CSS variable chains)
+NativeWind cannot follow a variable that points at another variable on native.
 
 ### MEDIUM Using AccentScope for an accent that toggles at runtime
 
@@ -451,15 +332,8 @@ Correct:
 </StableAccentScope>
 ```
 
-`AccentScope` only renders its `ScopedTheme` wrapper when `accent` is set —
-it returns `children` unwrapped otherwise. Toggling `accent` therefore mounts
-or unmounts that wrapper in either direction, remounting the subtree and
-dropping focus from any input inside. `StableAccentScope` always keeps
-`ScopedTheme` mounted, falling back to the inherited theme when `accent` is
-unset, so toggling only changes the theme prop. Prefer `AccentScope`
-when the accent is fixed; reach for `StableAccentScope` only when it toggles.
-
-Source: packages/alouette/src/ui/containers/StableAccentScope.tsx
+Setting or unsetting `AccentScope`'s `accent` remounts the subtree and drops the
+focus from any input inside. Prefer it when the accent is fixed.
 
 ## References
 

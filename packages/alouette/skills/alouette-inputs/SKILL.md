@@ -1,20 +1,13 @@
 ---
 name: alouette-inputs
 description: >
-  The controls that take a value from the user. InputText is the text field;
-  TextArea is its multiline twin, InputPassword adds a show/hide toggle,
-  InputCode is a one-time code (never a row of InputTexts). Switch applies a setting at once;
-  a standalone Checkbox is a form opt-in. Select picks one value from a list,
-  FilterableSelect adds a filter to its panel for a list too long to scan, for
-  one value or several, and
-  InputTextAutocomplete narrows it by typing in the field itself.
-  Single-select groups compose their children, never an options array:
-  RadioGroup (a list), RadioButtonGroup (a segmented pill, behind
-  ColorModePicker) and RadioCardGroup (cards); multi-select CheckboxGroup and
-  CheckboxCardGroup. A choice that moves between routes is navigation, not a
-  radio group. Form binding is alouette-forms. Load when adding a text field,
-  a password or code field, a dropdown, a searchable picker, a toggle,
-  checkboxes, radio buttons, a segmented choice, or a light/dark switch.
+  The controls that take a value from the user: InputText, TextArea,
+  InputPassword, InputCode (a one-time code), Select, FilterableSelect,
+  InputTextAutocomplete, Switch, Checkbox, radio, segmented and card choices
+  for one or several values, ColorModePicker. Load when adding a text field, a
+  password or code field, a search bar, a dropdown, a searchable picker, a
+  toggle, checkboxes, radio buttons, a segmented choice, or a light/dark
+  switch. Form binding is alouette-forms.
 sources:
   - packages/alouette/src/ui/inputs/InputText.tsx
   - packages/alouette/src/ui/inputs/InputPassword.tsx
@@ -83,27 +76,22 @@ import { InputText } from "alouette";
 
 ### Input modes
 
-`mode` bundles the right keyboard, input mode, autocomplete and secure entry:
-`"password" | "email" | "number" | "tel" | "url" | "search" | "webSearch"`.
+`mode` bundles the right keyboard, input mode and autocomplete:
+`"email" | "number" | "tel" | "url" | "search" | "webSearch"`.
 
 A one-time code (SMS, e-mail, authenticator) is `InputCode`, never a row of
-`InputText`s: one input holds the code behind its cells, so paste, OS autofill,
-Backspace and the screen reader see a single field. Modes, `onComplete` and the
-form wiring: [references/input-code.md](references/input-code.md).
+`InputText`s. Modes, `onComplete` and the form wiring:
+[references/input-code.md](references/input-code.md).
 
-A password is `InputPassword`, not `mode="password"`: that mode plus an eye
-toggle in the field (`aria-pressed` while the password shows, named by
-`toggleLabel`, default "Show password"), controlled through `visible` /
-`defaultVisible` / `onVisibleChange`. Pass `autoComplete="new-password"` on a
-sign-up form.
+A password is `InputPassword`, not `mode="password"`: it adds the show/hide toggle,
+named by `toggleLabel` (default "Show password"). Pass
+`autoComplete="new-password"` on a sign-up form.
 
 ### Slots: a glyph or an icon button in the field
 
-`startSlot` / `endSlot` overlay the field's leading / trailing square (`control-md`), the text
-padded past them: an `Icon` carrying its own ink (`text-muted`, or
-`text-form-disabled-text` on a disabled field) or a `soft` `sm` `IconButton`.
-Fixed-width content only, never a prefix text. With a slot, `className` lands
-on the frame around the input, the box the parent lays out.
+`startSlot` / `endSlot` take an `Icon` with its own ink (`text-muted`, or
+`text-form-disabled-text` on a disabled field) or a `soft` `sm` `IconButton`, never
+a prefix text.
 
 ```tsx
 <InputPassword autoComplete="new-password" toggleLabel="Afficher le mot de passe" />
@@ -128,30 +116,21 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 
 ### Select, autocomplete and single-select groups
 
-`Select` picks one value from a list without typing; `FilterableSelect` is the
-same trigger opening on a filter input, for a list too long to scan, with an
-optional `filterAction` icon button beside the filter (create what it did not
-find); it alone selects several values (`multiple`), draws its rows from the
-caller (`renderOption`) and opens from another pressable (`render`). Both take
-titled groups in `options` (`{ label, options, icon?, accent?
-}`), like an `<optgroup>`;
-`InputTextAutocomplete` is a text field backed by a filtered listbox, where the
-typed text is the field's own content, and a search bar with its `icon`,
-`onSubmit` (Enter with no option highlighted) and `ref`. Three
-single-select families share one group-owns-the-value API and compose their
-children rather than take an options array: `RadioGroup` + `Radio` (circle-dot
-list), `RadioButtonGroup` + `RadioButton` (segmented pill bar) and
-`RadioCardGroup` + `RadioCard` (icon/label/description cards).
-Multi-select: `CheckboxGroup`, `CheckboxCardGroup` (`values: string[]`) and a standalone boolean `Checkbox` for form opt-ins (an immediate setting stays a `Switch`).
+| The user                                              | Use                                    |
+| ----------------------------------------------------- | -------------------------------------- |
+| picks one value from a list                           | `Select`                               |
+| picks from a list too long to scan, or several values | `FilterableSelect`                     |
+| types a text that may match a known value, a search   | `InputTextAutocomplete`                |
+| picks one of a longer or self-evident visible list    | `RadioGroup` + `Radio`                 |
+| picks one of 2-4 compact choices (a view, a range)    | `RadioButtonGroup` + `RadioButton`     |
+| picks one of a few options that need explaining       | `RadioCardGroup` + `RadioCard`         |
+| picks several visible options                         | `CheckboxGroup` or `CheckboxCardGroup` |
+| opts in, in a form                                    | a standalone `Checkbox`                |
+| turns a setting on, applied at once                   | `Switch`                               |
+| picks light, dark or system                           | `ColorModePicker`                      |
 
-`RadioButtonGroup` also takes `variant="icon"` — a pill of square icon-only
-chips, each option's `label` staying its accessible name. `ColorModePicker` is
-the light/dark control built on it: it reports a `ColorModePreference` and the
-app applies it by passing it to a `ScopedTheme` (alouette-theming/SKILL.md).
-
-Every choice input takes `FormItem`'s state (`invalid`, `aria-describedby`,
-`aria-required`) — on the group, or on a standalone `Checkbox` / `Switch` — and
-each radio group and tab list is one Tab stop on web, roved with the arrows.
+The two selects and the autocomplete take `options` as data; the groups compose
+their children, never an options array.
 
 Props, platform behavior, form wiring and examples: [references/choice-inputs.md](references/choice-inputs.md).
 
@@ -171,11 +150,7 @@ Correct:
 <InputText disabled />
 ```
 
-`InputText` exposes a `disabled` prop that sets `editable`, `aria-disabled` and
-the disabled styling together; passing `editable` directly skips the disabled
-visual state and a11y.
-
-Source: packages/alouette/src/ui/inputs/InputText.tsx
+`editable` alone skips the disabled look and its announcement.
 
 ### MEDIUM Setting keyboardType / secureTextEntry by hand
 
@@ -193,12 +168,6 @@ Correct:
 <InputText mode="email" />
 ```
 
-The `mode` prop bundles `inputMode` + `keyboardType` + `autoComplete` +
-`secureTextEntry` consistently across platforms; setting them piecemeal is
-error-prone. A password also gets its show/hide toggle from `InputPassword`.
-
-Source: packages/alouette/src/ui/inputs/InputText.tsx (MODE_PROPS); ui/inputs/InputPassword.tsx
-
 ### MEDIUM Wiring Switch like a web checkbox
 
 Wrong:
@@ -212,27 +181,3 @@ Correct:
 ```tsx
 <Switch checked={on} onValueChange={setOn} />
 ```
-
-`Switch` is controlled via `checked` and reports through
-`onValueChange(value: boolean)`. `value`/`onChange` with `e.target` do nothing
-in React Native.
-
-Source: packages/alouette/src/ui/inputs/Switch.tsx
-
-### MEDIUM Picking the wrong single-select family
-
-`RadioGroup` + `Radio`: vertical circle-dot list (longer option lists, labeled
-form fields). `RadioButtonGroup` + `RadioButton`: horizontal segmented pill bar
-(2–4 compact, equal-weight choices like view mode or time range).
-`RadioCardGroup` + `RadioCard`: cards, for a few options that each need an icon
-and a line of explanation. None of the three replaces the components for long
-lists: `Select` when the value is picked from the list, `FilterableSelect` when
-the list is too long to scan, `InputTextAutocomplete` when the field itself is
-typed in.
-
-The three share one context, so a child must sit inside its own group: a
-`RadioCard` under a `RadioGroup` renders, but a `Radio` outside any of the three
-throws "Radio, RadioButton and RadioCard must be rendered inside a RadioGroup,
-RadioButtonGroup or RadioCardGroup."
-
-Source: packages/alouette/src/ui/inputs/RadioGroup.tsx; ui/inputs/RadioButtonGroup.tsx; ui/inputs/RadioCardGroup.tsx

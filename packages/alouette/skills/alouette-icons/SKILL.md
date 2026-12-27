@@ -1,13 +1,9 @@
 ---
 name: alouette-icons
 description: >
-  Use Phosphor icons with alouette. Each glyph is imported from its own module
-  (alouette-icons/phosphor-icons/GlyphName, exporting GlyphNameRegularIcon,
-  GlyphNameDuotoneIcon and GlyphNameFillIcon) so only what is used is bundled,
-  and is then either rendered through the Icon component or handed as an element to
-  a component that takes one (Button, IconButton, Message). Its color comes from
-  a text-* token class rather than from the SVG, so an icon follows the theme
-  and the accent around it. Load when adding icons to alouette UI.
+  Use Phosphor icons with alouette: which module to import a glyph from, the
+  Icon component, sizing, tinting, and the duotone swap on interaction. Load
+  when adding icons to alouette UI.
 sources:
   - packages/alouette/src/ui/primitives/Icon.tsx
   - packages/alouette/src/ui/primitives/InteractiveIcon.tsx
@@ -19,10 +15,8 @@ This skill builds on alouette-theming. Read it first for color tokens.
 
 # alouette + alouette-icons
 
-Icons come from the `alouette-icons` package (auto-generated Phosphor icons).
-Import each icon individually, then render it through alouette's `Icon` component
-or pass the element to a component's `icon` prop. `Icon` resolves a `text-*`
-className to a concrete color token and applies it as the SVG color.
+Phosphor icons, one module per glyph. Render an icon through alouette's `Icon`, or
+pass the element to a component's `icon` prop.
 
 ## Setup
 
@@ -51,12 +45,10 @@ import { XRegularIcon } from "alouette-icons/phosphor-icons/X";
 
 ### Duotone on interaction
 
-`activeIcon` is the interaction twin of `icon`: it replaces it while the
-pressable is hovered, focused or pressed, and stays for as long as the item is
-selected (`NavBarItem` on the current page, the selected `Tab`, the checked
-`RadioButton`). The duotone weight of the same glyph is the intended pairing.
-Available on `Button`, `IconButton`, `MenuItem`, `NavBarItem`, `Tab` and
-`RadioButton`; a disabled control never swaps.
+`activeIcon`, normally the duotone twin of `icon`, replaces it while the control is
+hovered, focused or pressed, and for as long as it is selected. Available on
+`Button`, `IconButton`, `MenuItem`, `NavBarItem`, `Tab` and `RadioButton`; the last
+three also take `activeAccent`, which tints it.
 
 ```tsx
 import {
@@ -72,25 +64,8 @@ import {
 />;
 ```
 
-`NavBarItem`, `Tab` and `RadioButton` also take `activeAccent`, tinting the
-swapped-in glyph with an accent of its own so it changes color as well as weight.
-It reaches the icon through `text-accent`, the only token an accent theme
-redeclares for a foreground glyph — an accent scope around an icon that keeps its
-base tint (`text-sharp`, `text-muted`) does nothing.
-
-```tsx
-<NavBarItem
-  href="/archive"
-  label="Archive"
-  icon={<TrashRegularIcon />}
-  activeIcon={<TrashDuotoneIcon />}
-  activeAccent="danger"
-/>
-```
-
-`InteractiveIcon` is the exported primitive behind both, for a pressable you
-build yourself out of `PressableBox` — it cross-fades the two layers off the
-pressable's `group`, so it only works inside one.
+For a pressable you build yourself out of `PressableBox`, `InteractiveIcon` does the
+same swap.
 
 ### Tinting
 
@@ -119,10 +94,7 @@ Correct:
 import { ArrowLeftRegularIcon } from "alouette-icons/phosphor-icons/ArrowLeft";
 ```
 
-Glyphs are individually importable modules; a barrel import pulls in the entire
-generated set and bloats the bundle.
-
-Source: packages/alouette/src/ui/actions/Button.stories.tsx; CLAUDE.md (Icons)
+A barrel import pulls in the entire set.
 
 ### MEDIUM Tinting an icon with a color prop
 
@@ -138,10 +110,7 @@ Correct:
 <Icon icon={<InfoRegularIcon />} className="text-muted" />
 ```
 
-`Icon` resolves a `text-*` className to a `--color-*` token and passes it as the
-SVG color; a raw `color` bypasses theming and breaks mode/accent adaptation.
-
-Source: packages/alouette/src/ui/primitives/Icon.tsx
+A raw `color` breaks mode and accent adaptation.
 
 ### MEDIUM Sizing an icon with width/height classes
 
@@ -156,11 +125,6 @@ Correct:
 ```tsx
 <Icon icon={<InfoRegularIcon />} size={24} />
 ```
-
-`Icon` takes a numeric `size` prop (px) applied as the SVG width/height; `w-*` /
-`h-*` classes are not how alouette sizes icons.
-
-Source: packages/alouette/src/ui/primitives/Icon.tsx
 
 ### MEDIUM Swapping the icon weight with local hover state
 
@@ -187,9 +151,4 @@ Correct:
 />
 ```
 
-`activeIcon` cross-fades the two glyphs in CSS off the pressable's `group`, so it
-covers focus and press as well as hover and never re-renders the row. A JS hover
-state covers hover only, re-renders on every pointer move in and out, and has no
-keyboard equivalent.
-
-Source: packages/alouette/src/ui/primitives/InteractiveIcon.tsx
+A JS hover state leaves out focus and press.

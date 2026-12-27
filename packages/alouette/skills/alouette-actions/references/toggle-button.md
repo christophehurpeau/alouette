@@ -2,11 +2,8 @@
 
 `ToggleButton` keeps its state between presses: a reaction with its count, a
 favorite star, an on/off chip. Never a `Button` switching `variant` or `accent`
-on its own state — it gains a ground and a shadow when pressed and announces
-nothing. The toggle wears `tonal` in every state, neutral released and
-accented pressed, and a pressed toggle keeps its `activeIcon` (the fill twin)
-so the state is not told by color alone. Web announces it with
-`aria-pressed`, native as a `togglebutton` with the `checked` state.
+on its own state, which announces nothing. Give it an `activeIcon` (the fill
+twin), so the pressed state is not told by color alone.
 
 ```tsx
 import { ToggleButton } from "alouette";

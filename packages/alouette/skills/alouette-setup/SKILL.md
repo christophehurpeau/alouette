@@ -1,13 +1,11 @@
 ---
 name: alouette-setup
 description: >
-  Wire alouette into an Expo / React Native app: the metro plugin that compiles
-  its styles, the CSS entry point and the source globs that decide which classes
-  survive, AlouetteProvider and the theme variables it needs to render colors on
-  native, the safe-area provider, and loading the Sora and Chivo Mono weights so
-  bold text is the right typeface. Load when bootstrapping a project, when
-  alouette classes render unstyled, or when fonts/bold weights look wrong.
-  Covers ios, android and web.
+  Wire alouette into an Expo / React Native app (ios, android, web): the metro
+  plugin, the PostCSS config, the CSS entry and its source globs,
+  AlouetteProvider, the fonts, and compact controls for a desktop app. Load
+  when bootstrapping a project, when alouette classes render unstyled, or when
+  fonts or bold weights look wrong.
 sources:
   - packages/storybook-native-app/metro.config.cjs
   - packages/storybook-native-app/postcss.config.mjs
@@ -62,13 +60,7 @@ independently of the JS bundle, and anything not covered is purged:
 @source "../node_modules/alouette/src/**/*.{ts,tsx,js}"; /* alouette source */
 ```
 
-`alouette/global.css` is an aggregator of `alouette/core.css` (structural; its
-shadows read the palette's shadow color tokens) + `alouette/default-palette.css`
-(the default palette, sRGB hex).
-Wide-gamut color is opt-in — add `@import "alouette/default-palette-oklch.css";`
-after it to give web the display-p3 ramp. To ship a custom palette instead of the
-default, import `core.css` + your own generated palette CSS and pass the generated
-`themeVariables` to `AlouetteProvider` — see alouette-theming/SKILL.md. The
+To ship a custom palette or wide-gamut colors, see alouette-theming/SKILL.md; the
 `@source` lines are unchanged.
 
 In a monorepo where alouette is hoisted to the **repo root** `node_modules`
@@ -109,15 +101,8 @@ export function App() {
 }
 ```
 
-`AlouetteProvider` reads the OS color scheme (`useColorScheme`) and applies
-`light` or `dark` as the root theme, so base tokens resolve app-wide.
-
-`themeVariables` is **required** by the prop type on every platform, but it is
-consumed **only on native**, where it is the mirror of the palette CSS for the
-props that can't take a className (`placeholderTextColor`, native `Switch`
-colors, gradient stops, SVG tint). The web build of `AlouetteProvider` ignores
-it: web theming is a className the palette CSS resolves. Pass the map that
-matches the palette CSS the app imports:
+`AlouetteProvider` applies the OS light or dark mode. `themeVariables` is required and
+must match the palette CSS the app imports:
 
 | Palette              | CSS                                             | `themeVariables`                                       |
 | -------------------- | ----------------------------------------------- | ------------------------------------------------------ |
@@ -125,51 +110,8 @@ matches the palette CSS the app imports:
 | default + wide gamut | \+ `alouette/default-palette-oklch.css`         | unchanged — the overlay is CSS-only                    |
 | the app's own        | `alouette/core.css` + its generated palette CSS | its generated `themeVariables` module                  |
 
-The default map lives at the `alouette/defaultThemeVariables` subpath — it is not
-re-exported from the `alouette` root entry. It is sRGB hex on every platform,
-which is the only format React Native can parse; the wide-gamut ramp is purely a
-web stylesheet and needs no matching map.
-
-An app that ships its own palette does not generate it at runtime: a build script
-calls `writeTheme` from `alouette/theme-generator`, which writes **both** halves
-to disk — the palette CSS (plus an optional OKLCH overlay, `palette-oklch.css`)
-and a `themeVariables` module in hex — the way alouette's own
-`scripts/build-css.ts` writes the default palette. The app imports the generated
-files:
-
-```ts
-// scripts/build-theme.ts
-import { writeTheme } from "alouette/theme-generator";
-
-writeTheme({
-  outDir: "src",
-  overrides: { brand: { type: "accent", hue: 300 } },
-});
-```
-
-```css
-/* src/global.css — core.css + the generated palette, not alouette/global.css */
-@import "alouette/core.css";
-@import "./palette.css"; /* writeTheme output */
-@import "./palette-oklch.css"; /* optional wide-gamut half */
-```
-
-```tsx
-import { AlouetteProvider } from "alouette";
-import { themeVariables } from "./themeVariables"; // writeTheme output
-
-<AlouetteProvider themeVariables={themeVariables}>
-  <Screen />
-</AlouetteProvider>;
-```
-
-The generated `themeVariables` module is hex on every platform and has no OKLCH
-counterpart — the web provider ignores `themeVariables` entirely, so only the hex
-map matters. Pass `srgbOnly: true` to skip the OKLCH CSS.
-
-Those two imports are the only wiring difference — everything else on this page
-(metro, postcss, `@source` globs, fonts) is identical. See
-alouette-theming/SKILL.md for the palette params `writeTheme` takes.
+The default map is not re-exported from the `alouette` root entry. Generating a
+palette with `writeTheme`: alouette-theming/references/custom-palette.md.
 
 Sora (body + heading) is the only required font. Add Chivo Mono **only if** the
 app uses `font-mono` utilities:
@@ -208,10 +150,8 @@ import { SafeAreaProvider } from "alouette";
 
 ### DensityScope: compact controls for a desktop-only app
 
-Every control is 44px tall by default, the touch target. An interface driven by
-a mouse only (a desktop web app, an admin) wraps its tree in a compact
-`DensityScope`: fields, buttons, menus, segmented bars and nav items drop to
-36px (`Button` sizes 32 / 36 / 44px). Type sizes do not change.
+Controls are sized for touch by default. An interface driven by a mouse only (a
+desktop web app, an admin) wraps its tree in a compact `DensityScope`:
 
 ```tsx
 import { DensityScope } from "alouette";
@@ -223,11 +163,10 @@ import { DensityScope } from "alouette";
 </AlouetteProvider>;
 ```
 
-Scopes nest (`density="comfortable"` restores the touch size for a subtree), and
-a `Popover`, `Menu` or `Modal` keeps the density of what opened it. A custom
+Scopes nest (`density="comfortable"` restores the touch size for a subtree). A custom
 control follows it by taking its height from the `control-*` tokens
-(`min-h-control-md`), never `min-h-[44px]`; `useDensity()` and
-`controlHeightsPx` cover a size set from JS.
+(`min-h-control-md`), never `min-h-[44px]`; `useDensity()` and `controlHeightsPx`
+cover a size set from JS.
 
 ### Web: load fonts from Google Fonts
 
@@ -262,23 +201,14 @@ Append `&family=Chivo+Mono:wght@400;700;800` to the URL if you use `font-mono`.
 
 Symptom: components render unstyled (only alouette's hotpink `body` fallback
 shows), and the build logs spam `Warning: Unknown at rule: @utility` /
-`@source` / `@theme`. Those warnings are the diagnostic signature — Tailwind
-directives are reaching lightningcss un-expanded because Tailwind never ran.
-
-Mechanism: `withAlouetteConfig` → `withNativewind` delegates CSS compilation to
-Expo's Metro transform worker, which runs Tailwind **only if it finds a
-`postcss.config` file at the project root**. Absent → CSS passes straight to
-lightningcss verbatim and zero utilities are emitted.
+`@source` / `@theme`: the CSS is compiled without Tailwind when no `postcss.config`
+is found at the project root.
 
 Fix — add `postcss.config.mjs` at the app package root:
 
 ```js
 export default { plugins: { "@tailwindcss/postcss": {} } };
 ```
-
-`@tailwindcss/postcss` is a dependency of `alouette`, so no install is needed.
-
-Source: packages/storybook-native-app/postcss.config.mjs
 
 ### CRITICAL global.css missing @source, or wrong path in a monorepo
 
@@ -297,8 +227,8 @@ Correct:
 @source "../node_modules/alouette/src/**/*.{ts,tsx,js}"; /* alouette source */
 ```
 
-Tailwind v4 only emits classes it finds in scanned files. Two failure modes,
-both producing the same silent unstyled result with **no error**:
+Tailwind v4 only emits classes it finds in scanned files. Three failure modes,
+all producing the same silent unstyled result with **no error**:
 
 1. No `@source` for alouette's source → every alouette utility is purged.
 2. No `@source` for the app's own source → the app's own classes (e.g.
@@ -307,13 +237,6 @@ both producing the same silent unstyled result with **no error**:
 3. In a monorepo where alouette is hoisted to the **repo root**
    `node_modules`, `../node_modules/alouette/src` resolves to nothing. Use the
    correct depth, e.g. `@source "../../../node_modules/alouette/src/**/*.{ts,tsx,js}"`.
-
-Note: `@source` is a text-scan of alouette's shipped `src/*.tsx` (the verbatim
-`className` / `tv()` string literals) — independent of the JS bundle, which
-Metro resolves to the compiled `dist`. The two pipelines are decoupled, which is
-why the scan targets `src` and not the build output.
-
-Source: packages/storybook-native-app/src/global.css
 
 ### CRITICAL Metro config omits withAlouetteConfig
 
@@ -335,72 +258,11 @@ module.exports = withAlouetteConfig(getDefaultConfig(__dirname));
 `withAlouetteConfig` enables the NativeWind / react-native-css transform; without
 it, `className` styles never compile on native.
 
-Source: packages/storybook-native-app/metro.config.cjs, packages/alouette/metro.cjs
+### CRITICAL AlouetteProvider missing, or without themeVariables
 
-### CRITICAL App tree not wrapped in AlouetteProvider
-
-Wrong:
-
-```tsx
-export function App() {
-  return <Screen />;
-}
-```
-
-Correct:
-
-```tsx
-import { AlouetteProvider } from "alouette";
-import { themeVariables } from "alouette/defaultThemeVariables";
-
-export function App() {
-  return (
-    <AlouetteProvider themeVariables={themeVariables}>
-      <Screen />
-    </AlouetteProvider>
-  );
-}
-```
-
-`AlouetteProvider` applies the OS light/dark scheme as the root `ScopedTheme`.
-Without it, base tokens (`bg-surface`, `text-sharp`, `text-accent`) have no
-resolved values and components render with missing colors.
-
-Source: packages/alouette/src/core/AlouetteProvider.tsx
-
-### CRITICAL AlouetteProvider without themeVariables
-
-Wrong:
-
-```tsx
-<AlouetteProvider>
-  <Screen />
-</AlouetteProvider>
-```
-
-Correct:
-
-```tsx
-import { themeVariables } from "alouette/defaultThemeVariables";
-
-<AlouetteProvider themeVariables={themeVariables}>
-  <Screen />
-</AlouetteProvider>;
-```
-
-`themeVariables` has no default: the provider feeds it straight into
-`NativeThemeVariablesContext`, whose context default is unset. Omitting it is a
-type error, and on native `ScopedTheme` then indexes into an undefined map and
-throws (web survives it — the web provider never reads the prop, which is
-exactly how this ships broken to device after testing fine in a browser). Pass
-the map matching the palette CSS the app imports — the
-default palette's map from `alouette/defaultThemeVariables` (not exported from
-the `alouette` root entry), or, for a custom palette, the `themeVariables` module
-`writeTheme` generated alongside the palette CSS. Don't call into
-`alouette/theme-generator` here: it is a node-only build-time API, not a runtime
-call.
-
-Source: packages/alouette/src/core/AlouetteProvider.tsx, src/core/NativeThemeVariablesContext.ts
+Without the provider, components render with missing colors. Without
+`themeVariables`, which has no default, **native** throws while web works: a type
+error to fix, never to silence.
 
 ### HIGH Bold / extrabold fonts not loaded
 
@@ -424,8 +286,6 @@ On native, bold and extrabold are distinct font files. If only the regular
 weight is loaded, `font-body-bold` / `font-heading-extrabold` silently fall back
 to regular. (Load the matching Chivo Mono weights too, but only if the app uses
 `font-mono`.)
-
-Source: packages/storybook-native-app/src/App.tsx
 
 See also: alouette-theming/SKILL.md — once setup is done, the token/accent model
 is what you style with.
