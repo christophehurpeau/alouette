@@ -1,0 +1,101 @@
+name: Reviewtools
+
+# What a pull request changes: its stories, its bundles, its public API, its
+# dependencies and its tests, compared with main. No secret: each job signs in
+# with its own identity, which a pull request from a fork does not have.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: reviewtools-${{ github.ref }}
+  # Every commit of main is what a pull request may be compared with.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REVIEWTOOLS_URL: https://reviewtools.chapplications.com
+
+jobs:
+  stories:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Build Storybook
+        run: pnpm --filter storybook-native-app run build-storybook
+
+      - name: Install the browser
+        run: pnpm exec reviewtools install-browser --with-deps
+
+      - name: Stories
+        run: pnpm exec reviewtools visual --project alouette --storybook-dir packages/storybook-native-app/storybook-static --modes light,dark --dark-globals mode:dark
+
+  numbers:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Dependencies
+        run: pnpm exec reviewtools dependencies --project alouette-monorepo
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Size and public API
+        run: |
+          for name in alouette alouette-dnd alouette-editor alouette-files; do
+            pnpm exec reviewtools size --project "$name" --modules "packages/$name/dist/*-browser.es.js"
+          done
+          pnpm exec reviewtools api --project alouette packages/alouette/dist/definitions/index.d.ts
+          pnpm exec reviewtools api --project alouette-dnd packages/alouette-dnd/dist/definitions/reorderable-list.d.ts
+          pnpm exec reviewtools api --project alouette-editor packages/alouette-editor/dist/definitions/index.d.ts
+          pnpm exec reviewtools api --project alouette-files packages/alouette-files/dist/definitions/{file-input,image-picker}.d.ts
+
+      - name: Install Playwright chromium
+        run: pnpm --dir packages/storybook-native-app exec playwright install --with-deps --only-shell chromium
+
+      - name: Test
+        run: pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml
+        env:
+          TZ: UTC
+
+      - name: Tests
+        # Also when the step above failed: that is when it matters.
+        if: ${{ !cancelled() }}
+        run: pnpm exec reviewtools tests --project alouette-monorepo coverage/junit.xml
