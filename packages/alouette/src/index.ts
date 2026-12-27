@@ -331,6 +331,15 @@ export type { CitationProps } from "./ui/data/Citation";
 export { Citation } from "./ui/data/Citation";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
+export type { StatProps } from "./ui/data/Stat";
+export { Stat } from "./ui/data/Stat";
+export type { StatTrendProps } from "./ui/data/StatTrend";
+export { StatTrend } from "./ui/data/StatTrend";
+export type {
+  StatTrendDirection,
+  StatTrendSentiment,
+  StatTrendSummary,
+} from "./ui/data/statTrendAriaLabel";
 export type {
   ConnectionStateProps,
   ConnectionStateStatus,
