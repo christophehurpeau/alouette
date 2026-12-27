@@ -2,10 +2,11 @@
 name: alouette-navigation
 description: >
   Move the user between places: NavBar (destinations), Tabs (views of one
-  screen), SidebarNav, HeaderNav, Breadcrumbs. Load when building a tab bar, a
-  section switcher, a sidebar or header navigation, a breadcrumb trail, or any
-  navigation between routes: never a RadioButtonGroup, nor a Link wrapped
-  around a Text.
+  screen), SidebarNav, HeaderNav, Breadcrumbs, TableOfContents (sections of one
+  page). Load when building a tab bar, a section switcher, a sidebar or header
+  navigation, a breadcrumb trail, an "on this page" list with anchor links or a
+  scroll spy, or any navigation between routes: never a RadioButtonGroup, nor a
+  Link wrapped around a Text.
 sources:
   - packages/alouette/src/ui/navigation/NavBar.tsx
   - packages/alouette/src/ui/navigation/NavBarItem.tsx
@@ -22,9 +23,16 @@ sources:
   - packages/alouette/src/ui/navigation/SidebarNavItem.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.tsx
   - packages/alouette/src/ui/navigation/BreadcrumbItem.tsx
+  - packages/alouette/src/ui/navigation/TableOfContents.tsx
+  - packages/alouette/src/ui/navigation/TableOfContentsItem.tsx
+  - packages/alouette/src/ui/navigation/useSectionNavigation.ts
+  - packages/alouette/src/ui/navigation/useSectionNavigation.web.ts
+  - packages/alouette/src/ui/navigation/scrollSpy.web.ts
+  - packages/alouette/src/ui/navigation/currentSection.ts
   - packages/alouette/src/ui/navigation/NavBar.stories.tsx
   - packages/alouette/src/ui/navigation/Tabs.stories.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.stories.tsx
+  - packages/alouette/src/ui/navigation/TableOfContents.stories.tsx
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -242,6 +250,52 @@ page, the others are links routed through `onNavigate`.
 The separator, conditional crumbs and `<Link asChild>`:
 [references/breadcrumbs.md](references/breadcrumbs.md).
 
+### Table of contents: the sections of a long page
+
+`TableOfContents` links to places within the page and marks the one being read;
+`SidebarNav` links to routes. An item's `value` is the `id` of its section's
+heading, and its sub-sections are its children.
+
+```tsx
+import { SectionTitle, TableOfContents, TableOfContentsItem } from "alouette";
+
+<View className="flex-row items-start gap-xl">
+  <TableOfContents
+    className="w-[220px] web:sticky web:top-[88px]"
+    scrollOffset={80}
+  >
+    <TableOfContentsItem value="install" label="Install">
+      <TableOfContentsItem value="fonts" label="Fonts" />
+    </TableOfContentsItem>
+    <TableOfContentsItem value="usage" label="Usage" />
+  </TableOfContents>
+  <View className="shrink grow basis-0">
+    <SectionTitle id="install">Install</SectionTitle>…
+  </View>
+</View>;
+```
+
+On web it needs nothing else: it follows the scroll of the window or of the
+`ScrollView` around the sections, and a press scrolls, updates the URL hash and
+moves the focus to the heading. `scrollOffset` clears a sticky header; for a link
+opened directly on a hash, give the headings the same room (`scroll-mt-[80px]`). A
+heading that is not a `SectionTitle` takes the `id` and
+`focus-visible:focus-ring`.
+
+Native follows no scroll and has no hash. Scroll from `onNavigate`, and set `value`
+from the scroll position if the mark must follow it. `onNavigate` replaces the
+built-in navigation on web, so leave it out there:
+
+```tsx
+<TableOfContents
+  onNavigate={
+    Platform.OS === "web"
+      ? undefined
+      : (id) => scrollViewRef.current?.scrollTo({ y: sectionTops[id] })
+  }
+>
+```
+
 ## Common Mistakes
 
 ### HIGH Passing an options array instead of children
@@ -365,6 +419,23 @@ Wrong:
 ```
 
 Correct: use `NavBar` / `Tabs`.
+
+### HIGH Scrolling from a TableOfContents onValueChange
+
+Wrong:
+
+```tsx
+<TableOfContents onValueChange={(id) => scrollToSection(id)}>…</TableOfContents>
+```
+
+Correct:
+
+```tsx
+<TableOfContents onNavigate={(id) => scrollToSection(id)}>…</TableOfContents>
+```
+
+On web `onValueChange` also reports the section the reader scrolled to, so the page
+would jump under them.
 
 ### LOW Omitting aria-label on the group
 

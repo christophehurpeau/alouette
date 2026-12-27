@@ -1,5 +1,5 @@
 import { styled } from "nativewind";
-import type { ComponentType } from "react";
+import type { ComponentRef, ComponentType, Ref } from "react";
 import {
   ScrollView as RNScrollView,
   type ScrollViewProps as RNScrollViewProps,
@@ -7,7 +7,9 @@ import {
   type ViewStyle,
 } from "react-native";
 
-export type ScrollViewProps = RNScrollViewProps;
+export interface ScrollViewProps extends RNScrollViewProps {
+  ref?: Ref<ComponentRef<typeof RNScrollView>>;
+}
 
 interface StyledScrollViewProps {
   style?: StyleProp<ViewStyle>;
