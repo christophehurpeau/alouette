@@ -1,20 +1,11 @@
 ---
 name: alouette-navigation
 description: >
-  Move the user between places. NavBar and NavBarItem navigate between
-  destinations — each item is a real link announced as the current page, and
-  composes with expo Router; Tabs and Tab switch between views of one screen,
-  announced as a tab list. Both are built by composing their items, over the
-  same segmented bar, and both can shrink to a pill of icon-only chips; a NavBar
-  can also stand vertically as a sidebar rail, and HeaderNav carries the same
-  semantics as text links on an application bar. SidebarNav lays an
-  application sidebar's destinations out as menu rows grouped under section
-  titles. Breadcrumbs and BreadcrumbItem
-  render the trail back through the ancestors of the current page. Pick by
-  meaning, not by looks: navigation is never a RadioButtonGroup, which announces
-  a form value, and never a Link wrapped around a Text, which has no interactive
-  state. Load when building a tab bar, a section switcher, a breadcrumb trail,
-  or navigation between routes.
+  Move the user between places: NavBar (destinations), Tabs (views of one
+  screen), SidebarNav, HeaderNav, Breadcrumbs. Load when building a tab bar, a
+  section switcher, a sidebar or header navigation, a breadcrumb trail, or any
+  navigation between routes: never a RadioButtonGroup, nor a Link wrapped
+  around a Text.
 sources:
   - packages/alouette/src/ui/navigation/NavBar.tsx
   - packages/alouette/src/ui/navigation/NavBarItem.tsx
@@ -40,18 +31,12 @@ This skill builds on alouette-theming. Read it first for the accent model.
 
 # alouette — Navigation
 
-Two segmented groups over one shared base (`src/ui/selection/`): a lowered 44px
-bar whose selected item raises a chip, which slides to the next one on web and
-cross-fades on native. `NavBar` navigates between destinations,
-`Tabs` switches views on the same screen. They differ only in accessibility
-semantics — pick by what the press does, not by how it looks.
+`NavBar` navigates between destinations, `Tabs` switches views on the same screen.
+They look the same: pick by what the press does.
 
-|                 | `NavBar` / `NavBarItem` | `Tabs` / `Tab`              |
-| --------------- | ----------------------- | --------------------------- |
-| use for         | routes, destinations    | views on the current screen |
-| container role  | `navigation`            | `tablist`                   |
-| item role       | `link`                  | `tab`                       |
-| selected marker | `aria-current="page"`   | `aria-selected`             |
+|         | `NavBar` / `NavBarItem` | `Tabs` / `Tab`              |
+| ------- | ----------------------- | --------------------------- |
+| use for | routes, destinations    | views on the current screen |
 
 ## Setup
 
@@ -84,11 +69,8 @@ value is the current route, matched against each item's `href`.
 </NavBar>
 ```
 
-`NavBarItem` has no `value`: `href` is its identity. On web it renders a real
-`<a href>` (native ignores it), and the item cancels the browser's own
-navigation — routing stays the app's job, through `onValueChange` or `onPress`.
-A disabled item drops its `href`, since a disabled pressable never sees the
-press that would cancel it.
+`NavBarItem` has no `value`: `href` is its identity. It is a real link on web, but
+routing stays the app's job, through `onValueChange` or `onPress`.
 
 ### Per-item onPress, and expo Router links
 
@@ -97,8 +79,7 @@ An item may navigate itself; its `onPress` then replaces the group's
 internal value is never updated. A custom handler that routes must call
 `event.preventDefault()` on web, or the anchor reloads the page under it.
 
-`<Link asChild>` injects exactly those two props (`href` and a `preventDefault`
-ing `onPress`), so it composes without repeating the route:
+expo Router's `<Link asChild>` does it for you:
 
 ```tsx
 import { Link } from "expo-router";
@@ -112,10 +93,8 @@ import { Link } from "expo-router";
 
 ### Vertical rail
 
-`NavBar` takes `orientation="vertical"`: the same lowered track, stacked. Each
-item keeps its 44px tap target and its chip spans the bar's width instead of
-shrinking to its label. The bar is content-width — give it a `className` width
-for a fixed rail. `Tabs` and `RadioButtonGroup` stay horizontal.
+`NavBar` takes `orientation="vertical"`. The bar is content-width: give it a
+`className` width for a fixed rail. `Tabs` and `RadioButtonGroup` stay horizontal.
 
 ```tsx
 <NavBar
@@ -130,19 +109,15 @@ for a fixed rail. `Tabs` and `RadioButtonGroup` stay horizontal.
 </NavBar>
 ```
 
-`stretch` is the horizontal counterpart: the bar fills the width it is given and
-its items grow into the spare width, instead of hugging its destinations. That is what the
-stacked line of an `AppHeader` wants (alouette-app-shell/SKILL.md). `Tabs` takes
-`stretch` and `className` too.
+`stretch` makes a horizontal bar, `Tabs` included, fill the width it is given, as on
+the stacked line of an `AppHeader` (alouette-app-shell/SKILL.md).
 
 ### Sidebar navigation, in sections
 
 An application sidebar with more than a handful of destinations groups them:
-`SidebarNav` holds the current value like a `NavBar` (same `value` /
-`defaultValue` / `onValueChange`, same per-item `onPress` for `<Link asChild>`),
-`SidebarNavSection` groups rows under a visible `title`, which also names the
-`group`, and `SidebarNavItem` is the row: a `link` with `aria-current="page"`.
-Leave the first section untitled for the primary destinations.
+`SidebarNav` holds the current value like a `NavBar`, `SidebarNavSection` groups rows
+under a `title`, and `SidebarNavItem` is the row. Leave the first section untitled
+for the primary destinations.
 
 ```tsx
 import { SidebarNav, SidebarNavItem, SidebarNavSection } from "alouette";
@@ -165,26 +140,16 @@ import { SidebarNav, SidebarNavItem, SidebarNavSection } from "alouette";
 </SidebarNav>;
 ```
 
-It sits on the sidebar's ground with no track of its own: every row is a `soft`
-pressable, ringed inside its edge on keyboard focus, and the current one adds
-the `emphasis` chip raised off the ground. Its rows are `rounded-sm`
-on purpose, so the menu reads apart from the pill controls around it (selects,
-buttons). Put it in an `AppSidebar` (alouette-app-shell/SKILL.md), which scrolls
-it; a short, flat list of destinations is a vertical `NavBar` instead.
-
-Source: packages/alouette/src/ui/navigation/SidebarNavItem.tsx
+Put it in an `AppSidebar` (alouette-app-shell/SKILL.md), which scrolls it; a short,
+flat list of destinations is a vertical `NavBar` instead.
 
 ### Navigation on an application bar
 
-A header that has to fit brand, navigation and session on one line takes
-`HeaderNav` + `HeaderNavItem` (alouette-app-shell/SKILL.md) instead: the same
-`navigation` / `link` / `aria-current="page"` semantics and the same
-`href`-as-identity, over a lighter material — text destinations on the bar
-itself, the current one underlined in the group's accent, no track and no chip.
-It also takes a free-form `badge` after the label, where `NavBarItem` and
-`SidebarNavItem` take only a `count` (below). Reach for `NavBar` when the navigation is the screen's main control (the
-stacked line of a header, a sidebar rail), and for `HeaderNav` when it shares
-the bar with everything else.
+A header that fits brand, navigation and session on one line takes `HeaderNav` +
+`HeaderNavItem` (alouette-app-shell/SKILL.md), used like a `NavBar`. Reach for
+`NavBar` when the navigation is the screen's main control (the stacked line of a
+header, a sidebar rail). A `HeaderNavItem` takes a free-form `badge`, where the
+others take a `count` (below).
 
 ```tsx
 <HeaderNav aria-label="Main" value={pathname} onValueChange={router.push}>
@@ -201,13 +166,8 @@ the bar with everything else.
 ### Count
 
 `NavBarItem` and `SidebarNavItem` take a `count` of what waits at the
-destination (unread, pending). Below 1 nothing renders. Otherwise it is a
-22px pill after the label, or a dot in the chip's corner on an icon-only
-`NavBar`, in `countAccent`'s ink (the inherited accent by default), gray on a
-disabled item. The count is added
-to the item's accessible name, never to its focus order: `countLabel` words it,
-so localize it there (the bare number by default). The pill itself is hidden
-from assistive tech, so the count is announced once.
+destination (unread, pending), shown from 1. It is added to the accessible name:
+word it with `countLabel` (the bare number by default). `countAccent` colors it.
 
 ```tsx
 <SidebarNavItem
@@ -224,11 +184,8 @@ the label and cannot take an accent.
 
 ### Icon-only pill
 
-`variant="icon"` (on `NavBar`, `Tabs` and `RadioButtonGroup` alike) turns the bar
-into a pill of square icon-only chips. The item renders its `icon` alone and
-`label` stays its accessible name — so `label` is still required and
-`getByRole(…, { name })` keeps working, and an item without an `icon` renders an
-empty chip.
+`variant="icon"` shows each item's `icon` alone. `label` stays required, as its
+accessible name.
 
 ```tsx
 <Tabs aria-label="View" variant="icon" defaultValue="list">
@@ -239,16 +196,15 @@ empty chip.
 
 ### Leading icon
 
-`icon` takes a rendered icon element and is auto-sized and auto-tinted from the
-item's selected/disabled state. `activeIcon` — typically the duotone twin of the
-same glyph — replaces it while the item is hovered, focused or pressed, and for
-as long as the item is selected: the current page in a `NavBar`, the selected
-`Tab`, the checked `RadioButton`. A disabled item never swaps.
+`icon` takes an icon element, sized and tinted for you; `activeIcon`, typically its
+duotone twin, replaces it on interaction and while the item is selected, with
+`activeAccent` to tint it (alouette-icons/SKILL.md).
 
 ```tsx
-import { HouseDuotoneIcon, HouseRegularIcon } from "alouette-icons/phosphor-icons/House";
-
-<NavBarItem href="/home" label="Home" icon={<HouseRegularIcon />} />
+import {
+  HouseDuotoneIcon,
+  HouseRegularIcon,
+} from "alouette-icons/phosphor-icons/House";
 
 <NavBarItem
   href="/home"
@@ -257,40 +213,6 @@ import { HouseDuotoneIcon, HouseRegularIcon } from "alouette-icons/phosphor-icon
   activeIcon={<HouseDuotoneIcon />}
 />;
 ```
-
-`activeAccent` tints `activeIcon` with an accent of its own, so the glyph changes
-color as well as weight. It is on `NavBarItem`, `Tab` and `RadioButton` only —
-`Button`, `IconButton` and `MenuItem` take `activeIcon` but not `activeAccent`.
-
-```tsx
-<NavBarItem
-  href="/archive"
-  label="Archive"
-  icon={<TrashRegularIcon />}
-  activeIcon={<TrashDuotoneIcon />}
-  activeAccent="danger"
-/>
-```
-
-### Accent and disabled
-
-`accent` themes the whole bar (the group wraps itself in the accent theme);
-`disabled` on the group disables every item, `disabled` on an item disables just
-that one.
-
-```tsx
-<Tabs aria-label="Period" accent="brand" defaultValue="week">
-  <Tab value="week" label="Week" />
-  <Tab disabled value="month" label="Month" />
-</Tabs>
-```
-
-### Keyboard
-
-On web a `Tabs` is one Tab stop, on its selected tab: Left/Right move to the
-previous/next enabled tab, wrapping, and select it (automatic activation, so a
-tab's own `onPress` runs); Home/End reach the first and last. A `NavBar`'s items
-stay separate links, each its own Tab stop.
 
 ### Wiring tab panels
 
@@ -306,10 +228,8 @@ point it back at the tab. `Tabs` renders no panel.
 
 ### Breadcrumbs — the trail to the current page
 
-`Breadcrumbs` holds `BreadcrumbItem`s from the root down to the page being
-viewed, in a `navigation` landmark. The last crumb rendered is the current page
-(plain text, `aria-current="page"`), the others are links; routing goes through
-`onNavigate`, never the anchor's own navigation.
+From the root down to the page being viewed. The last crumb rendered is the current
+page, the others are links routed through `onNavigate`.
 
 ```tsx
 <Breadcrumbs onNavigate={router.push}>
@@ -319,7 +239,7 @@ viewed, in a `navigation` landmark. The last crumb rendered is the current page
 </Breadcrumbs>
 ```
 
-Wrapping, truncation, the separator, conditional crumbs and `<Link asChild>`:
+The separator, conditional crumbs and `<Link asChild>`:
 [references/breadcrumbs.md](references/breadcrumbs.md).
 
 ## Common Mistakes
@@ -340,11 +260,6 @@ Correct:
 </Tabs>
 ```
 
-These are compose-children groups, like `RadioButtonGroup`. There is no
-`options` prop; each child reads the selected value from the group's context.
-
-Source: packages/alouette/src/ui/navigation/Tabs.tsx
-
 ### HIGH Using Tabs for route navigation (or NavBar for in-page views)
 
 Wrong:
@@ -363,11 +278,8 @@ Correct:
 </NavBar>
 ```
 
-The two render the same material but expose different semantics: `tab` promises
-a panel on the same screen, `link` + `aria-current="page"` promises a
-destination. Assistive tech announces them differently.
-
-Source: packages/alouette/src/ui/navigation/NavBar.tsx; ui/navigation/Tabs.tsx
+Assistive tech announces a tab as a panel on the same screen, a link as a
+destination.
 
 ### HIGH Navigating with a RadioButtonGroup, or a Link wrapped around a Text
 
@@ -396,15 +308,8 @@ Correct:
 </NavBar>
 ```
 
-`RadioButtonGroup` renders the same bar, but it announces a form control:
-`radiogroup` + `radio` + `aria-checked` promises a value being edited, not a
-destination, and it emits no anchor on web. A `Link` around a `Text` is the
-wrapper mistake from alouette-styling — the text gets no `interactive-*` state,
-no focus-visible outline and no 44px target. Both cases are a `NavBar`; a
-vertical list of destinations is `orientation="vertical"`, not a
-`RadioButtonGroup`.
-
-Source: packages/alouette/src/ui/navigation/NavBar.tsx; ui/inputs/RadioButtonGroup.tsx
+`RadioButtonGroup` announces a value being edited and emits no link on web. A `Link`
+around a `Text` has no interactive state, no focus outline and too small a target.
 
 ### MEDIUM Item onPress on an uncontrolled group
 
@@ -424,10 +329,8 @@ Correct:
 </NavBar>
 ```
 
-`onPress` replaces the group's selection callback, so the uncontrolled internal
-value stays where it was and the bar never moves its chip.
-
-Source: packages/alouette/src/ui/navigation/NavBarItem.tsx
+`onPress` replaces the group's selection callback, so the uncontrolled value never
+changes.
 
 ### MEDIUM Navigating from an item onPress without preventDefault
 
@@ -449,11 +352,7 @@ Correct:
 </Link>
 ```
 
-An item with an `href` is a real anchor on web, so a handler that routes in JS
-must cancel the browser default or the page reloads on top of the JS
-navigation. The built-in handler does it; a custom one must too.
-
-Source: packages/alouette/src/ui/navigation/NavBarItem.tsx
+Without `preventDefault`, the page reloads on top of the JS navigation.
 
 ### MEDIUM Hand-rolling the bar with PressableBox
 
@@ -465,19 +364,11 @@ Wrong:
 </Box>
 ```
 
-Correct: use `NavBar` / `Tabs`. The shared `SegmentedBar` / `SegmentedItem`
-already give the 44px tap target inside a 44px bar, the chip sliding to the selection, the
-`focus-visible` outline and the hover/active border — a hand-rolled bar drifts
-from all four.
-
-Source: packages/alouette/src/ui/selection/SegmentedBar.tsx; ui/selection/SegmentedItem.tsx
+Correct: use `NavBar` / `Tabs`.
 
 ### LOW Omitting aria-label on the group
 
-`NavBar` renders a navigation landmark and `Tabs` a tab list; both should be
-named, especially when a screen has more than one.
-
-Source: packages/alouette/src/ui/navigation/NavBar.tsx
+Name both, especially when a screen has more than one.
 
 See also: alouette-inputs/SKILL.md for `RadioButtonGroup`, the same material with
 `radiogroup` semantics; alouette-icons/SKILL.md for importing icon elements.

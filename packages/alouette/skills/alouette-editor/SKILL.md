@@ -1,18 +1,12 @@
 ---
 name: alouette-editor
 description: >
-  Edit markdown or code in an alouette app, with the separate alouette-editor
-  package (CodeMirror). MarkdownEditor edits markdown as the text it is, styled
-  in place with its markers visible, under a formatting toolbar; CodeEditor
-  edits code with syntax highlighting; EditableFile wraps either for one file,
-  with Save, Revert and the refused, warned and changed-meanwhile outcomes;
-  highlightCode colors a rendered code block as the editors do. Both editors
-  mark passages and offer an action on a selection, for comments anchored to
-  the text, and show a diff with another version of it. Web only: native gets a
-  plain TextArea. A short text without markdown is a TextArea
-  (alouette-inputs), a code block nobody edits a CodeBlock (alouette-data).
+  Edit markdown or code with the separate alouette-editor package (CodeMirror,
+  web only: native gets a plain TextArea): MarkdownEditor, CodeEditor,
+  EditableFile for one file and its save, highlightCode for a rendered block.
   Load when adding a markdown or code editor, a file or config editing screen,
-  a comment box with markdown, line numbers, syntax highlighting, or a diff.
+  a comment box with markdown, line numbers, syntax highlighting, comments
+  anchored to a text, or a diff.
 sources:
   - packages/alouette-editor/src/index.ts
   - packages/alouette-editor/src/editor.shared.ts
@@ -68,10 +62,7 @@ layout.
 />
 ```
 
-`onChange` reports typing only. A `value` changed by the app is applied as one
-edit, keeping the cursor and the undo history around it, and is not reported
-back. No prop remounts the editor: `readOnly`, `language` or `aria-label` can
-change while the user types.
+`onChange` reports typing only: a `value` changed by the app is not reported back.
 
 ## In a form
 

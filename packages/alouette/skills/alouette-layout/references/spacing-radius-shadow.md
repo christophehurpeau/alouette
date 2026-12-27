@@ -15,10 +15,8 @@ Applies to `p-*`, `px-*`, `py-*`, `pt-*`/`pb-*`/`pl-*`/`pr-*`, `m-*`, `gap-*`,
 <View className="flex-row gap-l px-xl" />
 ```
 
-Note the single-letter middle steps (`m` 16px, `l` 24px). `md` and `lg` exist as
-aliases of those two, but the single-letter spelling is the one used across the
-library — keep to it so spacing reads consistently. In the radius scale, `md` and
-`lg` are the real (and only) names for their steps.
+Write the single-letter middle steps (`m` 16px, `l` 24px); `md` and `lg` are aliases
+of those two. In the radius scale, `md` and `lg` are the real names.
 
 ## Radius
 
@@ -46,14 +44,9 @@ Applies to `shadow-*`:
 <Box className="shadow-l" />
 ```
 
-`shadow-lowered` is the inset/sunken elevation. It always travels with the
-lowered ground, so write the `lowered` utility (`bg-lowered shadow-lowered`)
-rather than the shadow alone.
-
-The shadows adapt to the mode: their layer colors are the `--color-*shadow*`
-palette tokens (deeper drop layers and a dimmer inset rim in dark mode), so the
-same `shadow-*` class reads on both grounds. Never hardcode a shadow color in an
-arbitrary `shadow-[…]` value — it would stay light-mode on a dark ground.
+Write the `lowered` utility (`bg-lowered shadow-lowered`) rather than the inset
+shadow alone. Never hardcode a shadow color in an arbitrary `shadow-[…]` value: it
+would stay light-mode on a dark ground.
 
 ## Quick mapping from raw Tailwind
 
