@@ -2,9 +2,10 @@
 name: alouette-navigation
 description: >
   Move the user between places: NavBar (destinations), Tabs (views of one
-  screen), SidebarNav, HeaderNav, Breadcrumbs. Load when building a tab bar, a
-  section switcher, a sidebar or header navigation, a breadcrumb trail, or any
-  navigation between routes: never a RadioButtonGroup, nor a Link wrapped
+  screen), SidebarNav, HeaderNav, Breadcrumbs, TreeView (a hierarchy that
+  expands and collapses). Load when building a tab bar, a section switcher, a
+  sidebar or header navigation, a breadcrumb trail, a file tree, nested
+  categories, an outline, or any navigation between routes: never a RadioButtonGroup, nor a Link wrapped
   around a Text.
 sources:
   - packages/alouette/src/ui/navigation/NavBar.tsx
@@ -20,6 +21,8 @@ sources:
   - packages/alouette/src/ui/navigation/SidebarNav.tsx
   - packages/alouette/src/ui/navigation/SidebarNavSection.tsx
   - packages/alouette/src/ui/navigation/SidebarNavItem.tsx
+  - packages/alouette/src/ui/navigation/TreeView.tsx
+  - packages/alouette/src/ui/navigation/TreeItem.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.tsx
   - packages/alouette/src/ui/navigation/BreadcrumbItem.tsx
   - packages/alouette/src/ui/navigation/NavBar.stories.tsx
@@ -241,6 +244,51 @@ page, the others are links routed through `onNavigate`.
 
 The separator, conditional crumbs and `<Link asChild>`:
 [references/breadcrumbs.md](references/breadcrumbs.md).
+
+### TreeView: a hierarchy to expand and collapse
+
+Folders and files, nested categories, an outline: items of one kind, at any depth.
+Nest `TreeItem`s in one another; every `value` is unique in the whole tree.
+
+```tsx
+import { TreeItem, TreeView } from "alouette";
+
+<TreeView
+  aria-label="Files"
+  defaultExpandedValues={["src"]}
+  value={path}
+  onValueChange={setPath}
+>
+  <TreeItem value="src" label="src" icon={<FolderRegularIcon />}>
+    <TreeItem
+      value="src/index.ts"
+      label="index.ts"
+      icon={<FileRegularIcon />}
+    />
+  </TreeItem>
+  <TreeItem value="README.md" label="README.md" icon={<FileRegularIcon />} />
+</TreeView>;
+```
+
+- Selection is optional. With a `value`, `defaultValue` or `onValueChange`, pressing
+  a row selects it and only its caret expands it. Without any, the tree only expands,
+  and pressing the row does it.
+- `expandedValues` + `onExpandedValuesChange` control what is expanded, to expand all
+  or to reveal an item: selecting one does not expand its parents.
+- An item is a parent as soon as it is given children, even a component rendering
+  nothing: pass none to an empty one that must not expand.
+- The keyboard is handled. Translate `expandLabel` / `collapseLabel`, which a native
+  screen reader reads.
+
+Pick by what the user goes through:
+
+|                                                     | use                                       |
+| --------------------------------------------------- | ----------------------------------------- |
+| a hierarchy of unknown or varying depth             | `TreeView`                                |
+| the destinations of the app, in one level of groups | `SidebarNav` with `SidebarNavSection`s    |
+| any content (text, a form) shown under a title      | `Disclosure`, `Accordion` (alouette-data) |
+
+A tree is not a set of links: its rows have no `href`.
 
 ## Common Mistakes
 
