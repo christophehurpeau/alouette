@@ -8,6 +8,7 @@ import {
   type TextTruncation,
   TruncatedText,
 } from "../primitives/TruncatedText";
+import { View } from "../primitives/View";
 
 export interface SelectOption {
   label: string;
@@ -184,6 +185,8 @@ export interface SelectTriggerContentProps {
   icon?: SVGIconElement;
   variant?: SelectVariant;
   disabled?: boolean;
+  /** What the trigger opens, for a panel that is not a list. */
+  panelIcon?: SVGIconElement;
 }
 
 export function SelectTriggerContent({
@@ -193,6 +196,7 @@ export function SelectTriggerContent({
   icon,
   variant,
   disabled,
+  panelIcon,
 }: SelectTriggerContentProps): ReactNode {
   const state = ((): "disabled" | "placeholder" | "value" => {
     // Placeholder keeps its own color even when disabled (mirrors InputText,
@@ -222,11 +226,18 @@ export function SelectTriggerContent({
           {label}
         </TruncatedText>
       )}
-      <Icon
-        icon={<CaretDownRegularIcon />}
-        size={18}
-        className={glyphStyles.caret()}
-      />
+      {panelIcon ? (
+        // The square of `InputText`'s `endSlot`, to line up with its icon.
+        <View className="-mr-m w-control-md flex-center">
+          <Icon icon={panelIcon} size={20} className={glyphStyles.caret()} />
+        </View>
+      ) : (
+        <Icon
+          icon={<CaretDownRegularIcon />}
+          size={18}
+          className={glyphStyles.caret()}
+        />
+      )}
     </>
   );
 }

@@ -196,6 +196,13 @@ export type { Weekday } from "./ui/inputs/date-time/isoDate";
 export type { TimePickerProps } from "./ui/inputs/date-time/TimePicker";
 export { TimePicker } from "./ui/inputs/date-time/TimePicker";
 export type { HourCycle } from "./ui/inputs/date-time/timeText";
+export type { PickerTextError } from "./ui/inputs/date-time/pickerField.shared";
+export type { InputDateProps } from "./ui/inputs/date-time/InputDate.shared";
+export { InputDate } from "./ui/inputs/date-time/InputDate";
+export type { InputDateRangeProps } from "./ui/inputs/date-time/InputDateRange";
+export { InputDateRange } from "./ui/inputs/date-time/InputDateRange";
+export type { InputTimeProps } from "./ui/inputs/date-time/InputTime.shared";
+export { InputTime } from "./ui/inputs/date-time/InputTime";
 export type {
   AutocompleteOption,
   InputTextAutocompleteHandle,
