@@ -1,6 +1,8 @@
 import { ImageBrokenRegularIcon } from "alouette-icons/phosphor-icons/ImageBroken";
 import { type ReactNode, useState } from "react";
 import { Image } from "react-native";
+import { animationDurationsMs } from "../../animationDurationsMs";
+import { useFoldingValue } from "../../core/useFoldingValue";
 import { Icon } from "../primitives/Icon";
 import { View } from "../primitives/View";
 
@@ -17,6 +19,11 @@ export function AvatarImage({ src }: AvatarImageProps): ReactNode {
   // With the `src` it is about: another one starts over from the skeleton.
   const [result, setResult] = useState<{ src: string; loaded: boolean }>();
   const current = result?.src === src ? result : undefined;
+
+  const { phase: skeletonPhase } = useFoldingValue(
+    current ? null : src,
+    animationDurationsMs.fade,
+  );
 
   if (current?.loaded === false) {
     return (
@@ -36,6 +43,10 @@ export function AvatarImage({ src }: AvatarImageProps): ReactNode {
       {current ? null : (
         <View className="skeleton absolute inset-0 rounded-none" />
       )}
+      {/* Above the picture, which shows through as it goes. */}
+      {skeletonPhase === "leaving" ? (
+        <View className="absolute inset-0 bg-lowered animate-fade-out" />
+      ) : null}
       <Image
         source={{ uri: src }}
         className="size-full"

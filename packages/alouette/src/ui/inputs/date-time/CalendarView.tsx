@@ -91,6 +91,9 @@ export function CalendarView({
     clampDate(pickedDates[0] ?? today, { min, max }),
   );
   const [choosingYear, setChoosingYear] = useState(false);
+  const [yearsToggled, setYearsToggled] = useState(false);
+  // Still on mount: a calendar in a popover arrives with its panel.
+  const viewClassName = yearsToggled ? "animate-fade-in" : undefined;
   const [focusMonthOnMount, setFocusMonthOnMount] = useState(focusOnMount);
 
   // A value set from outside is shown; a day just pressed is already.
@@ -137,10 +140,13 @@ export function CalendarView({
           onToggleYears={() => {
             setFocusMonthOnMount(false);
             setChoosingYear(!choosingYear);
+            setYearsToggled(true);
           }}
         />
         {choosingYear ? (
           <View
+            key="years"
+            className={viewClassName}
             style={{ height: weekdayRowHeight + calendarWeeks * rowHeight }}
           >
             <CalendarYears
@@ -159,28 +165,30 @@ export function CalendarView({
             />
           </View>
         ) : (
-          <CalendarMonth
-            focusedDate={focusedDate}
-            labels={labels}
-            weekStartsOn={weekStartsOn}
-            today={today}
-            range={range}
-            pickedDates={pickedDates}
-            multiselectable={multiselectable}
-            focusOnMount={focusMonthOnMount}
-            min={min}
-            max={max}
-            isDateDisabled={isDateDisabled}
-            onFocusedDateChange={(date) => {
-              setFocusedDate(date);
-              onHoverDate?.(date);
-            }}
-            onPick={(date) => {
-              setFocusedDate(date);
-              onPick(date);
-            }}
-            onHoverDate={onHoverDate}
-          />
+          <View key="month" className={viewClassName}>
+            <CalendarMonth
+              focusedDate={focusedDate}
+              labels={labels}
+              weekStartsOn={weekStartsOn}
+              today={today}
+              range={range}
+              pickedDates={pickedDates}
+              multiselectable={multiselectable}
+              focusOnMount={focusMonthOnMount}
+              min={min}
+              max={max}
+              isDateDisabled={isDateDisabled}
+              onFocusedDateChange={(date) => {
+                setFocusedDate(date);
+                onHoverDate?.(date);
+              }}
+              onPick={(date) => {
+                setFocusedDate(date);
+                onPick(date);
+              }}
+              onHoverDate={onHoverDate}
+            />
+          </View>
         )}
       </View>
     </AccentScope>

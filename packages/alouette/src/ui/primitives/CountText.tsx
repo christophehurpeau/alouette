@@ -1,5 +1,6 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { tv } from "../../core/tv";
+import { useChangeDirection } from "../../core/useChangeDirection";
 import { Text, type TextProps } from "./Text";
 
 const countTextVariants = tv({
@@ -13,19 +14,6 @@ const countTextVariants = tv({
   },
 });
 
-type CountChange = "decrease" | "increase" | "none";
-
-/** `none` until the count changes: one there from the mount stands still. */
-function useCountChange(count: number): CountChange {
-  const [previous, setPrevious] = useState(count);
-  const [change, setChange] = useState<CountChange>("none");
-  if (count !== previous) {
-    setPrevious(count);
-    setChange(count > previous ? "increase" : "decrease");
-  }
-  return change;
-}
-
 export interface CountTextProps extends Omit<TextProps, "children"> {
   count: number;
 }
@@ -36,7 +24,7 @@ export function CountText({
   className,
   ...textProps
 }: CountTextProps): ReactNode {
-  const change = useCountChange(count);
+  const change = useChangeDirection(count);
   return (
     // Keyed by the count: each change is a new element, which replays the
     // keyframes even when it goes the same way twice.

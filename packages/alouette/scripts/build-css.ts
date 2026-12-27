@@ -93,6 +93,9 @@ const animateTokens = {
   // A count taking its new value, rising as it grows and dropping as it shrinks.
   "count-up": `count-up ${animationDurationsMs.fast}ms ${easings.enter}`,
   "count-down": `count-down ${animationDurationsMs.fast}ms ${easings.enter}`,
+  // A page replacing its neighbor (a month): it comes from the side it was on.
+  "page-next": `page-next ${animationDurationsMs.panel}ms ${easings.enter}`,
+  "page-previous": `page-previous ${animationDurationsMs.panel}ms ${easings.enter}`,
   // A row that just arrived (HeldListItem): a ring fading from full to its
   // resting opacity-0, which changes no layout and leaves the text alone.
   highlight: `fade-out ${animationDurationsMs.highlight}ms ${easings.exit}`,
@@ -505,6 +508,28 @@ ${Object.entries(variables)
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes page-next {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes page-previous {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
