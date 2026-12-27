@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.3.0](https://github.com/christophehurpeau/alouette/compare/alouette-editor%400.2.0...alouette-editor%400.3.0) (2026-12-27)
+
+### Features
+
+* **alouette-editor:** app actions in the markdown toolbar ([#609](https://github.com/christophehurpeau/alouette/issues/609))
+* **alouette:** component audit — keyboard, announcements, retry and layout fixes ([#596](https://github.com/christophehurpeau/alouette/issues/596))
+* **alouette:** named easings, faster collapse without a jump ([#598](https://github.com/christophehurpeau/alouette/issues/598))
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette
+
+
 ## [0.2.0](https://github.com/christophehurpeau/alouette/compare/alouette-editor%400.1.0...alouette-editor%400.2.0) (2026-12-26)
 
 ### Bug Fixes

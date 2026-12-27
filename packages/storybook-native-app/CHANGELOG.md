@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [17.3.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.2.0...storybook-native-app%4017.3.0) (2026-12-27)
+
+### Features
+
+* **alouette-files:** add FileInput and ImagePicker ([#612](https://github.com/christophehurpeau/alouette/issues/612))
+* **alouette:** named easings, faster collapse without a jump ([#598](https://github.com/christophehurpeau/alouette/issues/598))
+* **storybook:** record story animations for pull requests ([#597](https://github.com/christophehurpeau/alouette/issues/597))
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-editor
+Version bump for dependency: alouette-files
+
+
 ## [17.2.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.1.0...storybook-native-app%4017.2.0) (2026-12-26)
 
 Version bump for dependency: alouette

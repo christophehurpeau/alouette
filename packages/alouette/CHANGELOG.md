@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.3.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.2.0...alouette%4027.3.0) (2026-12-27)
+
+### Features
+
+* **alouette-editor:** app actions in the markdown toolbar ([#609](https://github.com/christophehurpeau/alouette/issues/609))
+* **alouette-files:** add FileInput and ImagePicker ([#612](https://github.com/christophehurpeau/alouette/issues/612))
+* **alouette:** add date, date range and time inputs ([#605](https://github.com/christophehurpeau/alouette/issues/605))
+* **alouette:** add headerActions to Modal ([#608](https://github.com/christophehurpeau/alouette/issues/608))
+* **alouette:** add PeekRail, a side column that folds to a strip ([#603](https://github.com/christophehurpeau/alouette/issues/603))
+* **alouette:** add the full size to Modal ([#604](https://github.com/christophehurpeau/alouette/issues/604))
+* **alouette:** animate button outcomes and form errors, red failure icon ([#601](https://github.com/christophehurpeau/alouette/issues/601))
+* **alouette:** carets turn with their panel, counts move as they change ([#607](https://github.com/christophehurpeau/alouette/issues/607))
+* **alouette:** component audit — keyboard, announcements, retry and layout fixes ([#596](https://github.com/christophehurpeau/alouette/issues/596))
+* **alouette:** months slide in the calendar, an avatar's picture fades in ([#611](https://github.com/christophehurpeau/alouette/issues/611))
+* **alouette:** named easings, faster collapse without a jump ([#598](https://github.com/christophehurpeau/alouette/issues/598))
+* **alouette:** overlays grow from their trigger and fade out ([#600](https://github.com/christophehurpeau/alouette/issues/600))
+* **alouette:** slide the selected chip between segments ([#599](https://github.com/christophehurpeau/alouette/issues/599))
+* **alouette:** take presses 500 ms after a success, outcomeOf on ActionButton
+* **alouette:** unfold and fold the rows of FormFieldArray ([#606](https://github.com/christophehurpeau/alouette/issues/606))
+
+### Bug Fixes
+
+* **alouette:** keep the caret in place while typing in a combobox ([#595](https://github.com/christophehurpeau/alouette/issues/595))
+* **alouette:** motion on native, focus kept, exits played, no gray flash ([#614](https://github.com/christophehurpeau/alouette/issues/614))
+
 ## [27.2.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.1.0...alouette%4027.2.0) (2026-12-26)
 
 ### Features
