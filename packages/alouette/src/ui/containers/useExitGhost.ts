@@ -6,13 +6,16 @@ import { type InertCopy, createInertCopy } from "./createInertCopy";
 export const enterAnimationClassName = "animate-panel-in";
 const exitAnimationClassName = "animate-panel-out";
 
-function playExit({ node, restoreScroll }: InertCopy): void {
+function playExit(
+  { node, restoreScroll }: InertCopy,
+  container: ParentNode,
+): void {
   node
     .querySelector(`.${enterAnimationClassName}`)
     ?.classList.replace(enterAnimationClassName, exitAnimationClassName);
-  // First in the body, so that a panel opening meanwhile, at the same z-index,
-  // is painted over it.
-  document.body.prepend(node);
+  // First in its container, so that a panel opening meanwhile, at the same
+  // z-index, is painted over it.
+  container.prepend(node);
   restoreScroll();
   setTimeout(() => {
     node.remove();
@@ -42,8 +45,12 @@ export function useExitGhost(
         // positions are still there. It also detaches one it keeps (a new
         // callback, StrictMode): only a node gone from the page has left.
         const ghost = createInertCopy(node);
+        // `body`, or the panel of a dialog, which may be leaving as well.
+        const container = node.parentNode;
         queueMicrotask(() => {
-          if (!node.isConnected) playExit(ghost);
+          if (!node.isConnected && container?.isConnected) {
+            playExit(ghost, container);
+          }
         });
       };
     },
