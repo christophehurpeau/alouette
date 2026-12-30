@@ -130,6 +130,9 @@ export function InputNumber({
   });
   const [storedDraft, setStoredDraft] = useState<Draft | null>(null);
   const draft = storedDraft?.value === value ? storedDraft : null;
+  // Dropped for good, or the text would come back with the value it was typed
+  // over.
+  if (storedDraft !== null && draft === null) setStoredDraft(null);
 
   // What the field stands for as typed, which the steps start from: a press on
   // a button does not blur the field.

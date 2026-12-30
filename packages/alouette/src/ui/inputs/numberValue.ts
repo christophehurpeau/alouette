@@ -12,9 +12,14 @@ export function countDecimals(value: number): number {
 
 /** Plain decimal writing, never `1e-7`, which the field could not read back. */
 export function formatNumber(value: number): string {
-  return Math.abs(value) < 1e21
-    ? value.toFixed(Math.min(countDecimals(value), 100))
-    : String(value);
+  const [mantissa = "", exponent] = String(value).split("e");
+  if (exponent === undefined) return mantissa;
+  const sign = value < 0 ? "-" : "";
+  const digits = mantissa.replace(/[-.]/g, "");
+  const shift = Number(exponent);
+  return shift < 0
+    ? `${sign}0.${"0".repeat(-shift - 1)}${digits}`
+    : `${sign}${digits.padEnd(shift + 1, "0")}`;
 }
 
 /**
@@ -42,7 +47,18 @@ export interface StepNumberParams extends NumberBounds {
   count: number;
 }
 
-/** Moves by whole steps, without the binary noise of `0.1 + 0.2`. */
+/** The most decimals `toFixed` accepts. */
+const maxFixedDecimals = 100;
+
+function roundToDecimals(value: number, decimals: number): number {
+  if (decimals > maxFixedDecimals) return value;
+  return Number(value.toFixed(decimals));
+}
+
+/**
+ * Moves by whole steps, without the binary noise of `0.1 + 0.2`. A step past
+ * the largest number, with no bound to stop at, leaves the value as it is.
+ */
 export function stepNumber({
   value,
   step,
@@ -51,6 +67,7 @@ export function stepNumber({
 }: StepNumberParams): number {
   if (value === null) return clampNumber(0, bounds);
   const decimals = Math.max(countDecimals(value), countDecimals(step));
-  const next = Number((value + step * count).toFixed(Math.min(decimals, 100)));
-  return clampNumber(next === 0 ? 0 : next, bounds);
+  const next = roundToDecimals(value + step * count, decimals);
+  const clamped = clampNumber(next === 0 ? 0 : next, bounds);
+  return Number.isFinite(clamped) ? clamped : value;
 }

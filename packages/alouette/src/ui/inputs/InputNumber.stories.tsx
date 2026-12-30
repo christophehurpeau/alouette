@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import { Button } from "../actions/Button";
@@ -36,6 +36,43 @@ function SeatsField({ error, ...props }: SeatsFieldProps): ReactNode {
         />
       )}
     />
+  );
+}
+
+function ControlledDemo({
+  onValueChange,
+}: Pick<InputNumberProps, "onValueChange">): ReactNode {
+  const [value, setValue] = useState<number | null>(5);
+  return (
+    <View className="gap-xs">
+      <InputNumber
+        aria-label="Quantity"
+        decrementLabel="Remove one"
+        incrementLabel="Add one"
+        min={0}
+        max={99}
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          onValueChange?.(next);
+        }}
+      />
+      <Text>{`Value: ${JSON.stringify(value)}`}</Text>
+      <View className="flex-row flex-wrap gap-xs">
+        <Button
+          text="Reset"
+          onPress={() => {
+            setValue(5);
+          }}
+        />
+        <Button
+          text="Set to 10"
+          onPress={() => {
+            setValue(10);
+          }}
+        />
+      </View>
+    </View>
   );
 }
 
@@ -141,6 +178,9 @@ export const InputNumberVariantsStory: ThisStory = {
               defaultValue={10}
             />
           </StoryGrid.Col>
+          <StoryGrid.Col title="Empty, with a min">
+            <InputNumber aria-label="Empty with a min" min={1} />
+          </StoryGrid.Col>
         </StoryGrid.Row>
       </Story.Section>
       <Story.Section title="Step">
@@ -157,6 +197,9 @@ export const InputNumberVariantsStory: ThisStory = {
             />
           </StoryGrid.Col>
         </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="Controlled">
+        <ControlledDemo />
       </Story.Section>
       <Story.Section title="In a form item">
         <SeatsField defaultValue={3} min={1} max={20} />
@@ -183,6 +226,13 @@ export const InputNumberVariantsStory: ThisStory = {
               defaultValue={123_456_789.25}
             />
           </StoryGrid.Col>
+          <StoryGrid.Col title="140px, long placeholder">
+            <InputNumber
+              aria-label="Narrow long placeholder"
+              className="w-[140px]"
+              placeholder="Unlimited seats"
+            />
+          </StoryGrid.Col>
         </StoryGrid.Row>
       </Story.Section>
       <Story.Section title="Compact density">
@@ -200,35 +250,6 @@ export const InputNumberVariantsStory: ThisStory = {
     </Story>
   ),
 };
-
-function ControlledDemo({
-  onValueChange,
-}: Pick<InputNumberProps, "onValueChange">): ReactNode {
-  const [value, setValue] = useState<number | null>(5);
-  return (
-    <View className="gap-xs">
-      <InputNumber
-        aria-label="Quantity"
-        decrementLabel="Remove one"
-        incrementLabel="Add one"
-        min={0}
-        max={99}
-        value={value}
-        onValueChange={(next) => {
-          setValue(next);
-          onValueChange?.(next);
-        }}
-      />
-      <Text>{`Value: ${JSON.stringify(value)}`}</Text>
-      <Button
-        text="Reset"
-        onPress={() => {
-          setValue(5);
-        }}
-      />
-    </View>
-  );
-}
 
 export const InputNumberTypingTestsStory: ThisStory = {
   name: "InputNumber Typing Tests",
@@ -283,6 +304,17 @@ export const InputNumberTypingTestsStory: ThisStory = {
     // A value set from outside replaces the text.
     await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
     await expect(quantity).toHaveValue("5");
+
+    // Typed over, then replaced from outside: the text never comes back.
+    // `fireEvent`, since a real press would blur the field and read the text.
+    await userEvent.clear(quantity);
+    await userEvent.type(quantity, "7");
+    await fireEvent.click(canvas.getByRole("button", { name: "Set to 10" }));
+    await expect(quantity).toHaveValue("10");
+    await fireEvent.click(canvas.getByRole("button", { name: "Reset" }));
+    await expect(quantity).toHaveValue("5");
+    await userEvent.tab();
+    await expect(canvas.getByText("Value: 5")).toBeVisible();
 
     // Either decimal separator.
     const amount = canvas.getByRole("spinbutton", { name: "Amount" });

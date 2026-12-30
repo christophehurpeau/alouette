@@ -25,6 +25,10 @@ describe("formatNumber", () => {
     [-12.5, "-12.5"],
     [1000, "1000"],
     [1.5e-7, "0.00000015"],
+    [-1.5e-7, "-0.00000015"],
+    [1e-101, `0.${"0".repeat(100)}1`],
+    [1e21, `1${"0".repeat(21)}`],
+    [-1.25e21, `-125${"0".repeat(19)}`],
   ])("writes %d as %s, which is read back", (value, text) => {
     expect(formatNumber(value)).toBe(text);
     expect(parseNumber(text)).toBe(value);
@@ -84,6 +88,19 @@ describe("stepNumber", () => {
   it("goes through 0, never -0", () => {
     expect(stepNumber({ value: -1, step: 1, count: 1 })).toBe(0);
     expect(stepNumber({ value: 0.1, step: 0.1, count: -1 })).toBe(0);
+  });
+
+  it("keeps steps too small for toFixed", () => {
+    expect(stepNumber({ value: 1e-101, step: 1e-101, count: 1 })).toBe(2e-101);
+  });
+
+  it("stays finite, at the bound or at the value it started from", () => {
+    const step = 1e308;
+    expect(stepNumber({ value: 1e308, step, count: 1 })).toBe(1e308);
+    expect(stepNumber({ value: -1e308, step, count: -1 })).toBe(-1e308);
+    expect(stepNumber({ value: 1e308, step, count: 1, max: 1.5e308 })).toBe(
+      1.5e308,
+    );
   });
 
   it("starts an empty field at 0, or at the bound closest to it", () => {
