@@ -45,6 +45,10 @@ interface KeyCapProps {
   children: ReactNode;
 }
 
+// Native has no `white-space`: a shortcut inside a text stays on one line by
+// holding no space that can break.
+const noBreakSpace = "\u00A0";
+
 // An inline Text draws neither border, radius nor padding on native, and a View
 // inside a text sits on its baseline and grows the line: the cap is reduced to
 // its ground, padded with spaces. `lowered` is the one ground that stands out of
@@ -62,8 +66,9 @@ function InlineKeyCap({ className, children }: KeyCapProps): ReactNode {
 function KeyCap({ className, children }: KeyCapProps): ReactNode {
   return (
     <Text
+      numberOfLines={1}
       className={twMerge(
-        "min-w-[24px] rounded-xs border border-b-2 border-border-muted bg-highlight px-[6px] text-center text-sm",
+        "shrink min-w-[24px] rounded-xs border border-b-2 border-border-muted bg-highlight px-[6px] text-center text-sm",
         className,
       )}
     >
@@ -102,8 +107,10 @@ export function Kbd({
       // The keys of a shortcut have no identity but their place.
       // oxlint-disable-next-line react/no-array-index-key
       <Fragment key={index}>
-        {index === 0 ? null : " "}
-        <InlineKeyCap className={className}>{label}</InlineKeyCap>
+        {index === 0 ? null : noBreakSpace}
+        <InlineKeyCap className={className}>
+          {label.replaceAll(" ", noBreakSpace)}
+        </InlineKeyCap>
       </Fragment>
     ));
   }

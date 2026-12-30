@@ -132,6 +132,24 @@ export const KbdVariantsStory: ThisStory = {
         />
       </Story.Section>
 
+      <Story.Section title="Translated name of a symbol">
+        <Kbd
+          keys={["Mod", "K"]}
+          platform="apple"
+          keyLabels={{ Command: "Commande" }}
+        />
+      </Story.Section>
+
+      <Story.Section title="Label longer than its frame">
+        <Box className="w-[320px] gap-m">
+          <Kbd>The key with the longest name of the whole keyboard</Kbd>
+          <Paragraph className="text-base">
+            Press <Kbd>The key with the longest name of the whole keyboard</Kbd>{" "}
+            to close.
+          </Paragraph>
+        </Box>
+      </Story.Section>
+
       <Story.Section title="In a sentence">
         <Box className="w-[320px]">
           <Paragraph className="text-base">
@@ -156,6 +174,9 @@ export const KbdVariantsStory: ThisStory = {
         </Paragraph>
         <Text className="font-heading-extrabold text-xl">
           text-xl <Kbd keys={["Mod", "K"]} platform="apple" />
+        </Text>
+        <Text className="font-heading-extrabold text-4xl">
+          text-4xl <Kbd keys={["Mod", "K"]} platform="apple" />
         </Text>
       </Story.Section>
 
@@ -258,6 +279,20 @@ export const KbdTestsStory: ThisStory = {
         >
           Open search <Kbd keys={["Mod", "Shift", "K"]} platform="other" />
         </Text>
+        <Text
+          role="group"
+          aria-label="Long label"
+          className="w-[120px] text-base"
+        >
+          <Kbd>Print Screen or System Request</Kbd>
+        </Text>
+        <Text
+          role="group"
+          aria-label="Short label"
+          className="w-[120px] text-base"
+        >
+          <Kbd>Esc</Kbd>
+        </Text>
       </Story.Section>
     </Story>
   ),
@@ -313,6 +348,18 @@ export const KbdTestsStory: ThisStory = {
       );
       await expect(tops).toHaveLength(3);
       await expect(new Set(tops).size).toBe(1);
+    });
+
+    await step("a label longer than its line is cut", async () => {
+      const line = canvas.getByRole("group", { name: "Long label" });
+      const key = within(line).getByText("Print Screen or System Request");
+      await expect(key.scrollWidth).toBeGreaterThan(key.clientWidth);
+      await expect(key.getBoundingClientRect().right).toBeLessThanOrEqual(
+        line.getBoundingClientRect().right,
+      );
+      await expect(heightOf(line)).toBe(
+        heightOf(canvas.getByRole("group", { name: "Short label" })),
+      );
     });
   },
 };

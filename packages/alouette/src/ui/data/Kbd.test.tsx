@@ -51,8 +51,19 @@ describe("Kbd on native", () => {
       ),
     );
     expect(container.textContent).toBe(
-      "Press \u202FCommand\u202F \u202FK\u202F",
+      "Press \u202FCommand\u202F\u00A0\u202FK\u202F",
     );
     expect(container.querySelector("div div")).toBeNull();
+  });
+
+  it("leaves no space to break a shortcut at inside a Text", () => {
+    const { container } = render(
+      createElement(
+        Text,
+        undefined,
+        createElement(Kbd, { keys: ["Shift", "ArrowUp"] }),
+      ),
+    );
+    expect(container.textContent).not.toContain(" ");
   });
 });

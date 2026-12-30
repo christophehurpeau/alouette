@@ -15,8 +15,10 @@ export type {
 
 // Sized in em, so the cap follows the text around it. The negative margin keeps
 // the cap out of the height of the line box: it never grows the line it sits in.
+// A label longer than the line is cut by `overflow-clip`: `hidden` would move the
+// baseline of an inline-block to its bottom edge.
 const keyCapClassName =
-  "inline-block -my-[0.25em] min-w-[1.7em] rounded-[0.4em] border border-b-2 border-border-muted bg-highlight px-[0.4em] text-center font-body text-[0.85em] pt-px leading-[1.25] whitespace-nowrap text-sharp";
+  "inline-block -my-[0.25em] min-w-[1.7em] max-w-full overflow-clip text-ellipsis rounded-[0.4em] border border-b-2 border-border-muted bg-highlight px-[0.4em] text-center font-body text-[0.85em] pt-px leading-[1.25] whitespace-nowrap text-sharp";
 
 interface ResolvedKeyProps {
   resolvedKey: ResolvedKbdKey;
