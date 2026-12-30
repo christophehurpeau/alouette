@@ -268,6 +268,20 @@ export const VariantsScrollMapStory: ThisStory = {
               <ScrollMapMark start={2} size={4} accent="success" />
             </DemoContent>
           </StoryGrid.Col>
+          <StoryGrid.Col title="Half in view">
+            <DemoContent
+              aria-label="Half in view"
+              total={24}
+              content={<DemoLines count={24} />}
+            />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="Content not loaded">
+            <DemoContent
+              aria-label="Content not loaded"
+              total={60}
+              content={null}
+            />
+          </StoryGrid.Col>
           <StoryGrid.Col title="No mark">
             <DemoContent
               aria-label="No mark"
@@ -505,5 +519,36 @@ export const TestsLateScrollMapStory: ThisStory = {
     await waitFor(() =>
       expect(thumb.getBoundingClientRect().height).toBeCloseTo(102, 0),
     );
+  },
+};
+
+/** `body` scrolls rather than the window, which `html` keeps from it. */
+function scrollInBody(): () => void {
+  const { documentElement, body } = document;
+  const htmlStyle = documentElement.style.cssText;
+  const bodyStyle = body.style.cssText;
+  documentElement.style.cssText += "; height: 100%; overflow: hidden";
+  body.style.cssText += "; height: 100%; overflow-y: auto";
+  return () => {
+    documentElement.style.cssText = htmlStyle;
+    body.style.cssText = bodyStyle;
+  };
+}
+
+export const TestsBodyScrollMapStory: ThisStory = {
+  name: "ScrollMap Body Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: scrollInBody,
+  render: () => <WindowPage />,
+  play: async ({ canvasElement }) => {
+    const map = within(canvasElement).getByRole("scrollbar", {
+      name: "Changes",
+    });
+    await findThumb(map);
+    const { height } = map.getBoundingClientRect();
+    await pressMap(map, height - 2, height - 2);
+    await waitFor(() => expect(map).toHaveAttribute("aria-valuenow", "100"));
+    await expect(document.body.scrollTop).toBeGreaterThan(0);
+    await expect(window.scrollY).toBe(0);
   },
 };
