@@ -185,6 +185,12 @@ export type { InputTextMode, InputTextProps } from "./ui/inputs/InputText";
 export { InputText } from "./ui/inputs/InputText";
 export type { InputPasswordProps } from "./ui/inputs/InputPassword";
 export { InputPassword } from "./ui/inputs/InputPassword";
+export type {
+  InputSearchLabelProps,
+  InputSearchLabelledbyProps,
+  InputSearchProps,
+} from "./ui/inputs/InputSearch";
+export { InputSearch } from "./ui/inputs/InputSearch";
 export type { InputCodeMode, InputCodeProps } from "./ui/inputs/InputCode";
 export { InputCode } from "./ui/inputs/InputCode";
 export type { CalendarProps } from "./ui/inputs/date-time/Calendar";

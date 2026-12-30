@@ -184,9 +184,10 @@ the **text** (`inputValue` / `defaultInputValue` / `onInputValueChange`).
 It takes `filterOption`, `emptyLabel`, `icon` and `mode` too, and needs
 `aria-label` or `aria-labelledby`.
 
-**A search bar** adds `onSubmit` and `ref`. Enter calls `onSubmit(inputValue)`
-unless an option was highlighted, which it picks through `onValueChange`. The
-`ref`'s `focus()` serves a shortcut such as Cmd+K.
+**A search bar with suggestions** (without, it is `InputSearch`) adds `onSubmit`
+and `ref`. Enter calls `onSubmit(inputValue)` unless an option was highlighted,
+which it picks through `onValueChange`. The `ref`'s `focus()` serves a shortcut
+such as Cmd+K.
 
 ```tsx
 import {

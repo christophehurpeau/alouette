@@ -2,15 +2,16 @@
 name: alouette-inputs
 description: >
   The controls that take a value from the user: InputText, TextArea,
-  InputPassword, InputCode (a one-time code), Select, FilterableSelect,
-  InputTextAutocomplete, Switch, Checkbox, radio, segmented and card choices
-  for one or several values, ColorModePicker. Load when adding a text field, a
-  password or code field, a search bar, a dropdown, a searchable picker, a
-  toggle, checkboxes, radio buttons, a segmented choice, or a light/dark
-  switch. Form binding is alouette-forms.
+  InputPassword, InputSearch, InputCode (a one-time code), Select,
+  FilterableSelect, InputTextAutocomplete, Switch, Checkbox, radio, segmented
+  and card choices for one or several values, ColorModePicker. Load when adding
+  a text field, a password or code field, a search bar, a dropdown, a searchable
+  picker, a toggle, checkboxes, radio buttons, a segmented choice, or a
+  light/dark switch. Form binding is alouette-forms.
 sources:
   - packages/alouette/src/ui/inputs/InputText.tsx
   - packages/alouette/src/ui/inputs/InputPassword.tsx
+  - packages/alouette/src/ui/inputs/InputSearch.tsx
   - packages/alouette/src/ui/inputs/InputCode.tsx
   - packages/alouette/src/ui/inputs/InputCode.stories.tsx
   - packages/alouette/src/ui/inputs/Select.shared.tsx
@@ -77,7 +78,8 @@ import { InputText } from "alouette";
 ### Input modes
 
 `mode` bundles the right keyboard, input mode and autocomplete:
-`"email" | "number" | "tel" | "url" | "search" | "webSearch"`.
+`"email" | "number" | "tel" | "url" | "search" | "webSearch"`. A search field is
+`InputSearch`, not `mode="search"`.
 
 A one-time code (SMS, e-mail, authenticator) is `InputCode`, never a row of
 `InputText`s. Modes, `onComplete` and the form wiring:
@@ -87,6 +89,29 @@ A password is `InputPassword`, not `mode="password"`: it adds the show/hide togg
 named by `toggleLabel` (default "Show password"). Pass
 `autoComplete="new-password"` on a sign-up form.
 
+### InputSearch: a search field
+
+```tsx
+import { InputSearch } from "alouette";
+
+<InputSearch
+  aria-label="Search projects"
+  placeholder="Search projects"
+  value={query}
+  onValueChange={setQuery}
+  onSubmit={openResults}
+  pending={isFetching}
+/>;
+```
+
+It draws the magnifier and the clear button, and Escape clears on web. It needs
+`aria-label` or `aria-labelledby`: the placeholder is not a name. Clearing calls
+`onValueChange("")` and never `onSubmit`; `onSubmit` may receive `""`.
+`onValueChange` runs at each keystroke: debounce the request, not the `value`.
+`expectedDurationMs` paces the `pending` spinner, `clearLabel` translates "Clear".
+
+One that suggests values under the field is `InputTextAutocomplete`.
+
 ### Slots: a glyph or an icon button in the field
 
 `startSlot` / `endSlot` take an `Icon` with its own ink (`text-muted`, or
@@ -95,7 +120,7 @@ a prefix text.
 
 ```tsx
 <InputPassword autoComplete="new-password" toggleLabel="Afficher le mot de passe" />
-<InputText placeholder="Search" startSlot={<Icon icon={<MagnifyingGlassRegularIcon />} className="text-muted" />} />
+<InputText aria-label="City" startSlot={<Icon icon={<MapPinRegularIcon />} className="text-muted" />} />
 <InputText endSlot={<IconButton variant="soft" size="sm" icon={<CopyRegularIcon />} aria-label="Copy the link" onPress={copyLink} />} />
 ```
 
@@ -126,7 +151,8 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | ----------------------------------------------------- | -------------------------------------- |
 | picks one value from a list                           | `Select`                               |
 | picks from a list too long to scan, or several values | `FilterableSelect`                     |
-| types a text that may match a known value, a search   | `InputTextAutocomplete`                |
+| types a query, to search or to filter a visible list  | `InputSearch`                          |
+| types a text that may match a known value             | `InputTextAutocomplete`                |
 | picks one of a longer or self-evident visible list    | `RadioGroup` + `Radio`                 |
 | picks one of 2-4 compact choices (a view, a range)    | `RadioButtonGroup` + `RadioButton`     |
 | picks one of a few options that need explaining       | `RadioCardGroup` + `RadioCard`         |
