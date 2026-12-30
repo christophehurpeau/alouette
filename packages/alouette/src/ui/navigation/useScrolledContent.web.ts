@@ -60,15 +60,28 @@ function scrollToPosition(contentId: string, position: number): void {
 
 export function useScrolledContent({
   contentId,
-  total,
 }: ScrolledContentParams): ScrolledContent {
   const [visibleRange, setVisibleRange] = useState<VisibleRange>();
 
-  // `total` changes with the content, which may have been missing until then.
   useEffect(() => {
     let frame: number | undefined;
+    let resizeObserver: ResizeObserver | undefined;
+    let observedContent: Element | null = null;
+    let observedScroller: Element | undefined;
+    // The content may come after the map, or be replaced, and the scroll
+    // container be resized without either of them.
+    const observe = (scroller: Element | undefined): void => {
+      const content = document.getElementById(contentId);
+      if (content === observedContent && scroller === observedScroller) return;
+      observedContent = content;
+      observedScroller = scroller;
+      resizeObserver?.disconnect();
+      if (content) resizeObserver?.observe(content);
+      if (scroller) resizeObserver?.observe(scroller);
+    };
     const update = (): void => {
       const layout = readLayout(contentId);
+      observe(layout?.scroller);
       const next = layout && getVisibleRange(layout);
       setVisibleRange((current) =>
         current?.start === next?.start && current?.size === next?.size
@@ -83,10 +96,12 @@ export function useScrolledContent({
       });
     };
 
+    resizeObserver = new ResizeObserver(refresh);
+    const mutationObserver = new MutationObserver(() => {
+      if (document.getElementById(contentId) !== observedContent) refresh();
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
     update();
-    const resizeObserver = new ResizeObserver(refresh);
-    const content = document.getElementById(contentId);
-    if (content) resizeObserver.observe(content);
     // Captured, since a scroll event does not bubble: it covers a scroll
     // container as well as the window.
     const scrollOptions = { capture: true, passive: true };
@@ -94,11 +109,12 @@ export function useScrolledContent({
     window.addEventListener("resize", refresh);
     return () => {
       if (frame !== undefined) cancelAnimationFrame(frame);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
+      mutationObserver.disconnect();
       document.removeEventListener("scroll", refresh, scrollOptions);
       window.removeEventListener("resize", refresh);
     };
-  }, [contentId, total]);
+  }, [contentId]);
 
   return {
     visibleRange,

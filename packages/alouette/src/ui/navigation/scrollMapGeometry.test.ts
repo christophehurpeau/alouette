@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  getFramePlacement,
   getPosition,
   getPositionAt,
+  getThumbPlacement,
   getVisibleRange,
 } from "./scrollMapGeometry.ts";
 
@@ -59,9 +59,9 @@ describe("getPosition", () => {
   });
 });
 
-describe("getFramePlacement", () => {
+describe("getThumbPlacement", () => {
   it("is drawn to scale", () => {
-    const { top, height } = getFramePlacement(
+    const { top, height } = getThumbPlacement(
       { start: 0.25, size: 0.5 },
       200,
       24,
@@ -71,7 +71,7 @@ describe("getFramePlacement", () => {
   });
 
   it("keeps its minimum height inside the track", () => {
-    const { top, height } = getFramePlacement(
+    const { top, height } = getThumbPlacement(
       { start: 0.99, size: 0.01 },
       200,
       24,
@@ -82,7 +82,7 @@ describe("getFramePlacement", () => {
 });
 
 describe("getPositionAt", () => {
-  it("reverses the placement of the frame", () => {
+  it("reverses the placement of the thumb", () => {
     expect(getPositionAt(88, 200, 24)).toBe(0.5);
   });
 

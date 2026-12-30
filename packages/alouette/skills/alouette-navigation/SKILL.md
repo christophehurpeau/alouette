@@ -252,12 +252,12 @@ The separator, conditional crumbs and `<Link asChild>`:
 ### Scroll map: where things are in a long content
 
 A thin bar standing for the whole content: marks where something is worth seeing,
-a frame around the part in view. A press or a drag scrolls there.
+a thumb over the part in view. A press or a drag scrolls there.
 
 ```tsx
 import { ScrollMap, ScrollMapMark } from "alouette";
 
-<View className="flex-row gap-xs">
+<View className="h-[480px] flex-row gap-xs">
   <ScrollView className="shrink grow basis-0">
     <View id="diff">{lines}</View>
   </ScrollView>
@@ -268,7 +268,8 @@ import { ScrollMap, ScrollMapMark } from "alouette";
 </View>;
 ```
 
-Marks told apart by their color take a `lane` each. The window scrolling, native
+The row needs a bounded height, which the map fills. Marks told apart by their color
+take a `lane` each. The window scrolling, native
 and lines of uneven height: [references/scroll-map.md](references/scroll-map.md).
 
 ## Common Mistakes

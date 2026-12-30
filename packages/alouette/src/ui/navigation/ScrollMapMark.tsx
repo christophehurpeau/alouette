@@ -10,11 +10,11 @@ import { getPosition } from "./scrollMapGeometry";
 // step of each accent that keeps its hue in both modes while clearing 3:1 on the
 // bar: in dark mode the `accent` ink of danger is a pink.
 const scrollMapMarkVariants = tv({
-  base: "absolute min-h-[3px] bg-border-sharp",
+  base: "absolute min-h-[3px] rounded-[2px] bg-border-sharp",
   variants: {
     lane: {
-      left: "left-0 right-1/2",
-      right: "left-1/2 right-0",
+      left: "left-0 w-[4px]",
+      right: "right-0 w-[4px]",
       full: "inset-x-0",
     },
   },

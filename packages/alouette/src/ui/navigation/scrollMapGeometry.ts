@@ -35,17 +35,17 @@ export function getVisibleRange({
   return end > start ? { start, size: end - start } : undefined;
 }
 
-export interface FramePlacement {
+export interface ThumbPlacement {
   top: number;
   height: number;
 }
 
-/** Where the frame of the visible range is drawn, in px of the track. */
-export function getFramePlacement(
+/** Where the thumb of the visible range is drawn, in px of the track. */
+export function getThumbPlacement(
   range: VisibleRange,
   trackHeight: number,
   minHeight: number,
-): FramePlacement {
+): ThumbPlacement {
   const height = Math.min(
     Math.max(range.size * trackHeight, minHeight),
     trackHeight,
@@ -53,13 +53,13 @@ export function getFramePlacement(
   return { top: getPosition(range) * (trackHeight - height), height };
 }
 
-/** The position (see `getPosition`) that puts the top of the frame at `top`. */
+/** The position (see `getPosition`) that puts the top of the thumb at `top`. */
 export function getPositionAt(
   top: number,
   trackHeight: number,
-  frameHeight: number,
+  thumbHeight: number,
 ): number {
-  return trackHeight <= frameHeight
+  return trackHeight <= thumbHeight
     ? 0
-    : clampFraction(top / (trackHeight - frameHeight));
+    : clampFraction(top / (trackHeight - thumbHeight));
 }

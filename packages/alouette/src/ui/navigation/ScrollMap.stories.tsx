@@ -3,11 +3,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   type ComponentRef,
   type ReactNode,
+  useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
 } from "react";
 import type { ScrollView as RNScrollView } from "react-native";
+import { Button } from "../actions/Button";
 import { Box } from "../containers/Box";
 import { ScrollView } from "../primitives/ScrollView";
 import { Text } from "../primitives/Text";
@@ -24,7 +27,7 @@ export default {
   component: ScrollMap,
   parameters: {
     componentSubtitle:
-      "A long content drawn to scale on a thin bar, with marks where something is worth seeing and a frame around the part in view.",
+      "A long content drawn to scale on a thin bar, with marks where something is worth seeing and a thumb over the part in view.",
     docs: {
       description: {
         component: `### Composition
@@ -86,6 +89,8 @@ interface DemoContentProps extends Pick<ScrollMapProps, "aria-label"> {
   total: number;
   /** The lines of the content. */
   content: ReactNode;
+  /** First line in view once mounted. */
+  initialLine?: number;
   /** The marks of the map. */
   children?: ReactNode;
 }
@@ -94,12 +99,25 @@ interface DemoContentProps extends Pick<ScrollMapProps, "aria-label"> {
 function DemoContent({
   total,
   content,
+  initialLine = 0,
   children,
   "aria-label": ariaLabel,
 }: DemoContentProps): ReactNode {
   const contentId = useId();
   const scrollViewRef = useRef<ComponentRef<typeof RNScrollView>>(null);
-  const [visibleStart, setVisibleStart] = useState(0);
+  const [visibleStart, setVisibleStart] = useState(initialLine);
+  const scrollToLine = (line: number): void => {
+    scrollViewRef.current?.scrollTo({
+      y: line * demoLineHeight,
+      animated: false,
+    });
+  };
+  const scrollToInitialLine = useEffectEvent(() => {
+    scrollToLine(initialLine);
+  });
+  useEffect(() => {
+    scrollToInitialLine();
+  }, []);
 
   return (
     <View className="h-[240px] w-[320px] flex-row gap-xs">
@@ -119,12 +137,7 @@ function DemoContent({
         total={total}
         visibleStart={visibleStart}
         visibleSize={240 / demoLineHeight}
-        onScrollTo={(start) => {
-          scrollViewRef.current?.scrollTo({
-            y: start * demoLineHeight,
-            animated: false,
-          });
-        }}
+        onScrollTo={scrollToLine}
       >
         {children}
       </ScrollMap>
@@ -132,11 +145,19 @@ function DemoContent({
   );
 }
 
-function DemoDiff(): ReactNode {
+type DemoDiffProps = Partial<
+  Pick<DemoContentProps, "aria-label" | "initialLine">
+>;
+
+function DemoDiff({
+  "aria-label": ariaLabel = "Changes",
+  initialLine,
+}: DemoDiffProps): ReactNode {
   return (
     <DemoContent
-      aria-label="Changes"
+      aria-label={ariaLabel}
       total={100}
+      initialLine={initialLine}
       content={
         <>
           <DemoLines count={8} />
@@ -168,7 +189,8 @@ export const PreviewScrollMapStory: ThisStory = {
     layout: "padded",
     chromatic: { disableSnapshot: true },
   },
-  render: () => <DemoDiff />,
+  args: { "aria-label": "Changes" },
+  render: (args) => <DemoDiff aria-label={args["aria-label"]} />,
 };
 
 export const VariantsScrollMapStory: ThisStory = {
@@ -176,7 +198,17 @@ export const VariantsScrollMapStory: ThisStory = {
   render: () => (
     <Story>
       <Story.Section title="Two lanes">
-        <DemoDiff />
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="At the start">
+            <DemoDiff />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="In the middle">
+            <DemoDiff initialLine={44} />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="At the end">
+            <DemoDiff initialLine={88} />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
       </Story.Section>
 
       <Story.Section title="Full width marks">
@@ -280,9 +312,10 @@ export const PageScrollMapStory: ThisStory = {
   render: () => <WindowPage />,
 };
 
-/** The frame is the last child of the map, after the bar and the marks. */
-function frameOf(map: HTMLElement): DOMRect {
-  return map.children[2]!.getBoundingClientRect();
+/** Drawn with the bar, in the neutral scope before the marks. */
+async function findThumb(map: HTMLElement): Promise<Element> {
+  await waitFor(() => expect(map.children[0]!.children).toHaveLength(2));
+  return map.children[0]!.children[1]!;
 }
 
 async function pressMap(
@@ -329,14 +362,14 @@ export const TestsScrollMapStory: ThisStory = {
     const expectValue = (value: string): Promise<void> =>
       waitFor(() => expect(map).toHaveAttribute("aria-valuenow", value));
 
-    await step("frames the part in view, to scale", async () => {
-      await waitFor(() => expect(map.children).toHaveLength(3));
+    await step("draws the part in view to scale", async () => {
+      const thumbElement = await findThumb(map);
+      const thumb = thumbElement.getBoundingClientRect();
       const box = map.getBoundingClientRect();
-      const frame = frameOf(map);
       await expect(box.height).toBe(240);
-      // 12 lines out of 100, on a track of 228px, inside a border of 2px.
-      await expect(frame.height).toBeCloseTo(31.36, 0);
-      await expect(frame.top - box.top).toBeCloseTo(4, 0);
+      // 12 lines out of 100, on a track of 228px, and 4px at each end.
+      await expect(thumb.height).toBeCloseTo(35.36, 0);
+      await expect(thumb.top - box.top).toBeCloseTo(2, 0);
     });
 
     await step("keeps every mark inside the bar", async () => {
@@ -356,7 +389,9 @@ export const TestsScrollMapStory: ThisStory = {
       scroller.scrollTop = scroller.scrollHeight;
       await expectValue("100");
       const box = map.getBoundingClientRect();
-      await expect(box.bottom - frameOf(map).bottom).toBeCloseTo(4, 0);
+      const thumbElement = await findThumb(map);
+      const thumb = thumbElement.getBoundingClientRect();
+      await expect(box.bottom - thumb.bottom).toBeCloseTo(2, 0);
       scroller.scrollTop = 0;
       await expectValue("0");
     });
@@ -367,8 +402,8 @@ export const TestsScrollMapStory: ThisStory = {
       await expect(scroller.scrollTop).toBeCloseTo(880, -1);
     });
 
-    await step("drags the frame from where it is held", async () => {
-      // On the frame itself, a press moves nothing.
+    await step("drags the thumb from where it is held", async () => {
+      // On the thumb itself, a press moves nothing.
       await pressMap(map, 112, 112);
       await expect(scroller.scrollTop).toBeCloseTo(880, -1);
       await pressMap(map, 112, 400);
@@ -377,9 +412,9 @@ export const TestsScrollMapStory: ThisStory = {
       await expect(scroller.scrollTop).toBeCloseTo(880, -1);
     });
 
-    await step("has no frame with nothing to scroll", async () => {
+    await step("has no thumb with nothing to scroll", async () => {
       const short = canvas.getByRole("scrollbar", { name: "Short content" });
-      await expect(short.children).toHaveLength(2);
+      await expect(short.children[0]!.children).toHaveLength(1);
       await expect(short).toHaveAttribute("aria-valuenow", "0");
     });
   },
@@ -397,7 +432,7 @@ export const TestsPageScrollMapStory: ThisStory = {
     const expectValue = (value: string): Promise<void> =>
       waitFor(() => expect(map).toHaveAttribute("aria-valuenow", value));
     // Drawn once the map is measured.
-    await waitFor(() => expect(map.children).toHaveLength(3));
+    await findThumb(map);
     await expectValue("0");
 
     // The end of the content comes to the bottom of the window.
@@ -411,5 +446,64 @@ export const TestsPageScrollMapStory: ThisStory = {
 
     window.scrollTo({ top: 0, behavior: "instant" });
     await expectValue("0");
+  },
+};
+
+/** A map rendered before its content, in a frame that is then resized. */
+function LateContent(): ReactNode {
+  const [loaded, setLoaded] = useState(false);
+  const [tall, setTall] = useState(false);
+  return (
+    <View className="gap-m">
+      <Button
+        text="Load"
+        onPress={() => {
+          setLoaded(true);
+        }}
+      />
+      <Button
+        text="Enlarge"
+        onPress={() => {
+          setTall(true);
+        }}
+      />
+      <View className="h-[200px] w-[320px] flex-row items-start gap-xs">
+        <ScrollView
+          className={tall ? "h-[200px] shrink grow" : "h-[100px] shrink grow"}
+        >
+          {loaded ? (
+            <View id="late-content">
+              <DemoLines count={20} />
+            </View>
+          ) : null}
+        </ScrollView>
+        <ScrollMap
+          aria-label="Changes"
+          contentId="late-content"
+          total={20}
+          className="h-[200px]"
+        />
+      </View>
+    </View>
+  );
+}
+
+export const TestsLateScrollMapStory: ThisStory = {
+  name: "ScrollMap Late Content Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => <LateContent />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const map = canvas.getByRole("scrollbar", { name: "Changes" });
+    await expect(map.children[0]!.children).toHaveLength(1);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Load" }));
+    const thumb = await findThumb(map);
+    // A quarter of a track of 188px, then half of it, and 4px at each end.
+    await expect(thumb.getBoundingClientRect().height).toBeCloseTo(55, 0);
+    await userEvent.click(canvas.getByRole("button", { name: "Enlarge" }));
+    await waitFor(() =>
+      expect(thumb.getBoundingClientRect().height).toBeCloseTo(102, 0),
+    );
   },
 };
