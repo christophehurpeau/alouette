@@ -2,11 +2,12 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  Avatar, Bullet, List and ListItem (rows that are read, not pressed),
+  EditableItem and EditableSection (a value behind an edit button), Code and
+  CodeBlock, Blockquote and Citation, Disclosure (collapsible content). Load
+  when showing a status chip, an icon list, a list of members or files, a
+  settings summary, an avatar, a value or section with an edit affordance,
+  code, a quote, collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
@@ -16,6 +17,9 @@ sources:
   - packages/alouette/src/ui/containers/EditableSection.stories.tsx
   - packages/alouette/src/ui/data/Bullet.tsx
   - packages/alouette/src/ui/data/Bullet.stories.tsx
+  - packages/alouette/src/ui/data/List.tsx
+  - packages/alouette/src/ui/data/ListItem.tsx
+  - packages/alouette/src/ui/data/List.stories.tsx
   - packages/alouette/src/ui/data/Code.tsx
   - packages/alouette/src/ui/data/CodeBlock.tsx
   - packages/alouette/src/ui/data/Blockquote.tsx
@@ -128,6 +132,59 @@ import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircl
   <Bullet icon={<CheckCircleRegularIcon />}>Consistent UI</Bullet>
   <Bullet icon={<CheckCircleRegularIcon />}>Accessible</Bullet>
 </View>;
+```
+
+## List and ListItem
+
+Rows of content that are **read**: the members of a team, the files of a folder,
+the lines of a settings summary. A row the user presses to open something is a
+`PressableListItem` (alouette-actions/SKILL.md), never a `ListItem` in a
+`Pressable`. A control goes in `trailing`, where it is pressed on its own and
+needs its own `aria-label`.
+
+```tsx
+import { Avatar, Badge, Box, List, ListItem, Switch } from "alouette";
+
+<Box className="surface p-0">
+  <List divided aria-label="Members">
+    <ListItem
+      leading={<Avatar name="Ada Lovelace" />}
+      title="Ada Lovelace"
+      description="ada@alouette.dev"
+      trailing={<Badge size="sm">Owner</Badge>}
+    />
+    <ListItem
+      title="Notifications"
+      trailing={<Switch aria-label="Notifications" />}
+    />
+  </List>
+</Box>;
+```
+
+- The list draws no surface. In a card, the card is `surface p-0`: the rows bring
+  the padding. Straight on the page, `<List className="-mx-m">` aligns their text
+  with the heading above.
+- Never put a `Separator` between rows: `divided` starts the hairline at the text
+  column.
+- `trailing` keeps its width and the text gives way: a value that can be long is
+  the `description`. The title is cut on one line, `titleTruncation="none"` wraps
+  it. `children` are more content under the description (badges).
+- Rows of both kinds on one screen: the `ListItem`s in their card, the
+  `PressableListItem`s under it, on the page. Their insets match.
+
+`List` renders every row. A long list is a `FlatList` or a `ScreenFlatList`, with
+no `List`: the row draws its own hairline.
+
+```tsx
+<FlatList<Member>
+  role="list"
+  aria-label="Members"
+  data={members}
+  keyExtractor={(member) => member.id}
+  renderItem={({ item, index }) => (
+    <ListItem divided={index > 0} title={item.name} description={item.email} />
+  )}
+/>
 ```
 
 ## Code, CodeBlock, Blockquote and Citation
