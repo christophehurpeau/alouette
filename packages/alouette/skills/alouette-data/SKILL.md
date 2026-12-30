@@ -4,9 +4,10 @@ description: >
   Show a value the app already holds: Badge (status, count or category pill),
   Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
   button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  (collapsible content), ExpandableText (a long text cut to a few lines with
+  "Show more"). Load when showing a status chip, an icon list, an avatar, a
+  value or section with an edit affordance, code, a quote, collapsible details,
+  a clamped description, review or comment, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
@@ -23,6 +24,7 @@ sources:
   - packages/alouette/src/ui/data/Avatar.tsx
   - packages/alouette/src/ui/data/AvatarImage.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
+  - packages/alouette/src/ui/data/ExpandableText.tsx
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -159,6 +161,27 @@ When to `wrap`, `variant`, `BlockquoteFrame` and `Citation`'s link:
 `Disclosure` shows or hides its children under a caret row. Its `label` is
 inline text naming the trigger (nested `Text` and `Code` runs, **never a link**).
 A markdown `<details>`: [references/disclosure.md](references/disclosure.md).
+
+## ExpandableText
+
+`ExpandableText` is a `Paragraph` cut to `numberOfLines` (3 by default) with a
+"Show more" / "Show less" button under it: a description, a review, a comment.
+The button only exists for a text that is longer, so pass any text without
+measuring it. Its children are inline, as in a `Paragraph`, and `className`
+styles the text.
+
+```tsx
+import { ExpandableText } from "alouette";
+
+<ExpandableText>{review.body}</ExpandableText>;
+<ExpandableText numberOfLines={2} className="text-sm text-muted">
+  {project.description}
+</ExpandableText>;
+```
+
+Controlled with `expanded` + `onExpandedChange`, or started open with
+`defaultExpanded`. Translate the button with `showMoreLabel` and `showLessLabel`.
+Content behind a label of its own, or that is not prose, is a `Disclosure`.
 
 ## EditableItem and EditableSection
 
