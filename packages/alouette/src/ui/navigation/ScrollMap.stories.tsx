@@ -463,10 +463,11 @@ export const TestsPageScrollMapStory: ThisStory = {
   },
 };
 
-/** A map rendered before its content, in a frame that is then resized. */
+/** A map rendered before its content, which is then resized and moved. */
 function LateContent(): ReactNode {
   const [loaded, setLoaded] = useState(false);
   const [tall, setTall] = useState(false);
+  const [titled, setTitled] = useState(false);
   return (
     <View className="gap-m">
       <Button
@@ -481,10 +482,19 @@ function LateContent(): ReactNode {
           setTall(true);
         }}
       />
+      <Button
+        text="Add a title"
+        onPress={() => {
+          setTitled(true);
+        }}
+      />
       <View className="h-[200px] w-[320px] flex-row items-start gap-xs">
         <ScrollView
           className={tall ? "h-[200px] shrink grow" : "h-[100px] shrink grow"}
         >
+          {titled ? (
+            <Text className="h-[100px] font-heading-bold text-lg">Title</Text>
+          ) : null}
           {loaded ? (
             <View id="late-content">
               <DemoLines count={20} />
@@ -518,6 +528,11 @@ export const TestsLateScrollMapStory: ThisStory = {
     await userEvent.click(canvas.getByRole("button", { name: "Enlarge" }));
     await waitFor(() =>
       expect(thumb.getBoundingClientRect().height).toBeCloseTo(102, 0),
+    );
+    // It pushes half of the visible part out of view.
+    await userEvent.click(canvas.getByRole("button", { name: "Add a title" }));
+    await waitFor(() =>
+      expect(thumb.getBoundingClientRect().height).toBeCloseTo(55, 0),
     );
   },
 };

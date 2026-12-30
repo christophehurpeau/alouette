@@ -106,9 +106,8 @@ export function useScrolledContent({
     };
 
     resizeObserver = new ResizeObserver(refresh);
-    const mutationObserver = new MutationObserver(() => {
-      if (document.getElementById(contentId) !== observedContent) refresh();
-    });
+    // What is inserted before the content moves it without resizing it.
+    const mutationObserver = new MutationObserver(refresh);
     mutationObserver.observe(document.body, { childList: true, subtree: true });
     update();
     // Captured, since a scroll event does not bubble: it covers a scroll
