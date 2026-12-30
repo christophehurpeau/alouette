@@ -326,6 +326,13 @@ export { Citation } from "./ui/data/Citation";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
 export type {
+  DescriptionListLayout,
+  DescriptionListProps,
+} from "./ui/data/DescriptionList";
+export { DescriptionList } from "./ui/data/DescriptionList";
+export type { DescriptionItemProps } from "./ui/data/DescriptionItem";
+export { DescriptionItem } from "./ui/data/DescriptionItem";
+export type {
   ConnectionStateProps,
   ConnectionStateStatus,
 } from "./ui/feedback/ConnectionState";
