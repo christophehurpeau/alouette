@@ -16,24 +16,30 @@ const countTextVariants = tv({
 
 export interface CountTextProps extends Omit<TextProps, "children"> {
   count: number;
+  /** Above it, the text is `max` followed by a plus sign. */
+  max?: number;
 }
 
 /** A count whose new value rises into place when it grows, drops when it shrinks. */
 export function CountText({
   count,
+  max = Infinity,
   className,
   ...textProps
 }: CountTextProps): ReactNode {
-  const change = useChangeDirection(count);
+  // Every count above `max` reads the same, so moving between two of them is
+  // not a change.
+  const shown = Math.min(count, max + 1);
+  const change = useChangeDirection(shown);
   return (
-    // Keyed by the count: each change is a new element, which replays the
+    // Keyed by the count shown: each change is a new element, which replays the
     // keyframes even when it goes the same way twice.
     <Text
-      key={count}
+      key={shown}
       className={countTextVariants({ change, className })}
       {...textProps}
     >
-      {count}
+      {shown > max ? `${max}+` : shown}
     </Text>
   );
 }

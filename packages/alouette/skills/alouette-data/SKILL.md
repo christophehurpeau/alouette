@@ -2,14 +2,18 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  Indicator (a count or a dot pinned to the corner of an avatar or an icon
+  button), Avatar, Bullet, EditableItem and EditableSection (a value behind an
+  edit button), Code and CodeBlock, Blockquote and Citation, Disclosure
+  (collapsible content). Load when showing a status chip, an unread count on a
+  bell button, an online or presence dot, an icon list, an avatar, a value or
+  section with an edit affordance, code, a quote, collapsible details, or
+  rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
+  - packages/alouette/src/ui/data/Indicator.tsx
+  - packages/alouette/src/ui/data/Indicator.stories.tsx
   - packages/alouette/src/ui/data/EditableItem.tsx
   - packages/alouette/src/ui/data/EditableItem.stories.tsx
   - packages/alouette/src/ui/containers/EditableSection.tsx
@@ -113,6 +117,47 @@ import { Avatar, AvatarImage } from "alouette";
 />
 ```
 
+## Indicator
+
+`Indicator` pins a `count` or a `dot` over the corner of the one element it wraps
+(an `IconButton`, an `Avatar`, a thumbnail, an `Icon`), without changing its size or
+the layout around it. A `Badge` sits in the flow, beside what it labels. A `NavBarItem`
+or a `SidebarNavItem` takes its own `count` instead (alouette-navigation/SKILL.md).
+
+```tsx
+import { Avatar, IconButton, Indicator } from "alouette";
+
+// A button named "Notifications, 3 unread".
+<Indicator count={unread} label={t("notifications.unread", { count: unread })}>
+  <IconButton
+    aria-label="Notifications"
+    icon={<BellRegularIcon />}
+    onPress={openNotifications}
+  />
+</Indicator>;
+
+<Indicator dot accent="success" placement="bottom-end" label="Online">
+  <Avatar name="Ada Lovelace" />
+</Indicator>;
+```
+
+- `label` says what the mark means, with the count in full (`max` only caps the
+  digits: `99+`). It joins the child's `aria-label` when it has one, and is announced
+  after the child otherwise. Keep the child's own name free of it. Inside a pressable
+  with an `aria-label` of its own, that name has to say it.
+- Nothing shows at 0, unless `showZero`: pass `count` and `dot` as they are rather
+  than mounting the `Indicator` conditionally, which would remount the child.
+- `accent` defaults to the inherited one. `danger` is for what went wrong, `success`
+  for online.
+- `ringClassName` is the ground behind the child, cut around the mark: `bg-surface`
+  (a card) by default, `bg-highlight` in an `AppHeader` or a `Modal`, `bg-screen` on
+  the page.
+- `shape="square"` for a child that is not round: an `Avatar shape="square"`, a
+  `rounded-xs` thumbnail, a bare `Icon` (a `dot` there, digits would cover the glyph).
+- The mark overhangs the child, and `surface` clips: a child at the edge of a card
+  needs `surface-xxs` around a dot or one digit, `surface-sm` around `99+`. On a small
+  button, `max={9}` keeps the glyph readable.
+
 ## Bullet
 
 `Bullet` is one row of an icon-led list: a leading `icon` tinted `text-accent`
@@ -210,6 +255,29 @@ Correct:
 
 Appearance comes from `accent` + `variant`; spacing and placement come from the
 parent.
+
+### HIGH Positioning a Badge over another element
+
+Wrong:
+
+```tsx
+<View className="relative">
+  <IconButton aria-label="Notifications" icon={<BellRegularIcon />} />
+  <View className="absolute -top-xxs -right-xxs">
+    <Badge size="sm">{unread}</Badge>
+  </View>
+</View>
+```
+
+Correct:
+
+```tsx
+<Indicator count={unread} label={`${unread} unread`}>
+  <IconButton aria-label="Notifications" icon={<BellRegularIcon />} />
+</Indicator>
+```
+
+The number is read alone, away from the button, and the badge takes the press.
 
 ### MEDIUM Hand-rolling a pill with Box + Text
 
