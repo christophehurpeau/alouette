@@ -19,16 +19,19 @@ export type KbdLabelledKey = "Command" | "Option" | Exclude<KbdNamedKey, "Mod">;
 
 export type KbdKeyLabels = Partial<Record<KbdLabelledKey, string>>;
 
+/** What a keyboard prints on a key instead of its name. */
+export type KbdSymbol = "←" | "↑" | "→" | "↓" | "↵" | "⇧" | "⌃" | "⌘" | "⌥";
+
 export interface ResolvedKbdKey {
   /** The name of the key: read aloud, and shown when there is no `symbol`. */
   label: string;
-  symbol?: string;
+  symbol?: KbdSymbol;
 }
 
 interface KeyDefinition {
   id: KbdLabelledKey;
   label: string;
-  symbol?: string;
+  symbol?: KbdSymbol;
 }
 
 const arrowKeys: [KbdNamedKey, KeyDefinition][] = [

@@ -30,6 +30,11 @@ vi.mock("../containers/AccentScope", () => ({
   AccentScope: ({ children }: { children?: ReactNode }) => children,
 }));
 
+// Icon reads its tint through the same runtime.
+vi.mock("../primitives/Icon", () => ({
+  Icon: ({ className }: HostProps) => createElement("svg", { className }),
+}));
+
 const { Kbd } = await import("./Kbd.tsx");
 const { Text } = await import("../primitives/Text.tsx");
 
@@ -38,7 +43,18 @@ afterEach(cleanup);
 describe("Kbd on native", () => {
   it("draws the symbols on its own, under the names of the keys", () => {
     render(createElement(Kbd, { keys: ["Mod", "K"] }));
-    expect(screen.getByLabelText("Command K").textContent).toBe("⌘K");
+    const shortcut = screen.getByLabelText("Command K");
+    expect(shortcut.querySelectorAll("svg")).toHaveLength(1);
+    expect(shortcut.textContent).toBe("K");
+  });
+
+  it("passes the ink of the caps down to the text and the icons", () => {
+    render(createElement(Kbd, { className: "text-muted", keys: ["Mod", "K"] }));
+    const shortcut = screen.getByLabelText("Command K");
+    expect(shortcut.querySelector("svg")?.getAttribute("class")).toBe(
+      "text-muted",
+    );
+    expect(screen.getByText("K").className).toContain("text-muted");
   });
 
   it("names the keys inside a Text, whose runs take no accessible name", () => {

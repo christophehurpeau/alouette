@@ -1,10 +1,17 @@
 import { Fragment, type ReactNode, use } from "react";
 import { twMerge } from "../../core/twMerge";
 import { useIsApplePlatform } from "../../core/useIsApplePlatform";
+import { Icon } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
 import { TextAncestorContext } from "../primitives/TextAncestorContext";
 import { View } from "../primitives/View";
-import { type KbdKey, type KbdKeyLabels, resolveKbdKey } from "./resolveKbdKey";
+import { kbdSymbolIcons, kbdSymbolStroke } from "./kbdSymbolIcons";
+import {
+  type KbdKey,
+  type KbdKeyLabels,
+  type KbdSymbol,
+  resolveKbdKey,
+} from "./resolveKbdKey";
 
 export type KbdPlatform = "apple" | "other";
 
@@ -63,17 +70,45 @@ function InlineKeyCap({ className, children }: KeyCapProps): ReactNode {
   );
 }
 
-function KeyCap({ className, children }: KeyCapProps): ReactNode {
+interface KeyCapWithSymbolProps {
+  className?: string;
+  symbol?: KbdSymbol;
+  children: ReactNode;
+}
+
+// A View hands no ink nor font down to what it holds.
+const isTextClass = (name: string): boolean => /^(?:font|text)-/.test(name);
+
+function KeyCap({
+  className = "",
+  symbol,
+  children,
+}: KeyCapWithSymbolProps): ReactNode {
+  const textClassName = className.split(/\s+/).filter(isTextClass).join(" ");
+  const SymbolIcon = symbol && kbdSymbolIcons[symbol];
+
   return (
-    <Text
-      numberOfLines={1}
+    <View
       className={twMerge(
-        "shrink min-w-[24px] rounded-xs border border-b-2 border-border-muted bg-highlight px-[6px] text-center text-sm",
+        "min-h-[24px] min-w-[24px] shrink flex-row items-center justify-center rounded-[6px] border border-border-muted bg-surface px-[5px] shadow-s",
         className,
       )}
     >
-      {children}
-    </Text>
+      {SymbolIcon ? (
+        <Icon
+          icon={<SymbolIcon {...kbdSymbolStroke} />}
+          size={14}
+          className={textClassName || undefined}
+        />
+      ) : (
+        <Text
+          numberOfLines={1}
+          className={twMerge("shrink text-sm", textClassName)}
+        >
+          {children}
+        </Text>
+      )}
+    </View>
   );
 }
 
@@ -126,12 +161,12 @@ export function Kbd({
     <View
       accessible
       aria-label={resolvedKeys.map(({ label }) => label).join(" ")}
-      className="flex-row gap-xxs"
+      className="flex-row gap-[2px]"
     >
       {resolvedKeys.map(({ label, symbol }, index) => (
         // oxlint-disable-next-line react/no-array-index-key
-        <KeyCap key={index} className={className}>
-          {symbol ?? label}
+        <KeyCap key={index} className={className} symbol={symbol}>
+          {label}
         </KeyCap>
       ))}
     </View>

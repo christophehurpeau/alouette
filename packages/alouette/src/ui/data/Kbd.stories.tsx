@@ -168,10 +168,9 @@ export const KbdVariantsStory: ThisStory = {
         <Box className="w-[320px]">
           <Paragraph className="text-base">
             Press <Kbd keys={["Mod", "K"]} platform="apple" /> on a Mac or{" "}
-            <Kbd keys={["Mod", "K"]} platform="other" /> on any other keyboard
-            to search, the arrows <Kbd keys={["ArrowUp"]} />{" "}
-            <Kbd keys={["ArrowDown"]} /> to move between the results and{" "}
-            <Kbd>Esc</Kbd> to close.
+            <Kbd keys={["Mod", "K"]} platform="other" /> elsewhere to search,
+            the arrows <Kbd keys={["ArrowUp"]} /> <Kbd keys={["ArrowDown"]} />{" "}
+            to move between the results and <Kbd>Esc</Kbd> to close.
           </Paragraph>
         </Box>
       </Story.Section>
@@ -197,13 +196,17 @@ export const KbdVariantsStory: ThisStory = {
       <Story.Section title="At the end of a row">
         <Box className="surface-popover w-[320px]">
           <ShortcutRow label="Duplicate">
-            <Kbd keys={["Mod", "D"]} platform="other" />
+            <Kbd className="text-muted" keys={["Mod", "D"]} platform="other" />
           </ShortcutRow>
           <ShortcutRow label="Move to the next section of the document">
-            <Kbd keys={["Alt", "Shift", "ArrowDown"]} platform="other" />
+            <Kbd
+              className="text-muted"
+              keys={["Alt", "Shift", "ArrowDown"]}
+              platform="other"
+            />
           </ShortcutRow>
           <ShortcutRow label="Close">
-            <Kbd>Esc</Kbd>
+            <Kbd className="text-muted">Esc</Kbd>
           </ShortcutRow>
         </Box>
       </Story.Section>
@@ -363,6 +366,29 @@ export const KbdTestsStory: ThisStory = {
         });
         await expect(heightOf(withKeys)).toBe(heightOf(plain));
       }
+    });
+
+    await step("a key of one sign is a square", async () => {
+      const keys = canvas
+        .getByRole("group", { name: "Apple shortcut" })
+        .querySelectorAll<HTMLElement>("kbd kbd");
+      await expect(keys).toHaveLength(2);
+      for (const key of keys) {
+        const { width, height } = key.getBoundingClientRect();
+        await expect(Math.abs(width - height)).toBeLessThan(1);
+      }
+    });
+
+    await step("the keys of a shortcut stand closer than words", async () => {
+      const keys = canvas
+        .getByRole("group", { name: "Other shortcut" })
+        .querySelectorAll("kbd kbd");
+      const [first, second] = [...keys].map((key) =>
+        key.getBoundingClientRect(),
+      );
+      const gap = second!.left - first!.right;
+      await expect(gap).toBeGreaterThan(1);
+      await expect(gap).toBeLessThan(3);
     });
 
     await step("a shortcut wraps as a whole", async () => {

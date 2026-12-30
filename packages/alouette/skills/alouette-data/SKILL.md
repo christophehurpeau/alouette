@@ -20,6 +20,7 @@ sources:
   - packages/alouette/src/ui/data/CodeBlock.tsx
   - packages/alouette/src/ui/data/Kbd.tsx
   - packages/alouette/src/ui/data/Kbd.web.tsx
+  - packages/alouette/src/ui/data/kbdSymbolIcons.ts
   - packages/alouette/src/ui/data/resolveKbdKey.ts
   - packages/alouette/src/ui/data/Blockquote.tsx
   - packages/alouette/src/ui/data/Citation.tsx
@@ -179,6 +180,8 @@ import { Kbd, Paragraph } from "alouette";
 - `platform="apple" | "other"` forces a keyboard, for a page documenting both.
 - Inside a `Text` it follows the size of that text: give it no size class. On
   native the keys are then named in words, without a border.
+- At the end of a row the shortcut is secondary to the label: give it
+  `className="text-muted"`.
 - `Tooltip`'s `content` is plain text and takes no `Kbd`.
 
 ## Disclosure
