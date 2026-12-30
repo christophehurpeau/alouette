@@ -331,6 +331,8 @@ export type { CitationProps } from "./ui/data/Citation";
 export { Citation } from "./ui/data/Citation";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
+export type { SparklineProps } from "./ui/data/Sparkline";
+export { Sparkline } from "./ui/data/Sparkline";
 export type {
   ConnectionStateProps,
   ConnectionStateStatus,
