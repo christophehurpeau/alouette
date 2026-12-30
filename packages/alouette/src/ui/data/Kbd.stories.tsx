@@ -150,6 +150,20 @@ export const KbdVariantsStory: ThisStory = {
         </Box>
       </Story.Section>
 
+      <Story.Section title="Shortcut longer than its frame">
+        <Box className="w-[320px]">
+          <Paragraph className="text-base">
+            Press{" "}
+            <Kbd
+              keys={["Mod", "Alt", "Shift", "Print Screen", "Page Down"]}
+              platform="other"
+              keyLabels={{ Control: "Steuerung", Shift: "Umschalttaste" }}
+            />{" "}
+            to capture.
+          </Paragraph>
+        </Box>
+      </Story.Section>
+
       <Story.Section title="In a sentence">
         <Box className="w-[320px]">
           <Paragraph className="text-base">
@@ -288,6 +302,16 @@ export const KbdTestsStory: ThisStory = {
         </Text>
         <Text
           role="group"
+          aria-label="Long shortcut"
+          className="w-[120px] text-base"
+        >
+          <Kbd
+            keys={["Mod", "Shift", "Print Screen or System Request"]}
+            platform="other"
+          />
+        </Text>
+        <Text
+          role="group"
           aria-label="Short label"
           className="w-[120px] text-base"
         >
@@ -348,6 +372,18 @@ export const KbdTestsStory: ThisStory = {
       );
       await expect(tops).toHaveLength(3);
       await expect(new Set(tops).size).toBe(1);
+    });
+
+    await step("a shortcut wider than its line wraps in it", async () => {
+      const line = canvas.getByRole("group", { name: "Long shortcut" });
+      const lineRight = line.getBoundingClientRect().right;
+      const keys = [...line.querySelectorAll("kbd kbd")];
+      await expect(keys).toHaveLength(3);
+      for (const key of keys) {
+        await expect(key.getBoundingClientRect().right).toBeLessThanOrEqual(
+          lineRight,
+        );
+      }
     });
 
     await step("a label longer than its line is cut", async () => {

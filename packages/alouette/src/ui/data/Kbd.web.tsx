@@ -48,9 +48,10 @@ export function Kbd({
   const capClassName = twMerge(keyCapClassName, className);
 
   const renderedKeys = keys ? (
-    // A shortcut never breaks across two lines, and a plain space separates its
+    // An inline-block moves to the next line as a whole, and wraps between its
+    // keys only when it is wider than a full line. A plain space separates the
     // keys: it is read and copied as "Ctrl K".
-    <kbd className="font-[inherit] whitespace-nowrap">
+    <kbd className="inline-block max-w-full font-[inherit] whitespace-normal">
       {keys.map((key, index) => (
         // The keys of a shortcut have no identity but their place.
         // oxlint-disable-next-line react/no-array-index-key
