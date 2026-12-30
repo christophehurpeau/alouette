@@ -1,57 +1,11 @@
-import type { ReactNode } from "react";
-import type { VariantProps } from "tailwind-variants";
+import { type ReactNode, use } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
-import { tv } from "../../core/tv";
 import { Box } from "../containers/Box";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
-
-const avatarVariants = tv({
-  slots: {
-    frame: "flex-center shrink-0 overflow-hidden",
-    label: "font-body-bold text-trim-cap",
-    icon: "",
-  },
-  variants: {
-    size: {
-      sm: { frame: "size-[28px]", label: "text-xs" },
-      md: { frame: "size-[32px]", label: "text-sm" },
-      lg: { frame: "size-[40px]", label: "text-base" },
-    },
-    shape: {
-      circle: { frame: "rounded-full" },
-      square: { frame: "rounded-xs" },
-    },
-    variant: {
-      solid: {
-        frame: "bg-emphasis",
-        label: "text-on-emphasis",
-        icon: "text-on-emphasis",
-      },
-      enabled: {
-        frame: "bg-enabled",
-        label: "text-on-accent",
-        icon: "text-on-accent",
-      },
-    },
-    // The accent disc would show through a picture with a transparent ground.
-    pictured: {
-      true: { frame: "bg-transparent" },
-      false: {},
-    },
-  },
-  defaultVariants: {
-    size: "md",
-    shape: "circle",
-    variant: "solid",
-  },
-});
-
-type AvatarVariantProps = Pick<
-  VariantProps<typeof avatarVariants>,
-  "shape" | "size" | "variant"
->;
+import { AvatarGroupContext } from "./AvatarGroupContext";
+import { type AvatarVariantProps, avatarVariants } from "./avatarVariants";
 
 const avatarIconSize = { sm: 16, md: 18, lg: 22 };
 
@@ -95,14 +49,25 @@ export function Avatar({
   icon,
   image,
   accent: accentProp,
-  size,
-  shape,
+  size: sizeProp,
+  shape: shapeProp,
   variant,
   className,
 }: AvatarProps): ReactNode {
+  // The group wins: its overlap and its rings are drawn for one size and shape.
+  const group = use(AvatarGroupContext);
+  const size = group?.size ?? sizeProp;
+  const shape = group?.shape ?? shapeProp;
   const accent = useAccentOrInheritedOrBrand(accentProp);
   const pictured = Boolean(image);
-  const styles = avatarVariants({ size, shape, variant, pictured });
+  const styles = avatarVariants({
+    size,
+    shape,
+    variant,
+    pictured,
+    grouped: group !== null,
+    covered: group?.covered,
+  });
 
   if (pictured) {
     return (

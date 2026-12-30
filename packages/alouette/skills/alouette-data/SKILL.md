@@ -2,11 +2,12 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  Avatar and AvatarGroup, Bullet, EditableItem and EditableSection (a value
+  behind an edit button), Code and CodeBlock, Blockquote and Citation,
+  Disclosure (collapsible content). Load when showing a status chip, an icon
+  list, an avatar, a stack of overlapping avatars with a "+3", a value or
+  section with an edit affordance, code, a quote, collapsible details, or
+  rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
@@ -22,6 +23,8 @@ sources:
   - packages/alouette/src/ui/data/Citation.tsx
   - packages/alouette/src/ui/data/Avatar.tsx
   - packages/alouette/src/ui/data/AvatarImage.tsx
+  - packages/alouette/src/ui/data/AvatarGroup.tsx
+  - packages/alouette/src/ui/data/AvatarGroup.stories.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
 ---
 
@@ -111,6 +114,55 @@ import { Avatar, AvatarImage } from "alouette";
   name="Checkout"
   image={team.avatarUrl ? <AvatarImage src={team.avatarUrl} /> : undefined}
 />
+```
+
+### AvatarGroup
+
+Several people in little room: overlapping `Avatar`s, the ones past `max` folded
+into a "+N". Set `size` and `shape` on the group, which applies them to every
+avatar over their own. When only the first people are loaded, `total` is how many
+there are. A few people whose names matter are a list of rows, not a group.
+
+```tsx
+import { Avatar, AvatarGroup, AvatarImage } from "alouette";
+
+<AvatarGroup aria-label="Reviewers" max={4} total={reviewerCount}>
+  {reviewers.map(({ id, name, avatarUrl }) => (
+    <Avatar
+      key={id}
+      name={name}
+      image={avatarUrl ? <AvatarImage src={avatarUrl} /> : undefined}
+    />
+  ))}
+</AvatarGroup>;
+```
+
+`ringClassName` is the ground **behind the group**, painted between two avatars.
+The default, `bg-surface`, is right on a card, accented or not. Pass `bg-screen` on
+the page and `bg-highlight` in a `Modal`; over a gradient there is no right value,
+so put the group on a surface. `overflowLabel` translates the accessible name of
+"+N" (`"3 more"`).
+
+The "+N" is not pressable. To open the whole list, put the group in a
+`PressableBox` with its own `aria-label`, and follow its grounds with the ring:
+
+```tsx
+<PressableBox
+  accent="neutral"
+  aria-label={`View the ${reviewerCount} reviewers`}
+  className="flex-row items-center self-start gap-xs rounded-full px-sm min-h-control-md"
+  onPress={openReviewers}
+>
+  <AvatarGroup
+    aria-label="Reviewers"
+    max={3}
+    total={reviewerCount}
+    ringClassName="bg-interactive-tonal-pressable group-hover:bg-interactive-tonal-hover group-active:bg-interactive-tonal-active"
+  >
+    {avatars}
+  </AvatarGroup>
+  <Icon icon={<CaretRightRegularIcon />} size={18} className="text-on-tonal" />
+</PressableBox>
 ```
 
 ## Bullet
