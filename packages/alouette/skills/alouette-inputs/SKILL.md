@@ -2,10 +2,11 @@
 name: alouette-inputs
 description: >
   The controls that take a value from the user: InputText, TextArea,
-  InputPassword, InputSearch, InputCode (a one-time code), Select,
-  FilterableSelect, InputTextAutocomplete, Switch, Checkbox, radio, segmented
-  and card choices for one or several values, ColorModePicker. Load when adding
-  a text field, a password or code field, a search bar, a dropdown, a searchable
+  InputPassword, InputSearch, InputCode (a one-time code), InputNumber (a number
+  with minus and plus buttons), Select, FilterableSelect, InputTextAutocomplete,
+  Switch, Checkbox, radio, segmented and card choices for one or several values,
+  ColorModePicker. Load when adding a text field, a password or code field, a
+  quantity stepper or number field, a search bar, a dropdown, a searchable
   picker, a toggle, checkboxes, radio buttons, a segmented choice, or a
   light/dark switch. Form binding is alouette-forms.
 sources:
@@ -14,6 +15,9 @@ sources:
   - packages/alouette/src/ui/inputs/InputSearch.tsx
   - packages/alouette/src/ui/inputs/InputCode.tsx
   - packages/alouette/src/ui/inputs/InputCode.stories.tsx
+  - packages/alouette/src/ui/inputs/InputNumber.tsx
+  - packages/alouette/src/ui/inputs/numberValue.ts
+  - packages/alouette/src/ui/inputs/InputNumber.stories.tsx
   - packages/alouette/src/ui/inputs/Select.shared.tsx
   - packages/alouette/src/ui/inputs/Select.tsx
   - packages/alouette/src/ui/inputs/Select.web.tsx
@@ -111,6 +115,28 @@ It draws the magnifier and the clear button, and Escape clears on web. It needs
 `expectedDurationMs` paces the `pending` spinner, `clearLabel` translates "Clear".
 
 One that suggests values under the field is `InputTextAutocomplete`.
+
+### InputNumber: a quantity, a count, an amount
+
+```tsx
+<InputNumber aria-label="Quantity" min={1} max={20} value={quantity} onValueChange={setQuantity} />
+<InputNumber aria-label="Weight in kg" min={0} step={0.1} defaultValue={0.5} />
+```
+
+- The value is `number | null`, `null` when the field is empty: hold it in a
+  `number | null` state or form field, never in a string.
+- `onValueChange` fires on a step, and for a typed number on blur or Enter, once
+  clamped to `min` / `max`.
+- `step` is what the buttons and arrow keys add; it does not restrict what is
+  typed. An amount stepped by 1 but typed with cents needs
+  `inputMode="decimal"` for its phone keyboard.
+- Translate the buttons with `decrementLabel` / `incrementLabel`, and name what
+  they change when a screen has several ("Remove an adult").
+- Digits that are not a number to count (a postal code, a card number) stay an
+  `InputText mode="number"`: `InputNumber` would drop their leading zeros.
+
+In a `FormField`, wire it like `InputText` with `onValueChange={field.onChange}` in
+place of `onChangeText`.
 
 ### Slots: a glyph or an icon button in the field
 

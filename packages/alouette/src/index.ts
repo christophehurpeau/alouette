@@ -193,6 +193,8 @@ export type {
 export { InputSearch } from "./ui/inputs/InputSearch";
 export type { InputCodeMode, InputCodeProps } from "./ui/inputs/InputCode";
 export { InputCode } from "./ui/inputs/InputCode";
+export type { InputNumberProps } from "./ui/inputs/InputNumber";
+export { InputNumber } from "./ui/inputs/InputNumber";
 export type { CalendarProps } from "./ui/inputs/date-time/Calendar";
 export { Calendar } from "./ui/inputs/date-time/Calendar";
 export type { RangeCalendarProps } from "./ui/inputs/date-time/RangeCalendar";
