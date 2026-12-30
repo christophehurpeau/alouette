@@ -3,10 +3,11 @@ name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
   Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  button), BarList (a ranking whose rows show their share), Code and CodeBlock,
+  Blockquote and Citation, Disclosure (collapsible content). Load when showing a
+  status chip, an icon list, an avatar, a value or section with an edit
+  affordance, a top 10, a ranking or a breakdown with bars (top pages, sales by
+  country), code, a quote, collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
@@ -16,6 +17,9 @@ sources:
   - packages/alouette/src/ui/containers/EditableSection.stories.tsx
   - packages/alouette/src/ui/data/Bullet.tsx
   - packages/alouette/src/ui/data/Bullet.stories.tsx
+  - packages/alouette/src/ui/data/BarList.tsx
+  - packages/alouette/src/ui/data/BarListItem.tsx
+  - packages/alouette/src/ui/data/BarList.stories.tsx
   - packages/alouette/src/ui/data/Code.tsx
   - packages/alouette/src/ui/data/CodeBlock.tsx
   - packages/alouette/src/ui/data/Blockquote.tsx
@@ -128,6 +132,44 @@ import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircl
   <Bullet icon={<CheckCircleRegularIcon />}>Consistent UI</Bullet>
   <Bullet icon={<CheckCircleRegularIcon />}>Accessible</Bullet>
 </View>;
+```
+
+## BarList
+
+`BarList` ranks a few values of one kind: each `BarListItem` lies on a bar sized by
+its `value`. The rows keep the order they are given, so sort them, and cut a long
+ranking to its first rows. `valueLabel` is the formatted value, shown and announced
+in place of the number. The completion of one task is a `LinearProgress`
+(alouette-feedback/SKILL.md), not a list of one row.
+
+```tsx
+import { BarList, BarListItem } from "alouette";
+
+<BarList aria-label="Pages by views">
+  {topPages.map((page) => (
+    <BarListItem
+      key={page.path}
+      label={page.path}
+      value={page.views}
+      valueLabel={formatNumber(page.views)}
+    />
+  ))}
+</BarList>;
+```
+
+The largest value fills its row. Pass `max` for bars showing a share of a total
+(`max={100}` over percentages), or to give two lists one scale. `max` is also
+**required when a component of the app renders the rows** (`<PageRow page={page} />`):
+the list reads the values from its `BarListItem` elements, and cannot see inside
+that component.
+
+An `href` or an `onPress` makes the row a link or a button; expo Router's `Link`
+goes around the item:
+
+```tsx
+<Link asChild href={`/pages/${page.id}`}>
+  <BarListItem label={page.path} value={page.views} />
+</Link>
 ```
 
 ## Code, CodeBlock, Blockquote and Citation
