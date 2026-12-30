@@ -79,12 +79,16 @@ interface KeyCapWithSymbolProps {
 // A View hands no ink nor font down to what it holds.
 const isTextClass = (name: string): boolean => /^(?:font|text)-/.test(name);
 
+// `text-*` is also a size or an alignment: only an ink replaces another one.
+const isInkClass = (name: string): boolean =>
+  name.startsWith("text-") && twMerge("text-sharp", name) === name;
+
 function KeyCap({
   className = "",
   symbol,
   children,
 }: KeyCapWithSymbolProps): ReactNode {
-  const textClassName = className.split(/\s+/).filter(isTextClass).join(" ");
+  const classNames = className.split(/\s+/);
   const SymbolIcon = symbol && kbdSymbolIcons[symbol];
 
   return (
@@ -98,12 +102,12 @@ function KeyCap({
         <Icon
           icon={<SymbolIcon {...kbdSymbolStroke} />}
           size={14}
-          className={textClassName || undefined}
+          className={classNames.findLast(isInkClass)}
         />
       ) : (
         <Text
           numberOfLines={1}
-          className={twMerge("shrink text-sm", textClassName)}
+          className={twMerge("shrink text-sm", classNames.filter(isTextClass))}
         >
           {children}
         </Text>

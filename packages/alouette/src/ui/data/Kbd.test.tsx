@@ -57,6 +57,17 @@ describe("Kbd on native", () => {
     expect(screen.getByText("K").className).toContain("text-muted");
   });
 
+  it.each([
+    ["text-xl text-muted", "text-muted"],
+    ["text-muted text-xl", "text-muted"],
+    ["text-xl", null],
+  ])("tints the icons of %j with its ink only", (className, ink) => {
+    render(createElement(Kbd, { className, keys: ["Mod", "K"] }));
+    const shortcut = screen.getByLabelText("Command K");
+    expect(shortcut.querySelector("svg")?.getAttribute("class")).toBe(ink);
+    expect(screen.getByText("K").className).toContain("text-xl");
+  });
+
   it("names the keys inside a Text, whose runs take no accessible name", () => {
     const { container } = render(
       createElement(
