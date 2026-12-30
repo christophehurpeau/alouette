@@ -126,40 +126,39 @@ function DocumentRow({
   const label = `Actions for ${name}`;
   const actions = <DocumentActions onAction={onAction} />;
   return (
-    <View className="flex-row items-center gap-xs">
-      <ContextMenu
-        {...contextMenuProps}
-        label={label}
-        render={(target) => (
-          <PressableListItem
-            {...target}
-            className="flex-1"
-            aria-label={`Open ${name}`}
-            onPress={() => {
-              onAction("open");
-            }}
-          >
-            <Text className="font-body-bold">{name}</Text>
-          </PressableListItem>
-        )}
-      >
-        {actions}
-      </ContextMenu>
-      <Menu
-        label={label}
-        render={(trigger) => (
-          <IconButton
-            {...trigger}
-            accent="neutral"
-            variant="soft"
-            aria-label={label}
-            icon={<DotsThreeVerticalRegularIcon />}
-          />
-        )}
-      >
-        {actions}
-      </Menu>
-    </View>
+    <ContextMenu
+      {...contextMenuProps}
+      label={label}
+      render={(target) => (
+        <PressableListItem
+          {...target}
+          aria-label={`Open ${name}`}
+          trailing={
+            <Menu
+              label={label}
+              render={(trigger) => (
+                <IconButton
+                  {...trigger}
+                  accent="neutral"
+                  variant="soft"
+                  aria-label={label}
+                  icon={<DotsThreeVerticalRegularIcon />}
+                />
+              )}
+            >
+              {actions}
+            </Menu>
+          }
+          onPress={() => {
+            onAction("open");
+          }}
+        >
+          <Text className="font-body-bold">{name}</Text>
+        </PressableListItem>
+      )}
+    >
+      {actions}
+    </ContextMenu>
   );
 }
 

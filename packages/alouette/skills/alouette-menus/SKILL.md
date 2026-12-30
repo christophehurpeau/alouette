@@ -84,7 +84,6 @@ import {
   MenuItem,
   PressableListItem,
   Text,
-  View,
 } from "alouette";
 
 function DocumentRow({ document, open, rename, remove }: DocumentRowProps) {
@@ -96,32 +95,36 @@ function DocumentRow({ document, open, rename, remove }: DocumentRowProps) {
     </>
   );
   return (
-    <View className="flex-row items-center gap-xs">
-      <ContextMenu
-        label={label}
-        render={(target) => (
-          <PressableListItem {...target} className="flex-1" onPress={open}>
-            <Text>{document.name}</Text>
-          </PressableListItem>
-        )}
-      >
-        {actions}
-      </ContextMenu>
-      <Menu
-        label={label}
-        render={(trigger) => (
-          <IconButton
-            {...trigger}
-            accent="neutral"
-            variant="soft"
-            aria-label={label}
-            icon={<DotsThreeVerticalRegularIcon />}
-          />
-        )}
-      >
-        {actions}
-      </Menu>
-    </View>
+    <ContextMenu
+      label={label}
+      render={(target) => (
+        <PressableListItem
+          {...target}
+          aria-label={`Open ${document.name}`}
+          trailing={
+            <Menu
+              label={label}
+              render={(trigger) => (
+                <IconButton
+                  {...trigger}
+                  accent="neutral"
+                  variant="soft"
+                  aria-label={label}
+                  icon={<DotsThreeVerticalRegularIcon />}
+                />
+              )}
+            >
+              {actions}
+            </Menu>
+          }
+          onPress={open}
+        >
+          <Text>{document.name}</Text>
+        </PressableListItem>
+      )}
+    >
+      {actions}
+    </ContextMenu>
   );
 }
 ```

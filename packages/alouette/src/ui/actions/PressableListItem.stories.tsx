@@ -1,5 +1,6 @@
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { DotsThreeVerticalRegularIcon } from "alouette-icons/phosphor-icons/DotsThreeVertical";
 import { type ReactNode, useState } from "react";
 import { Box } from "../containers/Box";
 import { Badge } from "../data/Badge";
@@ -9,7 +10,13 @@ import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { Action } from "./Action";
 import { Button } from "./Button";
-import { PressableListItem } from "./PressableListItem";
+import { IconButton } from "./IconButton";
+import { Menu } from "./Menu";
+import { MenuItem } from "./MenuItem";
+import {
+  PressableListItem,
+  type PressableListItemProps,
+} from "./PressableListItem";
 import { useAction } from "./useAction";
 
 type ThisStory = StoryObj<typeof PressableListItem>;
@@ -82,6 +89,55 @@ function PullRequestRow(): ReactNode {
       </PressableListItem>
       <PressLog value={pressed} />
     </View>
+  );
+}
+
+interface DocumentRowProps extends Pick<
+  PressableListItemProps,
+  "accent" | "disabled" | "href" | "variant"
+> {
+  name: string;
+  onAction?: (action: string) => void;
+}
+
+function DocumentRow({
+  name,
+  onAction = fn(),
+  ...rowProps
+}: DocumentRowProps): ReactNode {
+  const label = `Actions for ${name}`;
+  return (
+    <PressableListItem
+      {...rowProps}
+      aria-label={`Open ${name}`}
+      trailing={
+        <Menu
+          label={label}
+          render={(trigger) => (
+            <IconButton
+              {...trigger}
+              accent="neutral"
+              variant="soft"
+              aria-label={label}
+              icon={<DotsThreeVerticalRegularIcon />}
+            />
+          )}
+        >
+          <MenuItem
+            label="Rename"
+            onPress={() => {
+              onAction("rename");
+            }}
+          />
+        </Menu>
+      }
+      onPress={(event) => {
+        event.preventDefault();
+        onAction("open");
+      }}
+    >
+      <Text className="font-body-bold">{name}</Text>
+    </PressableListItem>
   );
 }
 
@@ -340,6 +396,18 @@ export const Variants: ThisStory = {
       <Story.Section title="Row with actions">
         <PullRequestRow />
       </Story.Section>
+      <Story.Section title="Row with a trailing menu">
+        <View className="gap-xs">
+          <DocumentRow name="report.pdf" />
+          <DocumentRow accent="danger" name="overdue.pdf" />
+          <DocumentRow variant="outlined" name="draft.pdf" />
+          <DocumentRow href="/documents/linked" name="linked.pdf" />
+          <DocumentRow disabled name="archived.pdf" />
+          <View className="w-[280px]">
+            <DocumentRow name="Quarterly report of the alouette organization, final version.pdf" />
+          </View>
+        </View>
+      </Story.Section>
       <Story.Section title="Row keeping valid markup">
         <ListItemRow />
       </Story.Section>
@@ -485,6 +553,75 @@ export const Variants: ThisStory = {
     // The handler owns the navigation.
     await userEvent.click(link);
     await expect(canvas.getAllByText("prevented:true")[0]).toBeTruthy();
+  },
+};
+
+function LoggedDocumentRow(
+  props: Pick<DocumentRowProps, "href" | "name">,
+): ReactNode {
+  const [lastAction, setLastAction] = useState("none");
+  return (
+    <View className="gap-xs">
+      <DocumentRow {...props} onAction={setLastAction} />
+      <PressLog value={`${props.name}:${lastAction}`} />
+    </View>
+  );
+}
+
+export const TrailingTests: ThisStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="trailing">
+        <LoggedDocumentRow name="report.pdf" />
+        <LoggedDocumentRow href="/documents/linked" name="linked.pdf" />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = canvas.getByRole("button", { name: "Open report.pdf" });
+    const more = canvas.getByRole("button", {
+      name: "Actions for report.pdf",
+    });
+
+    // Beside the row in the document, over it on screen: before the caret,
+    // with the full touch target.
+    await expect(row).not.toContainElement(more);
+    const rowBox = row.getBoundingClientRect();
+    const moreBox = more.getBoundingClientRect();
+    const caretBox = row.querySelector("svg")!.getBoundingClientRect();
+    await expect(moreBox.width).toBeGreaterThanOrEqual(44);
+    await expect(moreBox.height).toBeGreaterThanOrEqual(44);
+    await expect(moreBox.top).toBeGreaterThanOrEqual(rowBox.top);
+    await expect(moreBox.bottom).toBeLessThanOrEqual(rowBox.bottom);
+    await expect(caretBox.left - moreBox.right).toBeCloseTo(4, 0);
+
+    // The row is one Tab stop, the control the next.
+    row.focus();
+    await userEvent.tab();
+    await expect(more).toHaveFocus();
+
+    // The control takes its own press, the row keeps the rest, caret included.
+    await userEvent.click(more);
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Rename" }),
+    );
+    await expect(canvas.getByText("report.pdf:rename")).toBeInTheDocument();
+    const underCaret = document.elementFromPoint(
+      caretBox.left + caretBox.width / 2,
+      caretBox.top + caretBox.height / 2,
+    );
+    await expect(row).toContainElement(underCaret as HTMLElement);
+    await userEvent.click(underCaret!);
+    await expect(canvas.getByText("report.pdf:open")).toBeInTheDocument();
+
+    // Not nested in the anchor of a link row either.
+    const link = canvas.getByRole("link", { name: "Open linked.pdf" });
+    await expect(link.tagName).toBe("A");
+    await expect(link).not.toContainElement(
+      canvas.getByRole("button", { name: "Actions for linked.pdf" }),
+    );
   },
 };
 
