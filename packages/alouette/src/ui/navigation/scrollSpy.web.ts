@@ -92,6 +92,10 @@ export function createScrollSpy({
   let followFrame: number | undefined;
   let observedScroller: Element | undefined;
   let resizeObserver: ResizeObserver | undefined;
+  let missingObserver: MutationObserver | undefined;
+  let missingObserved = false;
+  // The page was opened on a hash whose section has not been reached yet.
+  let hashPending = false;
 
   const observeContent = (scroller: Element | undefined): void => {
     if (scroller === observedScroller) return;
@@ -103,9 +107,80 @@ export function createScrollSpy({
     }
   };
 
+  // Sections rendered after the table (fetched content) resize nothing that is
+  // observed when their scroll container has a fixed height.
+  const observeMissingSections = (missing: boolean): void => {
+    if (missing === missingObserved) return;
+    missingObserved = missing;
+    if (missing) {
+      missingObserver?.observe(document.body, {
+        childList: true,
+        subtree: true,
+      });
+    } else {
+      missingObserver?.disconnect();
+    }
+  };
+
+  // A section near the end cannot reach the top: it stays current as long as
+  // the scroll brought it into view. Out of view, the reader took over.
+  const settlePin = (id: string): void => {
+    const layout = readLayout(ids);
+    const section = layout?.sections.find((candidate) => candidate.id === id);
+    const visible =
+      layout !== undefined &&
+      section !== undefined &&
+      section.top >= layout.scrollTop - 1 &&
+      section.top < layout.scrollTop + layout.viewportHeight;
+    pin = visible ? { id, restScrollTop: layout.scrollTop } : undefined;
+    if (visible) onCurrentChange(id);
+  };
+
+  const findHashSection = ():
+    | { id: string; top: number; layout: Layout }
+    | undefined => {
+    const { hash, href } = window.location;
+    if (hash === "") return undefined;
+    const id = [...ids].find(
+      (candidate) => new URL(`#${candidate}`, href).hash === hash,
+    );
+    const layout = id === undefined ? undefined : readLayout([id]);
+    const section = layout?.sections[0];
+    return layout && section && { ...section, layout };
+  };
+
+  const scrollToTop = (
+    { scroller }: Layout,
+    top: number,
+    behavior: ScrollBehavior,
+  ): void => {
+    // `scroll`, not its alias `scrollTo`, which react-native-web replaces on a
+    // `ScrollView` with react-native's.
+    scroller.scroll({ top: top - readScrollOffset(), behavior });
+  };
+
+  // The browser jumps to a hash with no regard for the scroll offset.
+  const isBrowserJump = ({ scrollTop }: Layout, top: number): boolean =>
+    Math.abs(top - scrollTop) <= 1;
+
+  // Nor does it jump at all when the section was not there yet as the page
+  // loaded. Scrolled anywhere else, the page was restored or already read.
+  const landOnHash = (): void => {
+    const section = findHashSection();
+    if (!section) return;
+    hashPending = false;
+    const { id, top, layout } = section;
+    if (layout.scrollTop <= 1 || isBrowserJump(layout, top)) {
+      scrollToTop(layout, top, "instant");
+    }
+    settlePin(id);
+  };
+
   const update = (): void => {
+    if (hashPending) landOnHash();
     const layout = readLayout(ids);
     observeContent(layout?.scroller);
+    observeMissingSections((layout?.sections.length ?? 0) < ids.size);
     if (!layout) return;
     if (pin) {
       if (
@@ -131,21 +206,6 @@ export function createScrollSpy({
     });
   };
 
-  // A section near the end cannot reach the top: it stays current as long as
-  // the scroll brought it into view. Out of view, the reader took over.
-  const settlePin = (id: string): void => {
-    const layout = readLayout(ids);
-    const section = layout?.sections.find((candidate) => candidate.id === id);
-    const visible =
-      layout !== undefined &&
-      section !== undefined &&
-      section.top >= layout.scrollTop - 1 &&
-      section.top < layout.scrollTop + layout.viewportHeight;
-    pin = visible ? { id, restScrollTop: layout.scrollTop } : undefined;
-    if (visible) onCurrentChange(id);
-    update();
-  };
-
   // Counted in frames: `scrollend` never fires for a scroll with nowhere to go,
   // and a timer would expire during a long task in the middle of a scroll.
   const followPin = (id: string): void => {
@@ -159,6 +219,7 @@ export function createScrollSpy({
         followFrame = requestAnimationFrame(follow);
       } else {
         settlePin(id);
+        update();
       }
     };
     followFrame = requestAnimationFrame(follow);
@@ -169,38 +230,47 @@ export function createScrollSpy({
     followFrame = undefined;
   };
 
-  // The browser has already moved to the section of the URL.
-  const pinLocationHash = (): void => {
-    const { hash, href } = window.location;
-    if (hash === "") return;
-    const id = [...ids].find(
-      (candidate) => new URL(`#${candidate}`, href).hash === hash,
-    );
-    if (id === undefined) return;
+  const onHashChange = (): void => {
+    const section = findHashSection();
+    if (!section) return;
+    const { id, top, layout } = section;
     stopFollowing();
+    // Going back, the browser restores the scroll of the window only.
+    const outOfView =
+      top < layout.scrollTop - 1 ||
+      top >= layout.scrollTop + layout.viewportHeight;
+    if (
+      isBrowserJump(layout, top) ||
+      (outOfView && layout.scroller !== document.scrollingElement)
+    ) {
+      scrollToTop(layout, top, "instant");
+    }
     settlePin(id);
+    update();
   };
 
   return {
     start: () => {
       started = true;
       resizeObserver = new ResizeObserver(refresh);
+      missingObserver = new MutationObserver(refresh);
       // Captured, since a scroll event does not bubble: it covers a scroll
       // container as well as the window.
       const scrollOptions = { capture: true, passive: true };
       document.addEventListener("scroll", refresh, scrollOptions);
       window.addEventListener("resize", refresh);
-      window.addEventListener("hashchange", pinLocationHash);
-      pinLocationHash();
+      window.addEventListener("hashchange", onHashChange);
+      hashPending = window.location.hash !== "";
       update();
       return () => {
         started = false;
         pin = undefined;
         observedScroller = undefined;
         resizeObserver?.disconnect();
+        observeMissingSections(false);
         document.removeEventListener("scroll", refresh, scrollOptions);
         window.removeEventListener("resize", refresh);
-        window.removeEventListener("hashchange", pinLocationHash);
+        window.removeEventListener("hashchange", onHashChange);
         stopFollowing();
         if (refreshFrame !== undefined) cancelAnimationFrame(refreshFrame);
         refreshFrame = undefined;
@@ -217,6 +287,7 @@ export function createScrollSpy({
     refresh,
     pin: (id) => {
       stopFollowing();
+      hashPending = false;
       pin = { id, restScrollTop: undefined };
       followPin(id);
     },
@@ -224,9 +295,7 @@ export function createScrollSpy({
       const layout = readLayout([section.id]);
       const top = layout?.sections[0]?.top;
       if (!layout || top === undefined) return;
-      // `scroll`, not its alias `scrollTo`, which react-native-web replaces on a
-      // `ScrollView` with react-native's.
-      layout.scroller.scroll({ top: top - readScrollOffset(), behavior });
+      scrollToTop(layout, top, behavior);
     },
   };
 }

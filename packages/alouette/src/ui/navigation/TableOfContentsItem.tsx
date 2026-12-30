@@ -21,14 +21,22 @@ const tableOfContentsItemVariants = tv({
     marker:
       "absolute inset-y-xxs -left-[6px] w-[3px] rounded-full transition-[opacity,background-color] duration-fast ease-standard",
     label: "select-none text-sm transition-[color] duration-fast ease-standard",
+    mark: "h-[3px] rounded-full transition-[width,background-color] duration-fast ease-standard",
   },
   variants: {
     current: {
-      true: { marker: "bg-accent opacity-100", label: "text-accent" },
+      true: {
+        marker: "bg-accent opacity-100",
+        label: "text-accent",
+        mark: "w-[24px] bg-accent",
+      },
       false: {
         marker: "bg-border-sharp opacity-0 group-hover:opacity-100",
+        // The last one is the section around the current sub-section, whose
+        // list comes right after the pressable.
         label:
-          "text-muted group-hover:text-sharp group-focus-visible:text-sharp",
+          "text-muted group-hover:text-sharp group-focus-visible:text-sharp web:group-has-[+*_[aria-current=location]]:text-sharp",
+        mark: "bg-border-sharp",
       },
     },
     level: {
@@ -37,6 +45,11 @@ const tableOfContentsItemVariants = tv({
       3: { pressable: "pl-[36px]" },
     },
   },
+  compoundVariants: [
+    { current: false, level: 1, class: { mark: "w-[16px]" } },
+    { current: false, level: 2, class: { mark: "w-[12px]" } },
+    { current: false, level: 3, class: { mark: "w-[8px]" } },
+  ],
   defaultVariants: { current: false, level: 1 },
 });
 
@@ -67,6 +80,7 @@ export function TableOfContentsItem({
     value: currentValue,
     addSection,
     pressSection,
+    presentation,
   } = useTableOfContentsContext();
   const level = use(TableOfContentsLevelContext);
   const current = currentValue === value;
@@ -78,13 +92,32 @@ export function TableOfContentsItem({
 
   useEffect(() => addSection(value), [addSection, value]);
 
+  const subSections =
+    Children.toArray(children).length > 0 ? (
+      <TableOfContentsLevelContext value={level + 1}>
+        {presentation === "mark" ? (
+          children
+        ) : (
+          <View role="list">{children}</View>
+        )}
+      </TableOfContentsLevelContext>
+    ) : null;
+
+  if (presentation === "mark") {
+    return (
+      <>
+        <View className={styles.mark()} />
+        {subSections}
+      </>
+    );
+  }
+
   return (
     <View role="listitem">
       <PressableBox
         variant="soft"
         href={href}
-        // Forwarded by react-native-web, untyped by react-native.
-        {...{ "aria-current": current ? "location" : undefined }}
+        aria-current={current ? "location" : undefined}
         className={styles.pressable()}
         onPress={(event) => {
           pressSection({ id: value, href, event, onPress });
@@ -95,11 +128,7 @@ export function TableOfContentsItem({
           {label}
         </Text>
       </PressableBox>
-      {Children.toArray(children).length > 0 ? (
-        <TableOfContentsLevelContext value={level + 1}>
-          <View role="list">{children}</View>
-        </TableOfContentsLevelContext>
-      ) : null}
+      {subSections}
     </View>
   );
 }

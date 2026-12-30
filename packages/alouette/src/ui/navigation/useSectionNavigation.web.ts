@@ -24,21 +24,10 @@ function pushHref(href: string): void {
 export function useSectionNavigation({
   scrollOffset,
   onCurrentChange,
-  onNavigate,
 }: SectionNavigationParams): SectionNavigation {
   const reducedMotion = useReducedMotion();
-  const latestRef = useRef({
-    scrollOffset,
-    onCurrentChange,
-    onNavigate,
-    reducedMotion,
-  });
-  latestRef.current = {
-    scrollOffset,
-    onCurrentChange,
-    onNavigate,
-    reducedMotion,
-  };
+  const latestRef = useRef({ scrollOffset, onCurrentChange, reducedMotion });
+  latestRef.current = { scrollOffset, onCurrentChange, reducedMotion };
   // oxlint-disable-next-line react/hook-use-state -- one spy per table, never replaced
   const [spy] = useState(() =>
     createScrollSpy({
@@ -60,28 +49,22 @@ export function useSectionNavigation({
       pressSection: ({ id, href, event, onPress }) => {
         const { ctrlKey, metaKey, shiftKey } = event as unknown as MouseEvent;
         // The browser opens the link in another tab or window.
-        if (ctrlKey || metaKey || shiftKey) return;
+        if (ctrlKey || metaKey || shiftKey) return false;
 
         onPress?.(event);
-        if (event.isDefaultPrevented()) return;
+        if (event.isDefaultPrevented()) return false;
 
         const latest = latestRef.current;
-        if (latest.onNavigate) {
-          event.preventDefault();
-          latest.onCurrentChange(id);
-          spy.pin(id);
-          latest.onNavigate(id);
-          return;
-        }
-
         const section = document.getElementById(id);
-        if (!section) return;
+        // The link leads to another page.
+        if (!section) return true;
         event.preventDefault();
         latest.onCurrentChange(id);
         spy.pin(id);
         spy.scrollTo(section, latest.reducedMotion ? "instant" : "smooth");
         pushHref(href);
         focusSection(section);
+        return true;
       },
     }),
     [spy],

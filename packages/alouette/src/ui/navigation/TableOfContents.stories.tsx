@@ -1,7 +1,16 @@
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ComponentRef, type ReactNode, useRef } from "react";
-import { Platform, type ScrollView as RNScrollView } from "react-native";
+import { type ComponentRef, type ReactNode, useRef, useState } from "react";
+import type { ScrollView as RNScrollView } from "react-native";
+import { Button } from "../actions/Button";
 import { Box } from "../containers/Box";
 import { DensityScope } from "../containers/DensityScope";
 import { SectionTitle } from "../layout/SectionTitle";
@@ -9,6 +18,7 @@ import { ScrollView } from "../primitives/ScrollView";
 import { Paragraph, Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { StoryGrid } from "../story-components/StoryGrid";
 import { TableOfContents, type TableOfContentsProps } from "./TableOfContents";
 import { TableOfContentsItem } from "./TableOfContentsItem";
 
@@ -38,6 +48,8 @@ export default {
 - It finds what scrolls by itself: the window, or the scroll container of the sections
 - The first section is current at the very top and the last one at the very end, however short. A pressed section is current at once, without going through those passed on the way
 - A press scrolls to the section, updates the URL hash and moves the focus to the heading. \`scrollOffset\` clears a sticky header
+- Taller than its frame, the list scrolls and keeps the current section in view
+- With no room for the column, \`collapsed\` leaves one mark per section, and the table opens over the page on hover or press
 - Native follows no scroll: the app scrolls from \`onNavigate\` and sets \`value\`
 - Routes are a \`SidebarNav\`, views of one screen are \`Tabs\``,
       },
@@ -151,21 +163,103 @@ function DemoArticle({ page, onTop }: DemoArticleProps): ReactNode {
   );
 }
 
+interface WindowPageProps {
+  page: string;
+  /** Before the article, and after it. */
+  start?: ReactNode;
+  end?: ReactNode;
+}
+
 /** The document itself scrolls, under a sticky header. */
-function WindowPage(props: DemoTableOfContentsProps): ReactNode {
+function WindowPage({ page, start, end }: WindowPageProps): ReactNode {
   return (
     <View className="bg-screen">
       <View className="z-10 h-[64px] justify-center bg-highlight px-l shadow-s web:sticky web:top-0">
         <Text className="font-heading-bold text-lg">Alouette</Text>
       </View>
-      <View className="flex-row items-start gap-xl p-l">
+      <View className="flex-row items-start gap-xs p-l lg:gap-xl">
+        {start}
+        <DemoArticle page={page} />
+        {end}
+      </View>
+    </View>
+  );
+}
+
+function ColumnWindowPage(props: DemoTableOfContentsProps): ReactNode {
+  return (
+    <WindowPage
+      page={props.page}
+      start={
         <DemoTableOfContents
           scrollOffset={80}
           className="w-[220px] web:sticky web:top-[88px]"
           {...props}
         />
-        <DemoArticle page={props.page} />
-      </View>
+      }
+    />
+  );
+}
+
+/** A column on a wide screen, a strip on its right edge on a narrow one. */
+function ResponsiveWindowPage({ page }: { page: string }): ReactNode {
+  return (
+    <WindowPage
+      page={page}
+      start={
+        <DemoTableOfContents
+          page={page}
+          scrollOffset={80}
+          className="hidden w-[220px] lg:flex web:sticky web:top-[88px] web:max-h-[calc(100dvh-112px)]"
+        />
+      }
+      end={
+        <DemoTableOfContents
+          collapsed
+          page={page}
+          scrollOffset={80}
+          className="-mr-l lg:hidden web:sticky web:top-[88px]"
+        />
+      }
+    />
+  );
+}
+
+function CollapsedWindowPage(props: DemoTableOfContentsProps): ReactNode {
+  return (
+    <WindowPage
+      page={props.page}
+      end={
+        <DemoTableOfContents
+          collapsed
+          scrollOffset={80}
+          className="-mr-l web:sticky web:top-[88px]"
+          {...props}
+        />
+      }
+    />
+  );
+}
+
+/** Its article comes after the table, as fetched content does. */
+function LateArticlePage({ page }: { page: string }): ReactNode {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <View className="bg-screen">
+      <Button
+        text="Load"
+        onPress={() => {
+          setLoaded(true);
+        }}
+      />
+      <ScrollView
+        aria-label="Documentation"
+        className="h-[480px] grow-0"
+        contentContainerClassName="flex-row items-start gap-xl p-l"
+      >
+        <DemoTableOfContents page={page} className="w-[220px]" />
+        {loaded ? <DemoArticle page={page} /> : null}
+      </ScrollView>
     </View>
   );
 }
@@ -188,7 +282,7 @@ function ScrollViewPage(props: DemoTableOfContentsProps): ReactNode {
     >
       <DemoTableOfContents
         className="w-[220px] web:sticky web:top-l"
-        onNavigate={Platform.OS === "web" ? undefined : scrollToSection}
+        onNavigate={scrollToSection}
         {...props}
       />
       <DemoArticle
@@ -309,6 +403,53 @@ export const VariantsTableOfContentsStory: ThisStory = {
         </View>
       </Story.Section>
 
+      <Story.Section title="Taller than its frame">
+        <DemoTableOfContents
+          page="static"
+          aria-label="Taller than its frame"
+          className="max-h-[200px] w-[220px]"
+          defaultValue="static-support"
+        />
+      </Story.Section>
+
+      <Story.Section title="Collapsed">
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="Panel on the left">
+            <DemoTableOfContents
+              collapsed
+              page="static"
+              aria-label="Collapsed, panel on the left"
+              defaultValue="static-palette"
+            />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="Panel on the right">
+            <DemoTableOfContents
+              collapsed
+              page="static"
+              panelSide="right"
+              aria-label="Collapsed, panel on the right"
+              defaultValue="static-install"
+            />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="Accent">
+            <DemoTableOfContents
+              collapsed
+              page="static"
+              accent="brand"
+              aria-label="Collapsed, accent"
+              defaultValue="static-usage"
+            />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="No current section">
+            <DemoTableOfContents
+              collapsed
+              page="static"
+              aria-label="Collapsed, no current section"
+            />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
+
       <Story.Section title="Compact density">
         <DensityScope density="compact">
           <DemoTableOfContents
@@ -325,7 +466,18 @@ export const VariantsTableOfContentsStory: ThisStory = {
 
 export const PageTableOfContentsStory: ThisStory = {
   name: "TableOfContents Beside a Page",
-  render: () => <WindowPage page="page" />,
+  render: () => <ResponsiveWindowPage page="page" />,
+};
+
+export const CollapsedTableOfContentsStory: ThisStory = {
+  name: "TableOfContents Collapsed, Open",
+  render: () => <CollapsedWindowPage page="collapsed" />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "On this page" }),
+    );
+    await screen.findByRole("navigation", { name: "On this page" });
+  },
 };
 
 export const ScrollContainerTableOfContentsStory: ThisStory = {
@@ -381,6 +533,14 @@ export const TestsStructureTableOfContentsStory: ThisStory = {
           />
         </DensityScope>
       </Story.Section>
+      <Story.Section title="Current sub-section">
+        <DemoTableOfContents
+          page="structure"
+          aria-label="Nested"
+          className="w-[220px]"
+          defaultValue="structure-palette"
+        />
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -388,6 +548,8 @@ export const TestsStructureTableOfContentsStory: ThisStory = {
     const nav = within(
       canvas.getByRole("navigation", { name: "On this page" }),
     );
+    const labelColor = (name: string): string =>
+      getComputedStyle(nav.getByText(name)).color;
     const install = nav.getByRole("link", { name: "Install" });
 
     await expect(install).toHaveAttribute("href", "#structure-install");
@@ -402,6 +564,14 @@ export const TestsStructureTableOfContentsStory: ThisStory = {
     );
     await expect(within(nestedList).getAllByRole("link")).toHaveLength(2);
 
+    // The section around the current sub-section stands out from the others.
+    const nested = within(canvas.getByRole("navigation", { name: "Nested" }));
+    const nestedColor = (name: string): string =>
+      getComputedStyle(nested.getByText(name)).color;
+    await expect(nestedColor("Install")).not.toBe(nestedColor("Usage"));
+    await expect(nestedColor("Fonts")).toBe(nestedColor("Usage"));
+    await expect(labelColor("Fonts")).toBe(labelColor("Usage"));
+
     // Every row starts at the rail, whatever its level.
     const { left } = install.getBoundingClientRect();
     for (const link of nav.getAllByRole("link")) {
@@ -414,6 +584,11 @@ export const TestsStructureTableOfContentsStory: ThisStory = {
       await expect(link.getBoundingClientRect().height).toBe(36);
     }
 
+    // The exit copy of a panel the previous story left open: `userEvent` does not
+    // know it is inert.
+    await waitFor(() =>
+      expect(document.querySelector("body > [inert]")).toBeNull(),
+    );
     await userEvent.tab();
     const overview = nav.getByRole("link", { name: "Overview" });
     await expect(overview).toHaveFocus();
@@ -426,7 +601,7 @@ export const TestsPageTableOfContentsStory: ThisStory = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { onValueChange: fn() },
   render: ({ onValueChange }) => (
-    <WindowPage page="tested" onValueChange={onValueChange} />
+    <ColumnWindowPage page="tested" onValueChange={onValueChange} />
   ),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -528,30 +703,253 @@ export const TestsScrollContainerTableOfContentsStory: ThisStory = {
   },
 };
 
-export const TestsOnNavigateTableOfContentsStory: ThisStory = {
-  name: "TableOfContents onNavigate Tests",
+export const TestsOnPressTableOfContentsStory: ThisStory = {
+  name: "TableOfContents onPress Tests",
   parameters: { chromatic: { disableSnapshot: true } },
   args: { onNavigate: fn(), onValueChange: fn() },
   render: ({ onNavigate, onValueChange }) => (
-    <DemoTableOfContents
-      page="driven"
+    <TableOfContents
       className="w-[220px]"
-      value="driven-overview"
+      value="pressed-overview"
       onNavigate={onNavigate}
       onValueChange={onValueChange}
-    />
+    >
+      <TableOfContentsItem value="pressed-overview" label="Overview" />
+      <TableOfContentsItem
+        value="pressed-usage"
+        label="Usage"
+        onPress={(event) => {
+          event.preventDefault();
+        }}
+      />
+    </TableOfContents>
   ),
   play: async ({ args, canvasElement }) => {
     const nav = within(canvasElement);
     const { href } = window.location;
 
-    // The app navigates, and owns the current section.
+    // Prevented, the press navigates nowhere; web never calls `onNavigate`.
     await userEvent.click(nav.getByRole("link", { name: "Usage" }));
-    await expect(args.onNavigate).toHaveBeenCalledExactlyOnceWith(
-      "driven-usage",
-    );
-    await expect(args.onValueChange).toHaveBeenCalledWith("driven-usage");
+    await expect(args.onNavigate).not.toHaveBeenCalled();
+    await expect(args.onValueChange).not.toHaveBeenCalled();
     await expect(window.location.href).toBe(href);
     await expectCurrent(nav, "Overview");
+  },
+};
+
+/** Opens the story on a hash, and gives the URL back after it. */
+function openOnHash(hash: string): () => void {
+  const initialHref = window.location.href;
+  window.history.replaceState(window.history.state, "", hash);
+  return () => {
+    window.history.replaceState(window.history.state, "", initialHref);
+  };
+}
+
+export const TestsHashTableOfContentsStory: ThisStory = {
+  name: "TableOfContents Hash Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: () => openOnHash("#hash-usage"),
+  render: () => <ColumnWindowPage page="hash" />,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const nav = within(
+      canvas.getByRole("navigation", { name: "On this page" }),
+    );
+
+    await step(
+      "lands on the section of the URL, clear of the header",
+      async () => {
+        await waitForTop(canvas.getByRole("heading", { name: "Usage" }), 80);
+        await expectCurrent(nav, "Usage");
+      },
+    );
+
+    await step("follows a hash changed by another link", async () => {
+      window.location.hash = "#hash-install";
+      await waitForTop(canvas.getByRole("heading", { name: "Install" }), 80);
+      await expectCurrent(nav, "Install");
+    });
+
+    await step("leaves a click for a new tab to the browser", async () => {
+      const { href } = window.location;
+      const link = nav.getByRole("link", { name: "License" });
+      const linkHref = link.getAttribute("href") ?? "";
+      // Without its attribute, or the browser would open the tab.
+      link.removeAttribute("href");
+      // `false` once prevented.
+      await expect(await fireEvent.click(link, { metaKey: true })).toBe(true);
+      await expect(await fireEvent.click(link, { ctrlKey: true })).toBe(true);
+      link.setAttribute("href", linkHref);
+      await expect(window.location.href).toBe(href);
+      await expectCurrent(nav, "Install");
+    });
+  },
+};
+
+export const TestsHistoryTableOfContentsStory: ThisStory = {
+  name: "TableOfContents History Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: () => openOnHash("#late-usage"),
+  render: () => <LateArticlePage page="late" />,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const nav = within(
+      canvas.getByRole("navigation", { name: "On this page" }),
+    );
+    const viewportTop = canvas
+      .getByLabelText("Documentation")
+      .getBoundingClientRect().top;
+    const waitForSection = async (name: string): Promise<void> => {
+      await waitForTop(canvas.getByRole("heading", { name }), viewportTop + 16);
+      await expectCurrent(nav, name);
+    };
+
+    await step("lands on a section rendered after the table", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Load" }));
+      await waitForSection("Usage");
+    });
+
+    await step("goes back and forward between the sections", async () => {
+      // The table has scrolled out of view with the article.
+      nav.getByRole("link", { name: "Install" }).click();
+      await waitForSection("Install");
+      nav.getByRole("link", { name: "Palette" }).click();
+      await waitForSection("Palette");
+      window.history.back();
+      await waitForSection("Install");
+      window.history.forward();
+      await waitForSection("Palette");
+    });
+  },
+};
+
+export const TestsTallTableOfContentsStory: ThisStory = {
+  name: "TableOfContents Taller Than Its Frame Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <ColumnWindowPage
+      page="tall"
+      className="max-h-[160px] w-[220px] web:sticky web:top-[88px]"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const navElement = canvas.getByRole("navigation", { name: "On this page" });
+    const nav = within(navElement);
+    const waitForVisible = async (name: string): Promise<void> => {
+      await expectCurrent(nav, name);
+      await waitFor(async () => {
+        const frame = navElement.getBoundingClientRect();
+        const row = nav.getByRole("link", { name }).getBoundingClientRect();
+        await expect(row.top).toBeGreaterThanOrEqual(frame.top - 1);
+        await expect(row.bottom).toBeLessThanOrEqual(frame.bottom + 1);
+      });
+    };
+
+    await expect(navElement.getBoundingClientRect().height).toBe(160);
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    });
+    await waitForVisible("License");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await waitForVisible("Overview");
+  },
+};
+
+export const TestsCollapsedTableOfContentsStory: ThisStory = {
+  name: "TableOfContents Collapsed Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: () => openOnHash(window.location.href),
+  args: { onValueChange: fn() },
+  render: ({ onValueChange }) => (
+    <CollapsedWindowPage page="strip" onValueChange={onValueChange} />
+  ),
+  play: async ({ args, canvasElement, step }) => {
+    // One pointer for the whole test: it leaves what it hovered before.
+    const user = userEvent.setup();
+    const canvas = within(canvasElement);
+    const strip = canvas.getByRole("button", { name: "On this page" });
+    const findPanel = (): Promise<HTMLElement> =>
+      screen.findByRole("navigation", { name: "On this page" });
+    const expectClosed = async (): Promise<void> => {
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("navigation", { name: "On this page" }),
+        ).toBeNull(),
+      );
+      await expect(strip).toHaveAttribute("aria-expanded", "false");
+    };
+    const scrollToUsage = (): void => {
+      const usage = canvas.getByRole("heading", { name: "Usage" });
+      window.scrollTo({
+        top: usage.getBoundingClientRect().top + window.scrollY - 80,
+        behavior: "instant",
+      });
+    };
+
+    await step("follows the scroll while closed", async () => {
+      await expect(strip.getBoundingClientRect().width).toBe(44);
+      scrollToUsage();
+      await waitFor(() =>
+        expect(args.onValueChange).toHaveBeenLastCalledWith("strip-usage"),
+      );
+      await expectClosed();
+    });
+
+    await step("opens on hover, until the pointer leaves", async () => {
+      await user.hover(strip);
+      const panel = await findPanel();
+      await expectCurrent(within(panel), "Usage");
+      await expect(panel.contains(document.activeElement)).toBe(false);
+      await user.hover(within(panel).getByRole("link", { name: "Fonts" }));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 250);
+      });
+      await expect(strip).toHaveAttribute("aria-expanded", "true");
+      await user.hover(canvas.getByRole("heading", { name: "Usage" }));
+      await expectClosed();
+    });
+
+    await step("still follows the scroll once closed", async () => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      await waitFor(() =>
+        expect(args.onValueChange).toHaveBeenLastCalledWith("strip-overview"),
+      );
+    });
+
+    await step("opens from the keyboard on the current section", async () => {
+      strip.focus();
+      await user.keyboard("{Enter}");
+      const panel = await findPanel();
+      await waitFor(() =>
+        expect(
+          within(panel).getByRole("link", { name: "Overview" }),
+        ).toHaveFocus(),
+      );
+      await user.keyboard("{Escape}");
+      await expectClosed();
+      await expect(strip).toHaveFocus();
+    });
+
+    await step("a Tab past the last section leaves it", async () => {
+      await user.keyboard("{Enter}");
+      const panel = await findPanel();
+      within(panel).getByRole("link", { name: "License" }).focus();
+      await user.tab();
+      await expectClosed();
+    });
+
+    await step("goes to a section, and closes", async () => {
+      await user.click(strip);
+      const panel = await findPanel();
+      await user.click(within(panel).getByRole("link", { name: "Install" }));
+      await expectClosed();
+      const install = canvas.getByRole("heading", { name: "Install" });
+      await waitForTop(install, 80);
+      await expect(install).toHaveFocus();
+      await expect(window.location.hash).toBe("#strip-install");
+    });
   },
 };

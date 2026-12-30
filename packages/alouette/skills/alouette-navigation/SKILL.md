@@ -25,6 +25,7 @@ sources:
   - packages/alouette/src/ui/navigation/BreadcrumbItem.tsx
   - packages/alouette/src/ui/navigation/TableOfContents.tsx
   - packages/alouette/src/ui/navigation/TableOfContentsItem.tsx
+  - packages/alouette/src/ui/navigation/CollapsedTableOfContents.tsx
   - packages/alouette/src/ui/navigation/useSectionNavigation.ts
   - packages/alouette/src/ui/navigation/useSectionNavigation.web.ts
   - packages/alouette/src/ui/navigation/scrollSpy.web.ts
@@ -277,24 +278,14 @@ import { SectionTitle, TableOfContents, TableOfContentsItem } from "alouette";
 
 On web it needs nothing else: it follows the scroll of the window or of the
 `ScrollView` around the sections, and a press scrolls, updates the URL hash and
-moves the focus to the heading. `scrollOffset` clears a sticky header; for a link
-opened directly on a hash, give the headings the same room (`scroll-mt-[80px]`). A
-heading that is not a `SectionTitle` takes the `id` and
-`focus-visible:focus-ring`.
+moves the focus to the heading. `scrollOffset` clears a sticky header, for a link
+opened directly on a hash too. Native scrolls from `onNavigate`, which web never
+calls.
 
-Native follows no scroll and has no hash. Scroll from `onNavigate`, and set `value`
-from the scroll position if the mark must follow it. `onNavigate` replaces the
-built-in navigation on web, so leave it out there:
-
-```tsx
-<TableOfContents
-  onNavigate={
-    Platform.OS === "web"
-      ? undefined
-      : (id) => scrollViewRef.current?.scrollTo({ y: sectionTops[id] })
-  }
->
-```
+On a narrow screen, `collapsed` leaves one mark per section, and the table opens
+over the page on hover or press. The responsive pair, a list taller than the
+screen, native and headings of your own:
+[references/table-of-contents.md](references/table-of-contents.md).
 
 ## Common Mistakes
 
@@ -434,8 +425,8 @@ Correct:
 <TableOfContents onNavigate={(id) => scrollToSection(id)}>…</TableOfContents>
 ```
 
-On web `onValueChange` also reports the section the reader scrolled to, so the page
-would jump under them.
+`onValueChange` also reports the section the reader scrolled to, so the page would
+jump under them. `onNavigate` is native only: web scrolls by itself.
 
 ### LOW Omitting aria-label on the group
 

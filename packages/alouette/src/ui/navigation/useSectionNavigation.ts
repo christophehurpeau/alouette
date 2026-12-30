@@ -17,7 +17,8 @@ export interface SectionPress {
 export interface SectionNavigation {
   /** Declares a section to follow, until the returned function is called. */
   addSection: (id: string) => () => void;
-  pressSection: (press: SectionPress) => void;
+  /** Returns whether the press left for the section. */
+  pressSection: (press: SectionPress) => boolean;
 }
 
 function removeSection(): void {}
@@ -41,6 +42,7 @@ export function useSectionNavigation({
         onPress?.(event);
         onCurrentChange(id);
         onNavigate?.(id);
+        return true;
       },
     }),
     [onCurrentChange, onNavigate],

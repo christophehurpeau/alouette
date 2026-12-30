@@ -3,6 +3,8 @@ import type { SectionNavigation } from "./useSectionNavigation";
 
 export interface TableOfContentsContextValue extends SectionNavigation {
   value: string | undefined;
+  /** What an item renders: its link, or its mark in a collapsed table. */
+  presentation: "link" | "mark";
 }
 
 const TableOfContentsContext = createContext<

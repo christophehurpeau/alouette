@@ -1,8 +1,13 @@
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
+import { AccentScope } from "../containers/AccentScope";
 import { Box } from "../containers/Box";
-import { View } from "../primitives/View";
-import { TableOfContentsContextProvider } from "./TableOfContentsContext";
+import { CollapsedTableOfContents } from "./CollapsedTableOfContents";
+import {
+  TableOfContentsContextProvider,
+  type TableOfContentsContextValue,
+} from "./TableOfContentsContext";
+import { TableOfContentsList } from "./TableOfContentsList";
 import { useSectionNavigation } from "./useSectionNavigation";
 
 export interface TableOfContentsProps {
@@ -24,9 +29,9 @@ export interface TableOfContentsProps {
    */
   onValueChange?: (value: string) => void;
   /**
-   * An item was pressed: scroll to that section. Required on native to move at
-   * all. On web it replaces the built-in navigation (the scroll, the URL hash,
-   * the focus), so leave it out there.
+   * Native only, where it is required to move at all: an item was pressed,
+   * scroll to that section. Web scrolls, updates the URL hash and moves the
+   * focus by itself, unless the item's `onPress` prevents it.
    */
   onNavigate?: (value: string) => void;
   /**
@@ -34,6 +39,17 @@ export interface TableOfContentsProps {
    * height of a sticky header, which would cover its heading.
    */
   scrollOffset?: number;
+  /**
+   * For a screen with no room for the column: a strip of one mark per section,
+   * the current one standing out. Hovered or pressed, it opens the table over
+   * the page (in a dialog on native).
+   */
+  collapsed?: boolean;
+  /**
+   * Collapsed, the side the table opens on. `left` (the default) is for a strip
+   * at the right edge of the screen.
+   */
+  panelSide?: "left" | "right";
   accent?: AccentOrNeutral;
   /** `TableOfContentsItem`s, one per section of the page. */
   children: ReactNode;
@@ -54,6 +70,8 @@ export function TableOfContents({
   onValueChange,
   onNavigate,
   scrollOffset = 16,
+  collapsed = false,
+  panelSide = "left",
   accent,
   children,
   className,
@@ -76,9 +94,30 @@ export function TableOfContents({
     onNavigate,
   });
   const context = useMemo(
-    () => ({ value, addSection, pressSection }),
+    (): TableOfContentsContextValue => ({
+      value,
+      addSection,
+      pressSection,
+      presentation: "link",
+    }),
     [value, addSection, pressSection],
   );
+
+  if (collapsed) {
+    return (
+      <AccentScope accent={accent}>
+        <CollapsedTableOfContents
+          context={context}
+          panelSide={panelSide}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
+          className={className}
+        >
+          {children}
+        </CollapsedTableOfContents>
+      </AccentScope>
+    );
+  }
 
   return (
     <TableOfContentsContextProvider value={context}>
@@ -89,9 +128,7 @@ export function TableOfContents({
         accent={accent}
         className={className}
       >
-        <View role="list" className="border-l border-border-muted pl-xxs">
-          {children}
-        </View>
+        <TableOfContentsList value={value}>{children}</TableOfContentsList>
       </Box>
     </TableOfContentsContextProvider>
   );
