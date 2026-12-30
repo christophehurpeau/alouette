@@ -1,11 +1,12 @@
 ---
 name: alouette-data
 description: >
-  Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
+  Show a value the app already holds: Table (rows and columns under a header),
+  Badge (status, count or category pill), Avatar, Bullet, EditableItem and
+  EditableSection (a value behind an edit button), Code and CodeBlock,
+  Blockquote and Citation, Disclosure (collapsible content). Load when showing
+  tabular data, a sortable or wide table, a data grid, a status chip, an icon
+  list, an avatar, a value or section with an edit affordance, code, a quote,
   collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
@@ -23,6 +24,14 @@ sources:
   - packages/alouette/src/ui/data/Avatar.tsx
   - packages/alouette/src/ui/data/AvatarImage.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
+  - packages/alouette/src/ui/data/Table.tsx
+  - packages/alouette/src/ui/data/Table.stories.tsx
+  - packages/alouette/src/ui/data/TableHeader.tsx
+  - packages/alouette/src/ui/data/TableColumnHeader.tsx
+  - packages/alouette/src/ui/data/TableBody.tsx
+  - packages/alouette/src/ui/data/TableRow.tsx
+  - packages/alouette/src/ui/data/TableCell.tsx
+  - packages/alouette/src/ui/data/tableColumns.ts
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -159,6 +168,51 @@ When to `wrap`, `variant`, `BlockquoteFrame` and `Citation`'s link:
 `Disclosure` shows or hides its children under a caret row. Its `label` is
 inline text naming the trigger (nested `Text` and `Code` runs, **never a link**).
 A markdown `<details>`: [references/disclosure.md](references/disclosure.md).
+
+## Table
+
+`Table` compares the same few values across many rows. A list of things to open,
+each with its own title and details, is a stack of `PressableListItem`
+(alouette-actions/SKILL.md) instead. Name it with `caption` (shown) or
+`aria-label`.
+
+```tsx
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableColumnHeader,
+  TableHeader,
+  TableRow,
+} from "alouette";
+
+<Table caption="Invoices">
+  <TableHeader>
+    <TableColumnHeader flex={2}>Customer</TableColumnHeader>
+    <TableColumnHeader width={120}>Status</TableColumnHeader>
+    <TableColumnHeader width={120} align="end">
+      Amount
+    </TableColumnHeader>
+  </TableHeader>
+  <TableBody>
+    {invoices.map((invoice) => (
+      <TableRow key={invoice.id}>
+        <TableCell>{invoice.customer}</TableCell>
+        <TableCell>
+          <Badge size="sm">{invoice.status}</Badge>
+        </TableCell>
+        <TableCell>{formatAmount(invoice.amount)}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>;
+```
+
+Sizes and alignment are set once, on the `TableColumnHeader`, never on the cells;
+numbers take `align="end"`. `TableHeader` is a direct child of `Table`, and the
+column headers and cells are direct children of theirs, in the same order. Sorting,
+pressable rows, column widths and long content:
+[references/table.md](references/table.md).
 
 ## EditableItem and EditableSection
 
