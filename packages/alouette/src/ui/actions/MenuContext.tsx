@@ -9,6 +9,11 @@ const MenuContext = createContext<MenuContextValue | undefined>(undefined);
 
 export const MenuContextProvider = MenuContext.Provider;
 
+/** Whether the component renders among the items of a menu. */
+export function useIsInMenu(): boolean {
+  return use(MenuContext) !== undefined;
+}
+
 export function useMenuContext(): MenuContextValue {
   const context = use(MenuContext);
   if (!context) {

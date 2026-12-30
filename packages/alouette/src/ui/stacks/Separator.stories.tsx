@@ -15,7 +15,7 @@ export default {
       description: {
         component: `### Features
 - Horizontal (default) and vertical orientations
-- Picks up the current theme's \`border-sharp\` color
+- Picks up the current theme's \`border-sharp\` color, \`border-muted\` between the items of a menu
 
 ### Variants
 - \`vertical\`: switches orientation
