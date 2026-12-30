@@ -78,8 +78,8 @@ importers:
         specifier: 0.7.1
         version: 0.7.1
       downshift:
-        specifier: 9.7.2
-        version: 9.7.2(react@19.3.0)
+        specifier: 9.7.3
+        version: 9.7.3(react@19.3.0)
       react-hook-form:
         specifier: 7.94.0
         version: 7.94.0(@types/react@19.3.0)(react@19.3.0)
@@ -4497,8 +4497,8 @@ packages:
   dot-case@3.0.4:
     resolution: {integrity: sha512-Kv5nKlh6yRrdrGvxeJ2e5y2eRUpkUosIW4A2AS38zwSz27zu7ufDwQPi5Jhs3XAlGNetl3bmnGhQsMtkKJnj3w==}
 
-  downshift@9.7.2:
-    resolution: {integrity: sha512-jyAkZvOdSI0/5reKQfcGklcR3mTASwWZGIYInLW8zit1qP1ffvJjeFAvSiPYC/XlYg6BlIPuE/41WosoWaBhqw==}
+  downshift@9.7.3:
+    resolution: {integrity: sha512-xxwz+YQ1uvKRtsEcJfoqyMmUgecGbzy0cOhjN8uuz1edwttBU2elgHc4zIFi1vZCFBHxs/oqlnDrpPO7jyfrJw==}
     peerDependencies:
       react: '>=16.12.0'
 
@@ -10761,7 +10761,7 @@ snapshots:
       no-case: 3.0.4
       tslib: 2.9.1
 
-  downshift@9.7.2(react@19.3.0):
+  downshift@9.7.3(react@19.3.0):
     dependencies:
       '@babel/runtime': 7.29.20
       compute-scroll-into-view: 3.2.2
