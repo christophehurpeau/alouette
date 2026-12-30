@@ -113,7 +113,7 @@
     "@tailwindcss/postcss": "4.3.5",
     "alouette-icons": "workspace:*",
     "colorjs.io": "0.7.1",
-    "downshift": "9.6.0",
+    "downshift": "9.7.2",
     "react-hook-form": "7.94.0",
     "react-native-safe-area-context": "^5.8.0",
     "tailwind-merge": "3.7.3",
