@@ -934,7 +934,8 @@ export const CountTestsNavBarStory: ThisStory = {
       expect(liveCanvas.getByRole("link", { name: "Inbox" })).toBe(inbox),
     );
     await waitFor(() => expect(within(inbox).queryByText("4")).toBeNull());
-    await expect(hiddenDecorations(iconInbox)).toHaveLength(0);
+    // The dot leaves on its own timer.
+    await waitFor(() => expect(hiddenDecorations(iconInbox)).toHaveLength(0));
 
     // A disabled group keeps the count in the name and drops the href.
     const groupDisabled = within(
