@@ -160,8 +160,10 @@ export function createScrollSpy({
   };
 
   // The browser jumps to a hash with no regard for the scroll offset.
-  const isBrowserJump = ({ scrollTop }: Layout, top: number): boolean =>
-    Math.abs(top - scrollTop) <= 1;
+  const isBrowserJump = (
+    { scrollTop, maxScrollTop }: Layout,
+    top: number,
+  ): boolean => Math.abs(Math.min(top, maxScrollTop) - scrollTop) <= 1;
 
   // Nor does it jump at all when the section was not there yet as the page
   // loaded. Scrolled anywhere else, the page was restored or already read.
@@ -281,6 +283,10 @@ export function createScrollSpy({
       refresh();
       return () => {
         ids.delete(id);
+        if (pin?.id === id) {
+          stopFollowing();
+          pin = undefined;
+        }
         refresh();
       };
     },

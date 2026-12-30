@@ -15,6 +15,11 @@ export interface SectionScroll {
 // Sub-pixel layout rounding makes an exact equality unreliable.
 const toleranceInPx = 1;
 
+// A heading that reaches the top with next to nothing left to scroll would leave
+// the sections after it no turn. Kept small: a heading at the top is the current
+// one whenever there is any scroll left to share.
+const minSectionScrollInPx = 4;
+
 /**
  * The `scrollTop` from which each section is the current one: where its heading
  * reaches the top of the readable area. The sections too close to the end to
@@ -27,7 +32,9 @@ function getActivationScrollTops(
 ): number[] {
   const scrollTops = sections.map(({ top }) => top - scrollOffset);
   const lastReachable = scrollTops.findLastIndex(
-    (scrollTop) => scrollTop <= maxScrollTop,
+    (scrollTop, index) =>
+      scrollTop <=
+      maxScrollTop - (scrollTops.length - 1 - index) * minSectionScrollInPx,
   );
   // With none within reach, the first section starts with the page.
   const from = scrollTops[Math.max(lastReachable, 0)] ?? 0;

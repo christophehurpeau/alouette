@@ -1,4 +1,11 @@
-import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useReducedMotion } from "../../core/ReducedMotionContext";
 import { createScrollSpy } from "./scrollSpy.web";
 import type {
@@ -27,7 +34,9 @@ export function useSectionNavigation({
 }: SectionNavigationParams): SectionNavigation {
   const reducedMotion = useReducedMotion();
   const latestRef = useRef({ scrollOffset, onCurrentChange, reducedMotion });
-  latestRef.current = { scrollOffset, onCurrentChange, reducedMotion };
+  useLayoutEffect(() => {
+    latestRef.current = { scrollOffset, onCurrentChange, reducedMotion };
+  });
   // oxlint-disable-next-line react/hook-use-state -- one spy per table, never replaced
   const [spy] = useState(() =>
     createScrollSpy({

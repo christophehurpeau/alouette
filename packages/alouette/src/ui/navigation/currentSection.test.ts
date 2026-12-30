@@ -82,6 +82,26 @@ describe("getCurrentSection", () => {
     },
   );
 
+  it("gives them their turn after a heading that only just reaches the top", () => {
+    const sections = [
+      { id: "intro", top: 0 },
+      { id: "install", top: 1000 },
+      { id: "faq", top: 1700 },
+      { id: "license", top: 2200 },
+    ];
+    const seen = new Set<string | undefined>();
+    for (let scrollTop = 0; scrollTop <= 1000; scrollTop += 10) {
+      seen.add(
+        getCurrentSection(sections, {
+          scrollTop,
+          maxScrollTop: 1000,
+          scrollOffset: 0,
+        }),
+      );
+    }
+    expect([...seen]).toEqual(["intro", "install", "faq", "license"]);
+  });
+
   it.each([
     { scrollTop: 0, current: "a" },
     { scrollTop: 140, current: "a" },

@@ -6,6 +6,7 @@ Write the items once, and render the table twice: classes switch between the two
 so a prerendered page is right at any width.
 
 ```tsx
+import type { ReactNode } from "react";
 import {
   TableOfContents,
   TableOfContentsItem,
@@ -42,7 +43,7 @@ A mouse opens the table by hovering the strip, touch and keyboard by pressing it
 ## A list taller than the screen
 
 Cap the height (`web:max-h-[calc(100dvh-112px)]` above: the screen less the `top`
-and a margin). The list scrolls inside and keeps the current section in view.
+and a margin). The list scrolls inside and, on web, keeps the current section in view.
 Without a cap, the last items of a sticky table stay below the screen.
 
 ## Native

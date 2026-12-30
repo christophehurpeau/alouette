@@ -425,8 +425,8 @@ Correct:
 <TableOfContents onNavigate={(id) => scrollToSection(id)}>…</TableOfContents>
 ```
 
-`onValueChange` also reports the section the reader scrolled to, so the page would
-jump under them. `onNavigate` is native only: web scrolls by itself.
+On web `onValueChange` also reports the section the reader scrolled to, so the page
+would jump under them. `onNavigate` is native only: web scrolls by itself.
 
 ### LOW Omitting aria-label on the group
 

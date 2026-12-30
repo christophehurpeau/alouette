@@ -16,7 +16,7 @@ function offsetTopIn(element: HTMLElement, scroller: HTMLElement): number {
 
 /**
  * Keeps the current item of a list taller than its frame in view, with the row
- * before and after it. Only the list scrolls, where `scrollIntoView` would move
+ * before and after it where they fit. Only the list scrolls, where `scrollIntoView` would move
  * the page the reader is scrolling.
  */
 export function useCurrentItemInView(
@@ -28,25 +28,39 @@ export function useCurrentItemInView(
 
   useEffect(() => {
     const scroller = scrollerRef.current as unknown as HTMLElement | null;
-    if (!scroller || scroller.scrollHeight <= scroller.clientHeight) return;
-    const item = scroller.querySelector<HTMLElement>(
-      '[aria-current="location"]',
-    );
-    if (!item) return;
+    if (!scroller) return undefined;
 
-    const margin = item.offsetHeight;
-    const itemTop = offsetTopIn(item, scroller);
-    const highest =
-      itemTop + item.offsetHeight + margin - scroller.clientHeight;
-    const lowest = itemTop - margin;
-    const top = Math.min(Math.max(scroller.scrollTop, highest), lowest);
+    const showCurrentItem = (behavior: ScrollBehavior): void => {
+      if (scroller.scrollHeight <= scroller.clientHeight) return;
+      const item = scroller.querySelector<HTMLElement>(
+        '[aria-current="location"]',
+      );
+      if (!item) return;
+      // Less than a row around it when the frame is too short for three.
+      const room = scroller.clientHeight - item.offsetHeight;
+      const margin = Math.max(0, Math.min(item.offsetHeight, room / 2));
+      const lowest = offsetTopIn(item, scroller) - margin;
+      const highest = lowest + 2 * margin - room;
+      const top = Math.min(Math.max(scroller.scrollTop, highest), lowest);
+      // `scroll`, not `scrollTo`, which react-native-web replaces with
+      // react-native's.
+      if (top !== scroller.scrollTop) scroller.scroll({ top, behavior });
+    };
+
     // The first time, the list appears where it has to be.
-    const smooth = placedRef.current && !reducedMotion;
+    showCurrentItem(placedRef.current && !reducedMotion ? "smooth" : "instant");
     placedRef.current = true;
-    // `scroll`, not `scrollTo`, which react-native-web replaces with
-    // react-native's.
-    if (top !== scroller.scrollTop) {
-      scroller.scroll({ top, behavior: smooth ? "smooth" : "instant" });
-    }
+
+    // A shorter window, or a table shown again by a breakpoint.
+    let { clientHeight } = scroller;
+    const observer = new ResizeObserver(() => {
+      if (scroller.clientHeight === clientHeight) return;
+      ({ clientHeight } = scroller);
+      showCurrentItem("instant");
+    });
+    observer.observe(scroller);
+    return () => {
+      observer.disconnect();
+    };
   }, [scrollerRef, value, reducedMotion]);
 }

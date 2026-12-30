@@ -314,6 +314,18 @@ export const VariantsTableOfContentsStory: ThisStory = {
   name: "TableOfContents Variants",
   render: () => (
     <Story>
+      <Story.Section title="Sections">
+        <TableOfContents
+          aria-label="Sections"
+          className="w-[220px]"
+          defaultValue="flat-install"
+        >
+          <TableOfContentsItem value="flat-overview" label="Overview" />
+          <TableOfContentsItem value="flat-install" label="Install" />
+          <TableOfContentsItem value="flat-usage" label="Usage" />
+        </TableOfContents>
+      </Story.Section>
+
       <Story.Section title="Sub-sections">
         <DemoTableOfContents
           page="static"
@@ -708,21 +720,25 @@ export const TestsOnPressTableOfContentsStory: ThisStory = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { onNavigate: fn(), onValueChange: fn() },
   render: ({ onNavigate, onValueChange }) => (
-    <TableOfContents
-      className="w-[220px]"
-      value="pressed-overview"
-      onNavigate={onNavigate}
-      onValueChange={onValueChange}
-    >
-      <TableOfContentsItem value="pressed-overview" label="Overview" />
-      <TableOfContentsItem
-        value="pressed-usage"
-        label="Usage"
-        onPress={(event) => {
-          event.preventDefault();
-        }}
-      />
-    </TableOfContents>
+    <View className="gap-m">
+      <TableOfContents
+        className="w-[220px]"
+        value="pressed-overview"
+        onNavigate={onNavigate}
+        onValueChange={onValueChange}
+      >
+        <TableOfContentsItem value="pressed-overview" label="Overview" />
+        <TableOfContentsItem
+          value="pressed-usage"
+          label="Usage"
+          onPress={(event) => {
+            event.preventDefault();
+          }}
+        />
+      </TableOfContents>
+      <SectionTitle id="pressed-overview">Overview</SectionTitle>
+      <SectionTitle id="pressed-usage">Usage</SectionTitle>
+    </View>
   ),
   play: async ({ args, canvasElement }) => {
     const nav = within(canvasElement);
@@ -855,6 +871,19 @@ export const TestsTallTableOfContentsStory: ThisStory = {
     await waitForVisible("License");
     window.scrollTo({ top: 0, behavior: "instant" });
     await waitForVisible("Overview");
+
+    // A frame too short for the rows around it still shows the current one.
+    const usage = canvas.getByRole("heading", { name: "Usage" });
+    window.scrollTo({
+      top: usage.getBoundingClientRect().top + window.scrollY - 80,
+      behavior: "instant",
+    });
+    await waitForVisible("Usage");
+    navElement.style.maxHeight = "60px";
+    await waitFor(() =>
+      expect(navElement.getBoundingClientRect().height).toBe(60),
+    );
+    await waitForVisible("Usage");
   },
 };
 
