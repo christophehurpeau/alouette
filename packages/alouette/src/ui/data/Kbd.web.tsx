@@ -16,11 +16,13 @@ export type {
 
 // Sized in em, so the cap follows the text around it. The negative margin keeps
 // the cap out of the height of the line box: it never grows the line it sits in.
-// The minimum width is the height, so a key of one sign is a square.
+// The bottom border is the front side of the key, thicker than the others.
+// The minimum width is the height, borders included, so a key of one sign is a
+// square.
 // A label longer than the line is cut by `overflow-clip`: `hidden` would move the
 // baseline of an inline-block to its bottom edge.
 const keyCapClassName =
-  "inline-block -my-[0.25em] min-w-[calc(1.3em+2px)] max-w-full overflow-clip text-ellipsis rounded-[0.4em] border border-border-muted bg-surface px-[0.32em] text-center font-body text-[0.85em] leading-[1.3] whitespace-nowrap text-sharp shadow-s [word-spacing:normal]";
+  "inline-block -my-[0.25em] min-w-[calc(1.3em+1px+max(2px,0.15em))] max-w-full overflow-clip text-ellipsis rounded-[0.4em] border border-b-[length:max(2px,0.15em)] border-border-muted bg-surface px-[0.32em] text-center font-body text-[0.85em] leading-[1.3] whitespace-nowrap text-sharp shadow-s";
 
 interface ResolvedKeyProps {
   resolvedKey: ResolvedKbdKey;
@@ -44,13 +46,6 @@ function ResolvedKey({
   );
 }
 
-// A real space, read and copied as "Ctrl K", but drawn narrower than the one
-// between two words: with no font size, only the `word-spacing` of the shortcut
-// is left of it.
-function KeySeparator(): ReactNode {
-  return <span className="text-[0px]"> </span>;
-}
-
 export function Kbd({
   className,
   children,
@@ -66,12 +61,12 @@ export function Kbd({
   const renderedKeys = keys ? (
     // An inline-block moves to the next line as a whole, and wraps between its
     // keys only when it is wider than a full line.
-    <kbd className="inline-block max-w-full font-[inherit] whitespace-normal [word-spacing:0.125em]">
+    <kbd className="inline-block max-w-full font-[inherit] whitespace-normal">
       {keys.map((key, index) => (
         // The keys of a shortcut have no identity but their place.
         // oxlint-disable-next-line react/no-array-index-key
         <Fragment key={index}>
-          {index === 0 ? null : <KeySeparator />}
+          {index === 0 ? null : " "}
           <kbd className={capClassName}>
             <ResolvedKey resolvedKey={resolveKbdKey(key, isApple, keyLabels)} />
           </kbd>

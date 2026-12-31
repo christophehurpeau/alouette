@@ -379,16 +379,15 @@ export const KbdTestsStory: ThisStory = {
       }
     });
 
-    await step("the keys of a shortcut stand closer than words", async () => {
-      const keys = canvas
-        .getByRole("group", { name: "Other shortcut" })
-        .querySelectorAll("kbd kbd");
-      const [first, second] = [...keys].map((key) =>
-        key.getBoundingClientRect(),
-      );
-      const gap = second!.left - first!.right;
-      await expect(gap).toBeGreaterThan(1);
-      await expect(gap).toBeLessThan(3);
+    await step("the keys of a shortcut stand one space apart", async () => {
+      const line = canvas.getByRole("group", { name: "base with keys" });
+      const [shift, k] = [...line.querySelectorAll("kbd kbd")]
+        .slice(1)
+        .map((key) => key.getBoundingClientRect());
+      const esc = within(line).getByText("Esc").getBoundingClientRect();
+      const gap = k!.left - shift!.right;
+      await expect(gap).toBeGreaterThan(3);
+      await expect(gap).toBeCloseTo(esc.left - k!.right, 1);
     });
 
     await step("a shortcut wraps as a whole", async () => {
