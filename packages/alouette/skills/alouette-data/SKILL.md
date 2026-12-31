@@ -2,11 +2,13 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableInline (a value which is its own edit button),
-  EditableItem and EditableSection (a value behind an edit button), Code and CodeBlock, Kbd (a key or a keyboard shortcut), Blockquote
-  and Citation, Disclosure (collapsible content). Load when showing a status
-  chip, an icon list, an avatar, a value or section with an edit affordance,
-  code, a shortcut hint, a quote, collapsible details, or rendering markdown.
+  Avatar, Bullet, Stat (one key figure and how it moved), EditableInline (a
+  value which is its own edit button), EditableItem and EditableSection (a value
+  behind an edit button), Code and CodeBlock, Kbd (a key or a keyboard
+  shortcut), Blockquote and Citation, Disclosure (collapsible content). Load
+  when showing a status chip, an icon list, an avatar, a dashboard of KPIs or
+  metrics, a value or section with an edit affordance, code, a shortcut hint, a
+  quote, collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
@@ -29,6 +31,9 @@ sources:
   - packages/alouette/src/ui/data/Avatar.tsx
   - packages/alouette/src/ui/data/AvatarImage.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
+  - packages/alouette/src/ui/data/Stat.tsx
+  - packages/alouette/src/ui/data/StatTrend.tsx
+  - packages/alouette/src/ui/data/statTrendAriaLabel.ts
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -134,6 +139,61 @@ import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircl
   <Bullet icon={<CheckCircleRegularIcon />}>Consistent UI</Bullet>
   <Bullet icon={<CheckCircleRegularIcon />}>Accessible</Bullet>
 </View>;
+```
+
+## Stat
+
+`Stat` is one key figure of a dashboard: its `label`, its `value`, and a
+`StatTrend` for how it moved. It draws no surface, so put it in a card or
+straight in a header.
+
+```tsx
+import { Box, Stat, StatTrend } from "alouette";
+
+<Box className="surface">
+  <Stat
+    label="Churn"
+    value="1.8%"
+    trend={
+      <StatTrend
+        direction="down"
+        sentiment="positive"
+        label="0.4 pts vs last month"
+      />
+    }
+  />
+</Box>;
+```
+
+- `sentiment` says whether the move is good news, whatever its `direction`. It
+  defaults to `neutral`: set it, or a rising revenue stays gray.
+- A `value` passed as a number animates when it changes but is shown as is: pass
+  a formatted string for separators, a currency or a percentage. A long figure
+  in a narrow card wants a compact format (`48.3M`) or a smaller
+  `valueClassName` (`"text-xl"`).
+- `loading` holds the height of the value, and of the trend only when one is
+  passed: `trend={<StatTrend direction="flat" label="" />}` until it is known. To
+  refresh a figure already on screen, leave `loading` off.
+- `value` is required unless `loading` is `true`: spread
+  `{...(data ? { value: data.count } : { loading: true })}` when it comes later.
+- `trendPlacement="end"` puts the trend on the line of the figure. Give the
+  `StatTrend` a `size` (`sm` by default, up to `xl`) that goes with a large
+  `valueClassName`.
+- Under a heading that already names the figure, replace `label` with
+  `aria-labelledby`, the `id` of that heading. Only web links the two: put the
+  heading right before the `Stat`, so that native reads it first.
+- The trend is spoken in English ("down 0.4 pts vs last month, positive"):
+  translate it with `formatAriaLabel`.
+
+A grid is plain classes, one column on a phone, then two by two, then four in a row:
+
+```tsx
+<View className="flex-row flex-wrap gap-md">
+  <Box className="surface grow basis-full sm:basis-[45%] lg:basis-0">
+    <Stat label="Projects" value={12} />
+  </Box>
+  {/* three more */}
+</View>
 ```
 
 ## Code, CodeBlock, Blockquote and Citation

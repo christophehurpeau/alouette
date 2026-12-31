@@ -359,6 +359,15 @@ export type { EditableInlineProps } from "./ui/data/EditableInline";
 export { EditableInline } from "./ui/data/EditableInline";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
+export type { StatProps, StatTrendPlacement } from "./ui/data/Stat";
+export { Stat } from "./ui/data/Stat";
+export type { StatTrendProps, StatTrendSize } from "./ui/data/StatTrend";
+export { StatTrend } from "./ui/data/StatTrend";
+export type {
+  StatTrendDirection,
+  StatTrendSentiment,
+  StatTrendSummary,
+} from "./ui/data/statTrendAriaLabel";
 export type {
   ConnectionStateProps,
   ConnectionStateStatus,
