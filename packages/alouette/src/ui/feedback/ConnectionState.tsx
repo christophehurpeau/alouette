@@ -16,7 +16,7 @@ const connectionStateVariants = tv({
     bar: "absolute inset-x-0 top-0 z-9 h-[2px] bg-emphasis shadow-m transition-transform duration-slide ease-standard",
     pillRow: "absolute inset-x-0 top-[2px] items-center px-m",
     pill: "h-[22px] min-w-[200px] max-w-full justify-center rounded-b-sm bg-emphasis px-sm transition-colors duration-fast",
-    label: "text-center leading-[22px] text-on-emphasis",
+    label: "text-center text-sm leading-[22px] text-on-emphasis",
   },
   variants: {
     hidden: {

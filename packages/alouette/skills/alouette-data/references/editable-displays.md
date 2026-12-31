@@ -1,7 +1,8 @@
-# alouette — EditableItem & EditableSection
+# alouette — EditableItem, EditableSection & EditableInline
 
-Pressing the value or the body does nothing: the edit button is the only pressable,
-and `editAriaLabel`, its name, is required.
+In an `EditableItem` and an `EditableSection`, pressing the value or the body does
+nothing: the edit button is the only pressable. An `EditableInline` is itself the
+button. `editAriaLabel`, the name of the button, is always required.
 
 ## EditableItem — one labelled value
 
@@ -66,10 +67,54 @@ goes through `editIconVariant`:
 <EditableSection className="surface lowered surface-sm" editIconVariant="soft" … />
 ```
 
+## EditableInline — a value edited where it stands
+
+The value is the button. Its ground shows on hover, its pencil on hover and
+keyboard focus, and the pencil is always visible on native and on a touch screen. The value
+keeps the place of a plain text, so an app shows the bare `Text` when it cannot be
+edited.
+
+```tsx
+<EditableInline
+  editAriaLabel={`Edit due date, ${dueDate}`}
+  editIcon={<CalendarRegularIcon />}
+  onEdit={openCalendar}
+>
+  <Text>{dueDate}</Text>
+</EditableInline>
+```
+
+- `editAriaLabel` replaces the content as the name of the button: it holds the
+  visible value, else the value is never read.
+- `children` is inline content, never a pressable. To truncate it, give the `Text`
+  `numberOfLines={1}` and `className="min-w-0 shrink"`.
+- `onEdit` usually swaps it for a field, which the app owns with its saving and its
+  errors.
+- It stands on the screen or a `surface`, not on a `lowered` ground, the tone of
+  its hover in light mode.
+
+A heading wraps it, and takes the `aria-label`, which would otherwise be the
+button's:
+
+```tsx
+<View role="heading" aria-level={1} aria-label={title}>
+  <EditableInline editAriaLabel={`Rename ${title}`} onEdit={startRenaming}>
+    <Text
+      numberOfLines={1}
+      className="min-w-0 shrink font-heading-bold text-xl"
+    >
+      {title}
+    </Text>
+  </EditableInline>
+</View>
+```
+
 ## Choosing between them, and wiring the editor
 
-Choose by shape, not by size: one value with a short summary is an
-`EditableItem`; a titled section of several blocks is an `EditableSection`.
+Choose by shape, not by size: one value with a label is an `EditableItem`, one
+value alone is an `EditableInline`, and a titled section of several blocks is an
+`EditableSection`. In a list of settings the edit buttons stay visible:
+`EditableItem`.
 
 When the editor is a modal form, use `FormEditableItem` / `FormEditableSection`
 (alouette-forms/SKILL.md) instead of wiring `onEdit` yourself — they add the open

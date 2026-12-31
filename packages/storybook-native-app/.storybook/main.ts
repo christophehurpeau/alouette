@@ -5,6 +5,7 @@ const config: StorybookConfig = {
     "../../alouette/src/**/*.stories.@(ts|tsx)",
     "../../alouette-dnd/src/**/*.stories.@(ts|tsx)",
     "../../alouette-editor/src/**/*.stories.@(ts|tsx)",
+    "../../alouette-file-tree/src/**/*.stories.@(ts|tsx)",
     "../../alouette-files/src/**/*.stories.@(ts|tsx)",
   ],
   addons: ["@storybook/addon-docs"],

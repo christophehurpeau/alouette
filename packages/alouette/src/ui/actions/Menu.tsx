@@ -3,19 +3,13 @@ import {
   type ReactNode,
   type Ref,
   useCallback,
-  useMemo,
   useRef,
   useState,
 } from "react";
 import type { View as RNView } from "react-native";
 import type { Accent } from "../../core/AlouetteConfig";
-import { Box } from "../containers/Box";
-import { Popover, type PopoverProps } from "../containers/Popover";
-import { usePopoverAvailableHeight } from "../containers/PopoverAvailableHeight";
-import { ScrollView } from "../primitives/ScrollView";
-import { View } from "../primitives/View";
-import { MenuContextProvider } from "./MenuContext";
-import { useMenuKeyboard } from "./useMenuKeyboard";
+import type { PopoverProps } from "../containers/Popover";
+import { MenuPopover } from "./MenuPopover";
 
 export interface MenuTriggerParams {
   ref: Ref<ComponentRef<typeof RNView>>;
@@ -57,39 +51,6 @@ export interface MenuProps {
   children: ReactNode;
 }
 
-interface MenuPanelProps {
-  ref: Ref<ComponentRef<typeof RNView>>;
-  side: NonNullable<PopoverProps["side"]>;
-  header: ReactNode;
-  children: ReactNode;
-}
-
-// Read under the Popover, which publishes the height left on the side it
-// opens on: the panel is capped to it and the items scroll, the header
-// staying in place. The panel and the surface shrink to the cap — a View does
-// not by default — and the ScrollView takes what the header leaves.
-function MenuPanel({ ref, side, header, children }: MenuPanelProps): ReactNode {
-  const availableHeight = usePopoverAvailableHeight();
-  return (
-    <View
-      ref={ref}
-      className={side === "top" ? "pb-xxs" : "pt-xxs"}
-      style={
-        availableHeight === undefined
-          ? undefined
-          : { maxHeight: availableHeight }
-      }
-    >
-      <Box className="surface-popover min-w-[220px] shrink">
-        {header === undefined ? null : (
-          <View className="px-m py-xs">{header}</View>
-        )}
-        <ScrollView>{children}</ScrollView>
-      </Box>
-    </View>
-  );
-}
-
 /**
  * A pressable that opens a list of actions: anchored under its trigger on web,
  * an overlay on native. Prefer it over a row of buttons for actions that are
@@ -107,10 +68,6 @@ export function Menu({
   children,
 }: MenuProps): ReactNode {
   const triggerRef = useRef<ComponentRef<typeof RNView>>(null);
-  const panelRef = useRef<ComponentRef<typeof RNView>>(null);
-  const [menuNode, setMenuNode] = useState<ComponentRef<typeof RNView> | null>(
-    null,
-  );
   const [open, setOpen] = useState(false);
 
   const setOpenState = useCallback(
@@ -127,10 +84,6 @@ export function Menu({
     setOpenState(!open);
   }, [open, setOpenState]);
 
-  useMenuKeyboard({ menuNode, panelRef, triggerRef, close });
-
-  const contextValue = useMemo(() => ({ close }), [close]);
-
   return (
     <>
       {render({
@@ -139,24 +92,20 @@ export function Menu({
         "aria-haspopup": "menu",
         "aria-expanded": open,
       })}
-      <Popover
+      <MenuPopover
         open={open}
+        label={label}
+        header={header}
+        accent={accent}
+        triggerRef={triggerRef}
         anchorRef={triggerRef}
         align={align}
         width={width}
         side={side}
-        placement="top"
-        accent={accent ?? "neutral"}
-        onClose={close}
+        close={close}
       >
-        <MenuPanel ref={panelRef} side={side} header={header}>
-          <MenuContextProvider value={contextValue}>
-            <View ref={setMenuNode} role="menu" aria-label={label}>
-              {children}
-            </View>
-          </MenuContextProvider>
-        </MenuPanel>
-      </Popover>
+        {children}
+      </MenuPopover>
     </>
   );
 }

@@ -15,9 +15,9 @@ export default {
     docs: {
       description: {
         component: `### Usage
-All styling via \`className\`. \`<Text>\` defaults to \`font-body\` (regular body family), so plain body text needs no family class.
+All styling via \`className\`. \`<Text>\` defaults to \`font-body text-base\`, so plain body text needs no family nor size class.
 - **Family + weight**: \`font-body\` (default, omit for regular), \`font-body-bold\`, \`font-body-extrabold\`; \`font-heading\`, \`font-heading-bold\`, \`font-heading-extrabold\`; \`font-mono\`, \`font-mono-bold\`, \`font-mono-extrabold\`
-- **Size**: standard Tailwind — \`text-xs\`, \`text-sm\`, \`text-base\`, \`text-lg\`, \`text-xl\`, \`text-2xl\`, \`text-3xl\`, \`text-4xl\`, \`text-5xl\`, \`text-6xl\`
+- **Size**: standard Tailwind — \`text-xs\`, \`text-sm\`, \`text-base\` (default), \`text-lg\`, \`text-xl\`, \`text-2xl\`, \`text-3xl\`, \`text-4xl\`, \`text-5xl\`, \`text-6xl\`
 - **Color**: \`text-sharp\`, \`text-muted\`, \`text-accent\`, \`text-on-accent\`
 
 ~~~tsx
@@ -62,6 +62,7 @@ function Sizes() {
       <Text className="text-base">text-base</Text>
       <Text className="text-sm">text-sm</Text>
       <Text className="text-xs">text-xs</Text>
+      <Text>Without a size: text-base</Text>
     </Story.Section>
   );
 }
@@ -180,6 +181,9 @@ export const Tests: ThisStory = {
           outer <Text>inner</Text>
         </Text>
       </Story.Section>
+      <Story.Section title="Default size">
+        <Text>Without a size</Text>
+      </Story.Section>
       <Story.Section title="Italic">
         <Text className="font-body-bold italic">Slanted bold</Text>
       </Story.Section>
@@ -196,6 +200,19 @@ export const Tests: ThisStory = {
     await expect(inner.fontFamily).toBe(outer.fontFamily);
     await expect(inner.color).toBe(outer.color);
     await expect(inner.fontSize).toBe(outer.fontSize);
+
+    const unsized = getComputedStyle(canvas.getByText("Without a size"));
+    const root = document.documentElement;
+    try {
+      root.style.fontSize = "16px";
+      await expect(unsized.fontSize).toBe("16px");
+      await expect(Number.parseFloat(unsized.lineHeight)).toBeCloseTo(22.4);
+      root.style.fontSize = "20px";
+      await expect(unsized.fontSize).toBe("20px");
+      await expect(Number.parseFloat(unsized.lineHeight)).toBeCloseTo(28);
+    } finally {
+      root.style.fontSize = "";
+    }
 
     const italic = getComputedStyle(canvas.getByText("Slanted bold"));
     await expect(italic.fontStyle).toBe("italic");

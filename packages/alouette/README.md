@@ -67,9 +67,9 @@ const { getDefaultConfig } = require("expo/metro-config.js");
 module.exports = withAlouetteConfig(getDefaultConfig(__dirname));
 ```
 
-`withAlouetteConfig` currently wraps `withNativewind` and forwards your options
-unchanged; use it anyway, so alouette can add required metro wiring later without
-a breaking change on your side.
+`withAlouetteConfig` wraps `withNativewind` and forwards your options. It counts
+16px in a rem on native, as a browser does, for the texts to have the same size on
+both.
 
 2. **CSS entry** — create a `global.css` that re-exports Alouette's tokens and
    points `@source` at the directories NativeWind should scan for class names:
