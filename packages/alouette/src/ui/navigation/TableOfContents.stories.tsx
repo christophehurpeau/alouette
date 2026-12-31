@@ -264,6 +264,37 @@ function LateArticlePage({ page }: { page: string }): ReactNode {
   );
 }
 
+/** Its last section comes once the reader is in the middle of the first one. */
+function LateSectionPage({ page }: { page: string }): ReactNode {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <View className="bg-screen">
+      <Button
+        text="Load"
+        onPress={() => {
+          setLoaded(true);
+        }}
+      />
+      <ScrollView
+        aria-label="Documentation"
+        className="h-[480px] grow-0"
+        contentContainerClassName="flex-row items-start gap-xl p-l"
+      >
+        <TableOfContents className="w-[220px]">
+          <TableOfContentsItem value={`${page}-overview`} label="Overview" />
+          <TableOfContentsItem value={`${page}-usage`} label="Usage" />
+        </TableOfContents>
+        <View className="shrink grow basis-0 gap-xl">
+          <DemoSection id={`${page}-overview`} title="Overview" />
+          {loaded ? (
+            <DemoSection id={`${page}-usage`} title="Usage" paragraphs={20} />
+          ) : null}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
 /** A `ScrollView` scrolls: on native, the app moves it from `onNavigate`. */
 function ScrollViewPage(props: DemoTableOfContentsProps): ReactNode {
   const scrollViewRef = useRef<ComponentRef<typeof RNScrollView>>(null);
@@ -711,6 +742,16 @@ export const TestsScrollContainerTableOfContentsStory: ThisStory = {
     await expect(palette).toHaveFocus();
     await expect(window.scrollY).toBe(0);
 
+    // A shorter container leaves some scroll before the end.
+    scroller.scrollTop = scroller.scrollHeight;
+    await expectCurrent(nav, "License");
+    scroller.style.height = "240px";
+    await waitFor(() =>
+      expect(nav.getByRole("link", { name: "License" })).not.toHaveAttribute(
+        "aria-current",
+      ),
+    );
+
     window.history.replaceState(window.history.state, "", initialHref);
   },
 };
@@ -735,9 +776,15 @@ export const TestsOnPressTableOfContentsStory: ThisStory = {
             event.preventDefault();
           }}
         />
+        <TableOfContentsItem
+          value="pressed-other"
+          href="/other-guide#pressed-other"
+          label="Other guide"
+        />
       </TableOfContents>
       <SectionTitle id="pressed-overview">Overview</SectionTitle>
       <SectionTitle id="pressed-usage">Usage</SectionTitle>
+      <SectionTitle id="pressed-other">Other guide</SectionTitle>
     </View>
   ),
   play: async ({ args, canvasElement }) => {
@@ -750,6 +797,15 @@ export const TestsOnPressTableOfContentsStory: ThisStory = {
     await expect(args.onValueChange).not.toHaveBeenCalled();
     await expect(window.location.href).toBe(href);
     await expectCurrent(nav, "Overview");
+
+    // Another page is left to the browser, even with the same id on this one.
+    const otherGuide = nav.getByRole("link", { name: "Other guide" });
+    // Without its attribute, or the browser would leave the story.
+    otherGuide.removeAttribute("href");
+    // `false` once prevented.
+    await expect(await fireEvent.click(otherGuide)).toBe(true);
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await expect(window.location.href).toBe(href);
   },
 };
 
@@ -784,6 +840,14 @@ export const TestsHashTableOfContentsStory: ThisStory = {
     await step("follows a hash changed by another link", async () => {
       window.location.hash = "#hash-install";
       await waitForTop(canvas.getByRole("heading", { name: "Install" }), 80);
+      await expectCurrent(nav, "Install");
+    });
+
+    await step("follows a hash with escaped characters", async () => {
+      window.location.hash = "#hash%2Dpalette";
+      await waitForTop(canvas.getByRole("heading", { name: "Palette" }), 80);
+      await expectCurrent(nav, "Palette");
+      window.location.hash = "#hash-install";
       await expectCurrent(nav, "Install");
     });
 
@@ -837,6 +901,35 @@ export const TestsHistoryTableOfContentsStory: ThisStory = {
       window.history.forward();
       await waitForSection("Palette");
     });
+  },
+};
+
+export const TestsLateHashTableOfContentsStory: ThisStory = {
+  name: "TableOfContents Late Hash Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: () => openOnHash(window.location.href),
+  render: () => <LateSectionPage page="later" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = within(
+      canvas.getByRole("navigation", { name: "On this page" }),
+    );
+    const scroller = canvas.getByLabelText("Documentation");
+    await expectCurrent(nav, "Overview");
+
+    // The section of the new hash is reached once rendered, from mid-page.
+    scroller.scrollTop = 100;
+    window.location.hash = "#later-usage";
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
+    await expect(scroller.scrollTop).toBe(100);
+    await userEvent.click(canvas.getByRole("button", { name: "Load" }));
+    await waitForTop(
+      canvas.getByRole("heading", { name: "Usage" }),
+      scroller.getBoundingClientRect().top + 16,
+    );
+    await expectCurrent(nav, "Usage");
   },
 };
 

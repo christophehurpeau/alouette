@@ -28,6 +28,16 @@ function pushHref(href: string): void {
   window.history.pushState(window.history.state, "", href);
 }
 
+function isOnThisPage(href: string): boolean {
+  const { origin, pathname, search } = new URL(href, document.baseURI);
+  const { location } = window;
+  return (
+    origin === location.origin &&
+    pathname === location.pathname &&
+    search === location.search
+  );
+}
+
 export function useSectionNavigation({
   scrollOffset,
   onCurrentChange,
@@ -65,8 +75,8 @@ export function useSectionNavigation({
 
         const latest = latestRef.current;
         const section = document.getElementById(id);
-        // The link leads to another page.
-        if (!section) return true;
+        // The link leads to another page, which may have a section of that id too.
+        if (!section || !isOnThisPage(href)) return true;
         event.preventDefault();
         spy.pin(id);
         spy.scrollTo(section, latest.reducedMotion ? "instant" : "smooth");
