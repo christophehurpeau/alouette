@@ -1,5 +1,6 @@
 import { Text } from "alouette";
 import type { ReactNode } from "react";
+import { DecorationTooltip } from "./DecorationTooltip";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { StatusText } from "./StatusText";
 import type {
@@ -22,6 +23,7 @@ interface FileRowContentProps {
   name: string;
   /** Written after the name, and cut first. */
   folder: string;
+  emphasized?: boolean;
   status: FileTreeStatus | undefined;
   decoration: FileTreeDecoration | undefined;
   statusColors: FileTreeProps["statusColors"];
@@ -32,6 +34,7 @@ export function FileRowContent({
   path,
   name,
   folder,
+  emphasized = false,
   status,
   decoration,
   statusColors,
@@ -45,7 +48,9 @@ export function FileRowContent({
         <StatusText
           status={status}
           statusColors={statusColors}
-          className="font-body text-sm"
+          className={
+            emphasized ? "font-body-bold text-sm" : "font-body text-sm"
+          }
         >
           {name}
         </StatusText>
@@ -54,19 +59,21 @@ export function FileRowContent({
         )}
       </Text>
       {decoration ? (
-        <Text className="shrink-0 text-xs text-muted">
-          {decoration.parts.map((part, index) => (
-            <StatusText
-              // oxlint-disable-next-line react/no-array-index-key -- the parts have no identity of their own
-              key={index}
-              status={part.status ?? "ignored"}
-              statusColors={part.status ? statusColors : undefined}
-              className="font-body text-xs"
-            >
-              {part.text}
-            </StatusText>
-          ))}
-        </Text>
+        <DecorationTooltip label={decoration.label}>
+          <Text className="shrink-0 text-xs text-muted">
+            {decoration.parts.map((part, index) => (
+              <StatusText
+                // oxlint-disable-next-line react/no-array-index-key -- the parts have no identity of their own
+                key={index}
+                status={part.status ?? "ignored"}
+                statusColors={part.status ? statusColors : undefined}
+                className="font-body text-xs"
+              >
+                {part.text}
+              </StatusText>
+            ))}
+          </Text>
+        </DecorationTooltip>
       ) : null}
       {letter ? (
         <StatusText

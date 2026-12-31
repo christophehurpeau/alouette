@@ -16,7 +16,7 @@ export interface FileTreeDecorationPart {
 /** A short text at the end of a file's row. */
 export interface FileTreeDecoration {
   parts: readonly FileTreeDecorationPart[];
-  /** Read by a screen reader in place of the text, and its tooltip in the tree. */
+  /** Read by a screen reader in place of the text, and its tooltip on web. */
   label?: string;
 }
 
@@ -51,6 +51,16 @@ interface FileTreeBaseProps {
   selectedPath?: string | null;
   /** A file was pressed. Not called for `selectedPath`, already shown. */
   onSelect: (path: string) => void;
+  /**
+   * The file of `selectedPath` was pressed again: in a diff, to bring it back to
+   * its top. Pass the function given to `onSelect` to hear every press.
+   */
+  onSelectedPress?: (path: string) => void;
+  /**
+   * The files with nothing to open: dimmed, read as disabled, never passed to
+   * `onSelect` nor `onSelectedPress`. The arrow keys still reach them in the tree.
+   */
+  disabledPaths?: readonly string[];
   /** Whether the folders start open or closed, on web. Read at mount. */
   initialExpansion?: "closed" | "open";
   /** `false` leaves out the search field, for a few files. */

@@ -103,8 +103,15 @@ export const fileTreeCss = `
 [data-type="item"][data-item-focused="true"]:not(:focus-visible)::before {
   outline: none;
 }
-[data-type="item"][data-item-focused="true"]:not(:focus, [data-item-selected="true"]) {
+[data-type="item"][data-item-focused="true"]:not(:focus, [data-item-selected="true"], [data-disabled="true"]) {
   background-color: var(--trees-bg-muted);
+}
+[data-type="item"][data-disabled="true"] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+[data-type="item"][data-disabled="true"]:not([data-item-selected="true"]) {
+  background-color: transparent;
 }
 [data-file-tree-virtualized-scroll="true"] {
   scrollbar-color: auto;

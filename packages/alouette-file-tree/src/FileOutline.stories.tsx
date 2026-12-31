@@ -28,6 +28,7 @@ const readingOrder = {
       files: [
         {
           path: "packages/ui/src/screens/PullRequest.tsx",
+          emphasized: true,
           nested: [
             { path: "packages/ui/src/screens/PullRequest.stories.tsx" },
             { path: "packages/ui/src/screens/__tests__/render.tsx" },
@@ -60,7 +61,10 @@ const readingOrder = {
   decorations: {
     "packages/ui/src/screens/PullRequest.tsx": { parts: [{ text: "entry" }] },
     "packages/ui/src/FileTree.tsx": { parts: [{ text: "viewed" }] },
-    "packages/sdk/src/generated.json": { parts: [{ text: "left out" }] },
+    "packages/sdk/src/generated.json": {
+      parts: [{ text: "left out" }],
+      label: "Left out: a generated file",
+    },
   },
 } satisfies Pick<FileOutlineLabelProps, "decorations" | "groups" | "statuses">;
 
@@ -162,6 +166,7 @@ export const FileOutlineVariantsStory: ThisStory = {
                 files: [
                   {
                     path: "packages/a-package-with-a-very-long-name-indeed/src/index.ts",
+                    emphasized: true,
                     nested: [
                       {
                         path: "packages/a-package-with-a-very-long-name-indeed/src/aFileWithAVeryLongNameNobodyShortened.test.ts",
@@ -255,7 +260,7 @@ export const FileOutlineTestsStory: ThisStory = {
       ["2", "packages/ui/src/LegacyList.tsx, Deleted"],
       ["1", "packages/sdk, 2 files"],
       ["2", "packages/sdk/src/diff/types.ts, Modified"],
-      ["2", "packages/sdk/src/generated.json, left out"],
+      ["2", "packages/sdk/src/generated.json, Left out: a generated file"],
     ]);
     // Named from the folder of the group, and of the file for a nested one.
     await expect(getRow(/PullRequest\.tsx/)).toHaveTextContent(
@@ -264,6 +269,23 @@ export const FileOutlineTestsStory: ThisStory = {
     await expect(getRow(/render\.tsx/)).toHaveTextContent(
       /^render\.tsx\s+__tests__R$/,
     );
+
+    // A file to start from stands out, among those of its level and below it.
+    const getWeightedFont = (name: string): string =>
+      getComputedStyle(canvas.getByText(name)).fontFamily;
+    await expect(getWeightedFont("PullRequest.tsx")).not.toBe(
+      getWeightedFont("FileTree.tsx"),
+    );
+    await expect(getWeightedFont("PullRequest.stories.tsx")).toBe(
+      getWeightedFont("FileTree.tsx"),
+    );
+
+    // Why a file is left out, on hover: its row, disabled, lets the pointer in.
+    const decoration = canvas.getByText("left out");
+    await expect(decoration.closest("[title]")?.getAttribute("title")).toBe(
+      "Left out: a generated file",
+    );
+    await expect(decoration).not.toHaveStyle({ pointerEvents: "none" });
 
     // The file selected is pressed again: the app may bring it back to its top.
     await userEvent.click(getRow(/types\.ts/));

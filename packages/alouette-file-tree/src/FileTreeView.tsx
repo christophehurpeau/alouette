@@ -8,6 +8,7 @@ import type * as PierreTrees from "@pierre/trees/react";
 import { type Density, useCurrentMode } from "alouette";
 import {
   type ReactNode,
+  type SyntheticEvent,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -23,6 +24,7 @@ import {
   getStatusColor,
 } from "./fileTreeStyle";
 import type { FilesViewProps } from "./filesView.shared";
+import { useAriaDisabledRows } from "./useAriaDisabledRows";
 
 export interface FileTreeViewProps extends Omit<
   FilesViewProps,
@@ -58,6 +60,15 @@ const getRowDecoration = (
   };
 };
 
+/** The path of the row an event comes from, through the shadow root. */
+const getRowPath = (event: Event): string | undefined =>
+  event
+    .composedPath()
+    .find(
+      (target): target is HTMLElement =>
+        target instanceof HTMLElement && target.dataset.itemPath !== undefined,
+    )?.dataset.itemPath;
+
 const hasSamePaths = (a: readonly string[], b: readonly string[]): boolean =>
   a === b ||
   (a.length === b.length && a.every((path, index) => path === b[index]));
@@ -75,7 +86,9 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
     paths,
     statuses,
     decorations,
+    disabledPaths,
     selectedPath,
+    onSelectedPress,
     initialExpansion,
     query,
     statusColors,
@@ -85,6 +98,7 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
   const latestRef = useRef(props);
   const appliedPathsRef = useRef(paths);
   const modelRef = useRef<FileTreeModel | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const selection = useMemo(() => createSelectionSync(), []);
 
   const { model } = Trees.useFileTree({
@@ -102,6 +116,10 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
       item.kind === "file"
         ? getRowDecoration(item.path, latestRef.current)
         : null,
+    getRowAttributes: ({ kind, path }) =>
+      kind === "file" && latestRef.current.disabledPaths.has(path)
+        ? { "data-disabled": "true" }
+        : null,
     onSearchChange: (value) => {
       if (value === null) latestRef.current.onQueryClear();
     },
@@ -118,6 +136,7 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
         if (
           pressed !== null &&
           pressed !== shownPath &&
+          !latestRef.current.disabledPaths.has(pressed) &&
           appliedPathsRef.current.includes(pressed)
         ) {
           onSelect(pressed);
@@ -150,15 +169,17 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
 
   useEffect(() => {
     model.setGitStatus(toGitStatus(statuses));
-    // Also repaints the rows, whose decorations have no setter.
+    // Also repaints the rows, whose decorations and attributes have no setter.
     model.setLabels(toTreeLabels(labels));
-  }, [model, statuses, decorations, statusColors, labels]);
+  }, [model, statuses, decorations, disabledPaths, statusColors, labels]);
 
   useEffect(() => {
     selection.show(model, selectedPath ?? null);
   }, [model, selection, selectedPath]);
 
   useEffect(() => selection.cancelScroll, [selection]);
+
+  useAriaDisabledRows(frameRef);
 
   useEffect(() => {
     if (query !== model.getSearchValue()) model.setSearch(query || null);
@@ -175,23 +196,44 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
           )
           ?.focus();
       },
-      // The highlighted row, or the first file when it is a folder.
+      // The highlighted row, or the first file to open when it is not one.
       getBestMatch: () => {
-        const isFile = (path: string | null): path is string =>
-          path !== null && appliedPathsRef.current.includes(path);
+        const canOpen = (path: string | null): path is string =>
+          path !== null &&
+          appliedPathsRef.current.includes(path) &&
+          !latestRef.current.disabledPaths.has(path);
         const focusedPath = model.getFocusedPath();
-        return isFile(focusedPath)
+        return canOpen(focusedPath)
           ? focusedPath
-          : model.getSearchMatchingPaths().find((path) => isFile(path));
+          : model.getSearchMatchingPaths().find((path) => canOpen(path));
       },
     }),
     [model],
   );
 
+  const reportSelectedPress = ({ nativeEvent }: SyntheticEvent): void => {
+    const path = getRowPath(nativeEvent);
+    if (path === undefined || path !== selectedPath) return;
+    if (!disabledPaths.has(path)) onSelectedPress?.(path);
+  };
+
   return (
-    <Trees.FileTree
-      model={model}
-      style={getFileTreeStyle(mode, statusColors)}
-    />
+    // The model says nothing of a press on the row already selected. Captured:
+    // once the model has the press, `selectedPath` may be the row it selected.
+    <div
+      ref={frameRef}
+      role="presentation"
+      style={{ display: "contents" }}
+      onClickCapture={reportSelectedPress}
+      onKeyDownCapture={(event) => {
+        // During a search, the tree takes Enter over: no click follows.
+        if (event.key === "Enter" && query !== "") reportSelectedPress(event);
+      }}
+    >
+      <Trees.FileTree
+        model={model}
+        style={getFileTreeStyle(mode, statusColors)}
+      />
+    </div>
   );
 }

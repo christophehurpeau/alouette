@@ -27,6 +27,8 @@ export function FileTree({
   decorations,
   selectedPath,
   onSelect,
+  onSelectedPress,
+  disabledPaths,
   initialExpansion = "open",
   withSearch = true,
   withSearchShortcut = false,
@@ -46,6 +48,10 @@ export function FileTree({
     [labelsProp],
   );
   const uniquePaths = useMemo(() => [...new Set(paths)], [paths]);
+  const disabledPathSet = useMemo(
+    () => new Set(disabledPaths),
+    [disabledPaths],
+  );
   const activeQuery = withSearch ? query : "";
   const matchingPaths = useMemo(
     () => searchPaths(uniquePaths, activeQuery),
@@ -75,9 +81,9 @@ export function FileTree({
             onSubmit={() => {
               if (matchingPaths.length === 0 || query.trim() === "") return;
               const match = filesRef.current?.getBestMatch();
-              if (match !== undefined && match !== selectedPath) {
-                onSelect(match);
-              }
+              if (match === undefined) return;
+              if (match === selectedPath) onSelectedPress?.(match);
+              else onSelect(match);
             }}
             onKeyPress={(event) => {
               if (event.nativeEvent.key !== "ArrowDown" || hasNoResult) return;
@@ -110,11 +116,13 @@ export function FileTree({
           query={activeQuery}
           statuses={statuses}
           decorations={decorations}
+          disabledPaths={disabledPathSet}
           selectedPath={selectedPath}
           initialExpansion={initialExpansion}
           statusColors={statusColors}
           labels={labels}
           onSelect={onSelect}
+          onSelectedPress={onSelectedPress}
           onQueryClear={() => {
             setQuery("");
           }}
