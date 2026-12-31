@@ -18,7 +18,7 @@ import type { FileTreeLabels, FileTreeProps } from "./fileTree.shared";
 import { getNextExpandedFolders } from "./fileTreePaths";
 import {
   fileTreeCss,
-  fileTreeRowSizes,
+  fileTreeItemHeights,
   getFileTreeStyle,
   getStatusColor,
 } from "./fileTreeStyle";
@@ -93,7 +93,7 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
     flattenEmptyDirectories: true,
     initialExpansion,
     density: density === "compact" ? "compact" : "default",
-    itemHeight: fileTreeRowSizes[density].itemHeight,
+    itemHeight: fileTreeItemHeights[density],
     icons: { set: "standard", colored: false },
     unsafeCSS: fileTreeCss,
     fileTreeSearchMode: "hide-non-matches",
@@ -194,7 +194,7 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
   return (
     <Trees.FileTree
       model={model}
-      style={getFileTreeStyle(mode, density, statusColors)}
+      style={getFileTreeStyle(mode, statusColors)}
       // Captured: the tree stops the keys it handles.
       onKeyDownCapture={() => {
         // Once the tree has moved the focus, and scrolled to it by where it is

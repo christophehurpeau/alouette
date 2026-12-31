@@ -203,7 +203,7 @@ export const FileTreeVariantsStory: ThisStory = {
             <DemoCol
               title="comfortable"
               withSearch={false}
-              frameClassName="h-[560px]"
+              frameClassName="h-[540px]"
               paths={nestedPaths}
               initialPath="src/ui/inputs/InputText.tsx"
             />
@@ -212,7 +212,7 @@ export const FileTreeVariantsStory: ThisStory = {
             <DemoCol
               title="compact"
               withSearch={false}
-              frameClassName="h-[560px]"
+              frameClassName="h-[540px]"
               paths={nestedPaths}
               initialPath="src/ui/inputs/InputText.tsx"
             />
@@ -526,6 +526,8 @@ export const FileTreeSpacingTestsStory: ThisStory = {
     const under = getGap(/setup\.md/, /^src/);
     await expect(over).toBeLessThan(between);
     await expect(between).toBeLessThan(under);
+    // `xxs`.
+    await expect(under).toBeCloseTo(4);
 
     // A row reached with the keyboard is never cut, down then back up.
     const frame = treeElement.getBoundingClientRect();

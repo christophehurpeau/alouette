@@ -18,29 +18,23 @@ export const getStatusColor = (
   statusColors: FileTreeProps["statusColors"],
 ): string => statusColors?.[status] ?? statusInks[status];
 
-/**
- * In px. Every row is as far from the next in the layout, which the tree
- * virtualizes. Each is then moved up by `step` for each folder it is in: a
- * folder comes closer to its content, and what follows the content is further
- * away, by one more step for each folder that ends there.
- */
-export const fileTreeRowSizes: Record<
-  Density,
-  { itemHeight: number; step: number }
-> = {
-  comfortable: { itemHeight: 30, step: 4 },
-  compact: { itemHeight: 24, step: 3 },
+/** From a row to the next in the layout, in px: the tree virtualizes on it. */
+export const fileTreeItemHeights: Record<Density, number> = {
+  comfortable: 28,
+  compact: 24,
 };
 
 /** alouette's tokens, under the names the tree reads through its shadow root. */
 export const getFileTreeStyle = (
   mode: "dark" | "light",
-  density: Density,
   statusColors: FileTreeProps["statusColors"],
 ): CustomProperties => ({
   height: "100%",
   colorScheme: mode,
-  "--file-tree-step": `${String(fileTreeRowSizes[density].step)}px`,
+  // Each row is moved up by a step for each folder it is in: a folder touches
+  // its content, two files are a step apart, and a folder is `xxs` under the
+  // content of the one before, plus a step for each other folder ending there.
+  "--file-tree-step": "calc(var(--spacing-xxs) / 2)",
   "--trees-bg-override": "transparent",
   "--trees-fg-override": "var(--color-sharp)",
   "--trees-fg-muted-override": "var(--color-muted)",
@@ -67,7 +61,7 @@ export const getFileTreeStyle = (
   "--trees-border-radius-override": "var(--radius-xs)",
   "--trees-scrollbar-thumb-override": "var(--color-border-sharp)",
   // The rows give the scrollbar its room out of it, and stay centered.
-  "--trees-padding-inline-override": "8px",
+  "--trees-padding-inline-override": "var(--spacing-xs)",
 });
 
 /** The folders a row can be in, past which its spacing no longer changes. */
