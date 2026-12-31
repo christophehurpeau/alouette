@@ -7,7 +7,7 @@ import { tv } from "alouette";
 export const editorVariants = tv({
   slots: {
     column: "gap-xs",
-    toolbar: "flex-row flex-wrap items-center gap-xxs",
+    toolbar: "",
     frame: "alouette-editor relative flex grow flex-col text-sharp",
   },
   variants: {
