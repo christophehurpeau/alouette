@@ -322,6 +322,19 @@ export type { BulletProps } from "./ui/data/Bullet";
 export { Bullet } from "./ui/data/Bullet";
 export type { CodeProps } from "./ui/data/Code";
 export { Code } from "./ui/data/Code";
+export type {
+  KbdKeyProps,
+  KbdPlatform,
+  KbdProps,
+  KbdShortcutProps,
+} from "./ui/data/Kbd";
+export { Kbd } from "./ui/data/Kbd";
+export type {
+  KbdKey,
+  KbdKeyLabels,
+  KbdLabelledKey,
+  KbdNamedKey,
+} from "./ui/data/resolveKbdKey";
 export type { CodeBlockProps, CodeBlockVariant } from "./ui/data/CodeBlock";
 export { CodeBlock } from "./ui/data/CodeBlock";
 export type {
