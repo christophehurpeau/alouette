@@ -4,6 +4,7 @@ import type { VariantProps } from "tailwind-variants";
 import type { Density, controlHeightsPx } from "../../controlSizes";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useDensity } from "../../core/DensityContext";
+import { useButtonDefaultAccent } from "../../core/NeutralButtonsContext";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import { ExternalLink } from "../../expo/ExternalLink";
@@ -167,7 +168,10 @@ export interface ButtonProps
   icon?: SVGIconElement;
   /** Replaces `icon` while the button is hovered, focused or pressed. */
   activeIcon?: SVGIconElement;
-  /** Defaults to the inherited accent, or `brand` outside an accent scope. */
+  /**
+   * Defaults to `neutral` in the `actions` of a `Message`, else to the
+   * inherited accent, or `brand` outside an accent scope.
+   */
   accent?: AccentOrNeutral;
   text: ReactNode;
   state?: ButtonState;
@@ -331,8 +335,10 @@ export function Button({
   onPress,
   state,
   expectedDurationMs,
+  accent,
   ...buttonProps
 }: ButtonProps): ReactNode {
+  const defaultAccent = useButtonDefaultAccent();
   const actionProps = resolveActionProps({
     action,
     onPress,
@@ -346,7 +352,7 @@ export function Button({
       render={(triggerProps) => (
         <ButtonPressable
           {...mergeTooltipTriggerProps(
-            { ...buttonProps, ...actionProps },
+            { ...buttonProps, ...actionProps, accent: accent ?? defaultAccent },
             triggerProps,
           )}
         />

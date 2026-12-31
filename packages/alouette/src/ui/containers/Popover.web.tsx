@@ -16,6 +16,7 @@ import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import { PortalAccentScope } from "./PortalAccentScope";
 import { PortalClickBoundary } from "./PortalClickBoundary";
 import { PortalHostContext } from "./PortalHostContext";
+import { type EdgeRect, placePanel } from "./placePanel";
 import { swallowNextEscapeKeyUp } from "./swallowNextEscapeKeyUp";
 import { enterAnimationClassName, useExitGhost } from "./useExitGhost";
 
@@ -76,6 +77,11 @@ const popoverVariants = tv({
       content: { panel: "w-max shrink-0" },
       atLeastAnchor: { panel: "w-max shrink-0" },
     },
+    // The box stays where the panel would open unflipped: with the panel's
+    // height, it would make the page scroll past its bottom edge.
+    anchoredToRect: {
+      true: { box: "h-0 items-start" },
+    },
     placement: {
       top: { overlay: "justify-start pt-xl", overlayMotion: "origin-top" },
       center: { overlay: "justify-center" },
@@ -121,6 +127,14 @@ interface AnchorPosition {
   viewportHeight: number;
 }
 
+function readViewportSize(): Pick<
+  AnchorPosition,
+  "viewportHeight" | "viewportWidth"
+> {
+  const { clientWidth, clientHeight } = document.documentElement;
+  return { viewportWidth: clientWidth, viewportHeight: clientHeight };
+}
+
 interface Point {
   x: number;
   y: number;
@@ -137,20 +151,18 @@ function readOrigin(host: HTMLElement | undefined): Point {
 }
 
 function readAnchorPosition(
-  anchor: HTMLElement,
+  rect: EdgeRect,
   host: HTMLElement | undefined,
 ): AnchorPosition {
-  const rect = anchor.getBoundingClientRect();
-  const viewportWidth = document.documentElement.clientWidth;
-  const viewportHeight = document.documentElement.clientHeight;
+  const { viewportWidth, viewportHeight } = readViewportSize();
   const origin = readOrigin(host);
   return {
     top: rect.top - origin.y,
     bottom: rect.bottom - origin.y,
     left: rect.left - origin.x,
     right: rect.right - origin.x,
-    width: rect.width,
-    height: rect.height,
+    width: rect.right - rect.left,
+    height: rect.bottom - rect.top,
     spaceLeft: rect.left,
     spaceRight: viewportWidth - rect.right,
     spaceTop: rect.top,
@@ -195,7 +207,7 @@ function offsetIntoViewport(
   );
 }
 
-interface CrossAxisOffsetParams {
+interface PanelOffsetParams {
   side: PopoverSide;
   align: PopoverAlign;
   box: DOMRect;
@@ -215,17 +227,46 @@ function crossAxisOffset({
   box,
   panel,
   position,
-}: CrossAxisOffsetParams): number {
+}: PanelOffsetParams): Point {
   if (isLateral(side)) {
     const naturalTop = align === "end" ? box.bottom - panel.height : box.top;
-    return offsetIntoViewport(
-      naturalTop,
-      panel.height,
-      position.viewportHeight,
-    );
+    return {
+      x: 0,
+      y: offsetIntoViewport(naturalTop, panel.height, position.viewportHeight),
+    };
   }
   const naturalLeft = align === "end" ? box.right - panel.width : box.left;
-  return offsetIntoViewport(naturalLeft, panel.width, position.viewportWidth);
+  return {
+    x: offsetIntoViewport(naturalLeft, panel.width, position.viewportWidth),
+    y: 0,
+  };
+}
+
+/**
+ * How far to move the panel from the bottom left corner of an `anchorRect`,
+ * read off the box, which follows the page as it scrolls.
+ */
+function anchorRectOffset({
+  box,
+  panel,
+  position,
+}: Pick<PanelOffsetParams, "box" | "panel" | "position">): Point {
+  const { left, top } = placePanel({
+    anchor: {
+      left: box.left,
+      right: box.left + position.width,
+      top: box.top - position.height,
+      bottom: box.top,
+    },
+    panel,
+    bounds: {
+      left: viewportGutterPx,
+      top: viewportGutterPx,
+      right: position.viewportWidth - viewportGutterPx,
+      bottom: position.viewportHeight - viewportGutterPx,
+    },
+  });
+  return { x: left - box.left, y: top - box.top };
 }
 
 function boxStyleFor(
@@ -264,7 +305,7 @@ interface PanelStyleParams {
   side: PopoverSide;
   width: PopoverWidth;
   position: AnchorPosition;
-  offset: number;
+  offset: Point;
 }
 
 // The minimum is capped to the maximum, since CSS lets a `min-width` win over a
@@ -282,7 +323,7 @@ function panelStyleFor({
       width === "atLeastAnchor"
         ? Math.min(position.width, maxWidth)
         : undefined,
-    translate: isLateral(side) ? `0 ${offset}px` : `${offset}px 0`,
+    translate: `${offset.x}px ${offset.y}px`,
   };
 }
 
@@ -290,6 +331,7 @@ export function Popover({
   open,
   onClose,
   anchorRef,
+  anchorRect,
   align = "start",
   width = "anchor",
   side = "bottom",
@@ -304,16 +346,33 @@ export function Popover({
   const portalHost = use(PortalHostContext);
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<AnchorPosition>();
-  const [offset, setOffset] = useState(0);
+  const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
   // Portaled outside the scope's node: the pointer "leaves" the list while
   // it is on the popover, so the popover holds it through context.
   useHoldWhile(open);
 
   useLayoutEffect(() => {
+    if (!open || portalHost === null) return undefined;
+    if (anchorRect) {
+      setPosition(readAnchorPosition(anchorRect, portalHost));
+      // The rect was read in the viewport as it opened: only the bounds are
+      // read again, the box keeping its place in the page.
+      const updateBounds = (): void => {
+        setPosition(
+          (previous) => previous && { ...previous, ...readViewportSize() },
+        );
+      };
+      window.addEventListener("resize", updateBounds);
+      return () => {
+        window.removeEventListener("resize", updateBounds);
+      };
+    }
     const anchor = anchorRef?.current as HTMLElement | null | undefined;
-    if (!open || !anchor || portalHost === null) return undefined;
+    if (!anchor) return undefined;
     const update = (): void => {
-      setPosition(readAnchorPosition(anchor, portalHost));
+      setPosition(
+        readAnchorPosition(anchor.getBoundingClientRect(), portalHost),
+      );
     };
     // The popover's own scroll (a long menu's items) does not move the anchor:
     // following it would re-measure and re-render on every frame.
@@ -330,7 +389,7 @@ export function Popover({
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", update);
     };
-  }, [anchorRef, open, portalHost]);
+  }, [anchorRef, anchorRect, open, portalHost]);
 
   // Measured once laid out, before paint, and again whenever the content
   // resizes it: the panel's size across its side is its content's.
@@ -339,14 +398,16 @@ export function Popover({
     const panel = panelRef.current;
     if (!position || !box || !panel) return undefined;
     const slideIntoViewport = (): void => {
-      setOffset(
-        crossAxisOffset({
-          side,
-          align,
-          box: box.getBoundingClientRect(),
-          panel: panel.getBoundingClientRect(),
-          position,
-        }),
+      const rects = {
+        box: box.getBoundingClientRect(),
+        panel: panel.getBoundingClientRect(),
+        position,
+      };
+      const next = anchorRect
+        ? anchorRectOffset(rects)
+        : crossAxisOffset({ side, align, ...rects });
+      setOffset((previous) =>
+        previous.x === next.x && previous.y === next.y ? previous : next,
       );
     };
     slideIntoViewport();
@@ -355,7 +416,7 @@ export function Popover({
     return () => {
       observer.disconnect();
     };
-  }, [position, side, align, width]);
+  }, [anchorRect, position, side, align, width]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -408,13 +469,14 @@ export function Popover({
     align,
     width,
     placement,
+    anchoredToRect: anchorRect !== undefined,
     animated: !reducedMotion,
   });
   // A name is only announced on an element with a role: a labelled popover is
   // a non-modal dialog, its content kept in the page's flow of focus.
   const role = ariaLabel === undefined ? undefined : "dialog";
 
-  if (!anchorRef) {
+  if (!anchorRef && !anchorRect) {
     // Nothing to measure against: present the overlay native renders, rather
     // than rendering nothing at all.
     return createPortal(
@@ -434,8 +496,23 @@ export function Popover({
   if (!position) return null;
 
   const anchoredContent = (
-    <PopoverAvailableHeightContext value={availableHeightFor(side, position)}>
-      <div className={styles.motion()}>{content}</div>
+    <PopoverAvailableHeightContext
+      value={
+        anchorRect
+          ? position.viewportHeight - 2 * viewportGutterPx
+          : availableHeightFor(side, position)
+      }
+    >
+      <div
+        className={styles.motion()}
+        style={
+          anchorRect
+            ? { transformOrigin: `${-offset.x}px ${-offset.y}px` }
+            : undefined
+        }
+      >
+        {content}
+      </div>
     </PopoverAvailableHeightContext>
   );
 
