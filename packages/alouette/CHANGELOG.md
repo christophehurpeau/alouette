@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.5.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.4.0...alouette%4027.5.0) (2026-12-31)
+
+### Features
+
+* **alouette-file-tree:** add FileTree and FileTypeIcon ([#690](https://github.com/christophehurpeau/alouette/issues/690))
+* **alouette:** add InputNumber ([#628](https://github.com/christophehurpeau/alouette/issues/628))
+* **alouette:** add InputSearch ([#632](https://github.com/christophehurpeau/alouette/issues/632))
+* **alouette:** add Kbd ([#640](https://github.com/christophehurpeau/alouette/issues/640))
+* **deps:** update dependency downshift to v9.7.2 ([#673](https://github.com/christophehurpeau/alouette/issues/673))
+* **deps:** update dependency tailwind-variants to v4.2.0 ([#619](https://github.com/christophehurpeau/alouette/issues/619))
+
+### Bug Fixes
+
+* **deps:** update dependency downshift to v9.7.3 ([#674](https://github.com/christophehurpeau/alouette/issues/674))
+* **deps:** update expo to 58.1.5 to drop glob 13 ([#620](https://github.com/christophehurpeau/alouette/issues/620))
+
+Version bump for dependency: alouette-icons
+Version bump for dependency: alouette-icons
+
+
 ## [27.4.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.3.0...alouette%4027.4.0) (2026-12-27)
 
 ### Features
