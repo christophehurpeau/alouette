@@ -2,14 +2,16 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Kbd (a key or a keyboard shortcut), Blockquote
+  Avatar, Bullet, EditableInline (a value which is its own edit button),
+  EditableItem and EditableSection (a value behind an edit button), Code and CodeBlock, Kbd (a key or a keyboard shortcut), Blockquote
   and Citation, Disclosure (collapsible content). Load when showing a status
   chip, an icon list, an avatar, a value or section with an edit affordance,
   code, a shortcut hint, a quote, collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
+  - packages/alouette/src/ui/data/EditableInline.tsx
+  - packages/alouette/src/ui/data/EditableInline.stories.tsx
   - packages/alouette/src/ui/data/EditableItem.tsx
   - packages/alouette/src/ui/data/EditableItem.stories.tsx
   - packages/alouette/src/ui/containers/EditableSection.tsx
@@ -217,7 +219,19 @@ own **no** editor and no state: they call `onEdit`.
 
 When the editor is a modal form, use `FormEditableItem` /
 `FormEditableSection` (alouette-forms/SKILL.md) rather than wiring `onEdit`
-yourself. Props and how to choose between the two:
+yourself.
+
+A short value alone, edited where it stands (a page title, a name, a date), is an
+`EditableInline`: the value is the button. Its ground shows on hover, its pencil on
+hover and keyboard focus.
+
+```tsx
+<EditableInline editAriaLabel={`Edit name, ${name}`} onEdit={startEditing}>
+  <Text>{name}</Text>
+</EditableInline>
+```
+
+Props and how to choose between the three:
 [references/editable-displays.md](references/editable-displays.md).
 
 ## Common Mistakes

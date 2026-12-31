@@ -114,6 +114,9 @@
     "CodeBlock": {
       "skip": ["alouette-data-codeblock--code-block-tests-story"]
     },
+    "EditableInline": {
+      "skip": ["alouette-data-editableinline--editable-inline-tests-story"]
+    },
     "EditableItem": {
       "skip": ["alouette-data-editableitem--editable-item-tests-story"]
     },
