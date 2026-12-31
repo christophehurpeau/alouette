@@ -103,13 +103,15 @@ export const Variants: ThisStory = {
   render: () => <AccentVariants title="Variants" />,
 };
 
-export const PlaceholderVariants: ThisStory = {
+export const PlaceholderVariantsStory: ThisStory = {
+  name: "TextArea Placeholder Variants",
   render: () => (
     <AccentVariants title="Placeholder Variants" placeholder="Placeholder" />
   ),
 };
 
-export const ValueVariants: ThisStory = {
+export const ValueVariantsStory: ThisStory = {
+  name: "TextArea Value Variants",
   render: () => <AccentVariants title="Value Variants" value="Value" />,
 };
 
