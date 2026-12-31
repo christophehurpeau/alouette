@@ -68,7 +68,6 @@ export function useSectionNavigation({
         // The link leads to another page.
         if (!section) return true;
         event.preventDefault();
-        latest.onCurrentChange(id);
         spy.pin(id);
         spy.scrollTo(section, latest.reducedMotion ? "instant" : "smooth");
         pushHref(href);

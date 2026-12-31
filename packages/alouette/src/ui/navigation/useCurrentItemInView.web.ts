@@ -51,14 +51,21 @@ export function useCurrentItemInView(
     showCurrentItem(placedRef.current && !reducedMotion ? "smooth" : "instant");
     placedRef.current = true;
 
-    // A shorter window, or a table shown again by a breakpoint.
-    let { clientHeight } = scroller;
+    // A shorter window, a table shown again by a breakpoint, or items added to
+    // the list.
+    let { clientHeight, scrollHeight } = scroller;
     const observer = new ResizeObserver(() => {
-      if (scroller.clientHeight === clientHeight) return;
-      ({ clientHeight } = scroller);
+      if (
+        scroller.clientHeight === clientHeight &&
+        scroller.scrollHeight === scrollHeight
+      ) {
+        return;
+      }
+      ({ clientHeight, scrollHeight } = scroller);
       showCurrentItem("instant");
     });
     observer.observe(scroller);
+    for (const child of scroller.children) observer.observe(child);
     return () => {
       observer.disconnect();
     };

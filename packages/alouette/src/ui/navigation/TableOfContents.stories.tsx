@@ -884,6 +884,65 @@ export const TestsTallTableOfContentsStory: ThisStory = {
       expect(navElement.getBoundingClientRect().height).toBe(60),
     );
     await waitForVisible("Usage");
+
+    // Nor do items added above it push it out of the frame.
+    const [list] = nav.getAllByRole("list");
+    if (!list) throw new Error("expected a list");
+    list.style.paddingTop = "300px";
+    await waitForVisible("Usage");
+  },
+};
+
+export const TestsTwoTablesTableOfContentsStory: ThisStory = {
+  name: "TableOfContents Two Tables Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: () => openOnHash(window.location.href),
+  render: () => (
+    <WindowPage
+      page="pair"
+      start={
+        <DemoTableOfContents
+          page="pair"
+          aria-label="First"
+          className="w-[220px] web:sticky web:top-[88px]"
+        />
+      }
+      end={
+        <DemoTableOfContents
+          page="pair"
+          aria-label="Second"
+          className="w-[220px] web:sticky web:top-[88px]"
+        />
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const first = within(canvas.getByRole("navigation", { name: "First" }));
+    const second = within(canvas.getByRole("navigation", { name: "Second" }));
+
+    // Support cannot reach the top: read off the scroll, License would be the
+    // current one.
+    await userEvent.click(first.getByRole("link", { name: "Support" }));
+    await waitFor(
+      () =>
+        expect(
+          document.documentElement.scrollHeight -
+            window.innerHeight -
+            window.scrollY,
+        ).toBeLessThanOrEqual(1),
+      { timeout: 5000 },
+    );
+    await new Promise((resolve) => {
+      setTimeout(resolve, 400);
+    });
+    await expectCurrent(first, "Support");
+    await expectCurrent(second, "Support");
+
+    // Scrolling away gives both back to the scroll.
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await expectCurrent(first, "Overview");
+    await expectCurrent(second, "Overview");
   },
 };
 

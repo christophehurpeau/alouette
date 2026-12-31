@@ -70,11 +70,18 @@ export interface ScrollSpy {
   addSection: (id: string) => () => void;
   /** Reads the current section again, on the next frame. */
   refresh: () => void;
-  /** Keeps `id` current through the scroll that is about to reach it. */
+  /**
+   * Makes `id` current, in every table that has it, and keeps it so through the
+   * scroll that is about to reach it.
+   */
   pin: (id: string) => void;
   /** Scrolls to a section, clear of the scroll offset. */
   scrollTo: (section: Element, behavior: ScrollBehavior) => void;
 }
+
+// The pins of the spies listening. A page may render its table twice, one per
+// breakpoint: a section pressed in one is current in the other as well.
+const startedPins = new Set<(id: string) => void>();
 
 /**
  * Reads the current section off the scroll position rather than off an
@@ -232,6 +239,15 @@ export function createScrollSpy({
     followFrame = undefined;
   };
 
+  const startPin = (id: string): void => {
+    if (!ids.has(id)) return;
+    stopFollowing();
+    hashPending = false;
+    pin = { id, restScrollTop: undefined };
+    onCurrentChange(id);
+    followPin(id);
+  };
+
   const onHashChange = (): void => {
     const section = findHashSection();
     if (!section) return;
@@ -254,6 +270,7 @@ export function createScrollSpy({
   return {
     start: () => {
       started = true;
+      startedPins.add(startPin);
       resizeObserver = new ResizeObserver(refresh);
       missingObserver = new MutationObserver(refresh);
       // Captured, since a scroll event does not bubble: it covers a scroll
@@ -266,6 +283,7 @@ export function createScrollSpy({
       update();
       return () => {
         started = false;
+        startedPins.delete(startPin);
         pin = undefined;
         observedScroller = undefined;
         resizeObserver?.disconnect();
@@ -292,10 +310,7 @@ export function createScrollSpy({
     },
     refresh,
     pin: (id) => {
-      stopFollowing();
-      hashPending = false;
-      pin = { id, restScrollTop: undefined };
-      followPin(id);
+      for (const start of startedPins) start(id);
     },
     scrollTo: (section, behavior) => {
       const layout = readLayout([section.id]);
