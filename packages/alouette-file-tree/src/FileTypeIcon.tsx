@@ -48,12 +48,12 @@ const glyphs: Record<FileKind, SVGIconElement> = {
 };
 
 export interface FileTypeIconProps {
-  /** Only the name counts: the file is not read. */
+  /** Only the path counts: the file is not read. */
   path: string;
   size?: number;
 }
 
-/** The glyph of a file's type, known from its name. Decorative. */
+/** The glyph of a file's type, known from its path. Decorative. */
 export function FileTypeIcon({
   path,
   size = 16,
