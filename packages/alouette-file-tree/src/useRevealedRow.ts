@@ -24,7 +24,8 @@ interface RevealedRow {
   onRowPress: (path: string) => void;
 }
 
-const viewabilityConfig = { itemVisiblePercentThreshold: 50 };
+/** A row cut by the edge is not in view; short of 100 for a fraction of a pixel. */
+const viewabilityConfig = { itemVisiblePercentThreshold: 99 };
 
 /**
  * Brings the row of `selectedPath` into view, unless it already is. The rows
@@ -74,6 +75,10 @@ export const useRevealedRow = (
         visiblePathsRef.current = new Set(
           viewableItems.map(({ item }: { item: string }) => item),
         );
+        // Pressed, refused by the app, then scrolled away: no longer in view.
+        if (!visiblePathsRef.current.has(pressedPathRef.current ?? "")) {
+          pressedPathRef.current = null;
+        }
       }, []),
       getItemLayout: useMemo(
         () =>

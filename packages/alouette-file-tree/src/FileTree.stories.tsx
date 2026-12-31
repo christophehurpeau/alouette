@@ -9,7 +9,7 @@ import {
   StoryGrid,
   View,
 } from "alouette";
-import { type ReactNode, StrictMode, useState } from "react";
+import { type ReactNode, StrictMode, useMemo, useState } from "react";
 import { FileTree } from "./FileTree";
 import type {
   FileTreeDecoration,
@@ -379,9 +379,13 @@ export const FileTreeSelectionTestsStory: ThisStory = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { onSelect: fn() },
   render: ({ onSelect }) => (
-    <View className="h-[600px]">
-      <DemoTree {...changes} initialPath="README.md" onSelect={onSelect} />
-    </View>
+    <Story noDarkMode>
+      <Story.Section title="Selection">
+        <View className="h-[600px]">
+          <DemoTree {...changes} initialPath="README.md" onSelect={onSelect} />
+        </View>
+      </Story.Section>
+    </Story>
   ),
   play: async ({ args, canvasElement }) => {
     const treeElement = await findTree(canvasElement);
@@ -435,14 +439,18 @@ export const FileTreeRefusedSelectionTestsStory: ThisStory = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { onSelect: fn() },
   render: ({ onSelect }) => (
-    <View className="h-[600px]">
-      <FileTree
-        aria-label="Files"
-        paths={changes.paths}
-        selectedPath="notes.md"
-        onSelect={onSelect}
-      />
-    </View>
+    <Story noDarkMode>
+      <Story.Section title="Refused selection">
+        <View className="h-[600px]">
+          <FileTree
+            aria-label="Files"
+            paths={changes.paths}
+            selectedPath="notes.md"
+            onSelect={onSelect}
+          />
+        </View>
+      </Story.Section>
+    </Story>
   ),
   play: async ({ args, canvasElement }) => {
     const treeElement = await findTree(canvasElement);
@@ -462,9 +470,17 @@ export const FileTreeUncontrolledTestsStory: ThisStory = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { onSelect: fn() },
   render: ({ onSelect }) => (
-    <View className="h-[600px]">
-      <FileTree aria-label="Files" paths={changes.paths} onSelect={onSelect} />
-    </View>
+    <Story noDarkMode>
+      <Story.Section title="Without selection">
+        <View className="h-[600px]">
+          <FileTree
+            aria-label="Files"
+            paths={changes.paths}
+            onSelect={onSelect}
+          />
+        </View>
+      </Story.Section>
+    </Story>
   ),
   play: async ({ args, canvasElement }) => {
     const treeElement = await findTree(canvasElement);
@@ -481,12 +497,16 @@ export const FileTreeRevealTestsStory: ThisStory = {
   name: "FileTree Reveal Tests",
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
-    <View className="h-[240px] w-[320px]">
-      <DemoTree
-        {...changes}
-        initialPath="packages/sdk/src/git/readBranchDiff.ts"
-      />
-    </View>
+    <Story noDarkMode>
+      <Story.Section title="Reveal">
+        <View className="h-[240px] w-[320px]">
+          <DemoTree
+            {...changes}
+            initialPath="packages/sdk/src/git/readBranchDiff.ts"
+          />
+        </View>
+      </Story.Section>
+    </Story>
   ),
   play: async ({ canvasElement }) => {
     const tree = within(await findTree(canvasElement));
@@ -510,9 +530,13 @@ export const FileTreeSpacingTestsStory: ThisStory = {
   name: "FileTree Spacing Tests",
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
-    <View className="h-[240px] w-[320px]">
-      <DemoTree withSearch={false} paths={nestedPaths} />
-    </View>
+    <Story noDarkMode>
+      <Story.Section title="Spacing">
+        <View className="h-[240px] w-[320px]">
+          <DemoTree withSearch={false} paths={nestedPaths} />
+        </View>
+      </Story.Section>
+    </Story>
   ),
   play: async ({ canvasElement }) => {
     const treeElement = await findTree(canvasElement);
@@ -547,91 +571,111 @@ export const FileTreeSpacingTestsStory: ThisStory = {
   },
 };
 
-/** A row in view has all of it within the frame of the files. */
-const expectInView = async (
-  row: HTMLElement,
-  group: Element,
-): Promise<void> => {
-  const frame = group.getBoundingClientRect();
+const getScroller = (row: HTMLElement): HTMLElement => {
+  for (let parent = row.parentElement; parent; parent = parent.parentElement) {
+    if (/auto|scroll/u.test(getComputedStyle(parent).overflowY)) return parent;
+  }
+  throw new Error("The row is in no scroller");
+};
+
+/** All of the row, within what scrolls: the search field is above it. */
+const expectInView = async (row: HTMLElement): Promise<void> => {
+  const frame = getScroller(row).getBoundingClientRect();
   const { top, bottom } = row.getBoundingClientRect();
-  await expect(top).toBeGreaterThanOrEqual(frame.top);
+  await expect(top).toBeGreaterThanOrEqual(frame.top - 0.5);
   await expect(bottom).toBeLessThanOrEqual(frame.bottom + 0.5);
 };
 
-const farPaths = Array.from(
-  { length: 200 },
-  (_, index) => `src/file${String(index).padStart(3, "0")}.ts`,
-);
+interface FarFilesProps {
+  /** `src` is then a file too, which only a list can show. */
+  asList?: boolean;
+  /** Keeps its file whatever is pressed. */
+  refusing?: boolean;
+}
 
-export const FileTreeStrictModeTestsStory: ThisStory = {
-  name: "FileTree Strict Mode Reveal Tests",
-  parameters: { chromatic: { disableSnapshot: true } },
-  render: () => (
-    <StrictMode>
-      <View className="h-[240px] w-[320px]">
-        <DemoTree paths={farPaths} initialPath="src/file150.ts" />
-      </View>
-    </StrictMode>
-  ),
-  play: async ({ canvas, canvasElement }) => {
-    const tree = within(await findTree(canvasElement));
-    await waitFor(async () => {
-      await expectInView(
-        tree.getByRole("treeitem", { selected: true }),
-        canvas.getByRole("group", { name: "Files" }),
-      );
-    });
-  },
-};
-
-function FarList(): ReactNode {
+function FarFiles({
+  asList = false,
+  refusing = false,
+}: FarFilesProps): ReactNode {
   const [selectedPath, setSelectedPath] = useState("src/file150.ts");
+  const paths = useMemo(
+    () => [
+      ...(asList ? ["src"] : []),
+      ...Array.from(
+        { length: 200 },
+        (_, index) => `src/file${String(index).padStart(3, "0")}.ts`,
+      ),
+    ],
+    [asList],
+  );
   return (
-    <View className="h-[300px] w-[320px] gap-xs">
+    <View className="h-[340px] w-[320px] gap-xs">
       <Button
-        text="Show the first file"
+        text="Show file 3"
         onPress={() => {
           setSelectedPath("src/file003.ts");
         }}
       />
+      <Button
+        text="Show file 150"
+        onPress={() => {
+          setSelectedPath("src/file150.ts");
+        }}
+      />
       <FileTree
         aria-label="Files"
-        // `src` is also a folder: a list.
-        paths={["src", ...farPaths]}
+        paths={paths}
         selectedPath={selectedPath}
-        onSelect={setSelectedPath}
+        onSelect={(path) => {
+          if (!refusing) setSelectedPath(path);
+        }}
       />
     </View>
   );
 }
 
+export const FileTreeStrictModeTestsStory: ThisStory = {
+  name: "FileTree Strict Mode Reveal Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Strict mode reveal">
+        <StrictMode>
+          <FarFiles />
+        </StrictMode>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const tree = within(await findTree(canvasElement));
+    await waitFor(async () => {
+      await expectInView(tree.getByRole("treeitem", { selected: true }));
+    });
+  },
+};
+
 export const FileTreeListRevealTestsStory: ThisStory = {
   name: "FileTree List Reveal Tests",
   parameters: { chromatic: { disableSnapshot: true } },
-  render: () => <FarList />,
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="List reveal">
+        <FarFiles asList />
+      </Story.Section>
+    </Story>
+  ),
   play: async ({ canvas }) => {
-    const group = canvas.getByRole("group", { name: "Files" });
-    await waitFor(
-      async () => {
-        await expectInView(
-          canvas.getByRole("button", { name: "src/file150.ts" }),
-          group,
-        );
-      },
-      { timeout: 5000 },
-    );
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Show the first file" }),
-    );
-    await waitFor(
-      async () => {
-        await expectInView(
-          canvas.getByRole("button", { name: "src/file003.ts" }),
-          group,
-        );
-      },
-      { timeout: 5000 },
-    );
+    await waitFor(async () => {
+      await expectInView(
+        canvas.getByRole("button", { name: "src/file150.ts" }),
+      );
+    });
+    await userEvent.click(canvas.getByRole("button", { name: "Show file 3" }));
+    await waitFor(async () => {
+      await expectInView(
+        canvas.getByRole("button", { name: "src/file003.ts" }),
+      );
+    });
 
     // A press on a row in view does not move the list.
     const other = canvas.getByRole("button", { name: "src/file004.ts" });
@@ -639,6 +683,76 @@ export const FileTreeListRevealTestsStory: ThisStory = {
     await userEvent.click(other);
     await expect(other).toHaveAttribute("aria-current", "true");
     await expect(other.getBoundingClientRect().top).toBeCloseTo(top, 0);
+
+    // A row cut by the edge is brought back whole.
+    const cut = canvas.getByRole("button", { name: "src/file003.ts" });
+    const scroller = getScroller(cut);
+    scroller.scrollTop +=
+      cut.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top +
+      cut.offsetHeight / 3;
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    await userEvent.click(canvas.getByRole("button", { name: "Show file 3" }));
+    await waitFor(async () => {
+      await expectInView(
+        canvas.getByRole("button", { name: "src/file003.ts" }),
+      );
+    });
+  },
+};
+
+export const FileTreeListRefusedRevealTestsStory: ThisStory = {
+  name: "FileTree List Refused Reveal Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="List refused reveal">
+        <FarFiles asList refusing />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvas }) => {
+    const showFile3 = canvas.getByRole("button", { name: "Show file 3" });
+    await userEvent.click(showFile3);
+    const file3 = await canvas.findByRole("button", { name: "src/file003.ts" });
+    await waitFor(async () => {
+      await expectInView(file3);
+    });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show file 150" }),
+    );
+    await waitFor(async () => {
+      await expectInView(
+        canvas.getByRole("button", { name: "src/file150.ts" }),
+      );
+    });
+
+    // Pressed then refused: once scrolled away, it is brought back all the same.
+    const scroller = getScroller(
+      canvas.getByRole("button", { name: "src/file150.ts" }),
+    );
+    scroller.scrollTop = 0;
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "src/file003.ts" }),
+    );
+    scroller.scrollTop = 4000;
+    // The list keeps its first rows rendered, and tells what it shows later.
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("button", { name: "src/file090.ts" }),
+      ).not.toBeNull(),
+    );
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    await userEvent.click(showFile3);
+    await waitFor(async () => {
+      await expectInView(
+        canvas.getByRole("button", { name: "src/file003.ts" }),
+      );
+    });
   },
 };
 
@@ -672,7 +786,13 @@ function LiveTree(): ReactNode {
 export const FileTreeUpdateTestsStory: ThisStory = {
   name: "FileTree Update Tests",
   parameters: { chromatic: { disableSnapshot: true } },
-  render: () => <LiveTree />,
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Update">
+        <LiveTree />
+      </Story.Section>
+    </Story>
+  ),
   play: async ({ canvas, canvasElement }) => {
     const nextStep = canvas.getByRole("button", { name: "Next step" });
     const treeElement = await findTree(canvasElement);
@@ -704,14 +824,18 @@ export const FileTreeSearchTestsStory: ThisStory = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { onSelect: fn() },
   render: ({ onSelect }) => (
-    <View className="h-[600px]">
-      <DemoTree
-        withSearchShortcut
-        initialExpansion="closed"
-        labels={{ search: "Rechercher", noResult: "Aucun résultat" }}
-        onSelect={onSelect}
-      />
-    </View>
+    <Story noDarkMode>
+      <Story.Section title="Search">
+        <View className="h-[600px]">
+          <DemoTree
+            withSearchShortcut
+            initialExpansion="closed"
+            labels={{ search: "Rechercher", noResult: "Aucun résultat" }}
+            onSelect={onSelect}
+          />
+        </View>
+      </Story.Section>
+    </Story>
   ),
   play: async ({ args, canvas, canvasElement }) => {
     const treeElement = await findTree(canvasElement);
@@ -771,13 +895,22 @@ export const FileTreeListTestsStory: ThisStory = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { onSelect: fn() },
   render: ({ onSelect }) => (
-    <View className="h-[600px]">
-      <DemoTree
-        paths={["bin/cli", "bin/cli/index.ts", "constructor", "constructor"]}
-        statuses={{ "bin/cli": "deleted", "bin/cli/index.ts": "added" }}
-        onSelect={onSelect}
-      />
-    </View>
+    <Story noDarkMode>
+      <Story.Section title="List">
+        <View className="h-[600px]">
+          <DemoTree
+            paths={[
+              "bin/cli",
+              "bin/cli/index.ts",
+              "constructor",
+              "constructor",
+            ]}
+            statuses={{ "bin/cli": "deleted", "bin/cli/index.ts": "added" }}
+            onSelect={onSelect}
+          />
+        </View>
+      </Story.Section>
+    </Story>
   ),
   play: async ({ args, canvas }) => {
     await expect(
