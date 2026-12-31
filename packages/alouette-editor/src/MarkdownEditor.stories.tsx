@@ -318,8 +318,9 @@ export const MarkdownEditorToolbarActionStory: ThisStory = {
   },
 };
 
-export const MarkdownEditorToolbarKeyboardStory: ThisStory = {
-  name: "MarkdownEditor Toolbar With The Keyboard",
+export const MarkdownEditorToolbarKeyboardTestsStory: ThisStory = {
+  name: "MarkdownEditor Toolbar Keyboard Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Toolbar with the keyboard">
