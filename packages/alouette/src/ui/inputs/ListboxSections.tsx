@@ -71,8 +71,8 @@ export interface ListboxSectionsProps<TOption extends SelectOption> {
 
 /**
  * The rows of a listbox: untitled sections inline, groups as a `role="group"`
- * named by their header. Shared by `Select`, `FilterableSelect` and
- * `InputTextAutocomplete`.
+ * named by their header. Shared by `Select`, `FilterableSelect`,
+ * `InputTextAutocomplete` and `Listbox`.
  */
 export function ListboxSections<TOption extends SelectOption>({
   sections,

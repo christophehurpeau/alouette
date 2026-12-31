@@ -159,6 +159,39 @@ value, takes the options of that value, and is reset when it changes.
   value={repository} onValueChange={setRepository} />
 ```
 
+## Listbox
+
+The options of a `Select` always in view: the list of items beside its detail, the
+members to pick in a settings pane. Collapsed until pressed, it is a `Select` or a
+`FilterableSelect`; for a few options, above all with descriptions, a `RadioGroup`
+or a `RadioCardGroup` shows them without a frame.
+
+`options` (groups included), `labelTruncation`, `accent`, `disabled` and the
+`FormItem` props are `Select`'s; `renderOption` and `multiple` (`values` /
+`defaultValues` / `onValuesChange`) are `FilterableSelect`'s. The list is as tall
+as its options until a height on `className` makes them scroll in it.
+
+```tsx
+import { Listbox } from "alouette";
+
+<Listbox
+  aria-label="Repository"
+  className="max-h-[240px]"
+  options={repositories}
+  value={repository}
+  onValueChange={openRepository}
+/>
+
+<Listbox multiple aria-label="Members" options={members}
+  values={memberIds} onValuesChange={setMemberIds} />
+```
+
+The keyboard moves without selecting: `onValueChange` is called on Space, Enter or
+a press only, so it may load what the option stands for. Rows that move between
+routes are a `SidebarNav`, not a `Listbox` (alouette-navigation/SKILL.md). An
+empty list draws an empty frame: render an `EmptyState` instead
+(alouette-feedback/SKILL.md).
+
 ## InputTextAutocomplete
 
 A text field backed by a filtered listbox, whose text is the field's own value.

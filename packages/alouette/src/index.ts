@@ -236,6 +236,8 @@ export type {
   FilterableSelectTriggerParams,
 } from "./ui/inputs/FilterableSelect";
 export { FilterableSelect } from "./ui/inputs/FilterableSelect";
+export type { ListboxProps, MultipleListboxProps } from "./ui/inputs/Listbox";
+export { Listbox } from "./ui/inputs/Listbox";
 export type { RadioGroupProps } from "./ui/inputs/RadioGroup";
 export { RadioGroup } from "./ui/inputs/RadioGroup";
 export type { RadioProps } from "./ui/inputs/Radio";
