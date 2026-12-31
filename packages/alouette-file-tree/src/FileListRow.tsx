@@ -15,6 +15,7 @@ interface FileListRowProps {
   path: string;
   status: FileTreeStatus | undefined;
   decoration: FileTreeDecoration | undefined;
+  disabled: boolean;
   selected: boolean;
   statusColors: FileTreeProps["statusColors"];
   labels: FileTreeLabels;
@@ -26,6 +27,7 @@ export function FileListRow({
   path,
   status,
   decoration,
+  disabled,
   selected,
   statusColors,
   labels,
@@ -49,6 +51,7 @@ export function FileListRow({
           ? { "aria-current": selected || undefined }
           : { "aria-selected": selected })}
         aria-label={getFileRowLabel({ path, status, decoration, labels })}
+        disabled={disabled}
         className="min-h-control-md flex-row items-center gap-xs rounded-xs px-xs"
         onPress={onPress}
       >

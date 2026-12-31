@@ -60,7 +60,7 @@ export function FileOutline({
   }
 
   const renderFile = (
-    { path, disabled = false }: FileOutlineFile,
+    { path, disabled = false, emphasized = false }: FileOutlineFile,
     level: 2 | 3,
     shownAs: string,
   ): ReactNode => (
@@ -70,6 +70,7 @@ export function FileOutline({
       {...splitPath(shownAs)}
       level={level}
       disabled={disabled}
+      emphasized={emphasized}
       selected={path === selectedPath}
       status={getOwn(statuses, path)}
       decoration={getOwn(decorations, path)}
