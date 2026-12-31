@@ -9,7 +9,7 @@ export interface SelectionSync {
   run: (change: () => void) => void;
   /** Leaves `path` alone selected, nothing for `null`. */
   select: (model: FileTreeModel, path: string | null) => void;
-  /** Selects `path`, and brings it into view unless it was pressed here. */
+  /** Selects `path`, and brings it into view unless it already was selected. */
   show: (model: FileTreeModel, path: string | null) => void;
   cancelScroll: () => void;
 }
@@ -51,12 +51,13 @@ export const createSelectionSync = (): SelectionSync => {
       const item = path === null ? null : model.getItem(path);
       const wasSelected = item?.isSelected() ?? false;
       select(model, path);
-      if (path === null || !item || wasSelected) return;
+      if (wasSelected) return;
+      cancelScroll();
+      if (path === null || !item) return;
       model.setExpandedPaths([
         ...model.getExpandedPaths(),
         ...getAncestorFolders(path),
       ]);
-      cancelScroll();
       // Until it is laid out, the tree scrolls by an estimate of its height.
       scrollFrame = requestAnimationFrame(() => {
         model.scrollToPath(path, { focus: false, offset: "nearest" });

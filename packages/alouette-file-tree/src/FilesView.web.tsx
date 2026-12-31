@@ -33,12 +33,16 @@ export function FilesView({
   const density = useDensity();
   const isTree = useMemo(() => !hasFileAsFolder(paths), [paths]);
   const treeRef = useRef<FilesViewHandle>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useImperativeHandle(
     ref,
     () => ({
       focusResults: () => {
         treeRef.current?.focusResults();
+        listRef.current
+          ?.querySelector<HTMLElement>('[role="button"], button')
+          ?.focus();
       },
       getBestMatch: () => treeRef.current?.getBestMatch() ?? matchingPaths[0],
     }),
@@ -47,15 +51,27 @@ export function FilesView({
 
   if (!isTree) {
     return (
-      <FileList
-        paths={matchingPaths}
-        statuses={props.statuses}
-        decorations={props.decorations}
-        selectedPath={props.selectedPath}
-        statusColors={props.statusColors}
-        labels={props.labels}
-        onSelect={props.onSelect}
-      />
+      <div
+        ref={listRef}
+        role="presentation"
+        style={{ display: "contents" }}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || props.query === "") return;
+          event.preventDefault();
+          event.stopPropagation();
+          props.onQueryClear();
+        }}
+      >
+        <FileList
+          paths={matchingPaths}
+          statuses={props.statuses}
+          decorations={props.decorations}
+          selectedPath={props.selectedPath}
+          statusColors={props.statusColors}
+          labels={props.labels}
+          onSelect={props.onSelect}
+        />
+      </div>
     );
   }
 

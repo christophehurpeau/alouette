@@ -106,26 +106,24 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
     onSearchChange: (value) => {
       if (value === null) latestRef.current.onQueryClear();
     },
-    onSelectionChange: (selected) => {
+    onSelectionChange: () => {
       if (selection.isSyncing()) return;
-      const { selectedPath: shownPath, onSelect } = latestRef.current;
-      const pressed = selected.at(-1);
-      const pressedFile =
-        pressed !== undefined && appliedPathsRef.current.includes(pressed)
-          ? pressed
-          : null;
-      // Once the model is done with the press. The pressed file stays selected
-      // until the app renders it as `selectedPath`.
+      // Once the model is done with the press, whose row it has then focused:
+      // the order of the selection does not tell it, in a range.
       queueMicrotask(() => {
         if (!modelRef.current) return;
-        selection.select(
-          modelRef.current,
-          shownPath === undefined ? null : (pressedFile ?? shownPath),
-        );
+        const { selectedPath: shownPath = null, onSelect } = latestRef.current;
+        const pressed = modelRef.current.getFocusedPath();
+        // The app decides: what it renders as `selectedPath` is selected then.
+        selection.select(modelRef.current, shownPath);
+        if (
+          pressed !== null &&
+          pressed !== shownPath &&
+          appliedPathsRef.current.includes(pressed)
+        ) {
+          onSelect(pressed);
+        }
       });
-      if (pressedFile !== null && pressedFile !== shownPath) {
-        onSelect(pressedFile);
-      }
     },
   });
 

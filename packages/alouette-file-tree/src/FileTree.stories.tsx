@@ -325,34 +325,50 @@ export const FileTreeVariantsStory: ThisStory = {
 
 export const FileTreeSearchVariantsStory: ThisStory = {
   name: "FileTree Search Variants",
-  parameters: { layout: "padded" },
   render: () => (
-    <StoryGrid.Row flexWrap>
-      <DemoCol
-        title="results, the first one highlighted"
-        aria-label="Results"
-        {...changes}
-      />
-      <DemoCol title="no result" aria-label="No result" {...changes} />
-      <DemoCol
-        title="a row focused with the keyboard"
-        aria-label="Focused"
-        {...changes}
-        initialPath="notes.md"
-      />
-    </StoryGrid.Row>
+    <Story>
+      <Story.Section title="Results, the first one highlighted">
+        <DemoCol title="diff" aria-label="Results" {...changes} />
+      </Story.Section>
+      <Story.Section title="No result">
+        <StoryGrid.Row flexWrap>
+          <DemoCol title="in English" aria-label="No result" {...changes} />
+          <DemoCol
+            title="translated"
+            aria-label="No result"
+            {...changes}
+            labels={{ search: "Rechercher", noResult: "Aucun résultat" }}
+          />
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="A row focused with the keyboard">
+        <DemoCol
+          title="in one of the modes"
+          aria-label="Focused"
+          {...changes}
+        />
+      </Story.Section>
+    </Story>
   ),
-  play: async ({ canvas, canvasElement }) => {
-    const getSearch = (name: string): HTMLElement =>
-      within(canvas.getByRole("group", { name })).getByRole("searchbox");
-    await findTree(canvasElement, "Results");
-    await userEvent.type(getSearch("Results"), "diff");
-    await userEvent.type(getSearch("No result"), "zzz");
-    const focused = within(await findTree(canvasElement, "Focused"));
-    await focused.findByRole("treeitem", { name: /notes\.md/ });
-    await userEvent.click(getSearch("Focused"));
+  play: async ({ canvas }) => {
+    await waitFor(
+      () => expect(canvas.queryAllByRole("progressbar")).toHaveLength(0),
+      { timeout: 5000 },
+    );
+    const getSearches = (name: string): HTMLElement[] =>
+      canvas
+        .getAllByRole("group", { name })
+        .map((group) => within(group).getByRole("searchbox"));
+    for (const search of getSearches("Results")) {
+      await userEvent.type(search, "diff");
+    }
+    for (const search of getSearches("No result")) {
+      await userEvent.type(search, "zzz");
+    }
+    const [search] = getSearches("Focused");
+    await userEvent.click(search!);
     await userEvent.keyboard("{ArrowDown}");
-    await expect(getSearch("Focused")).not.toHaveFocus();
+    await expect(search).not.toHaveFocus();
   },
 };
 
@@ -388,6 +404,19 @@ export const FileTreeSelectionTestsStory: ThisStory = {
       ]),
     );
 
+    // Shift extends no selection: it opens the file pressed, above or below.
+    const above = tree.getByRole("treeitem", { name: /types\.ts/ });
+    await userEvent.keyboard("{Shift>}");
+    await userEvent.click(above);
+    await userEvent.keyboard("{/Shift}");
+    await waitFor(() =>
+      expect(getSelectedPaths(treeElement)).toEqual([
+        "packages/sdk/src/diff/types.ts",
+      ]),
+    );
+    await userEvent.click(file);
+    await waitFor(() => expect(args.onSelect).toHaveBeenCalledTimes(3));
+
     // The folder of the selected file closes, and is not selected in its place.
     const folder = tree.getByRole("treeitem", { name: /ui.*src/ });
     await userEvent.click(folder);
@@ -395,7 +424,34 @@ export const FileTreeSelectionTestsStory: ThisStory = {
       expect(folder).toHaveAttribute("aria-expanded", "false"),
     );
     await expect(folder).toHaveAttribute("aria-selected", "false");
-    await expect(args.onSelect).toHaveBeenCalledOnce();
+    await expect(args.onSelect).toHaveBeenCalledTimes(3);
+  },
+};
+
+export const FileTreeRefusedSelectionTestsStory: ThisStory = {
+  name: "FileTree Refused Selection Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onSelect: fn() },
+  render: ({ onSelect }) => (
+    <View className="h-[600px]">
+      <FileTree
+        aria-label="Files"
+        paths={changes.paths}
+        selectedPath="notes.md"
+        onSelect={onSelect}
+      />
+    </View>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const treeElement = await findTree(canvasElement);
+    const file = await within(treeElement).findByRole("treeitem", {
+      name: /README\.md/,
+    });
+    // The app keeps its file: the selection stays on it, and a press asks again.
+    await userEvent.click(file);
+    await userEvent.click(file);
+    await waitFor(() => expect(args.onSelect).toHaveBeenCalledTimes(2));
+    await expect(getSelectedPaths(treeElement)).toEqual(["notes.md"]);
   },
 };
 
@@ -633,7 +689,12 @@ export const FileTreeListTestsStory: ThisStory = {
     await expect(
       canvas.queryByRole("button", { name: "constructor" }),
     ).toBeNull();
-    await userEvent.clear(search);
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(
+      canvas.getByRole("button", { name: "bin/cli/index.ts, Added" }),
+    ).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(search).toHaveValue("");
 
     const file = canvas.getByRole("button", {
       name: "bin/cli/index.ts, Added",

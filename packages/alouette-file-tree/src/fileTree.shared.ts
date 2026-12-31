@@ -16,7 +16,7 @@ export interface FileTreeDecorationPart {
 /** A short text at the end of a file's row. */
 export interface FileTreeDecoration {
   parts: readonly FileTreeDecorationPart[];
-  /** Read by a screen reader in place of the text, and its tooltip on web. */
+  /** Read by a screen reader in place of the text, and its tooltip in the tree. */
   label?: string;
 }
 
