@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 import { FlatList, type FlatListProps } from "../primitives/FlatList";
 import { hasChrome } from "./screenChrome";
+import type { ScreenListSlotsProps } from "./screenListSlots.shared";
 import {
   type ScreenSafeAreaProps,
   useScreenContainerProps,
 } from "./useScreenContainerProps";
-import {
-  type ScreenListSlotsProps,
-  useScreenListSlots,
-} from "./useScreenListSlots";
+import { useScreenListSlots } from "./useScreenListSlots";
 
 export interface ScreenFlatListProps<ItemT>
   extends FlatListProps<ItemT>, ScreenSafeAreaProps, ScreenListSlotsProps {}
@@ -17,22 +15,27 @@ export interface ScreenFlatListProps<ItemT>
  * A `FlatList` filling the screen, with safe-area insets as content padding,
  * and optionally the app's `header` / `footer` scrolled with its rows.
  */
-export function ScreenFlatList<ItemT>({
-  className,
-  contentContainerClassName,
-  contentContainerStyle,
-  contentInsetAdjustmentBehavior,
-  edges,
-  header,
-  footer,
-  ListHeaderComponent,
-  ListHeaderComponentClassName,
-  ListHeaderComponentStyle,
-  ListFooterComponent,
-  ListFooterComponentClassName,
-  ListFooterComponentStyle,
-  ...props
-}: ScreenFlatListProps<ItemT>): ReactNode {
+export function ScreenFlatList<ItemT>(
+  props: ScreenFlatListProps<ItemT>,
+): ReactNode {
+  const {
+    className,
+    contentContainerClassName,
+    contentContainerStyle,
+    contentInsetAdjustmentBehavior,
+    edges,
+    header,
+    footer,
+    ListHeaderComponent,
+    ListHeaderComponentClassName,
+    ListHeaderComponentStyle,
+    ListFooterComponent,
+    ListFooterComponentClassName,
+    ListFooterComponentStyle,
+    CellRendererComponent,
+    renderScrollComponent,
+    ...listProps
+  } = props;
   const withHeader = hasChrome(header);
   const containerProps = useScreenContainerProps({
     className,
@@ -43,6 +46,7 @@ export function ScreenFlatList<ItemT>({
     withHeader,
   });
   const slotProps = useScreenListSlots({
+    hasSlots: "header" in props || "footer" in props,
     header,
     footer,
     ListHeaderComponent,
@@ -51,6 +55,8 @@ export function ScreenFlatList<ItemT>({
     ListFooterComponent,
     ListFooterComponentClassName,
     ListFooterComponentStyle,
+    CellRendererComponent,
+    renderScrollComponent,
   });
-  return <FlatList<ItemT> {...containerProps} {...slotProps} {...props} />;
+  return <FlatList<ItemT> {...containerProps} {...slotProps} {...listProps} />;
 }
