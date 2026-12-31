@@ -14,6 +14,7 @@ const spaceActivatedRoles = new Set<string>([
   "menuitem",
   "menuitemcheckbox",
   "menuitemradio",
+  "treeitem",
 ]);
 
 // The elements a Space keydown started on: the press lands on keyup, as on a
