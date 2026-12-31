@@ -64,6 +64,7 @@ pnpm workspaces monorepo:
 - `packages/alouette` — Core design system library
 - `packages/alouette-dnd` — `ReorderableList` (`alouette-dnd/reorderable-list`, one entry per component), apart from the core for dnd-kit, which is web only: `ReorderableDragScope.web.tsx` and `ReorderableRowFrame.web.tsx` hold all of it, and native moves the rows with buttons. dnd-kit reorders the DOM during a drag, ahead of React: what depends on a row's place or on the drag is styled in CSS (`not-first:`, `data-dnd-dragging:`)
 - `packages/alouette-editor` — Markdown and code editors, apart from the core for their CodeMirror dependencies. CodeMirror needs a DOM: `X.web.tsx` is the editor, `X.tsx` a plain `TextArea` for native, `X.shared.ts` their props. `useCodeMirror.tsx` holds what the editors share, `src/codemirror/` what does not need React. `src/editor-colors.css` is generated from `scripts/editorColors.ts` (`pnpm --filter alouette-editor build:css`)
+- `packages/alouette-file-tree` — `FileTree`, `FileOutline` and `FileTypeIcon`, apart from the core for `@pierre/trees`, which draws the tree on web, in a shadow root: `FilesView.web.tsx` loads it, `FileTreeView.tsx` drives its model, `fileTreeStyle.ts` hands it alouette's tokens as custom properties, which cross the root where classes do not. It is loaded by an `import()` of the library itself, since a package entry is built as a single file. The rows keep the constant height the library virtualizes: the space over a folder (`xxs`) is taken inside its own. The search field is alouette's `InputSearch`, never the library's. `FileList.tsx` is the native form, and on web the one for paths a tree cannot hold. `FileOutline` (files in the order given, by group) is alouette's own rows on both platforms, without the library: `useOutlineNavigation.web.ts` holds its keys and scrolls to the selected row
 - `packages/alouette-files` — `FileInput` and `ImagePicker`, apart from the core for `expo-document-picker` and `expo-image-picker`. One entry per component (`alouette-files/file-input`, `alouette-files/image-picker`, no root entry), so an app installs only the native module it uses. `useDocumentPicker` / `useImageLibrary` open the system's picker on native and `useBrowserFilePicker` on web, `useFileDrop.web.ts` is the drop zone, `admitFiles.ts` applies the rules (type, size, count) wherever the files come from
 - `packages/alouette-icons` — Auto-generated Phosphor icons integration
 - `packages/storybook-native-app` — Development playground / documentation
@@ -71,7 +72,7 @@ pnpm workspaces monorepo:
 ### Two Storybooks, one story set
 
 `storybook-native-app` runs **two** Storybooks over the same
-`packages/{alouette,alouette-dnd,alouette-editor,alouette-files}/src/**/*.stories.tsx`, from separate config directories:
+`packages/{alouette,alouette-dnd,alouette-editor,alouette-file-tree,alouette-files}/src/**/*.stories.tsx`, from separate config directories:
 
 |            | `.storybook/` (Vite)                                                  | `.rnstorybook/` (React Native)                                     |
 | ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -189,10 +190,10 @@ line, and a value with its own component keeps it (`Code`, `CodeBlock`,
   - `font-heading`, `font-heading-bold`, `font-heading-extrabold`
   - `font-mono`, `font-mono-bold`, `font-mono-extrabold`
 
-  `<Text>` defaults to `font-body`, so plain body text needs no family class. A `Text` nested in another `Text` skips its `font-body text-sharp` defaults and inherits what it does not set (`TextAncestorContext`: RN's own on native, which a `View` resets; an alouette context on web, where CSS inheritance crosses a `View`). On React Native, bold/extrabold are distinct font files (e.g. `SoraBold`) — a standalone `font-weight` has no effect, which is why weight is baked into the family utility.
+  `<Text>` defaults to `font-body text-base`, so plain body text needs no family nor size class. A `Text` nested in another `Text` skips its `font-body text-base text-sharp` defaults and inherits what it does not set (`TextAncestorContext`: RN's own on native, which a `View` resets; an alouette context on web, where CSS inheritance crosses a `View`). On React Native, bold/extrabold are distinct font files (e.g. `SoraBold`) — a standalone `font-weight` has no effect, which is why weight is baked into the family utility.
 
 - **Size** (standard Tailwind `text-*`, font-size only):
-  `text-xs` 12px · `text-sm` 14px · `text-base` 16px · `text-lg` 18px · `text-xl` 24px · `text-2xl` 32px · `text-3xl` 40px · `text-4xl` 48px · `text-5xl` 64px · `text-6xl` 80px
+  `text-xs` 12px · `text-sm` 14px · `text-base` 16px · `text-lg` 18px · `text-xl` 24px · `text-2xl` 32px · `text-3xl` 40px · `text-4xl` 48px · `text-5xl` 64px · `text-6xl` 80px. The same on native: `withAlouetteConfig` sets the rem to 16, where react-native-css counts 14
 
 - **Color**: `text-sharp`, `text-muted`, `text-accent`, `text-on-accent` (+ `-muted`, `text-disabled-*` variants)
 

@@ -2,18 +2,26 @@
 name: alouette-inputs
 description: >
   The controls that take a value from the user: InputText, TextArea,
-  InputPassword, InputSearch, InputCode (a one-time code), Select,
-  FilterableSelect, InputTextAutocomplete, Switch, Checkbox, radio, segmented
-  and card choices for one or several values, ColorModePicker. Load when adding
-  a text field, a password or code field, a search bar, a dropdown, a searchable
+  InputPassword, InputSearch, InputCode (a one-time code), InputNumber (a number
+  with minus and plus buttons), Select, FilterableSelect, InputTextAutocomplete,
+  SearchList (a search above the list it filters, always in view),
+  Switch, Checkbox, radio, segmented and card choices for one or several values,
+  ColorModePicker. Load when adding a text field, a password or code field, a
+  quantity stepper or number field, a search bar, a project or item switcher
+  driven by the arrow keys, a dropdown, a searchable
   picker, a toggle, checkboxes, radio buttons, a segmented choice, or a
   light/dark switch. Form binding is alouette-forms.
 sources:
   - packages/alouette/src/ui/inputs/InputText.tsx
   - packages/alouette/src/ui/inputs/InputPassword.tsx
   - packages/alouette/src/ui/inputs/InputSearch.tsx
+  - packages/alouette/src/ui/inputs/SearchList.tsx
+  - packages/alouette/src/ui/inputs/SearchList.stories.tsx
   - packages/alouette/src/ui/inputs/InputCode.tsx
   - packages/alouette/src/ui/inputs/InputCode.stories.tsx
+  - packages/alouette/src/ui/inputs/InputNumber.tsx
+  - packages/alouette/src/ui/inputs/numberValue.ts
+  - packages/alouette/src/ui/inputs/InputNumber.stories.tsx
   - packages/alouette/src/ui/inputs/Select.shared.tsx
   - packages/alouette/src/ui/inputs/Select.tsx
   - packages/alouette/src/ui/inputs/Select.web.tsx
@@ -110,7 +118,30 @@ It draws the magnifier and the clear button, and Escape clears on web. It needs
 `onValueChange` runs at each keystroke: debounce the request, not the `value`.
 `expectedDurationMs` paces the `pending` spinner, `clearLabel` translates "Clear".
 
-One that suggests values under the field is `InputTextAutocomplete`.
+One that suggests values under the field is `InputTextAutocomplete`; one above a
+list to choose from with the arrow keys is `SearchList`.
+
+### InputNumber: a quantity, a count, an amount
+
+```tsx
+<InputNumber aria-label="Quantity" min={1} max={20} value={quantity} onValueChange={setQuantity} />
+<InputNumber aria-label="Weight in kg" min={0} step={0.1} defaultValue={0.5} />
+```
+
+- The value is `number | null`, `null` when the field is empty: hold it in a
+  `number | null` state or form field, never in a string.
+- `onValueChange` fires on a step, and for a typed number on blur or Enter, once
+  clamped to `min` / `max`.
+- `step` is what the buttons and arrow keys add; it does not restrict what is
+  typed. An amount stepped by 1 but typed with cents needs
+  `inputMode="decimal"` for its phone keyboard.
+- Translate the buttons with `decrementLabel` / `incrementLabel`, and name what
+  they change when a screen has several ("Remove an adult").
+- Digits that are not a number to count (a postal code, a card number) stay an
+  `InputText mode="number"`: `InputNumber` would drop their leading zeros.
+
+In a `FormField`, wire it like `InputText` with `onValueChange={field.onChange}` in
+place of `onChangeText`.
 
 ### Slots: a glyph or an icon button in the field
 
@@ -152,6 +183,7 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | picks one value from a list                           | `Select`                               |
 | picks from a list too long to scan, or several values | `FilterableSelect`                     |
 | types a query, to search or to filter a visible list  | `InputSearch`                          |
+| opens one of a visible list, found by typing          | `SearchList`                           |
 | types a text that may match a known value             | `InputTextAutocomplete`                |
 | picks one of a longer or self-evident visible list    | `RadioGroup` + `Radio`                 |
 | picks one of 2-4 compact choices (a view, a range)    | `RadioButtonGroup` + `RadioButton`     |

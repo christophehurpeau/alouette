@@ -2,14 +2,18 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableItem and EditableSection (a value behind an edit
-  button), Code and CodeBlock, Blockquote and Citation, Disclosure
-  (collapsible content). Load when showing a status chip, an icon list, an
-  avatar, a value or section with an edit affordance, code, a quote,
-  collapsible details, or rendering markdown.
+  Avatar, Bullet, Stat (one key figure and how it moved), EditableInline (a
+  value which is its own edit button), EditableItem and EditableSection (a value
+  behind an edit button), Code and CodeBlock, Kbd (a key or a keyboard
+  shortcut), Blockquote and Citation, Disclosure (collapsible content). Load
+  when showing a status chip, an icon list, an avatar, a dashboard of KPIs or
+  metrics, a value or section with an edit affordance, code, a shortcut hint, a
+  quote, collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
+  - packages/alouette/src/ui/data/EditableInline.tsx
+  - packages/alouette/src/ui/data/EditableInline.stories.tsx
   - packages/alouette/src/ui/data/EditableItem.tsx
   - packages/alouette/src/ui/data/EditableItem.stories.tsx
   - packages/alouette/src/ui/containers/EditableSection.tsx
@@ -18,11 +22,18 @@ sources:
   - packages/alouette/src/ui/data/Bullet.stories.tsx
   - packages/alouette/src/ui/data/Code.tsx
   - packages/alouette/src/ui/data/CodeBlock.tsx
+  - packages/alouette/src/ui/data/Kbd.tsx
+  - packages/alouette/src/ui/data/Kbd.web.tsx
+  - packages/alouette/src/ui/data/kbdSymbolIcons.ts
+  - packages/alouette/src/ui/data/resolveKbdKey.ts
   - packages/alouette/src/ui/data/Blockquote.tsx
   - packages/alouette/src/ui/data/Citation.tsx
   - packages/alouette/src/ui/data/Avatar.tsx
   - packages/alouette/src/ui/data/AvatarImage.tsx
   - packages/alouette/src/ui/containers/Disclosure.tsx
+  - packages/alouette/src/ui/data/Stat.tsx
+  - packages/alouette/src/ui/data/StatTrend.tsx
+  - packages/alouette/src/ui/data/statTrendAriaLabel.ts
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -130,6 +141,61 @@ import { CheckCircleRegularIcon } from "alouette-icons/phosphor-icons/CheckCircl
 </View>;
 ```
 
+## Stat
+
+`Stat` is one key figure of a dashboard: its `label`, its `value`, and a
+`StatTrend` for how it moved. It draws no surface, so put it in a card or
+straight in a header.
+
+```tsx
+import { Box, Stat, StatTrend } from "alouette";
+
+<Box className="surface">
+  <Stat
+    label="Churn"
+    value="1.8%"
+    trend={
+      <StatTrend
+        direction="down"
+        sentiment="positive"
+        label="0.4 pts vs last month"
+      />
+    }
+  />
+</Box>;
+```
+
+- `sentiment` says whether the move is good news, whatever its `direction`. It
+  defaults to `neutral`: set it, or a rising revenue stays gray.
+- A `value` passed as a number animates when it changes but is shown as is: pass
+  a formatted string for separators, a currency or a percentage. A long figure
+  in a narrow card wants a compact format (`48.3M`) or a smaller
+  `valueClassName` (`"text-xl"`).
+- `loading` holds the height of the value, and of the trend only when one is
+  passed: `trend={<StatTrend direction="flat" label="" />}` until it is known. To
+  refresh a figure already on screen, leave `loading` off.
+- `value` is required unless `loading` is `true`: spread
+  `{...(data ? { value: data.count } : { loading: true })}` when it comes later.
+- `trendPlacement="end"` puts the trend on the line of the figure. Give the
+  `StatTrend` a `size` (`sm` by default, up to `xl`) that goes with a large
+  `valueClassName`.
+- Under a heading that already names the figure, replace `label` with
+  `aria-labelledby`, the `id` of that heading. Only web links the two: put the
+  heading right before the `Stat`, so that native reads it first.
+- The trend is spoken in English ("down 0.4 pts vs last month, positive"):
+  translate it with `formatAriaLabel`.
+
+A grid is plain classes, one column on a phone, then two by two, then four in a row:
+
+```tsx
+<View className="flex-row flex-wrap gap-md">
+  <Box className="surface grow basis-full sm:basis-[45%] lg:basis-0">
+    <Stat label="Projects" value={12} />
+  </Box>
+  {/* three more */}
+</View>
+```
+
 ## Code, CodeBlock, Blockquote and Citation
 
 `Code` is an inline fragment that inherits the size of its text; `CodeBlock` is the
@@ -153,6 +219,32 @@ import { Blockquote, Citation, Code, CodeBlock, Paragraph } from "alouette";
 
 When to `wrap`, `variant`, `BlockquoteFrame` and `Citation`'s link:
 [references/code-and-quotes.md](references/code-and-quotes.md).
+
+## Kbd
+
+`Kbd` shows a key, or a shortcut with one cap per key, inside a sentence or at the
+end of a row. It binds nothing: the app listens to the keyboard itself. `children`
+is the text of one key, shown as it is. `keys` is a shortcut, and draws `Mod`,
+`Control`, `Alt`, `Shift`, `Enter` and the arrows as the user's platform prints
+them: `Mod` is Command on Apple platforms and Ctrl elsewhere.
+
+```tsx
+import { Kbd, Paragraph } from "alouette";
+
+<Paragraph>
+  Press <Kbd keys={["Mod", "K"]} /> to search and <Kbd>Esc</Kbd> to close.
+</Paragraph>;
+```
+
+- `keyLabels` translates the key names, by the resolved key:
+  `{ Command: "Commande", Control: "Strg" }`. Symbols are read aloud by these
+  names.
+- `platform="apple" | "other"` forces a keyboard, for a page documenting both.
+- Inside a `Text` it follows the size of that text: give it no size class. On
+  native the keys are then named in words, without a border.
+- At the end of a row the shortcut is secondary to the label: give it
+  `className="text-muted"`.
+- `Tooltip`'s `content` is plain text and takes no `Kbd`.
 
 ## Disclosure
 
@@ -187,7 +279,19 @@ own **no** editor and no state: they call `onEdit`.
 
 When the editor is a modal form, use `FormEditableItem` /
 `FormEditableSection` (alouette-forms/SKILL.md) rather than wiring `onEdit`
-yourself. Props and how to choose between the two:
+yourself.
+
+A short value alone, edited where it stands (a page title, a name, a date), is an
+`EditableInline`: the value is the button. Its ground shows on hover, its pencil on
+hover and keyboard focus.
+
+```tsx
+<EditableInline editAriaLabel={`Edit name, ${name}`} onEdit={startEditing}>
+  <Text>{name}</Text>
+</EditableInline>
+```
+
+Props and how to choose between the three:
 [references/editable-displays.md](references/editable-displays.md).
 
 ## Common Mistakes

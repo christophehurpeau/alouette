@@ -1,4 +1,9 @@
-import type { ComponentRef, ReactNode, RefObject } from "react";
+import {
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+  useState,
+} from "react";
 import {
   Modal,
   Pressable,
@@ -13,10 +18,15 @@ import { useHoldWhile } from "./ListHoldContext";
 import { PopoverAvailableHeightContext } from "./PopoverAvailableHeight";
 import type { PortalAccentScopeProps } from "./PortalAccentScope";
 import { PortalAccentScope } from "./PortalAccentScope";
+import { type EdgeRect, placePanel } from "./placePanel";
 
 // Gap between the status bar / notch and the first row of a `top` popover. The
 // inset itself is a device value read at runtime, so it cannot be a `pt-*`.
 const statusBarGap = 8; // spacing-xs
+
+// A set width: Yoga sizes a shrink-to-fit panel without the labels of rows
+// that are `flex-1`, which would all wrap at its minimum.
+const anchoredPanelWidth = 280;
 
 /**
  * `escape` backs out: the Escape key, or Android's back gesture. `outsidePress`
@@ -35,6 +45,15 @@ export interface PopoverProps {
    * overlay when no anchor is given.
    */
   anchorRef?: RefObject<ComponentRef<typeof RNView> | null>;
+  /**
+   * Opens the panel from a rect instead of an element, a point included, on
+   * native too: below it and towards the right, flipped where it would cross
+   * an edge of the screen. For a `width="content"` panel; `side` and `align`
+   * are left at their defaults.
+   *
+   * @internal for `ContextMenu`
+   */
+  anchorRect?: EdgeRect;
   /**
    * Which edge of the anchor the panel lines up with, across {@link side}: its
    * left (`start`) or right (`end`) edge below or above it, its top (`start`)
@@ -81,6 +100,27 @@ export interface PopoverProps {
   children: ReactNode;
 }
 
+interface PopoverBackdropProps {
+  onPress: () => void;
+}
+
+// An absolutely-filled sibling behind the content, so it catches outside
+// presses without wrapping it — a `Pressable` around the content is
+// `accessible` by default and would collapse the whole popover into one
+// element for assistive tech (the listbox rows, the sheet's input).
+// aria-hidden + focusable={false} keep this dismiss target out of the
+// accessibility tree and the tab order.
+function PopoverBackdrop({ onPress }: PopoverBackdropProps): ReactNode {
+  return (
+    <Pressable
+      aria-hidden
+      focusable={false}
+      className="absolute inset-0 bg-translucent"
+      onPress={onPress}
+    />
+  );
+}
+
 interface PopoverOverlayProps extends Pick<
   PopoverProps,
   "aria-label" | "children"
@@ -118,18 +158,7 @@ function PopoverOverlay({
           : undefined
       }
     >
-      {/* Backdrop is an absolutely-filled sibling behind the content, so it
-          catches outside presses without wrapping it — a `Pressable` around
-          the content is `accessible` by default and would collapse the whole
-          popover into one element for assistive tech (the listbox rows, the
-          sheet's input). aria-hidden + focusable={false} keep this dismiss
-          target out of the accessibility tree and the tab order. */}
-      <Pressable
-        aria-hidden
-        focusable={false}
-        className="absolute inset-0 bg-translucent"
-        onPress={onOutsidePress}
-      />
+      <PopoverBackdrop onPress={onOutsidePress} />
       <View
         role={ariaLabel === undefined ? undefined : "dialog"}
         aria-label={ariaLabel}
@@ -138,6 +167,64 @@ function PopoverOverlay({
         <PopoverAvailableHeightContext value={availableHeight}>
           {children}
         </PopoverAvailableHeightContext>
+      </View>
+    </View>
+  );
+}
+
+interface PopoverAnchoredOverlayProps extends Pick<
+  PopoverOverlayProps,
+  "aria-label" | "children" | "onOutsidePress"
+> {
+  anchorRect: EdgeRect;
+}
+
+function PopoverAnchoredOverlay({
+  anchorRect,
+  "aria-label": ariaLabel,
+  onOutsidePress,
+  children,
+}: PopoverAnchoredOverlayProps): ReactNode {
+  const reducedMotion = useReducedMotion();
+  const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const [panelHeight, setPanelHeight] = useState<number>();
+  const bounds: EdgeRect = {
+    left: insets.left + statusBarGap,
+    top: insets.top + statusBarGap,
+    right: windowWidth - insets.right - statusBarGap,
+    bottom: windowHeight - insets.bottom - statusBarGap,
+  };
+  const panelWidth = Math.min(anchoredPanelWidth, bounds.right - bounds.left);
+  const placement = placePanel({
+    anchor: anchorRect,
+    panel: { width: panelWidth, height: panelHeight ?? 0 },
+    bounds,
+  });
+  return (
+    <View className="flex-1">
+      <PopoverBackdrop onPress={onOutsidePress} />
+      <View
+        role={ariaLabel === undefined ? undefined : "dialog"}
+        aria-label={ariaLabel}
+        className="absolute"
+        style={{
+          ...placement,
+          width: panelWidth,
+          // Laid out once before its height says where it goes.
+          opacity: panelHeight === undefined ? 0 : 1,
+        }}
+        onLayout={(event) => {
+          setPanelHeight(event.nativeEvent.layout.height);
+        }}
+      >
+        <View className={reducedMotion ? undefined : "animate-rise-in"}>
+          <PopoverAvailableHeightContext
+            value={Math.max(0, bounds.bottom - bounds.top)}
+          >
+            {children}
+          </PopoverAvailableHeightContext>
+        </View>
       </View>
     </View>
   );
@@ -152,6 +239,7 @@ function PopoverOverlay({
 export function Popover({
   open,
   onClose,
+  anchorRect,
   placement = "center",
   accent,
   "aria-label": ariaLabel,
@@ -159,6 +247,9 @@ export function Popover({
 }: PopoverProps): ReactNode {
   const reducedMotion = useReducedMotion();
   useHoldWhile(open);
+  const closeOnOutsidePress = (): void => {
+    onClose("outsidePress");
+  };
   return (
     <Modal
       transparent
@@ -177,15 +268,23 @@ export function Popover({
           insets, so there is no unmeasured first frame. */}
       <SafeAreaProvider>
         <PortalAccentScope accent={accent}>
-          <PopoverOverlay
-            placement={placement}
-            aria-label={ariaLabel}
-            onOutsidePress={() => {
-              onClose("outsidePress");
-            }}
-          >
-            {children}
-          </PopoverOverlay>
+          {anchorRect ? (
+            <PopoverAnchoredOverlay
+              anchorRect={anchorRect}
+              aria-label={ariaLabel}
+              onOutsidePress={closeOnOutsidePress}
+            >
+              {children}
+            </PopoverAnchoredOverlay>
+          ) : (
+            <PopoverOverlay
+              placement={placement}
+              aria-label={ariaLabel}
+              onOutsidePress={closeOnOutsidePress}
+            >
+              {children}
+            </PopoverOverlay>
+          )}
         </PortalAccentScope>
       </SafeAreaProvider>
     </Modal>

@@ -3,10 +3,12 @@ name: alouette-navigation
 description: >
   Move the user between places: NavBar (destinations), Tabs (views of one
   screen), SidebarNav, HeaderNav, Breadcrumbs, TableOfContents (sections of one
-  page). Load when building a tab bar, a section switcher, a sidebar or header
-  navigation, a breadcrumb trail, an "on this page" list with anchor links or a
-  scroll spy, or any navigation between routes: never a RadioButtonGroup, nor a
-  Link wrapped around a Text.
+  page), ScrollMap (a scrollbar marking places of a long content). Load when
+  building a tab bar, a section switcher, a sidebar or header navigation, a
+  breadcrumb trail, an "on this page" list with anchor links or a scroll spy, a
+  minimap or overview ruler (the changes of a diff, search results, errors), or
+  any navigation between routes: never a RadioButtonGroup, nor a Link wrapped
+  around a Text.
 sources:
   - packages/alouette/src/ui/navigation/NavBar.tsx
   - packages/alouette/src/ui/navigation/NavBarItem.tsx
@@ -30,10 +32,15 @@ sources:
   - packages/alouette/src/ui/navigation/useSectionNavigation.web.ts
   - packages/alouette/src/ui/navigation/scrollSpy.web.ts
   - packages/alouette/src/ui/navigation/currentSection.ts
+  - packages/alouette/src/ui/navigation/ScrollMap.tsx
+  - packages/alouette/src/ui/navigation/ScrollMapMark.tsx
+  - packages/alouette/src/ui/navigation/useScrolledContent.ts
+  - packages/alouette/src/ui/navigation/useScrolledContent.web.ts
   - packages/alouette/src/ui/navigation/NavBar.stories.tsx
   - packages/alouette/src/ui/navigation/Tabs.stories.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.stories.tsx
   - packages/alouette/src/ui/navigation/TableOfContents.stories.tsx
+  - packages/alouette/src/ui/navigation/ScrollMap.stories.tsx
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -286,6 +293,29 @@ On a narrow screen, `collapsed` leaves one mark per section, and the table opens
 over the page on hover or press. The responsive pair, a list taller than the
 screen, native and headings of your own:
 [references/table-of-contents.md](references/table-of-contents.md).
+
+### Scroll map: where things are in a long content
+
+A thin bar standing for the whole content: marks where something is worth seeing,
+a thumb over the part in view. A press or a drag scrolls there.
+
+```tsx
+import { ScrollMap, ScrollMapMark } from "alouette";
+
+<View className="h-[480px] flex-row gap-xs">
+  <ScrollView className="shrink grow basis-0">
+    <View id="diff">{lines}</View>
+  </ScrollView>
+  <ScrollMap aria-label="Changes" contentId="diff" total={lineCount}>
+    <ScrollMapMark start={12} size={8} accent="danger" lane="left" />
+    <ScrollMapMark start={20} size={3} accent="success" lane="right" />
+  </ScrollMap>
+</View>;
+```
+
+The row needs a bounded height, which the map fills. Marks told apart by their color
+take a `lane` each. The window scrolling, native
+and lines of uneven height: [references/scroll-map.md](references/scroll-map.md).
 
 ## Common Mistakes
 

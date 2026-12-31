@@ -4,11 +4,12 @@ description: >
   Everything the user presses: Button, IconButton, ActionButton for an async
   press (pending, success and failure states), Action for any other pressable,
   DecisionBar for the actions ending a decision (a dialog footer, a form's
-  Cancel and Save), ToggleButton for one that stays pressed, link buttons and
-  inline text links, Tooltip, and PressableBox / PressableListItem for a
+  Cancel and Save), ToggleButton for one that stays pressed, Toolbar for the
+  controls acting on one text, table or selection, link buttons and inline
+  text links, Tooltip, and PressableBox / PressableListItem for a
   custom pressable card or row. Load for buttons, an async action, dialog or
-  form actions, text links, a tooltip, a disabled button with a reason, a
-  toggle, or a pressable card or list row. Menus of actions are
+  form actions, a formatting or bulk actions bar, text links, a tooltip, a
+  disabled button with a reason, a toggle, or a pressable card or list row. Menus of actions are
   alouette-menus.
 sources:
   - packages/alouette/src/ui/actions/DisabledReasonTooltip.tsx
@@ -22,6 +23,9 @@ sources:
   - packages/alouette/src/ui/actions/IconButton.tsx
   - packages/alouette/src/ui/actions/ToggleButton.tsx
   - packages/alouette/src/ui/actions/TooltipIconButton.tsx
+  - packages/alouette/src/ui/actions/Toolbar.tsx
+  - packages/alouette/src/ui/actions/ToolbarGroup.tsx
+  - packages/alouette/src/ui/actions/ToolbarSeparator.tsx
   - packages/alouette/src/ui/actions/PressableBox.tsx
   - packages/alouette/src/ui/actions/PressableListItem.tsx
   - packages/alouette/src/ui/actions/LinkText.tsx
@@ -38,8 +42,8 @@ This skill builds on alouette-theming. Read it first for the accent model.
 Buttons and pressables carry their hover, press, focus and disabled states.
 `size="lg"` is the prominent call to action of a landing page or a hero, never a
 size for an action among others. Without an `accent`, a `Button` takes the accent
-of the nearest accent scope (a `Modal`, `Message`, `Box` or `AccentScope`), and
-`"brand"` outside one.
+of the nearest accent scope (a `Modal`, `Box` or `AccentScope`), and `"brand"`
+outside one. In the `actions` of a `Message`, it is neutral.
 
 **The secondary action is neutral `soft`.** Beside a call to action, the other one
 is `accent="neutral" variant="soft"`, a neutral text button, never a neutral
@@ -236,9 +240,13 @@ import { ExternalLinkButton, ExternalLinkText, InternalLinkButton, LinkText } fr
 <InternalLinkButton href="/settings" text="Settings" />
 ```
 
+`InternalLinkButton` is a real link on web, and native routes from `onPress`: wrap it
+in expo Router's `<Link asChild>`, which handles both. An `onPress` of the app's that
+navigates calls `event.preventDefault()`, or the page reloads over it.
+
 `LinkText` and `ExternalLinkText` are the inline counterparts, for a link inside a
 text flow rather than a call to action. `LinkText` goes to an in-app destination
-(native routes from `onPress`), `ExternalLinkText` leaves the app. Both nest in a
+in the same way, `ExternalLinkText` leaves the app. Both nest in a
 `Text` or `Paragraph` and wrap with it. Primary navigation between screens is a
 `NavBar`, not a text link (alouette-navigation/SKILL.md); how an external link
 opens: alouette-external-links/SKILL.md.
@@ -295,7 +303,60 @@ import { ActionButton, DecisionBar } from "alouette";
 - `alternative` is one other way to commit ("Save draft" beside "Publish").
   Several alternatives are a `SplitButton` or a `Menu`.
 - It holds only actions that end the decision. An editor's tools (attach,
-  insert a template) are not part of it: lay the editor's toolbar beside it.
+  insert a template) are not part of it: lay the editor's `Toolbar` beside it.
+
+### Toolbar
+
+The controls acting on one thing (the formatting of a text, the selected rows of
+a table, the display of a log) are a `Toolbar`, never a `View` row: on web it is
+one Tab stop with the arrow keys between its controls. Any control goes in as it
+is, icon buttons as `soft`.
+
+```tsx
+import {
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSeparator,
+  TooltipIconButton,
+} from "alouette";
+import { LinkSimpleRegularIcon } from "alouette-icons/phosphor-icons/LinkSimple";
+import { TextBRegularIcon } from "alouette-icons/phosphor-icons/TextB";
+import { TextItalicRegularIcon } from "alouette-icons/phosphor-icons/TextItalic";
+
+<Toolbar aria-label="Formatting">
+  <ToolbarGroup>
+    <TooltipIconButton
+      variant="soft"
+      icon={<TextBRegularIcon />}
+      aria-label="Bold"
+      onPress={toggleBold}
+    />
+    <TooltipIconButton
+      variant="soft"
+      icon={<TextItalicRegularIcon />}
+      aria-label="Italic"
+      onPress={toggleItalic}
+    />
+  </ToolbarGroup>
+  <ToolbarSeparator />
+  <TooltipIconButton
+    variant="soft"
+    icon={<LinkSimpleRegularIcon />}
+    aria-label="Link"
+    onPress={insertLink}
+  />
+</Toolbar>;
+```
+
+- It draws no surface: put it in the card or on the ground of what it acts on. In
+  a row beside a title, give it `className="flex-1"`, so it scrolls sideways when
+  the row is too narrow instead of overflowing it.
+- `className="ml-auto"` on a `ToolbarGroup` sends it to the end of the bar.
+- `orientation="vertical"` is a strip along an edge: use `tooltipSide` on its
+  buttons, and keep text fields and selects out of it.
+- A few unrelated buttons are not a toolbar, and neither is a single choice
+  (`RadioButtonGroup`, alouette-inputs/SKILL.md) nor a navigation
+  (alouette-navigation/SKILL.md).
 
 ## Common Mistakes
 
