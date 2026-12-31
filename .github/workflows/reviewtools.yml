@@ -49,8 +49,11 @@ jobs:
       - name: Install the browser
         run: pnpm exec reviewtools install-browser --with-deps
 
+      # `Story` shows both themes in the light capture. A story whose dark one
+      # differs (a portal, no `Story`) asks for it: `parameters.reviewtools.modes`.
+      # The `play` tests run in the other job.
       - name: Stories
-        run: pnpm exec reviewtools visual --project alouette --storybook-dir packages/storybook-native-app/storybook-static --modes light,dark --dark-globals mode:dark
+        run: pnpm exec reviewtools visual --project alouette --storybook-dir packages/storybook-native-app/storybook-static --modes light --dark-globals mode:dark --captures-only
 
   numbers:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository

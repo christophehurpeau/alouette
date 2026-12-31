@@ -96,6 +96,7 @@ export const ActionButtonPreviewStory: ThisStory = {
 
 export const ActionButtonVariantsStory: ThisStory = {
   name: "ActionButton Variants",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <Story documentation="Click a button below to see it in action: the spinner replaces the icon while pending, re-presses are ignored while it runs, and a rejection flips the accent to danger.">
       <Story.Section title="Resolves">

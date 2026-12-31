@@ -377,6 +377,7 @@ export const PreviewAppHeaderStory: ThisStory = {
 
 export const VariantsAppHeaderStory: ThisStory = {
   name: "AppHeader Variants",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <Story>
       <Story.Section title="Composition">
@@ -1004,6 +1005,7 @@ export const TestsAppHeaderStory: ThisStory = {
 export const PhoneAppHeaderStory: ThisStory = {
   name: "AppHeader Phone",
   parameters: {
+    reviewtools: { modes: ["light", "dark"] },
     viewport: {
       options: {
         phone: {

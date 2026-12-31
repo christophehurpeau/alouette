@@ -308,7 +308,7 @@ export const ToggleButtonDisabledReasonStory: ThisStory = {
 
 export const ToggleButtonCountMotionStory: ThisStory = {
   name: "ToggleButton Count Motion",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: () => <ReactionsRow />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -129,7 +129,7 @@ export const VariantsStory: StoryObj<unknown> = {
 
 export const ReducedMotionStory: StoryObj<unknown> = {
   name: "Presence Reduced Motion",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: () => (
     <ReducedMotionContext value>
       <View className="gap-m">
@@ -157,7 +157,7 @@ export const ReducedMotionStory: StoryObj<unknown> = {
 
 export const CollapseExitStory: StoryObj<unknown> = {
   name: "Presence Collapse Exit",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: () => <PresenceListDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

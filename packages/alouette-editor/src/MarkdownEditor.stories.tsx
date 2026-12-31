@@ -362,6 +362,7 @@ export const MarkdownEditorToolbarKeyboardTestsStory: ThisStory = {
 
 export const MarkdownEditorSearchStory: ThisStory = {
   name: "MarkdownEditor Search",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <Story>
       <Story.Section title="Search">
