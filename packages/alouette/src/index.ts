@@ -202,6 +202,8 @@ export type {
   InputSearchProps,
 } from "./ui/inputs/InputSearch";
 export { InputSearch } from "./ui/inputs/InputSearch";
+export type { SearchListProps } from "./ui/inputs/SearchList";
+export { SearchList } from "./ui/inputs/SearchList";
 export type { InputCodeMode, InputCodeProps } from "./ui/inputs/InputCode";
 export { InputCode } from "./ui/inputs/InputCode";
 export type { InputNumberProps } from "./ui/inputs/InputNumber";

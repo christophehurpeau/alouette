@@ -16,13 +16,11 @@ import {
   type InputTextAutocompleteProps,
   useAutocomplete,
 } from "./InputTextAutocomplete.shared";
+import { isComposingKey } from "./isComposingKey";
 
 function isSubmitKey(nativeEvent: object): boolean {
-  // Safari ends the composition before the Enter that validates it, which only
-  // its 229 key code then tells apart.
-  // oxlint-disable-next-line typescript/no-deprecated -- no other signal in Safari
-  const { key, isComposing, keyCode } = nativeEvent as KeyboardEvent;
-  return key === "Enter" && !isComposing && keyCode !== 229;
+  const { key } = nativeEvent as KeyboardEvent;
+  return key === "Enter" && !isComposingKey(nativeEvent);
 }
 
 export function InputTextAutocomplete({

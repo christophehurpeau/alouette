@@ -43,6 +43,8 @@ const optionVariants = tv({
       // while the arrow keys move elsewhere.
       rest: {},
       highlighted: { row: "bg-interactive-soft-hover" },
+      // On the page itself, whose color the hover tone is in light mode.
+      strongHighlighted: { row: "bg-interactive-soft-active" },
       hover: {
         row: "bg-interactive-soft-pressable hover:bg-interactive-soft-hover",
       },
@@ -65,6 +67,8 @@ const optionVariants = tv({
   defaultVariants: { cursor: "hover", disabled: false, multiple: false },
 });
 
+export type ListboxHighlightTone = "default" | "strong";
+
 export interface ListboxOptionProps extends Omit<
   PressableProps,
   "children" | "disabled"
@@ -83,30 +87,38 @@ export interface ListboxOptionProps extends Omit<
    * replaces CSS hover. Left undefined, the row lights on hover.
    */
   highlighted?: boolean;
+  /**
+   * `strong` for a list that may sit on the page rather than in a panel, where
+   * the default tone does not show.
+   */
+  highlightTone?: ListboxHighlightTone;
   labelTruncation?: TextTruncation;
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
 
 function cursorState(
   highlighted: boolean | undefined,
-): "highlighted" | "hover" | "rest" {
+  tone: ListboxHighlightTone,
+): "highlighted" | "hover" | "rest" | "strongHighlighted" {
   if (highlighted === undefined) return "hover";
-  return highlighted ? "highlighted" : "rest";
+  if (!highlighted) return "rest";
+  return tone === "strong" ? "strongHighlighted" : "highlighted";
 }
 
-/** One `role="option"` row of a listbox, shared by `Select`, `FilterableSelect` and `InputTextAutocomplete`. */
+/** One `role="option"` row of a listbox, shared by `Select`, `FilterableSelect`, `InputTextAutocomplete` and `SearchList`. */
 export function ListboxOption({
   option,
   selected,
   multiple = false,
   highlighted,
+  highlightTone = "default",
   labelTruncation = "end",
   children,
   ...props
 }: ListboxOptionProps): ReactNode {
   const disabled = option.disabled === true;
   const styles = optionVariants({
-    cursor: cursorState(highlighted),
+    cursor: cursorState(highlighted, highlightTone),
     disabled,
     multiple,
   });

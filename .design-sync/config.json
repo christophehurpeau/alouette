@@ -181,6 +181,9 @@
     "RadioGroup": {
       "skip": ["alouette-inputs-radiogroup--tests-radio-group-story"]
     },
+    "SearchList": {
+      "skip": ["alouette-inputs-searchlist--search-list-tests-story"]
+    },
     "AppHeader": {
       "skip": ["alouette-layout-appheader--tests-app-header-story"],
       "cardMode": "column"
