@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.7.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.6.0...alouette%4027.7.0) (2026-12-31)
+
+### Features
+
+* **alouette-file-tree:** add FileOutline, know a test by its folder ([#694](https://github.com/christophehurpeau/alouette/issues/694))
+* **alouette:** show the shortcut of a MenuItem ([#692](https://github.com/christophehurpeau/alouette/issues/692))
+
 ## [27.6.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.5.0...alouette%4027.6.0) (2026-12-31)
 
 ### Features
