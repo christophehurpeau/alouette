@@ -1,4 +1,4 @@
-import { InputSearch, Text, View } from "alouette";
+import { InputSearch, Kbd, Text, View } from "alouette";
 import {
   type ComponentRef,
   type ReactNode,
@@ -40,6 +40,7 @@ export function FileTree({
     enabled: withSearch && withSearchShortcut,
     inputRef,
   });
+  const hasShortcutHint = shortcut !== undefined && query === "";
   const labels = useMemo(
     () => ({ ...defaultFileTreeLabels, ...labelsProp }),
     [labelsProp],
@@ -60,26 +61,40 @@ export function FileTree({
       className="min-h-0 min-w-0 flex-1 gap-xs"
     >
       {withSearch ? (
-        <InputSearch
-          ref={inputRef}
-          aria-label={labels.search}
-          placeholder={
-            shortcut ? `${labels.search} (${shortcut})` : labels.search
-          }
-          clearLabel={labels.clearSearch}
-          value={query}
-          onValueChange={setQuery}
-          onSubmit={() => {
-            if (matchingPaths.length === 0 || query.trim() === "") return;
-            const match = filesRef.current?.getBestMatch();
-            if (match !== undefined && match !== selectedPath) onSelect(match);
-          }}
-          onKeyPress={(event) => {
-            if (event.nativeEvent.key !== "ArrowDown" || hasNoResult) return;
-            event.preventDefault();
-            filesRef.current?.focusResults();
-          }}
-        />
+        <View className="relative">
+          <InputSearch
+            ref={inputRef}
+            // Untyped by react-native, rendered by react-native-web.
+            {...{ "aria-keyshortcuts": shortcut }}
+            className={hasShortcutHint ? "web:[&_input]:pr-[80px]" : undefined}
+            aria-label={labels.search}
+            placeholder={labels.search}
+            clearLabel={labels.clearSearch}
+            value={query}
+            onValueChange={setQuery}
+            onSubmit={() => {
+              if (matchingPaths.length === 0 || query.trim() === "") return;
+              const match = filesRef.current?.getBestMatch();
+              if (match !== undefined && match !== selectedPath) {
+                onSelect(match);
+              }
+            }}
+            onKeyPress={(event) => {
+              if (event.nativeEvent.key !== "ArrowDown" || hasNoResult) return;
+              event.preventDefault();
+              filesRef.current?.focusResults();
+            }}
+          />
+          {/* In the place of the clear button, which a query brings. */}
+          {hasShortcutHint ? (
+            <View
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-m justify-center"
+            >
+              <Kbd keys={["Mod", "P"]} />
+            </View>
+          ) : null}
+        </View>
       ) : null}
       {hasNoResult ? (
         <Text role="status" className="px-m py-xs text-sm text-muted">

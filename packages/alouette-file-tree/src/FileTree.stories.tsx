@@ -628,9 +628,16 @@ export const FileTreeSearchTestsStory: ThisStory = {
       isApple ? "{Meta>}p{/Meta}" : "{Control>}p{/Control}",
     );
     await expect(search).toHaveFocus();
+    // The keys are shown until a query takes their place.
+    await expect(search).toHaveAttribute(
+      "aria-keyshortcuts",
+      isApple ? "Meta+P" : "Control+P",
+    );
+    await expect(canvasElement.querySelector("kbd")).toBeVisible();
 
     // Nothing matches: said, rather than showing every file.
     await userEvent.type(search, "zzz");
+    await expect(canvasElement.querySelector("kbd")).toBeNull();
     await expect(canvas.getByRole("status")).toHaveTextContent(
       "Aucun résultat",
     );

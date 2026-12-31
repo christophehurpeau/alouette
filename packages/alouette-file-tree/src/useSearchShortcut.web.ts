@@ -20,7 +20,7 @@ const isSearchShortcut = ({
   return hasModifier && !altKey && !shiftKey && key.toLowerCase() === "p";
 };
 
-/** Focuses the field from anywhere on the page. Returns the keys to show. */
+/** Focuses the field from anywhere on the page. Returns its `aria-keyshortcuts`. */
 export function useSearchShortcut({
   enabled,
   inputRef,
@@ -46,5 +46,5 @@ export function useSearchShortcut({
   }, [enabled, inputRef]);
 
   if (!enabled) return undefined;
-  return apple ? "⌘P" : "Ctrl+P";
+  return apple ? "Meta+P" : "Control+P";
 }
