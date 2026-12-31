@@ -19,10 +19,17 @@ const controlSelector = [
   "[role][tabindex]",
 ].join(", ");
 
-function isEnabledControl(element: HTMLElement): boolean {
+function isLaidOutControl(element: HTMLElement): boolean {
   return (
     !element.matches(':disabled, [aria-disabled="true"]') &&
     // A group may be hidden at a breakpoint.
+    element.checkVisibility()
+  );
+}
+
+function isEnabledControl(element: HTMLElement): boolean {
+  return (
+    isLaidOutControl(element) &&
     element.checkVisibility({ visibilityProperty: true })
   );
 }
@@ -111,10 +118,11 @@ export function useToolbarFocus(orientation: ToolbarOrientation): ToolbarRef {
 
     const applyTabStop = (): void => {
       const controls = readAllControls();
-      const tabStop = findTabStop(controls.filter(isEnabledControl));
-      // The whole bar is hidden, and nothing tells when an ancestor's
-      // `visibility` shows it again: it keeps the stop it had.
-      if (!tabStop) return;
+      // Nothing tells when an ancestor's `visibility` shows the bar again, so
+      // it has its stop while hidden.
+      const tabStop =
+        findTabStop(controls.filter(isEnabledControl)) ??
+        findTabStop(controls.filter(isLaidOutControl));
       // The disabled and hidden ones too: the last stop may have become one.
       for (const control of controls) {
         const tabIndex = control === tabStop ? "0" : "-1";

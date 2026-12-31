@@ -531,7 +531,20 @@ export const ToolbarUnreachableTabStopTestsStory: ThisStory = {
     bold.removeAttribute("aria-disabled");
     await new Promise(requestAnimationFrame);
     card.style.visibility = "";
+    await expect(tabStopsOf(toolbar)).toEqual(["Bold"]);
+
+    // Its stop disabled meanwhile, it comes back with another.
+    card.style.visibility = "hidden";
+    bold.setAttribute("aria-disabled", "true");
+    await new Promise(requestAnimationFrame);
+    card.style.visibility = "";
     await expect(tabStopsOf(toolbar)).toEqual(["Italic"]);
+
+    // Nothing left to reach: the bar leaves the Tab order.
+    for (const button of within(toolbar).getAllByRole("button")) {
+      button.setAttribute("aria-disabled", "true");
+    }
+    await waitFor(() => expect(tabStopsOf(toolbar)).toEqual([]));
   },
 };
 
