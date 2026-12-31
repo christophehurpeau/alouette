@@ -251,6 +251,7 @@ function AsyncRows(): ReactNode {
 }
 
 export const Variants: ThisStory = {
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <Story
       documentation={

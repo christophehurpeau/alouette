@@ -73,6 +73,7 @@ export const PreviewRadioCardGroupStory: ThisStory = {
 
 export const StackRadioCardGroupStory: ThisStory = {
   name: "RadioCardGroup Stack",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: (args) => (
     <RadioCardGroup layout="stack" defaultValue="public" {...args}>
       <VisibilityCards />

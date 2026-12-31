@@ -383,7 +383,7 @@ const scrollToEnd = (element: HTMLElement | null): void => {
 
 export const PopoverMotionStory: ThisStory = {
   name: "Popover Motion",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: () => (
     <PopoverDemo aria-label="Filters" width="content" triggerLabel="Filters">
       <div ref={scrollToEnd} className="h-[80px] overflow-y-auto">
@@ -438,7 +438,7 @@ export const PopoverMotionStory: ThisStory = {
 
 export const PopoverReducedMotionStory: ThisStory = {
   name: "Popover Reduced Motion",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: () => (
     <ReducedMotionContext value>
       <PopoverDemo aria-label="Filters" width="content" triggerLabel="Filters">

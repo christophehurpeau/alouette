@@ -5,50 +5,16 @@ import {
   isValidElement,
 } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
-import {
-  type SafeAreaEdge,
-  SafeAreaScope,
-  allSafeAreaEdges,
-} from "../../core/SafeAreaEdgesContext";
-import type { FlatListProps } from "../primitives/FlatList";
 import { View } from "../primitives/View";
+import { hasChrome } from "./screenChrome";
 import {
-  hasChrome,
-  headerConsumedEdges,
-  useHeaderOwnsTopInset,
-} from "./screenChrome";
+  ScreenListFooterChrome,
+  ScreenListHeaderChrome,
+  type ScreenListSlotsParams,
+  type ScreenListSlotsResult,
+} from "./screenListSlots.shared";
 
-type ListComponent = FlatListProps<unknown>["ListHeaderComponent"];
-
-export interface ScreenListSlotsProps {
-  /**
-   * Top chrome scrolled with the list — typically an `AppHeader`. It owns the
-   * top safe-area inset (unless a `SafeAreaScope` declares a native header over
-   * the screen, which the list then clears), and the frame takes the `bar`
-   * header's ground, so a pull past the top goes on showing the bar. It sits
-   * in the content container like any list header, so that container stays
-   * unpadded and unboxed: the rows carry their own column (`page-container`).
-   */
-  header?: ReactNode;
-  /**
-   * Bottom chrome closing the scrolled list — a `contentinfo` bar, kept at the
-   * bottom of the screen when the rows are too few to reach it.
-   */
-  footer?: ReactNode;
-}
-
-type ScreenListSlotsResult = Pick<
-  FlatListProps<unknown>,
-  | "ListFooterComponent"
-  | "ListFooterComponentClassName"
-  | "ListFooterComponentStyle"
-  | "ListHeaderComponent"
-  | "ListHeaderComponentClassName"
-  | "ListHeaderComponentStyle"
->;
-
-interface ScreenListSlotsParams
-  extends ScreenListSlotsProps, ScreenListSlotsResult {}
+type ListComponent = ScreenListSlotsResult["ListHeaderComponent"];
 
 function renderListComponent(component: ListComponent): ReactNode {
   if (component == null) return null;
@@ -77,7 +43,6 @@ function ListComponentWrapper({
 
 interface ScreenListHeaderProps {
   header: ReactNode;
-  headerConsumedEdges: readonly SafeAreaEdge[];
   component: ListComponent;
   className?: string;
   style?: StyleProp<ViewStyle>;
@@ -85,18 +50,13 @@ interface ScreenListHeaderProps {
 
 function ScreenListHeader({
   header,
-  headerConsumedEdges,
   component,
   className,
   style,
 }: ScreenListHeaderProps): ReactNode {
   return (
     <>
-      {hasChrome(header) && (
-        <SafeAreaScope consumedEdges={headerConsumedEdges}>
-          {header}
-        </SafeAreaScope>
-      )}
+      <ScreenListHeaderChrome>{header}</ScreenListHeaderChrome>
       <ListComponentWrapper
         component={component}
         className={className}
@@ -126,13 +86,7 @@ function ScreenListFooter({
         className={className}
         style={style}
       />
-      {hasChrome(footer) && (
-        <View className="mt-auto">
-          <SafeAreaScope consumedEdges={allSafeAreaEdges}>
-            {footer}
-          </SafeAreaScope>
-        </View>
-      )}
+      <ScreenListFooterChrome>{footer}</ScreenListFooterChrome>
     </>
   );
 }
@@ -153,17 +107,19 @@ export function useScreenListSlots({
   ListFooterComponent,
   ListFooterComponentClassName,
   ListFooterComponentStyle,
+  CellRendererComponent,
+  renderScrollComponent,
 }: ScreenListSlotsParams): ScreenListSlotsResult {
   const withHeader = hasChrome(header);
   const withFooter = hasChrome(footer);
-  const headerOwnsTopInset = useHeaderOwnsTopInset(withHeader);
 
   return {
+    CellRendererComponent,
+    renderScrollComponent,
     ListHeaderComponent:
       !withHeader && ListHeaderComponent == null ? undefined : (
         <ScreenListHeader
           header={header}
-          headerConsumedEdges={headerConsumedEdges(headerOwnsTopInset)}
           component={ListHeaderComponent}
           className={ListHeaderComponentClassName}
           style={ListHeaderComponentStyle}

@@ -9,11 +9,13 @@ export interface FileListProps extends Pick<
   FileTreeProps,
   | "decorations"
   | "onSelect"
+  | "onSelectedPress"
   | "paths"
   | "selectedPath"
   | "statusColors"
   | "statuses"
 > {
+  disabledPaths: ReadonlySet<string>;
   labels: FileTreeLabels;
 }
 
@@ -22,8 +24,10 @@ export function FileList({
   paths,
   statuses,
   decorations,
+  disabledPaths,
   selectedPath,
   onSelect,
+  onSelectedPress,
   statusColors,
   labels,
 }: FileListProps): ReactNode {
@@ -45,12 +49,16 @@ export function FileList({
           path={path}
           status={getOwn(statuses, path)}
           decoration={getOwn(decorations, path)}
+          disabled={disabledPaths.has(path)}
           selected={path === selectedPath}
           statusColors={statusColors}
           labels={labels}
           onLayout={onRowLayout}
           onPress={() => {
-            if (path === selectedPath) return;
+            if (path === selectedPath) {
+              onSelectedPress?.(path);
+              return;
+            }
             onRowPress(path);
             onSelect(path);
           }}

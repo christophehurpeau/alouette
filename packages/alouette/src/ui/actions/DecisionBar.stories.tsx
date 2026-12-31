@@ -173,6 +173,7 @@ export const DecisionBarOrderStory: ThisStory = {
     dismissText: "Discard",
     onDismiss: fn(),
   },
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: (args) => <DecisionBar {...args} />,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -193,6 +194,7 @@ export const DecisionBarDefaultDismissTextStory: ThisStory = {
     dismissText: null,
     onDismiss: fn(),
   },
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: (args) => <DecisionBar {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

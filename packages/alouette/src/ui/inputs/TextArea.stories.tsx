@@ -74,10 +74,16 @@ export const PreviewTextAreaStory: ThisStory = {
   render: (args) => <TextArea {...args} />,
 };
 
-export const Variants: ThisStory = {
-  render: () => (
+/** One per story: all three together are taller than a capture can be. */
+function AccentVariants({
+  title,
+  ...props
+}: Pick<TextAreaProps, "placeholder" | "value"> & {
+  title: string;
+}): ReactNode {
+  return (
     <Story>
-      <Story.Section title="Variants">
+      <Story.Section title={title}>
         {neutralAndAccents.map((accent) => (
           <Story.SubSection
             key={accent}
@@ -85,14 +91,28 @@ export const Variants: ThisStory = {
             title={accent}
             accent={accent}
           >
-            <StateRow />
-            <StateRow placeholder="Placeholder" />
-            <StateRow value="Value" />
+            <StateRow {...props} />
           </Story.SubSection>
         ))}
       </Story.Section>
     </Story>
+  );
+}
+
+export const Variants: ThisStory = {
+  render: () => <AccentVariants title="Variants" />,
+};
+
+export const PlaceholderVariantsStory: ThisStory = {
+  name: "TextArea Placeholder Variants",
+  render: () => (
+    <AccentVariants title="Placeholder Variants" placeholder="Placeholder" />
   ),
+};
+
+export const ValueVariantsStory: ThisStory = {
+  name: "TextArea Value Variants",
+  render: () => <AccentVariants title="Value Variants" value="Value" />,
 };
 
 export const Tests: ThisStory = {

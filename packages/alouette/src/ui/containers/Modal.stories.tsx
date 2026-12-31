@@ -431,6 +431,7 @@ function readModalRegions(panel: HTMLElement): ModalRegions {
 
 export const ScrollingBodyStory: ThisStory = {
   name: "Scrolling body",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <ModalDemo title="Terms" triggerLabel="Long content">
       {Array.from({ length: 24 }, (_, index) => (
@@ -487,6 +488,7 @@ function findStickyAncestor(from: HTMLElement): HTMLElement {
 
 export const ScrollingBodyWithFooterStory: ThisStory = {
   name: "Scrolling body with footer",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <ModalDemo
       title="Terms of service"
@@ -717,6 +719,7 @@ export const FullTests: StoryObj<typeof Modal> = {
 
 export const FullOpenStory: ThisStory = {
   name: "Modal Full Open",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <ModalDemo
       size="full"

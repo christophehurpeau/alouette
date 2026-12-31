@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import {
@@ -29,6 +29,7 @@ export default {
 - Edges default to everything an ancestor \`SafeAreaScope\` has not declared consumed; \`edges\` overrides them per screen
 - Insets are native-only: \`useSafeAreaInsets\` is stubbed to zeros on web
 - \`header\` / \`footer\` scroll the app's chrome with the rows, as \`AppShell\` does: the header owns the top inset, the frame takes the bar's ground past the top, and the footer stays at the bottom of a short list. They sit in the content container, so leave it unpadded and give the rows their column (\`page-container\`); \`ListHeaderComponent\` / \`ListFooterComponent\` stay the screen's own, between the chrome and the rows
+- On web, a list given a slot holds the page's \`main\` landmark: its rows and its own list header and footer, without the app's chrome
 
 ### Usage
 ~~~tsx
@@ -114,12 +115,14 @@ interface ContactScreenListWithChromeProps {
   label: string;
   contacts: Contact[];
   signedIn?: boolean;
+  initialNumToRender?: number;
 }
 
 function ContactScreenListWithChrome({
   label,
   contacts,
   signedIn = true,
+  initialNumToRender,
 }: ContactScreenListWithChromeProps): ReactNode {
   return (
     <View className="h-[300px]">
@@ -131,6 +134,7 @@ function ContactScreenListWithChrome({
           ) : null
         }
         footer={<DemoFooter />}
+        initialNumToRender={initialNumToRender}
         data={contacts}
         ListHeaderComponentClassName="page-container pt-m pb-xs"
         ListHeaderComponent={
@@ -221,6 +225,68 @@ function TogglingHeaderContactScreenList(): ReactNode {
   );
 }
 
+function VirtualizedContactScreenList(): ReactNode {
+  return (
+    <ContactScreenListWithChrome
+      label="Virtualized list"
+      // Enough to scroll a snapshot without waiting for the next batches.
+      initialNumToRender={40}
+      contacts={Array.from({ length: 300 }, (_, index) => ({
+        name: `Contact ${index}`,
+      }))}
+    />
+  );
+}
+
+function PagedContactScreenList(): ReactNode {
+  return (
+    <View className="h-[300px]">
+      <ScreenFlatList<Contact>
+        pagingEnabled
+        aria-label="Paged list"
+        header={<AppHeader brand={<AppHeaderBrand title="Alouette" />} />}
+        footer={<DemoFooter />}
+        data={[{ name: "Aaron" }, { name: "Alice" }, { name: "Avery" }]}
+        keyExtractor={(item) => item.name}
+        renderItem={({ item }) => (
+          <View className="page-container h-[300px] py-s">
+            <ContactRow name={item.name} />
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+
+function InvertedContactScreenList(): ReactNode {
+  return (
+    <View className="h-[300px]">
+      <ScreenFlatList<Contact>
+        inverted
+        aria-label="Inverted list"
+        header={
+          <AppHeader
+            brand={<AppHeaderBrand title="Alouette" subtitle="Messages" />}
+          />
+        }
+        footer={
+          <Box role="contentinfo" className="px-m py-sm">
+            <Text className="text-sm text-muted">© 2026 Alouette</Text>
+            <Text className="text-sm text-muted">Legal notice</Text>
+          </Box>
+        }
+        data={[{ name: "Aaron" }, { name: "Alice" }]}
+        keyExtractor={(item) => item.name}
+        renderItem={({ item }) => (
+          <View className="page-container py-xxs">
+            <ContactRow name={item.name} />
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+
 function UnderNativeHeaderContactScreenList(): ReactNode {
   return (
     <SafeAreaScope topOverlayHeight={48}>
@@ -271,8 +337,28 @@ export const VariantsStory: StoryObj = {
       <Story.Section title="Under a transparent native header">
         <UnderNativeHeaderContactScreenList />
       </Story.Section>
+
+      <Story.Section title="More rows than are rendered, scrolled">
+        <VirtualizedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Paged — each row snaps">
+        <PagedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Inverted — the header at the bottom">
+        <InvertedContactScreenList />
+      </Story.Section>
     </Story>
   ),
+  play: async ({ canvasElement }) => {
+    for (const list of within(canvasElement).getAllByLabelText(
+      "Virtualized list",
+    )) {
+      list.scrollTop = 1000;
+      await expect(list.scrollTop).toBe(1000);
+    }
+  },
 };
 
 export const TestsStory: StoryObj = {
@@ -298,6 +384,22 @@ export const TestsStory: StoryObj = {
 
       <Story.Section title="Under a transparent native header">
         <UnderNativeHeaderContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="More rows than are rendered">
+        <VirtualizedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Paged — each row snaps">
+        <PagedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Inverted — the header at the bottom">
+        <InvertedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Without slots">
+        <ContactScreenList />
       </Story.Section>
     </Story>
   ),
@@ -367,5 +469,71 @@ export const TestsStory: StoryObj = {
       within(underNativeHeader).getByRole("banner").getBoundingClientRect()
         .top - underNativeHeader.getBoundingClientRect().top,
     ).toBeCloseTo(48, 0);
+
+    // The screen's own list header and the rows are the main landmark, the
+    // app's chrome is beside it. An empty header slot keeps it.
+    const main = listCanvas.getByRole("main");
+    await expect(main).toContainElement(listCanvas.getByText("Contacts"));
+    await expect(main).toContainElement(listCanvas.getByText("Aaron"));
+    await expect(main).not.toContainElement(listCanvas.getByRole("banner"));
+    await expect(main).not.toContainElement(
+      listCanvas.getByRole("contentinfo"),
+    );
+    await expect(withoutHeaderCanvas.getByRole("main")).toBeInTheDocument();
+
+    // Without a slot, the list may be in a shell which has its own landmark.
+    await expect(canvas.getAllByRole("main")).toHaveLength(
+      canvas.getAllByRole("contentinfo").length + 1,
+    );
+
+    // The rows rendered follow the scroll: down to the last one, then back in
+    // the middle, where those of both ends are gone.
+    const virtualized = canvas.getByLabelText("Virtualized list");
+    const virtualizedCanvas = within(virtualized);
+    await waitFor(
+      () => {
+        virtualized.scrollTop = virtualized.scrollHeight;
+        return expect(
+          virtualizedCanvas.getByText("Contact 299"),
+        ).toBeInTheDocument();
+      },
+      { timeout: 10_000 },
+    );
+    virtualized.scrollTop = virtualized.scrollHeight / 2;
+    await waitFor(() =>
+      expect(virtualizedCanvas.queryByText("Contact 299")).toBeNull(),
+    );
+    const virtualizedBox = virtualized.getBoundingClientRect();
+    const visibleRows = virtualizedCanvas
+      .getAllByText(/^Contact \d+$/)
+      .filter((row) => {
+        const { top, bottom } = row.getBoundingClientRect();
+        return bottom > virtualizedBox.top && top < virtualizedBox.bottom;
+      });
+    await expect(visibleRows.length).toBeGreaterThanOrEqual(4);
+
+    // Paging stops on a row, wherever the scroll was left.
+    const paged = canvas.getByLabelText("Paged list");
+    const pagedCanvas = within(paged);
+    const pagedHeaderHeight = pagedCanvas
+      .getByRole("banner")
+      .getBoundingClientRect().height;
+    paged.scrollTop = pagedHeaderHeight + 300 + 60;
+    await waitFor(() =>
+      expect(paged.scrollTop).toBeCloseTo(pagedHeaderHeight + 300, 0),
+    );
+
+    // Inverted, the chrome is still upright.
+    const invertedCanvas = within(canvas.getByLabelText("Inverted list"));
+    await expect(
+      invertedCanvas.getByText("Alouette").getBoundingClientRect().top,
+    ).toBeLessThan(
+      invertedCanvas.getByText("Messages").getBoundingClientRect().top,
+    );
+    await expect(
+      invertedCanvas.getByText("© 2026 Alouette").getBoundingClientRect().top,
+    ).toBeLessThan(
+      invertedCanvas.getByText("Legal notice").getBoundingClientRect().top,
+    );
   },
 };

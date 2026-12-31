@@ -197,6 +197,17 @@ export const FileTreeVariantsStory: ThisStory = {
             initialPath="packages/sdk/src/diff/types.ts"
           />
           <DemoCol title="statuses and decorations" {...changes} />
+          <DemoCol
+            title="files with nothing to open"
+            {...changes}
+            disabledPaths={["assets/logo.png", "dist/index.js"]}
+          />
+          <DemoCol
+            title="nothing to open, selected"
+            {...changes}
+            disabledPaths={["assets/logo.png"]}
+            initialPath="assets/logo.png"
+          />
         </StoryGrid.Row>
       </Story.Section>
       <Story.Section title="Folders in folders">
@@ -299,6 +310,12 @@ export const FileTreeVariantsStory: ThisStory = {
             initialPath="packages/ui/src/FileTree.tsx"
           />
           <DemoCol
+            title="files with nothing to open"
+            {...changes}
+            paths={["assets/logo.png", "bin/cli", "bin/cli/index.ts"]}
+            disabledPaths={["assets/logo.png"]}
+          />
+          <DemoCol
             title="long names"
             paths={[
               "bin",
@@ -331,6 +348,14 @@ export const FileTreeSearchVariantsStory: ThisStory = {
     <Story>
       <Story.Section title="Results, the first one highlighted">
         <DemoCol title="diff" aria-label="Results" {...changes} />
+      </Story.Section>
+      <Story.Section title="Results, nothing to open in the first one">
+        <DemoCol
+          title="diff"
+          aria-label="Results"
+          {...changes}
+          disabledPaths={["packages/sdk/src/diff/types.ts"]}
+        />
       </Story.Section>
       <Story.Section title="No result">
         <StoryGrid.Row flexWrap>
@@ -431,6 +456,164 @@ export const FileTreeSelectionTestsStory: ThisStory = {
     );
     await expect(folder).toHaveAttribute("aria-selected", "false");
     await expect(args.onSelect).toHaveBeenCalledTimes(3);
+  },
+};
+
+export const FileTreeSelectedPressTestsStory: ThisStory = {
+  name: "FileTree Selected Press Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onSelect: fn(), onSelectedPress: fn() },
+  render: ({ onSelect, onSelectedPress }) => (
+    <Story noDarkMode>
+      <Story.Section title="Selected file pressed again">
+        <View className="h-[600px]">
+          <DemoTree
+            {...changes}
+            initialPath="README.md"
+            onSelect={onSelect}
+            onSelectedPress={onSelectedPress}
+          />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ args, canvas, canvasElement }) => {
+    const tree = within(await findTree(canvasElement));
+    const search = canvas.getByRole("searchbox");
+
+    await userEvent.click(
+      await tree.findByRole("treeitem", { name: /README/, selected: true }),
+    );
+    await expect(args.onSelectedPress).toHaveBeenCalledExactlyOnceWith(
+      "README.md",
+    );
+    await expect(args.onSelect).not.toHaveBeenCalled();
+
+    // The press that selects a file is not also one on the file selected.
+    await userEvent.click(tree.getByRole("treeitem", { name: /notes\.md/ }));
+    const file = await tree.findByRole("treeitem", {
+      name: /notes\.md/,
+      selected: true,
+    });
+    await expect(args.onSelect).toHaveBeenCalledExactlyOnceWith("notes.md");
+    await expect(args.onSelectedPress).toHaveBeenCalledTimes(1);
+
+    // Once each, with a modifier or with the keyboard.
+    await userEvent.keyboard("{Shift>}");
+    await userEvent.click(file);
+    await userEvent.keyboard("{/Shift}{Control>}");
+    await userEvent.click(file);
+    await userEvent.keyboard("{/Control}{Enter}");
+    await expect(args.onSelectedPress).toHaveBeenCalledTimes(4);
+
+    // Enter in the search field, then on the result itself.
+    await userEvent.type(search, "notes");
+    await waitFor(() =>
+      expect(tree.queryByRole("treeitem", { name: /README/ })).toBeNull(),
+    );
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSelectedPress).toHaveBeenCalledTimes(5);
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(args.onSelectedPress).toHaveBeenCalledTimes(6);
+    await expect(args.onSelectedPress).toHaveBeenLastCalledWith("notes.md");
+
+    // A folder is not a file to show.
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(
+      await tree.findByRole("treeitem", { name: /^assets/ }),
+    );
+    await expect(args.onSelectedPress).toHaveBeenCalledTimes(6);
+    await expect(args.onSelect).toHaveBeenCalledTimes(1);
+  },
+};
+
+function DisabledFilesTree({
+  onSelect,
+  onSelectedPress,
+}: Pick<FileTreeProps, "onSelect" | "onSelectedPress">): ReactNode {
+  const [hasMore, setHasMore] = useState(false);
+  return (
+    <View className="h-[600px] gap-m">
+      <Button
+        text="Disable more"
+        onPress={() => {
+          setHasMore(true);
+        }}
+      />
+      <DemoTree
+        {...changes}
+        disabledPaths={
+          hasMore ? ["notes.md"] : ["assets/logo.png", "README.md"]
+        }
+        initialPath="README.md"
+        onSelect={onSelect}
+        onSelectedPress={onSelectedPress}
+      />
+    </View>
+  );
+}
+
+export const FileTreeDisabledTestsStory: ThisStory = {
+  name: "FileTree Disabled Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onSelect: fn(), onSelectedPress: fn() },
+  render: ({ onSelect, onSelectedPress }) => (
+    <Story noDarkMode>
+      <Story.Section title="Files with nothing to open">
+        <DisabledFilesTree
+          onSelect={onSelect}
+          onSelectedPress={onSelectedPress}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ args, canvas, canvasElement }) => {
+    const treeElement = await findTree(canvasElement);
+    const tree = within(treeElement);
+    const getRow = (name: RegExp): HTMLElement =>
+      tree.getByRole("treeitem", { name });
+    await waitFor(() =>
+      expect(getRow(/logo\.png/)).toHaveAttribute("aria-disabled", "true"),
+    );
+    await expect(getRow(/logo\.png/)).toHaveStyle({ opacity: "0.7" });
+    await expect(getRow(/notes\.md/)).not.toHaveAttribute("aria-disabled");
+
+    // Neither pressed, nor pressed again when it is the file shown.
+    await userEvent.click(getRow(/logo\.png/));
+    await userEvent.click(getRow(/README/));
+    await expect(getSelectedPaths(treeElement)).toEqual(["README.md"]);
+
+    // The arrow keys reach it, and Enter opens nothing.
+    await userEvent.click(getRow(/^assets/));
+    await userEvent.click(getRow(/^assets/));
+    await userEvent.keyboard("{ArrowDown}");
+    await expect((treeElement.getRootNode() as ShadowRoot).activeElement).toBe(
+      getRow(/logo\.png/),
+    );
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSelect).not.toHaveBeenCalled();
+    await expect(args.onSelectedPress).not.toHaveBeenCalled();
+
+    // Enter in the search field opens the first result that opens.
+    const search = canvas.getByRole("searchbox");
+    await userEvent.type(search, "logo");
+    await waitFor(() =>
+      expect(tree.queryByRole("treeitem", { name: /README/ })).toBeNull(),
+    );
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSelect).not.toHaveBeenCalled();
+    await userEvent.clear(search);
+
+    // The files change: so do the rows.
+    await userEvent.click(canvas.getByRole("button", { name: "Disable more" }));
+    await waitFor(() =>
+      expect(getRow(/notes\.md/)).toHaveAttribute("aria-disabled", "true"),
+    );
+    await expect(getRow(/logo\.png/)).not.toHaveAttribute("aria-disabled");
+    await userEvent.click(getRow(/logo\.png/));
+    await waitFor(() =>
+      expect(args.onSelect).toHaveBeenCalledExactlyOnceWith("assets/logo.png"),
+    );
   },
 };
 
@@ -893,8 +1076,8 @@ export const FileTreeSearchTestsStory: ThisStory = {
 export const FileTreeListTestsStory: ThisStory = {
   name: "FileTree List Tests",
   parameters: { chromatic: { disableSnapshot: true } },
-  args: { onSelect: fn() },
-  render: ({ onSelect }) => (
+  args: { onSelect: fn(), onSelectedPress: fn() },
+  render: ({ onSelect, onSelectedPress }) => (
     <Story noDarkMode>
       <Story.Section title="List">
         <View className="h-[600px]">
@@ -904,9 +1087,15 @@ export const FileTreeListTestsStory: ThisStory = {
               "bin/cli/index.ts",
               "constructor",
               "constructor",
+              "logo.png",
             ]}
             statuses={{ "bin/cli": "deleted", "bin/cli/index.ts": "added" }}
+            decorations={{
+              "logo.png": { parts: [{ text: "left out" }], label: "A binary" },
+            }}
+            disabledPaths={["logo.png"]}
             onSelect={onSelect}
+            onSelectedPress={onSelectedPress}
           />
         </View>
       </Story.Section>
@@ -941,5 +1130,18 @@ export const FileTreeListTestsStory: ThisStory = {
     await expect(args.onSelect).toHaveBeenCalledExactlyOnceWith(
       "bin/cli/index.ts",
     );
+    await expect(args.onSelectedPress).toHaveBeenCalledExactlyOnceWith(
+      "bin/cli/index.ts",
+    );
+
+    const disabledFile = canvas.getByRole("button", {
+      name: "logo.png, A binary",
+    });
+    await expect(disabledFile).toBeDisabled();
+    await expect(within(disabledFile).getByTitle("A binary")).toHaveTextContent(
+      "left out",
+    );
+    await userEvent.type(search, "logo{Enter}");
+    await expect(args.onSelect).toHaveBeenCalledTimes(1);
   },
 };

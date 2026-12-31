@@ -127,6 +127,7 @@ interface FileOutlineRowProps {
   folder: string;
   level: 2 | 3;
   disabled: boolean;
+  emphasized: boolean;
   selected: boolean;
   status: FileTreeStatus | undefined;
   decoration: FileTreeDecoration | undefined;
@@ -141,6 +142,7 @@ export function FileOutlineRow({
   folder,
   level,
   disabled,
+  emphasized,
   selected,
   status,
   decoration,
@@ -174,6 +176,7 @@ export function FileOutlineRow({
           path={path}
           name={name}
           folder={folder}
+          emphasized={emphasized}
           status={status}
           decoration={decoration}
           statusColors={statusColors}

@@ -170,6 +170,7 @@ function RenameRow({ status }: RenameAnswer): ReactNode {
 
 export const ActionVariantsStory: ThisStory = {
   name: "Action Variants",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <Story documentation="Press a button to run its promise: the spinner takes the icon's place while pending, presses are ignored until it settles, and a rejection is rendered as an alert.">
       <Story.Section title="IconButton, resolves">
