@@ -86,7 +86,7 @@
     "gemoji": "8.1.0"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "13.0.0",
+    "@pob/rollup-esbuild": "13.1.0",
     "@types/node": "24.10.1",
     "@types/react": "19.3.0",
     "alouette": "workspace:*",
