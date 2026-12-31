@@ -268,81 +268,67 @@ export const VariantsInputTagsStory: ThisStory = {
     <Story>
       <VariantSections variant="field" />
       <VariantSections variant="inline" />
-    </Story>
-  ),
-};
-
-export const RefusedInputTagsStory: ThisStory = {
-  name: "InputTags Refused Text",
-  render: () => (
-    <Story noDarkMode>
       <Story.Section title="Refused text">
         <View className="w-[320px] gap-l">
           <InputTags
-            aria-label="Recipients"
+            aria-label="Refused address"
             inputMode="email"
             validate={validateEmail}
             defaultValues={["hello@alouette.example"]}
           />
-          <InputTags aria-label="Keywords" defaultValues={["ui", "web"]} />
           <InputTags
-            aria-label="Labels"
+            aria-label="Refused duplicate"
+            defaultValues={["ui", "web"]}
+          />
+          <InputTags
+            aria-label="Refused over the limit"
             maxValues={2}
             defaultValues={["bug"]}
           />
           <InputTags
             variant="inline"
-            aria-label="Topics"
-            addLabel="Add a topic"
+            aria-label="Refused inline"
+            addLabel="Add a refused topic"
             defaultValues={["ui", "web"]}
           />
         </View>
       </Story.Section>
     </Story>
   ),
+  // A text is refused once typed: the last section is typed in, in both modes.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole("textbox", { name: "Recipients" });
+    const inputs = (name: string): HTMLElement[] =>
+      canvas.getAllByRole("textbox", { name });
 
-    // Refused, the text stays in the field over the reason, until it is edited.
-    await userEvent.type(input, "octo-org{Enter}");
-    await expect(input).toHaveValue("octo-org");
-    await expect(input).toHaveAttribute("aria-invalid", "true");
-    await expect(input).toHaveAccessibleDescription(
-      "octo-org is not an email address.",
-    );
-    await userEvent.type(input, "@");
-    await expect(input).toHaveAttribute("aria-invalid", "false");
-    await expect(input).not.toHaveAccessibleDescription();
-
-    // A comma ends the value without staying in the text.
-    await userEvent.type(input, ",");
-    await expect(input).toHaveValue("octo-org@");
-    await expect(input).toHaveAttribute("aria-invalid", "true");
-
-    const keywords = canvas.getByRole("textbox", { name: "Keywords" });
-    await userEvent.type(keywords, "web{Enter}");
-    await expect(keywords).toHaveAccessibleDescription(
-      "web is already in the list.",
-    );
-
-    const labels = canvas.getByRole("textbox", { name: "Labels" });
-    await userEvent.click(labels);
-    await userEvent.paste("docs, perf");
-    await expect(labels).toHaveValue("perf");
-    await expect(labels).toHaveAccessibleDescription(
-      "The list is limited to 2.",
-    );
-
-    await userEvent.click(canvas.getByRole("button", { name: "Add a topic" }));
-    const topic = canvas.getByRole("textbox", { name: "Topics" });
-    await userEvent.type(topic, "ui{Enter}");
-    await expect(topic).toHaveAccessibleDescription(
-      "ui is already in the list.",
-    );
-    await waitFor(() =>
-      expect(canvas.getByText("ui is already in the list.")).toBeVisible(),
-    );
+    for (const input of inputs("Refused address")) {
+      await userEvent.type(input, "octo-org{Enter}");
+      await expect(input).toHaveAccessibleDescription(
+        "octo-org is not an email address.",
+      );
+    }
+    for (const input of inputs("Refused duplicate")) {
+      await userEvent.type(input, "web{Enter}");
+      await expect(input).toHaveAccessibleDescription(
+        "web is already in the list.",
+      );
+    }
+    for (const input of inputs("Refused over the limit")) {
+      await userEvent.click(input);
+      await userEvent.paste("docs, perf");
+      await expect(input).toHaveAccessibleDescription(
+        "The list is limited to 2.",
+      );
+    }
+    for (const button of canvas.getAllByRole("button", {
+      name: "Add a refused topic",
+    })) {
+      await userEvent.click(button);
+      await userEvent.keyboard("ui{Enter}");
+      await expect(document.activeElement).toHaveAccessibleDescription(
+        "ui is already in the list.",
+      );
+    }
   },
 };
 
@@ -580,6 +566,16 @@ export const TestsInputTagsStory: ThisStory = {
     await step("a list pasted over a refused one is added", async () => {
       const recipients = canvas.getByRole("textbox", { name: "Recipients" });
       await userEvent.type(recipients, "ada{Enter}");
+      await expect(recipients).toHaveValue("ada");
+      await expect(recipients).toHaveAttribute("aria-invalid", "true");
+      // Edited, it is no longer refused.
+      await userEvent.type(recipients, "@");
+      await expect(recipients).toHaveAttribute("aria-invalid", "false");
+      await expect(recipients).not.toHaveAccessibleDescription();
+      // A comma ends the value without staying in the text.
+      await userEvent.type(recipients, ",");
+      await expect(recipients).toHaveValue("ada@");
+      await expect(recipients).toHaveAttribute("aria-invalid", "true");
       await userEvent.clear(recipients);
       await userEvent.paste("ada, bob");
       await expect(recipients).toHaveValue("ada, bob");
