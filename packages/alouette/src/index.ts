@@ -166,6 +166,13 @@ export type { FilterMenuChipProps } from "./ui/actions/FilterMenuChip";
 export { FilterMenuChip } from "./ui/actions/FilterMenuChip";
 export type { MenuItemProps } from "./ui/actions/MenuItem";
 export { MenuItem } from "./ui/actions/MenuItem";
+export type { CommandPaletteProps } from "./ui/actions/CommandPalette";
+export { CommandPalette } from "./ui/actions/CommandPalette";
+export type { CommandPaletteItemProps } from "./ui/actions/CommandPaletteItem";
+export { CommandPaletteItem } from "./ui/actions/CommandPaletteItem";
+export type { CommandPaletteSectionProps } from "./ui/actions/CommandPaletteSection";
+export { CommandPaletteSection } from "./ui/actions/CommandPaletteSection";
+export { useCommandPaletteShortcut } from "./ui/actions/useCommandPaletteShortcut";
 export type {
   SplitButtonControlledProps,
   SplitButtonProps,
