@@ -37,6 +37,7 @@ export default [
             `${import.meta.dirname}/packages/alouette`,
             `${import.meta.dirname}/packages/alouette-dnd`,
             `${import.meta.dirname}/packages/alouette-editor`,
+            `${import.meta.dirname}/packages/alouette-file-tree`,
             `${import.meta.dirname}/packages/alouette-files`,
           ],
         },
@@ -47,7 +48,7 @@ export default [
   // tables, which know neither alouette's named scale nor its utilities.
   {
     files: [
-      "packages/{alouette,alouette-dnd,alouette-editor,alouette-files}/src/**/*.{ts,tsx}",
+      "packages/{alouette,alouette-dnd,alouette-editor,alouette-file-tree,alouette-files}/src/**/*.{ts,tsx}",
     ],
     ignores: [
       "packages/alouette/src/core/tv.ts",
@@ -88,7 +89,7 @@ export default [
   // eslint node resolver cannot follow from a consumer package.
   {
     files: [
-      "packages/{alouette-dnd,alouette-editor,alouette-files,expo-demo-app}/**/*.{ts,tsx}",
+      "packages/{alouette-dnd,alouette-editor,alouette-file-tree,alouette-files,expo-demo-app}/**/*.{ts,tsx}",
     ],
     rules: {
       "import-x/no-unresolved": ["error", { ignore: ["^alouette(/|$)"] }],

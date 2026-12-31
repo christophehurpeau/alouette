@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
+import { NeutralButtonsContext } from "../../core/NeutralButtonsContext";
 import type { StableAccentScopeProps } from "./StableAccentScope";
 import { StableAccentScope } from "./StableAccentScope";
 
@@ -22,8 +23,10 @@ export function PortalAccentScope({
   children,
 }: PortalAccentScopeProps): ReactNode {
   return (
-    <StableAccentScope mode={mode} accent={accent}>
-      {children}
-    </StableAccentScope>
+    <NeutralButtonsContext value={false}>
+      <StableAccentScope mode={mode} accent={accent}>
+        {children}
+      </StableAccentScope>
+    </NeutralButtonsContext>
   );
 }

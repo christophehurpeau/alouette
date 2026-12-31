@@ -42,6 +42,17 @@ const normalizedStories = [
   },
   {
     titlePrefix: "",
+    directory: "../alouette-file-tree/src",
+    files: "**/*.stories.@(ts|tsx)",
+    importPathMatcher: /^\.(?:(?:^|\/|(?:(?:(?!(?:^|\/)\.).)*?)\/)(?!\.)(?=.)[^/]*?\.stories\.(ts|tsx))$/,
+    req: require.context(
+      '../../alouette-file-tree/src',
+      true,
+      /^\.(?:(?:^|\/|(?:(?:(?!(?:^|\/)\.).)*?)\/)(?!\.)(?=.)[^/]*?\.stories\.(ts|tsx))$/
+    ),
+  },
+  {
+    titlePrefix: "",
     directory: "../alouette-files/src",
     files: "**/*.stories.@(ts|tsx)",
     importPathMatcher: /^\.(?:(?:^|\/|(?:(?:(?!(?:^|\/)\.).)*?)\/)(?!\.)(?=.)[^/]*?\.stories\.(ts|tsx))$/,

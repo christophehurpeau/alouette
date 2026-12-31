@@ -167,6 +167,11 @@ export { FilterMenuChip } from "./ui/actions/FilterMenuChip";
 export type { MenuItemProps } from "./ui/actions/MenuItem";
 export { MenuItem } from "./ui/actions/MenuItem";
 export type {
+  ContextMenuProps,
+  ContextMenuTargetParams,
+} from "./ui/actions/ContextMenu";
+export { ContextMenu } from "./ui/actions/ContextMenu";
+export type {
   SplitButtonControlledProps,
   SplitButtonProps,
   SplitButtonUncontrolledProps,
@@ -328,6 +333,19 @@ export type { BulletProps } from "./ui/data/Bullet";
 export { Bullet } from "./ui/data/Bullet";
 export type { CodeProps } from "./ui/data/Code";
 export { Code } from "./ui/data/Code";
+export type {
+  KbdKeyProps,
+  KbdPlatform,
+  KbdProps,
+  KbdShortcutProps,
+} from "./ui/data/Kbd";
+export { Kbd } from "./ui/data/Kbd";
+export type {
+  KbdKey,
+  KbdKeyLabels,
+  KbdLabelledKey,
+  KbdNamedKey,
+} from "./ui/data/resolveKbdKey";
 export type { CodeBlockProps, CodeBlockVariant } from "./ui/data/CodeBlock";
 export { CodeBlock } from "./ui/data/CodeBlock";
 export type {
@@ -337,6 +355,8 @@ export type {
 export { Blockquote, BlockquoteFrame } from "./ui/data/Blockquote";
 export type { CitationProps } from "./ui/data/Citation";
 export { Citation } from "./ui/data/Citation";
+export type { EditableInlineProps } from "./ui/data/EditableInline";
+export { EditableInline } from "./ui/data/EditableInline";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
 export type {

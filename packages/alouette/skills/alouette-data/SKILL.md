@@ -2,18 +2,22 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Tag and TagGroup (values the user can remove), Avatar, Bullet, EditableItem
-  and EditableSection (a value behind an edit button), Code and CodeBlock,
-  Blockquote and Citation, Disclosure (collapsible content). Load when showing
-  a status chip, removable chips (recipients, keywords, applied filters), an
-  icon list, an avatar, a value or section with an edit affordance, code, a
-  quote, collapsible details, or rendering markdown.
+  Tag and TagGroup (values the user can remove), Avatar, Bullet, EditableInline
+  (a value which is its own edit button), EditableItem and EditableSection (a
+  value behind an edit button), Code and CodeBlock, Kbd (a key or a keyboard
+  shortcut), Blockquote and Citation, Disclosure (collapsible content). Load when
+  showing a status chip, removable chips (recipients, keywords, applied filters),
+  an icon list, an avatar, a value or section with an edit affordance, code, a
+  shortcut hint, a quote, collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
   - packages/alouette/src/ui/data/Tag.tsx
   - packages/alouette/src/ui/data/Tag.stories.tsx
   - packages/alouette/src/ui/data/TagGroup.tsx
+  - packages/alouette/src/ui/data/TagGroup.stories.tsx
+  - packages/alouette/src/ui/data/EditableInline.tsx
+  - packages/alouette/src/ui/data/EditableInline.stories.tsx
   - packages/alouette/src/ui/data/EditableItem.tsx
   - packages/alouette/src/ui/data/EditableItem.stories.tsx
   - packages/alouette/src/ui/containers/EditableSection.tsx
@@ -22,6 +26,10 @@ sources:
   - packages/alouette/src/ui/data/Bullet.stories.tsx
   - packages/alouette/src/ui/data/Code.tsx
   - packages/alouette/src/ui/data/CodeBlock.tsx
+  - packages/alouette/src/ui/data/Kbd.tsx
+  - packages/alouette/src/ui/data/Kbd.web.tsx
+  - packages/alouette/src/ui/data/kbdSymbolIcons.ts
+  - packages/alouette/src/ui/data/resolveKbdKey.ts
   - packages/alouette/src/ui/data/Blockquote.tsx
   - packages/alouette/src/ui/data/Citation.tsx
   - packages/alouette/src/ui/data/Avatar.tsx
@@ -185,6 +193,32 @@ import { Blockquote, Citation, Code, CodeBlock, Paragraph } from "alouette";
 When to `wrap`, `variant`, `BlockquoteFrame` and `Citation`'s link:
 [references/code-and-quotes.md](references/code-and-quotes.md).
 
+## Kbd
+
+`Kbd` shows a key, or a shortcut with one cap per key, inside a sentence or at the
+end of a row. It binds nothing: the app listens to the keyboard itself. `children`
+is the text of one key, shown as it is. `keys` is a shortcut, and draws `Mod`,
+`Control`, `Alt`, `Shift`, `Enter` and the arrows as the user's platform prints
+them: `Mod` is Command on Apple platforms and Ctrl elsewhere.
+
+```tsx
+import { Kbd, Paragraph } from "alouette";
+
+<Paragraph>
+  Press <Kbd keys={["Mod", "K"]} /> to search and <Kbd>Esc</Kbd> to close.
+</Paragraph>;
+```
+
+- `keyLabels` translates the key names, by the resolved key:
+  `{ Command: "Commande", Control: "Strg" }`. Symbols are read aloud by these
+  names.
+- `platform="apple" | "other"` forces a keyboard, for a page documenting both.
+- Inside a `Text` it follows the size of that text: give it no size class. On
+  native the keys are then named in words, without a border.
+- At the end of a row the shortcut is secondary to the label: give it
+  `className="text-muted"`.
+- `Tooltip`'s `content` is plain text and takes no `Kbd`.
+
 ## Disclosure
 
 `Disclosure` shows or hides its children under a caret row. Its `label` is
@@ -218,7 +252,19 @@ own **no** editor and no state: they call `onEdit`.
 
 When the editor is a modal form, use `FormEditableItem` /
 `FormEditableSection` (alouette-forms/SKILL.md) rather than wiring `onEdit`
-yourself. Props and how to choose between the two:
+yourself.
+
+A short value alone, edited where it stands (a page title, a name, a date), is an
+`EditableInline`: the value is the button. Its ground shows on hover, its pencil on
+hover and keyboard focus.
+
+```tsx
+<EditableInline editAriaLabel={`Edit name, ${name}`} onEdit={startEditing}>
+  <Text>{name}</Text>
+</EditableInline>
+```
+
+Props and how to choose between the three:
 [references/editable-displays.md](references/editable-displays.md).
 
 ## Common Mistakes

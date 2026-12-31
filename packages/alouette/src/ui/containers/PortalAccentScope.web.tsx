@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useDensity } from "../../core/DensityContext";
+import { NeutralButtonsContext } from "../../core/NeutralButtonsContext";
 import {
   useCurrentColorMode,
   useCurrentScopedTheme,
@@ -33,7 +34,9 @@ export function PortalAccentScope({
   return (
     <ScopedTheme theme={modeToUse}>
       <ScopedTheme theme={theme}>
-        <DensityScope density={density}>{children}</DensityScope>
+        <NeutralButtonsContext value={false}>
+          <DensityScope density={density}>{children}</DensityScope>
+        </NeutralButtonsContext>
       </ScopedTheme>
     </ScopedTheme>
   );

@@ -74,13 +74,19 @@ under the banner. They render inside the frame, below the text, right-aligned.
 Use a `DecisionBar` for a decision (Cancel and a primary action), a single
 `Button` otherwise.
 
+A button there is neutral by default: the banner already carries the accent, and
+an accented `tonal` button dissolves into it. Pass an `accent` only for an action
+that has its own, such as a deletion, with `variant="filled"`.
+
 ```tsx
 <WarningMessage
   onDismiss={hide}
   dismissIconAriaLabel="Dismiss"
   actions={
     <DecisionBar
-      primary={<Button text="Delete" onPress={remove} />}
+      primary={
+        <Button variant="filled" accent="danger" text="Delete" onPress={remove} />
+      }
       onDismiss={hide}
     />
   }
