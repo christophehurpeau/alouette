@@ -4,11 +4,12 @@ description: >
   The controls that take a value from the user: InputText, TextArea,
   InputPassword, InputSearch, InputCode (a one-time code), InputNumber (a number
   with minus and plus buttons), Select, FilterableSelect, InputTextAutocomplete,
-  Switch, Checkbox, radio, segmented and card choices for one or several values,
-  ColorModePicker. Load when adding a text field, a password or code field, a
-  quantity stepper or number field, a search bar, a dropdown, a searchable
-  picker, a toggle, checkboxes, radio buttons, a segmented choice, or a
-  light/dark switch. Form binding is alouette-forms.
+  Switch, Slider (a number on a track), Checkbox, radio, segmented and card
+  choices for one or several values, ColorModePicker. Load when adding a text
+  field, a password or code field, a quantity stepper or number field, a search
+  bar, a dropdown, a searchable picker, a toggle, a volume or opacity slider,
+  checkboxes, radio buttons, a segmented choice, or a light/dark switch. Form
+  binding is alouette-forms.
 sources:
   - packages/alouette/src/ui/inputs/InputText.tsx
   - packages/alouette/src/ui/inputs/InputPassword.tsx
@@ -38,6 +39,9 @@ sources:
   - packages/alouette/src/ui/inputs/TextArea.tsx
   - packages/alouette/src/ui/inputs/Switch.tsx
   - packages/alouette/src/ui/inputs/Switch.web.tsx
+  - packages/alouette/src/ui/inputs/Slider.tsx
+  - packages/alouette/src/ui/inputs/Slider.stories.tsx
+  - packages/alouette/src/ui/inputs/sliderValue.ts
   - packages/alouette/src/ui/inputs/RadioGroup.tsx
   - packages/alouette/src/ui/inputs/Radio.tsx
   - packages/alouette/src/ui/inputs/RadioButtonGroup.tsx
@@ -171,6 +175,40 @@ Files and images are `FileInput` and `ImagePicker`, from the separate
 A `Switch` has no label of its own: name it with `aria-label`, or
 `aria-labelledby` pointing at the visible text beside it.
 
+### Slider
+
+For a number whose place in a range matters more than its exact value (a volume,
+an opacity, a quota). A number the user already knows (an age, a port) is an
+`InputText mode="number"`, and a choice among a few named values a
+`RadioButtonGroup`.
+
+```tsx
+<View className="flex-row items-center gap-m">
+  <Slider
+    aria-labelledby={labelId}
+    min={50}
+    max={500}
+    step={50}
+    formatValue={(value) => `${value} GB`}
+    value={size}
+    onValueChange={setSize}
+    onValueCommit={saveSize}
+  />
+  <Text className="min-w-[64px] text-right">{`${size} GB`}</Text>
+</View>
+```
+
+- It shows no number: render the value beside it, in a `Text` of a fixed minimum
+  width, so the track does not resize as the digits change.
+- `onValueChange` runs at each value the thumb goes through; send a request from
+  `onValueCommit`, called once when the drag or the key press ends.
+- `formatValue` is what a screen reader says, for a value with a unit.
+- It fills its row; bound it with `className="max-w-[320px]"`.
+- In a `FormField`: `ref={field.ref}` `value={field.value}`
+  `onValueChange={field.onChange}`, plus `FormItem`'s `aria-labelledby` /
+  `aria-describedby` / `invalid`. It always has a value, so it takes no
+  `aria-required`.
+
 ### Select, autocomplete and single-select groups
 
 | The user                                              | Use                                    |
@@ -185,6 +223,7 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | picks several visible options                         | `CheckboxGroup` or `CheckboxCardGroup` |
 | opts in, in a form                                    | a standalone `Checkbox`                |
 | turns a setting on, applied at once                   | `Switch`                               |
+| sets a number by its place in a range                 | `Slider`                               |
 | picks light, dark or system                           | `ColorModePicker`                      |
 
 The two selects and the autocomplete take `options` as data; the groups compose
