@@ -1,0 +1,7 @@
+@import "alouette/core.css";
+@import "alouette/default-palette.css";
+@import "alouette-editor/editor.css";
+
+@source '../../alouette/src';
+@source '../../alouette-editor/src';
+@source '.';

@@ -1,0 +1,98 @@
+---
+interface Props {
+  /** The story's id in Storybook: `alouette-actions-button--neutral-accent`. */
+  id: string;
+  /** Names the frame for assistive tech. */
+  title: string;
+  /**
+   * Height before the story has rendered, and for good when Storybook is
+   * served from another origin: the frame then cannot be measured.
+   */
+  height: number;
+}
+
+const { id, title, height } = Astro.props;
+const storybookUrl: string =
+  import.meta.env.STORYBOOK_URL ??
+  `${import.meta.env.BASE_URL.replace(/\/$/, "")}/storybook`;
+const storyUrl = `${storybookUrl}/iframe.html?id=${id}&viewMode=story`;
+---
+
+<figure class="story-embed not-content">
+  <iframe
+    src={storyUrl}
+    data-story-url={storyUrl}
+    title={title}
+    height={height}
+    loading="lazy"
+  ></iframe>
+  <figcaption>
+    <a href={`${storybookUrl}/?path=/story/${id}`} target="_blank">
+      Open in Storybook
+    </a>
+  </figcaption>
+</figure>
+
+<style>
+  .story-embed {
+    margin-block: 1rem;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 16px;
+  }
+
+  figcaption {
+    margin-top: 0.25rem;
+    font-size: var(--sl-text-sm);
+    text-align: end;
+  }
+
+  a {
+    color: var(--sl-color-text-accent);
+  }
+</style>
+
+<script>
+  // A story renders in the mode of Storybook's `mode` global: follow the
+  // site's own light / dark switch.
+  function applyTheme(): void {
+    const { theme } = document.documentElement.dataset;
+    for (const frame of document.querySelectorAll<HTMLIFrameElement>(
+      "iframe[data-story-url]",
+    )) {
+      const url = `${frame.dataset.storyUrl}&globals=mode:${theme === "dark" ? "dark" : "light"}`;
+      if (frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+    }
+  }
+
+  // Served from the site's own origin, a story is measured and its frame
+  // takes its height.
+  function fitToStory(frame: HTMLIFrameElement): void {
+    try {
+      const root = frame.contentDocument?.querySelector("#storybook-root");
+      if (!root) return;
+      new ResizeObserver(() => {
+        frame.height = String(root.scrollHeight);
+      }).observe(root);
+    } catch {
+      // Another origin: the frame keeps its `height`.
+    }
+  }
+
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>(
+    "iframe[data-story-url]",
+  )) {
+    frame.addEventListener("load", () => {
+      fitToStory(frame);
+    });
+  }
+
+  applyTheme();
+  new MutationObserver(applyTheme).observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  });
+</script>

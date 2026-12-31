@@ -1,0 +1,48 @@
+---
+import { componentDoc } from "../props.ts";
+
+interface Props {
+  /** Source file, from `packages/alouette/src`. */
+  file: string;
+  name: string;
+}
+
+const { file, name } = Astro.props;
+const props = Object.values(componentDoc(file, name).props);
+---
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    {props.map((prop) => (
+      <tr>
+        <td>
+          <code>{prop.name}</code>
+          {prop.required ? " *" : null}
+        </td>
+        <td>
+          <code>{prop.type.raw ?? prop.type.name}</code>
+        </td>
+        <td>{prop.description}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+</style>

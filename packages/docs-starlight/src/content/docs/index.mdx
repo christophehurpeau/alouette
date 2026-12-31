@@ -1,0 +1,58 @@
+---
+title: Getting started
+description: Install alouette and render a first component.
+---
+
+import StoryEmbed from "../../components/StoryEmbed.astro";
+
+alouette is a design system for React Native and the web, styled with
+NativeWind v5 and Tailwind CSS v4. One codebase renders on iOS, Android and
+web.
+
+## Install
+
+```bash
+npm install alouette
+npm install nativewind@5.0.0-rc.2 tailwindcss@^4 react-native-reanimated react-native-svg
+```
+
+## Wire the app
+
+```js title="metro.config.cjs"
+const { withAlouetteConfig } = require("alouette/metro.cjs");
+const { getDefaultConfig } = require("expo/metro-config");
+
+module.exports = withAlouetteConfig(getDefaultConfig(__dirname));
+```
+
+```css title="src/global.css"
+@import "alouette/global.css";
+
+@source "./**/*.{ts,tsx}";
+@source "../node_modules/alouette/src/**/*.{ts,tsx,js}";
+```
+
+```tsx
+import "./global.css";
+import { AlouetteProvider, Button } from "alouette";
+import { themeVariables } from "alouette/defaultThemeVariables";
+
+export function App() {
+  return (
+    <AlouetteProvider themeVariables={themeVariables}>
+      <Button text="Save" onPress={save} />
+    </AlouetteProvider>
+  );
+}
+```
+
+## A first component
+
+The frame below is a story of the Storybook, which stays the workbench where
+every state of a component is built and tested.
+
+<StoryEmbed
+  id="alouette-actions-button--preview-button-story"
+  title="Button"
+  height={110}
+/>

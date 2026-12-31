@@ -1,0 +1,14 @@
+/* Starlight in alouette's fonts and brand accent (default palette, sRGB). */
+:root {
+  --sl-font: "Sora";
+  --sl-font-mono: "Chivo Mono";
+  --sl-color-accent-low: #0e2831;
+  --sl-color-accent: #184f61;
+  --sl-color-accent-high: #9edef7;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #bde2f1;
+  --sl-color-accent: #0a6783;
+  --sl-color-accent-high: #07556d;
+}

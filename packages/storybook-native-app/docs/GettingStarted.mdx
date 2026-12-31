@@ -1,0 +1,59 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as ButtonStories from "../../alouette/src/ui/actions/Button.stories";
+
+<Meta title="Docs/Getting started" />
+
+# Getting started
+
+alouette is a design system for React Native and the web, styled with
+NativeWind v5 and Tailwind CSS v4. One codebase renders on iOS, Android and
+web.
+
+## Install
+
+```bash
+npm install alouette
+npm install nativewind@5.0.0-rc.2 tailwindcss@^4 react-native-reanimated react-native-svg
+```
+
+## Wire the app
+
+```js
+// metro.config.cjs
+const { withAlouetteConfig } = require("alouette/metro.cjs");
+const { getDefaultConfig } = require("expo/metro-config");
+
+module.exports = withAlouetteConfig(getDefaultConfig(__dirname));
+```
+
+```css
+/* src/global.css */
+@import "alouette/global.css";
+
+@source "./**/*.{ts,tsx}";
+@source "../node_modules/alouette/src/**/*.{ts,tsx,js}";
+```
+
+```tsx
+import "./global.css";
+import { AlouetteProvider, Button } from "alouette";
+import { themeVariables } from "alouette/defaultThemeVariables";
+
+export function App() {
+  return (
+    <AlouetteProvider themeVariables={themeVariables}>
+      <Button text="Save" onPress={save} />
+    </AlouetteProvider>
+  );
+}
+```
+
+## A first component
+
+A story rendered inside the page, with its source and controls one click away:
+
+<Canvas of={ButtonStories.PreviewButtonStory} />
+
+The secondary action beside a primary one is neutral `soft`:
+
+<Canvas of={ButtonStories.NeutralAccent} />

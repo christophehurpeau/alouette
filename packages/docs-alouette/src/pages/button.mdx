@@ -1,0 +1,35 @@
+import buttonProps from "virtual:alouette-props/ui/actions/Button";
+import * as ButtonStories from "alouette/ui/actions/Button.stories";
+import { Example } from "../components/Example.tsx";
+import { PropsTable } from "../components/PropsTable.tsx";
+import { StoryExample } from "../components/StoryExample.tsx";
+import { DecisionActions } from "../examples/DecisionActions.tsx";
+import decisionActionsSource from "../examples/DecisionActions.tsx?raw";
+
+# Button
+
+A press that runs an action. It carries its hover, press, focus and disabled
+states, and takes the accent of the nearest accent scope.
+
+## The secondary action is neutral soft
+
+Beside a primary action, the other one is `accent="neutral" variant="soft"`: a
+text button with no ground to compete with the primary.
+
+<Example source={decisionActionsSource}>
+  <DecisionActions />
+</Example>
+
+## A neutral button
+
+This is the `NeutralAccent` story of the library, rendered in the page: the
+stories stay the one set of examples, and their `play` functions keep testing
+them.
+
+<StoryExample stories={ButtonStories} name="NeutralAccent" />
+
+## Props
+
+Read from `ButtonProps` and its JSDoc when the site is built.
+
+<PropsTable components={buttonProps} name="Button" />

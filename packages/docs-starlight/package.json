@@ -1,0 +1,25 @@
+{
+  "name": "docs-starlight",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Documentation prototype: an Astro Starlight site embedding the Storybook stories",
+  "license": "ISC",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm run prepare-content && ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "dev": "pnpm run prepare-content && ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "prepare-content": "node scripts/prepare.ts",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "react-docgen-typescript": "2.4.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "engines": {
+    "node": "^24.24.0 || >=26.15.0"
+  }
+}
