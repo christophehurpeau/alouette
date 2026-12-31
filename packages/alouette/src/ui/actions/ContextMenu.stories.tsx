@@ -574,7 +574,7 @@ export const ContextMenuBrowserMenuTestsStory: ThisStory = {
       }),
     ).toBe(true);
     // From the keyboard too, the key going to the body when nothing is focused.
-    await fireEvent.pointerDown(canvasElement);
+    await fireEvent.pointerDown(text, { clientX: 0, clientY: 0 });
     await fireEvent.keyDown(document.body, { key: "F10", shiftKey: true });
     await expect(
       await leavesBrowserMenu(async () => {
