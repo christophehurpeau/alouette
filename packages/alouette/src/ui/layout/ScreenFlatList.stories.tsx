@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import {
@@ -29,6 +29,7 @@ export default {
 - Edges default to everything an ancestor \`SafeAreaScope\` has not declared consumed; \`edges\` overrides them per screen
 - Insets are native-only: \`useSafeAreaInsets\` is stubbed to zeros on web
 - \`header\` / \`footer\` scroll the app's chrome with the rows, as \`AppShell\` does: the header owns the top inset, the frame takes the bar's ground past the top, and the footer stays at the bottom of a short list. They sit in the content container, so leave it unpadded and give the rows their column (\`page-container\`); \`ListHeaderComponent\` / \`ListFooterComponent\` stay the screen's own, between the chrome and the rows
+- On web, a list given a slot holds the page's \`main\` landmark: its rows and its own list header and footer, without the app's chrome
 
 ### Usage
 ~~~tsx
@@ -221,6 +222,17 @@ function TogglingHeaderContactScreenList(): ReactNode {
   );
 }
 
+function VirtualizedContactScreenList(): ReactNode {
+  return (
+    <ContactScreenListWithChrome
+      label="Virtualized list"
+      contacts={Array.from({ length: 300 }, (_, index) => ({
+        name: `Contact ${index}`,
+      }))}
+    />
+  );
+}
+
 function UnderNativeHeaderContactScreenList(): ReactNode {
   return (
     <SafeAreaScope topOverlayHeight={48}>
@@ -299,6 +311,14 @@ export const TestsStory: StoryObj = {
       <Story.Section title="Under a transparent native header">
         <UnderNativeHeaderContactScreenList />
       </Story.Section>
+
+      <Story.Section title="More rows than are rendered">
+        <VirtualizedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Without slots">
+        <ContactScreenList />
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -367,5 +387,47 @@ export const TestsStory: StoryObj = {
       within(underNativeHeader).getByRole("banner").getBoundingClientRect()
         .top - underNativeHeader.getBoundingClientRect().top,
     ).toBeCloseTo(48, 0);
+
+    // The screen's own list header and the rows are the main landmark, the
+    // app's chrome is beside it. An empty header slot keeps it.
+    const main = listCanvas.getByRole("main");
+    await expect(main).toContainElement(listCanvas.getByText("Contacts"));
+    await expect(main).toContainElement(listCanvas.getByText("Aaron"));
+    await expect(main).not.toContainElement(listCanvas.getByRole("banner"));
+    await expect(main).not.toContainElement(
+      listCanvas.getByRole("contentinfo"),
+    );
+    await expect(withoutHeaderCanvas.getByRole("main")).toBeInTheDocument();
+
+    // Without a slot, the list may be in a shell which has its own landmark.
+    await expect(canvas.getAllByRole("main")).toHaveLength(
+      canvas.getAllByRole("contentinfo").length + 1,
+    );
+
+    // The rows rendered follow the scroll: down to the last one, then back in
+    // the middle, where those of both ends are gone.
+    const virtualized = canvas.getByLabelText("Virtualized list");
+    const virtualizedCanvas = within(virtualized);
+    await waitFor(
+      () => {
+        virtualized.scrollTop = virtualized.scrollHeight;
+        return expect(
+          virtualizedCanvas.getByText("Contact 299"),
+        ).toBeInTheDocument();
+      },
+      { timeout: 10_000 },
+    );
+    virtualized.scrollTop = virtualized.scrollHeight / 2;
+    await waitFor(() =>
+      expect(virtualizedCanvas.queryByText("Contact 299")).toBeNull(),
+    );
+    const virtualizedBox = virtualized.getBoundingClientRect();
+    const visibleRows = virtualizedCanvas
+      .getAllByText(/^Contact \d+$/)
+      .filter((row) => {
+        const { top, bottom } = row.getBoundingClientRect();
+        return bottom > virtualizedBox.top && top < virtualizedBox.bottom;
+      });
+    await expect(visibleRows.length).toBeGreaterThanOrEqual(4);
   },
 };

@@ -19,7 +19,9 @@ sources:
   - packages/alouette/src/ui/layout/ScreenScrollView.tsx
   - packages/alouette/src/ui/layout/ScreenFlatList.tsx
   - packages/alouette/src/ui/layout/ScreenSectionList.tsx
+  - packages/alouette/src/ui/layout/screenListSlots.shared.tsx
   - packages/alouette/src/ui/layout/useScreenListSlots.tsx
+  - packages/alouette/src/ui/layout/useScreenListSlots.web.tsx
   - packages/alouette/src/ui/layout/screenChrome.ts
   - packages/alouette/src/core/SafeAreaEdgesContext.tsx
   - packages/alouette/src/core/resolveScreenSafeAreaPadding.ts
