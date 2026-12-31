@@ -181,7 +181,18 @@ export const SearchListVariantsStory: ThisStory = {
         </ProjectList>
       </Story.Section>
       <Story.Section title="Pending">
-        <ProjectList pending defaultQuery="lark" />
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="with options">
+            <View className="w-[320px]">
+              <ProjectList pending defaultQuery="lark" />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="without options">
+            <View className="w-[320px]">
+              <ProjectList pending defaultQuery="penguin" options={[]} />
+            </View>
+          </StoryGrid.Col>
+        </StoryGrid.Row>
       </Story.Section>
       <Story.Section title="Custom filter, on the path">
         <ProjectList
