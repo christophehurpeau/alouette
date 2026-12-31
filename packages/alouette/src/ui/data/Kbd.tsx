@@ -165,7 +165,7 @@ export function Kbd({
     <View
       accessible
       aria-label={resolvedKeys.map(({ label }) => label).join(" ")}
-      className="flex-row gap-[2px]"
+      className="flex-row gap-xxs"
     >
       {resolvedKeys.map(({ label, symbol }, index) => (
         // oxlint-disable-next-line react/no-array-index-key
