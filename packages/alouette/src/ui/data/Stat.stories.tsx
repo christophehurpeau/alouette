@@ -3,9 +3,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ChartLineRegularIcon } from "alouette-icons/phosphor-icons/ChartLine";
 import { TimerRegularIcon } from "alouette-icons/phosphor-icons/Timer";
 import { UsersRegularIcon } from "alouette-icons/phosphor-icons/Users";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { Button } from "../actions/Button";
 import { Box } from "../containers/Box";
+import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { Stat } from "./Stat";
@@ -37,7 +38,9 @@ export default {
 - \`Stat\` draws no surface: put it in a card, or straight in a header
 - \`sentiment\` is independent from \`direction\`: a churn going down is \`positive\`
 - The app formats the value. A number is shown as is and rises or drops when it changes
-- \`valueClassName\` sizes the figure, its loading placeholder included`,
+- \`valueClassName\` sizes the figure, its loading placeholder included
+- \`trendPlacement="end"\` puts the trend on the line of the figure, and the \`size\` of the \`StatTrend\` goes with it
+- Under a heading that already names the figure, \`aria-labelledby\` replaces \`label\``,
       },
     },
   },
@@ -46,7 +49,16 @@ export default {
     value: { description: "The figure", control: "text" },
     unit: { description: "Follows the value, smaller", control: "text" },
     trend: { description: "A StatTrend", control: false },
+    trendPlacement: {
+      description: "Below the figure, or at its end on the same line",
+      control: "inline-radio",
+      options: ["below", "end"],
+    },
     icon: { description: "Leads the label", control: false },
+    "aria-labelledby": {
+      description: "The id of a text naming the figure, in place of label",
+      control: false,
+    },
     loading: {
       description: "Replaces the value and the trend with placeholders",
       control: "boolean",
@@ -117,6 +129,43 @@ function StatGrid({ loading }: { loading?: boolean }): ReactNode {
           trend={<StatTrend direction="flat" label="Same as last month" />}
         />
       </StatCard>
+    </View>
+  );
+}
+
+function HeadedStat({
+  title,
+  loading,
+}: {
+  title: string;
+  loading?: boolean;
+}): ReactNode {
+  const titleId = useId();
+  return (
+    <View className="gap-xs">
+      <Text
+        id={titleId}
+        role="heading"
+        aria-level={3}
+        className="font-body-bold text-lg"
+      >
+        {title}
+      </Text>
+      <Stat
+        aria-labelledby={titleId}
+        value="88.42 kB"
+        valueClassName="text-3xl"
+        loading={loading}
+        trendPlacement="end"
+        trend={
+          <StatTrend
+            size="lg"
+            direction="up"
+            sentiment="negative"
+            label={loading ? "" : "1.02 kB"}
+          />
+        }
+      />
     </View>
   );
 }
@@ -245,6 +294,90 @@ export const StatVariantsStory: ThisStory = {
         </View>
       </Story.Section>
 
+      <Story.Section withSurface title="Loading, value not known yet">
+        <Stat
+          loading
+          label="Active users"
+          trend={<StatTrend direction="flat" label="" />}
+        />
+      </Story.Section>
+
+      <Story.Section withSurface title="Trend at the end">
+        <Stat
+          label="Bundle size"
+          value="88.42"
+          unit="kB"
+          trendPlacement="end"
+          trend={
+            <StatTrend
+              direction="up"
+              sentiment="negative"
+              label="1.02 kB vs main"
+            />
+          }
+        />
+      </Story.Section>
+
+      <Story.Section withSurface title="Trend at the end, loading">
+        <Stat
+          loading
+          label="Bundle size"
+          trendPlacement="end"
+          trend={<StatTrend direction="flat" label="" />}
+        />
+      </Story.Section>
+
+      <Story.Section withSurface title="Trend at the end, in a narrow frame">
+        <View className="w-[240px]">
+          <Stat
+            label="Bundle size"
+            value="88.42"
+            unit="kB"
+            trendPlacement="end"
+            trend={
+              <StatTrend
+                direction="up"
+                sentiment="negative"
+                label="1.02 kB more than the last report of the base branch"
+              />
+            }
+          />
+        </View>
+      </Story.Section>
+
+      <Story.Section withSurface title="Trend sizes">
+        <Stat
+          label="sm"
+          value="88.42 kB"
+          trendPlacement="end"
+          trend={<StatTrend size="sm" direction="up" label="1.02 kB" />}
+        />
+        <Stat
+          label="md"
+          value="88.42 kB"
+          trendPlacement="end"
+          trend={<StatTrend size="md" direction="up" label="1.02 kB" />}
+        />
+        <Stat
+          label="lg"
+          value="88.42 kB"
+          valueClassName="text-3xl"
+          trendPlacement="end"
+          trend={<StatTrend size="lg" direction="up" label="1.02 kB" />}
+        />
+        <Stat
+          label="xl"
+          value="88.42 kB"
+          valueClassName="text-5xl"
+          trendPlacement="end"
+          trend={<StatTrend size="xl" direction="up" label="1.02 kB" />}
+        />
+      </Story.Section>
+
+      <Story.Section withSurface title="Named by a heading">
+        <HeadedStat title="Bundle size of alouette" />
+      </Story.Section>
+
       <Story.Section title="Long content in a narrow card">
         <View className="flex-row flex-wrap items-start gap-md">
           <Box className="surface w-[240px]">
@@ -355,6 +488,10 @@ export const StatTestsStory: ThisStory = {
           }
         />
       </Story.Section>
+      <Story.Section withSurface title="Named by a heading, trend at the end">
+        <HeadedStat title="Bundle size" />
+        <HeadedStat loading title="Bundle size, loading" />
+      </Story.Section>
       <Story.Section withSurface title="Live value">
         <LiveStat />
       </Story.Section>
@@ -406,6 +543,30 @@ export const StatTestsStory: ThisStory = {
         1,
       );
       await expect(within(reloading).queryByRole("img")).toBe(null);
+    });
+
+    await step("a heading names the group in place of the label", async () => {
+      const stat = canvas.getByRole("group", { name: "Bundle size" });
+      await expect(within(stat).getByText("88.42 kB")).toBeVisible();
+      await expect(within(stat).queryByText("Bundle size")).toBe(null);
+    });
+
+    await step("a trend at the end sits on the line of the value", async () => {
+      const stat = canvas.getByRole("group", { name: "Bundle size" });
+      const loading = canvas.getByRole("group", {
+        name: "Bundle size, loading",
+      });
+      const value = within(stat).getByText("88.42 kB").getBoundingClientRect();
+      const trend = within(stat)
+        .getByRole("img", { name: "up 1.02 kB, negative" })
+        .getBoundingClientRect();
+
+      await expect(trend.left).toBeGreaterThan(value.right);
+      await expect(trend.bottom).toBeLessThanOrEqual(value.bottom);
+      await expect(loading.getBoundingClientRect().height).toBeCloseTo(
+        stat.getBoundingClientRect().height,
+        1,
+      );
     });
 
     await step("a number rises as it grows, drops as it shrinks", async () => {

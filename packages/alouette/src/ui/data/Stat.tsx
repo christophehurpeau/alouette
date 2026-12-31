@@ -14,7 +14,9 @@ const statVariants = tv({
     // stays on the first line of a label that wraps.
     icon: "h-[1.225rem] shrink-0 justify-center",
     label: "shrink text-sm text-muted",
-    figure: "flex-row flex-wrap items-baseline gap-x-xxs",
+    figure: "shrink flex-row flex-wrap items-baseline gap-x-xxs",
+    // The figure and a trend at its end, which wraps below when out of room.
+    line: "flex-row flex-wrap items-baseline gap-x-m gap-y-xxs",
     value: "shrink font-heading-bold text-2xl tabular-nums",
     unit: "shrink text-base text-muted",
   },
@@ -49,29 +51,64 @@ function StatPlaceholder({ line, children }: StatPlaceholderProps): ReactNode {
   );
 }
 
-export interface StatProps {
-  /** What the figure measures. Names the group for assistive tech. */
-  label: string;
-  /**
-   * The figure, formatted by the app. A number is shown as is, and rises or
-   * drops into place when it changes. Left out only while `loading`.
-   */
-  value?: number | string;
+export type StatTrendPlacement = "below" | "end";
+
+interface StatBaseProps {
   /** Follows the value, smaller: `"ms"`, `"EUR"`. */
   unit?: string;
   /** A `StatTrend`. */
   trend?: ReactNode;
-  /** Leads the label, tinted with the current accent. Decorative. */
-  icon?: SVGIconElement;
   /**
-   * Replaces the value and the trend with placeholders of the same height.
-   * Pass a `trend` while loading too, even an empty one, to hold its line.
+   * `"end"` puts the trend after the figure, on its baseline, and below it only
+   * when they do not fit on one line. Defaults to `"below"`.
    */
-  loading?: boolean;
+  trendPlacement?: StatTrendPlacement;
   /** Sizes the figure, its placeholder included: `"text-4xl"`. */
   valueClassName?: string;
   className?: string;
 }
+
+interface StatLabelProps {
+  /** What the figure measures. Names the group for assistive tech. */
+  label: string;
+  /** Leads the label, tinted with the current accent. Decorative. */
+  icon?: SVGIconElement;
+  "aria-labelledby"?: never;
+}
+
+interface StatLabelledbyProps {
+  label?: never;
+  icon?: never;
+  /**
+   * The `id` of a text already on screen that says what the figure measures, as
+   * the heading of its card, in place of `label`. Native does not link the two:
+   * put that text right before the `Stat`.
+   */
+  "aria-labelledby": string;
+}
+
+interface StatLoadedProps {
+  /**
+   * The figure, formatted by the app. A number is shown as is, and rises or
+   * drops into place when it changes.
+   */
+  value: number | string;
+  loading?: false;
+}
+
+interface StatLoadingProps {
+  /** The last known figure, if any: hidden, it only holds its room. */
+  value?: number | string;
+  /**
+   * Replaces the value and the trend with placeholders of the same height.
+   * Pass a `trend` while loading too, even an empty one, to hold its line.
+   */
+  loading: true;
+}
+
+export type StatProps = StatBaseProps &
+  (StatLabelledbyProps | StatLabelProps) &
+  (StatLoadedProps | StatLoadingProps);
 
 /**
  * One key figure: its label, its value and how it moved, announced as one unit.
@@ -82,10 +119,12 @@ export function Stat({
   value,
   unit,
   trend,
+  trendPlacement = "below",
   icon,
   loading = false,
   valueClassName,
   className,
+  "aria-labelledby": ariaLabelledby,
 }: StatProps): ReactNode {
   const labelId = useId();
   const styles = statVariants();
@@ -93,44 +132,55 @@ export function Stat({
   const unitText =
     unit === undefined ? null : <Text className={styles.unit()}>{unit}</Text>;
 
+  const figure = (
+    <View className={styles.figure()}>
+      {typeof value === "number" && !loading ? (
+        <CountText count={value} className={valueClasses} />
+      ) : (
+        // A no-break space holds the line of a value not known yet.
+        <Text className={valueClasses}>{value ?? "\u00A0"}</Text>
+      )}
+      {unitText}
+    </View>
+  );
+  const isTrendAtEnd = Boolean(trend) && trendPlacement === "end";
+  const valueLine = isTrendAtEnd ? (
+    <View className={styles.line()}>
+      {figure}
+      {trend}
+    </View>
+  ) : (
+    figure
+  );
+  const trendLine = isTrendAtEnd ? null : trend;
+
   return (
     <View
-      {...statGroupProps(labelId)}
+      {...statGroupProps(ariaLabelledby ?? labelId)}
       aria-busy={loading}
       className={styles.frame({ class: className })}
     >
-      <View className={styles.header()}>
-        {icon ? (
-          <View aria-hidden className={styles.icon()}>
-            <Icon icon={icon} size={16} className="text-accent" />
-          </View>
-        ) : null}
-        <Text id={labelId} className={styles.label()}>
-          {label}
-        </Text>
-      </View>
-      {loading ? (
-        <StatPlaceholder line="value">
-          <View className={styles.figure()}>
-            {/* A no-break space holds the line of a value not known yet. */}
-            <Text className={valueClasses}>{value ?? "\u00A0"}</Text>
-            {unitText}
-          </View>
-        </StatPlaceholder>
-      ) : (
-        <View className={styles.figure()}>
-          {typeof value === "number" ? (
-            <CountText count={value} className={valueClasses} />
-          ) : (
-            <Text className={valueClasses}>{value}</Text>
-          )}
-          {unitText}
+      {label === undefined ? null : (
+        <View className={styles.header()}>
+          {icon ? (
+            <View aria-hidden className={styles.icon()}>
+              <Icon icon={icon} size={16} className="text-accent" />
+            </View>
+          ) : null}
+          <Text id={labelId} className={styles.label()}>
+            {label}
+          </Text>
         </View>
       )}
-      {loading && trend ? (
-        <StatPlaceholder line="trend">{trend}</StatPlaceholder>
+      {loading ? (
+        <StatPlaceholder line="value">{valueLine}</StatPlaceholder>
       ) : (
-        trend
+        valueLine
+      )}
+      {loading && trendLine ? (
+        <StatPlaceholder line="trend">{trendLine}</StatPlaceholder>
+      ) : (
+        trendLine
       )}
     </View>
   );

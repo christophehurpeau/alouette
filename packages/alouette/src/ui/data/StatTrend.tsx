@@ -30,19 +30,36 @@ import {
 const statTrendVariants = tv({
   slots: {
     frame: "flex-row items-start gap-xxs",
-    // One text-sm line tall (--text-sm × --text-sm--line-height): the glyph
+    // One line of the label tall (--text-* × --text-*--line-height): the glyph
     // stays on the first line of a label that wraps.
-    glyph: "h-[1.225rem] shrink-0 justify-center",
-    label: "shrink text-sm",
+    glyph: "shrink-0 justify-center",
+    // The frame takes its baseline from the label, not from the glyph before
+    // it: a `Stat` aligns it with the figure.
+    label: "shrink self-baseline",
     icon: "",
   },
   variants: {
+    size: {
+      sm: { glyph: "h-[1.225rem]", label: "text-sm" },
+      md: { glyph: "h-[1.4rem]", label: "text-base" },
+      lg: { glyph: "h-[1.575rem]", label: "text-lg" },
+      xl: { glyph: "h-[2.1rem]", label: "text-xl" },
+    },
     judged: {
       true: { label: "text-accent", icon: "text-accent" },
       false: { label: "text-muted", icon: "text-muted" },
     },
   },
 });
+
+export type StatTrendSize = "lg" | "md" | "sm" | "xl";
+
+const iconSizes: Record<StatTrendSize, number> = {
+  sm: 16,
+  md: 18,
+  lg: 20,
+  xl: 24,
+};
 
 const sentimentAccents: Record<StatTrendSentiment, AccentOrNeutral> = {
   positive: "success",
@@ -83,6 +100,8 @@ export interface StatTrendProps {
   sentiment?: StatTrendSentiment;
   /** The size of the move and what it is compared to: `"12% vs last month"`. */
   label: string;
+  /** Defaults to `"sm"`. Raise it with the `valueClassName` of the `Stat`. */
+  size?: StatTrendSize;
   /**
    * Words the trend for assistive tech, which sees neither the arrow nor the
    * color. Defaults to `"up 12% vs last month, positive"`.
@@ -95,9 +114,10 @@ export function StatTrend({
   direction,
   sentiment = "neutral",
   label,
+  size = "sm",
   formatAriaLabel = statTrendAriaLabel,
 }: StatTrendProps): ReactNode {
-  const styles = statTrendVariants({ judged: sentiment !== "neutral" });
+  const styles = statTrendVariants({ size, judged: sentiment !== "neutral" });
   return (
     <Box
       accent={sentimentAccents[sentiment]}
@@ -108,11 +128,13 @@ export function StatTrend({
       <View className={styles.glyph()}>
         <Icon
           icon={trendIcons[direction][sentiment]}
-          size={16}
+          size={iconSizes[size]}
           className={styles.icon()}
         />
       </View>
-      <Text className={styles.label()}>{label}</Text>
+      {/* A no-break space holds the line, and its baseline, of a label not known
+          yet. */}
+      <Text className={styles.label()}>{label || "\u00A0"}</Text>
     </Box>
   );
 }

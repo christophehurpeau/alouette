@@ -167,6 +167,13 @@ import { Box, Stat, StatTrend } from "alouette";
 - `loading` holds the height of the value, and of the trend only when one is
   passed: `trend={<StatTrend direction="flat" label="" />}` until it is known. To
   refresh a figure already on screen, leave `loading` off.
+- `value` is required unless `loading` is `true`: spread
+  `{...(data ? { value: data.count } : { loading: true })}` when it comes later.
+- `trendPlacement="end"` puts the trend on the line of the figure. Give the
+  `StatTrend` a `size` (`sm` by default, up to `xl`) that goes with a large
+  `valueClassName`.
+- Under a heading that already names the figure, replace `label` with
+  `aria-labelledby`, the `id` of that heading.
 - The trend is spoken in English ("down 0.4 pts vs last month, positive"):
   translate it with `formatAriaLabel`.
 
