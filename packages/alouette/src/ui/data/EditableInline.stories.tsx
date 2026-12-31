@@ -28,7 +28,7 @@ export default {
   component: EditableInline,
   parameters: {
     componentSubtitle:
-      "A short value which is its own edit button, shown on hover and keyboard focus. Owns no editor: onEdit swaps it for a field, or opens one.",
+      "A short value which is its own edit button, its icon shown on hover and keyboard focus. Owns no editor: onEdit swaps it for a field, or opens one.",
   },
   argTypes: {
     editAriaLabel: { control: "text" },

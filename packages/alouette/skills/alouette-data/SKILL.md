@@ -222,8 +222,8 @@ When the editor is a modal form, use `FormEditableItem` /
 yourself.
 
 A short value alone, edited where it stands (a page title, a name, a date), is an
-`EditableInline`: the value is the button, and its ground and pencil show on hover
-and keyboard focus.
+`EditableInline`: the value is the button. Its ground shows on hover, its pencil on
+hover and keyboard focus.
 
 ```tsx
 <EditableInline editAriaLabel={`Edit name, ${name}`} onEdit={startEditing}>

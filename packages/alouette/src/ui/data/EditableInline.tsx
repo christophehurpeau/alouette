@@ -47,9 +47,9 @@ export interface EditableInlineProps {
 }
 
 /**
- * A short value which is its own edit button: its ground and its icon come with
- * the pointer or the keyboard focus. The room of the icon is kept, so nothing
- * moves. Owns no editor, like EditableItem, whose edit button is always visible.
+ * A short value which is its own edit button: its ground comes with the pointer,
+ * its icon with the pointer or the keyboard focus. The room of the icon is kept,
+ * so nothing moves. Owns no editor, like EditableItem, whose edit button is always visible.
  */
 export function EditableInline({
   children,

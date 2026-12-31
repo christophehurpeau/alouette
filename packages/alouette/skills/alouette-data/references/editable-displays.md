@@ -69,8 +69,8 @@ goes through `editIconVariant`:
 
 ## EditableInline — a value edited where it stands
 
-The value is the button. Its ground and its pencil show on hover and keyboard
-focus, and the pencil is always visible on native and on a touch screen. The value
+The value is the button. Its ground shows on hover, its pencil on hover and
+keyboard focus, and the pencil is always visible on native and on a touch screen. The value
 keeps the place of a plain text, so an app shows the bare `Text` when it cannot be
 edited.
 
