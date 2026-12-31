@@ -1,21 +1,26 @@
 allowBuilds:
   esbuild: true
   unrs-resolver: true
-dedupePeerDependents: true
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
   - pob
   - pob-dependencies
   - check-package-dependencies
-  - alouette
-  - alouette-icons
+  - pnpm-dedup
+  - pm-dedup-core
+  - rollup-config-external-dependencies
   - nightingale
-  - nightingale-logger
   - nightingale-levels
+  - nightingale-logger
   - nightingale-types
-  - nativewind@5.0.0-rc.2
-  - react-native-css@4.0.0-rc.1
+  - alouette
+  - alouette-dnd
+  - alouette-editor
+  - alouette-files
+  - alouette-icons
+  - "@reviewtools/cli"
+  - "@reviewtools/shared"
   - "@reviewtools/*"
 nodeLinker: hoisted
 overrides:
