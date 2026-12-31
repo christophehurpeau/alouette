@@ -342,6 +342,10 @@ export const StatVariantsStory: ThisStory = {
         <HeadedStat title="Bundle size of alouette" />
       </Story.Section>
 
+      <Story.Section withSurface title="Named by a heading, loading">
+        <HeadedStat loading title="Bundle size of alouette" />
+      </Story.Section>
+
       <Story.Section title="Long texts in a narrow card">
         <Box className="surface w-[240px]">
           <Stat

@@ -173,7 +173,8 @@ import { Box, Stat, StatTrend } from "alouette";
   `StatTrend` a `size` (`sm` by default, up to `xl`) that goes with a large
   `valueClassName`.
 - Under a heading that already names the figure, replace `label` with
-  `aria-labelledby`, the `id` of that heading.
+  `aria-labelledby`, the `id` of that heading. Only web links the two: put the
+  heading right before the `Stat`, so that native reads it first.
 - The trend is spoken in English ("down 0.4 pts vs last month, positive"):
   translate it with `formatAriaLabel`.
 

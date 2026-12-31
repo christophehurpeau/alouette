@@ -155,6 +155,19 @@ export const StatTrendVariantsStory: ThisStory = {
         />
       </Story.Section>
 
+      <Story.Section withSurface title="Label not known yet">
+        <StatTrend direction="flat" label="" />
+      </Story.Section>
+
+      <Story.Section withSurface title="Translated">
+        <StatTrend
+          direction="up"
+          sentiment="positive"
+          label="12 % par rapport à mars"
+          formatAriaLabel={({ label }) => `en hausse de ${label}`}
+        />
+      </Story.Section>
+
       <Story.Section withSurface title="Long label in a narrow frame">
         <View className="w-[240px]">
           <StatTrend
