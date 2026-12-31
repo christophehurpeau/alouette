@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [17.6.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.5.0...storybook-native-app%4017.6.0) (2026-12-31)
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-dnd
+Version bump for dependency: alouette-editor
+Version bump for dependency: alouette-file-tree
+Version bump for dependency: alouette-files
+
+
 ## [17.5.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.4.0...storybook-native-app%4017.5.0) (2026-12-31)
 
 ### Features

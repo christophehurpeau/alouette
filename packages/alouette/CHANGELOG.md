@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.6.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.5.0...alouette%4027.6.0) (2026-12-31)
+
+### Features
+
+* **alouette:** add ContextMenu ([#667](https://github.com/christophehurpeau/alouette/issues/667))
+* **alouette:** add EditableInline ([#691](https://github.com/christophehurpeau/alouette/issues/691))
+* **alouette:** buttons in a Message are neutral by default ([#693](https://github.com/christophehurpeau/alouette/issues/693))
+
 ## [27.5.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.4.0...alouette%4027.5.0) (2026-12-31)
 
 ### Features
