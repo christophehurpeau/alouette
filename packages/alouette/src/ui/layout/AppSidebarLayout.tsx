@@ -10,6 +10,7 @@ import { tv } from "../../core/tv";
 import { useScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
 import { ScrollView } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
+import { mainRegionId } from "./mainRegionId";
 import {
   edgesBelowHeader,
   hasChrome,
@@ -106,6 +107,12 @@ export type AppSidebarLayoutBreakpoint = keyof typeof sidebarBreakpointWidths;
 
 export interface AppSidebarLayoutProps {
   /**
+   * The `SkipLink` to the screen, rendered before everything else so it is the
+   * first Tab stop of the page. Several, to the navigation or a search, go in
+   * a fragment.
+   */
+  skipLink?: ReactNode;
+  /**
    * Left column from `sidebarBreakpoint` — typically an `AppSidebar`. Below it
    * it is not rendered visibly: the `header` takes over.
    */
@@ -150,6 +157,7 @@ export interface AppSidebarLayoutProps {
  * no insets of its own.
  */
 export function AppSidebarLayout({
+  skipLink,
   sidebar,
   header,
   sidebarBreakpoint = "lg",
@@ -182,42 +190,45 @@ export function AppSidebarLayout({
   );
 
   return (
-    <View className={styles.frame({ className })} style={framePadding}>
-      <SafeAreaScope consumedEdges={withSidebar ? allSafeAreaEdges : []}>
-        {/* A landmark of its own, so the brand and the account it holds
-            beside the navigation are not left outside every landmark. Hidden
-            below the breakpoint, it leaves the tree with the column. */}
-        <View
-          role="complementary"
-          aria-label={ariaLabel}
-          className={styles.sidebar()}
-        >
-          {sidebar}
-        </View>
-        <View className={styles.panel()}>
-          <ScrollView
-            scrollEnabled={!fill}
-            className={styles.scroll()}
-            contentContainerClassName={styles.content()}
-            contentContainerStyle={contentPadding}
+    <>
+      {skipLink}
+      <View className={styles.frame({ className })} style={framePadding}>
+        <SafeAreaScope consumedEdges={withSidebar ? allSafeAreaEdges : []}>
+          {/* A landmark of its own, so the brand and the account it holds
+              beside the navigation are not left outside every landmark. Hidden
+              below the breakpoint, it leaves the tree with the column. */}
+          <View
+            role="complementary"
+            aria-label={ariaLabel}
+            className={styles.sidebar()}
           >
-            {withHeader ? (
-              <View className={styles.header()}>
-                <SafeAreaScope
-                  consumedEdges={headerConsumedEdges(headerOwnsTopInset)}
-                >
-                  {header}
-                </SafeAreaScope>
-              </View>
-            ) : null}
-            <SafeAreaScope consumedEdges={allSafeAreaEdges}>
-              <View role="main" className={styles.main()}>
-                {children}
-              </View>
-            </SafeAreaScope>
-          </ScrollView>
-        </View>
-      </SafeAreaScope>
-    </View>
+            {sidebar}
+          </View>
+          <View className={styles.panel()}>
+            <ScrollView
+              scrollEnabled={!fill}
+              className={styles.scroll()}
+              contentContainerClassName={styles.content()}
+              contentContainerStyle={contentPadding}
+            >
+              {withHeader ? (
+                <View className={styles.header()}>
+                  <SafeAreaScope
+                    consumedEdges={headerConsumedEdges(headerOwnsTopInset)}
+                  >
+                    {header}
+                  </SafeAreaScope>
+                </View>
+              ) : null}
+              <SafeAreaScope consumedEdges={allSafeAreaEdges}>
+                <View id={mainRegionId} role="main" className={styles.main()}>
+                  {children}
+                </View>
+              </SafeAreaScope>
+            </ScrollView>
+          </View>
+        </SafeAreaScope>
+      </View>
+    </>
   );
 }

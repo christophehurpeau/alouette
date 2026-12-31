@@ -8,6 +8,7 @@ import { useScreenSafeAreaPadding } from "../../core/useScreenSafeAreaPadding";
 import { ScrollView, type ScrollViewProps } from "../primitives/ScrollView";
 import { View } from "../primitives/View";
 import { appShellVariants } from "./appShellVariants";
+import { mainRegionId } from "./mainRegionId";
 import {
   edgesBelowHeader,
   hasChrome,
@@ -16,6 +17,12 @@ import {
 } from "./screenChrome";
 
 export interface AppShellProps extends Omit<ScrollViewProps, "children"> {
+  /**
+   * The `SkipLink` to the screen, rendered before everything else so it is the
+   * first Tab stop of the page. Several, to the navigation or a search, go in
+   * a fragment.
+   */
+  skipLink?: ReactNode;
   /**
    * Top chrome — typically an `AppHeader`. It owns its safe-area top inset
    * (unless a `SafeAreaScope` declares a native header over the screen, which
@@ -50,6 +57,7 @@ export interface AppShellProps extends Omit<ScrollViewProps, "children"> {
  * `sidebar` and the screen as props and composes these three for you.
  */
 export function AppShell({
+  skipLink,
   header,
   footer,
   fill = false,
@@ -73,27 +81,30 @@ export function AppShell({
   );
 
   return (
-    <ScrollView
-      className={styles.frame({ className })}
-      contentContainerClassName={styles.content({
-        className: contentContainerClassName,
-      })}
-      contentContainerStyle={
-        safeAreaPadding
-          ? [contentContainerStyle, safeAreaPadding]
-          : contentContainerStyle
-      }
-      scrollEnabled={!fill}
-      {...props}
-    >
-      <SafeAreaScope consumedEdges={headerConsumedEdges(headerOwnsTopInset)}>
-        {header}
-      </SafeAreaScope>
-      <SafeAreaScope consumedEdges={allSafeAreaEdges}>
-        <View className={styles.body()}>{children}</View>
-        {footer}
-      </SafeAreaScope>
-    </ScrollView>
+    <>
+      {skipLink}
+      <ScrollView
+        className={styles.frame({ className })}
+        contentContainerClassName={styles.content({
+          className: contentContainerClassName,
+        })}
+        contentContainerStyle={
+          safeAreaPadding
+            ? [contentContainerStyle, safeAreaPadding]
+            : contentContainerStyle
+        }
+        scrollEnabled={!fill}
+        {...props}
+      >
+        <SafeAreaScope consumedEdges={headerConsumedEdges(headerOwnsTopInset)}>
+          {header}
+        </SafeAreaScope>
+        <SafeAreaScope consumedEdges={allSafeAreaEdges}>
+          <View className={styles.body()}>{children}</View>
+          {footer}
+        </SafeAreaScope>
+      </ScrollView>
+    </>
   );
 }
 
@@ -140,7 +151,11 @@ export function AppShellMain({
   className,
 }: AppShellMainProps): ReactNode {
   return (
-    <View role="main" className={appShellVariants().main({ className })}>
+    <View
+      id={mainRegionId}
+      role="main"
+      className={appShellVariants().main({ className })}
+    >
       {children}
     </View>
   );

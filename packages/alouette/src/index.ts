@@ -287,6 +287,8 @@ export type { BreadcrumbsProps } from "./ui/navigation/Breadcrumbs";
 export { Breadcrumbs } from "./ui/navigation/Breadcrumbs";
 export type { BreadcrumbItemProps } from "./ui/navigation/BreadcrumbItem";
 export { BreadcrumbItem } from "./ui/navigation/BreadcrumbItem";
+export type { SkipLinkProps } from "./ui/navigation/SkipLink";
+export { SkipLink } from "./ui/navigation/SkipLink";
 export type { TabsProps } from "./ui/navigation/Tabs";
 export { Tabs } from "./ui/navigation/Tabs";
 export type { TabProps } from "./ui/navigation/Tab";

@@ -5,9 +5,10 @@ description: >
   for a header, an optional rail and a footer; AppSidebarLayout for an
   application (a dashboard, a back office) navigated from a fixed sidebar;
   PeekRail for a side column that folds away; AppHeader with its brand,
-  navigation, actions and session slots. Load when building an app header or
-  top bar, a site or app shell, a sidebar layout, a collapsible side column, a
-  brand logo, or the sign-in button or account menu of a header.
+  navigation, actions and session slots; SkipLink, the "Skip to main content"
+  link of a web page. Load when building an app header or top bar, a site or
+  app shell, a sidebar layout, a collapsible side column, a brand logo, the
+  sign-in button or account menu of a header, or a skip link.
 sources:
   - packages/alouette/src/ui/layout/AppLayout.tsx
   - packages/alouette/src/ui/layout/AppShell.tsx
@@ -19,6 +20,8 @@ sources:
   - packages/alouette/src/ui/layout/AppHeaderBrand.tsx
   - packages/alouette/src/ui/navigation/HeaderNav.tsx
   - packages/alouette/src/ui/navigation/HeaderNavItem.tsx
+  - packages/alouette/src/ui/navigation/SkipLink.tsx
+  - packages/alouette/src/ui/navigation/SkipLink.web.tsx
   - packages/alouette/src/ui/layout/AppHeaderActions.tsx
   - packages/alouette/src/ui/layout/AppHeaderAccount.tsx
   - packages/alouette/src/ui/layout/AppHeaderSignIn.tsx
@@ -244,6 +247,35 @@ hidden and `header` takes over. Crossing the breakpoint keeps the screen mounted
 The `AppSidebar` column and its account row, the color mode picker in each tree and
 the breakpoint choice:
 [references/app-sidebar-layout.md](references/app-sidebar-layout.md).
+
+## SkipLink: past the header with the keyboard
+
+Every web page with a header or a navigation needs one (WCAG 2.4.1): the first Tab
+stop, invisible until the keyboard reaches it, that moves the focus to the screen.
+Pass it as `skipLink` to `AppLayout`, `AppShell` or `AppSidebarLayout`, whose `main`
+landmark is its default target (`#main`).
+
+```tsx
+<AppLayout
+  skipLink={<SkipLink label={t("Skip to main content")} />}
+  header={<AppHeader … />}
+>
+  {screen}
+</AppLayout>
+```
+
+- An app with a layout of its own renders `<SkipLink />` before everything else and
+  puts `id="main"` on its main region: `<View id="main" role="main">`.
+- Another target is an `href`: `<SkipLink href="#search" label="Skip to search" />`,
+  beside the first one in a fragment.
+- Under a header the app makes sticky, give the scroll container a `scroll-pt-*` of
+  the header's height (`className` of `AppLayout` / `AppShell`), or the target a
+  `scroll-mt-*`.
+- It never changes the URL, so the router sees nothing.
+- Web only: native has no Tab order to bypass, and it renders nothing there.
+
+Never hand-roll it as a link with `sr-only focus:not-sr-only`: a hash alone does not
+always move the focus, and the router may catch it.
 
 ## PeekRail — a side column that folds away
 
