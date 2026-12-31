@@ -5,11 +5,11 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
 } from "react";
 import {
   Platform,
   type PointerEvent,
+  type ScrollView as RNScrollView,
   type TextInput as RNTextInput,
   type TextInputKeyPressEvent,
 } from "react-native";
@@ -28,19 +28,18 @@ import { InputSearch, type InputSearchLabelProps } from "./InputSearch";
 import { ListboxOption } from "./ListboxOption";
 import { ListboxSections } from "./ListboxSections";
 import type { SelectItem, SelectOption } from "./Select.shared";
+import { isComposingKey } from "./isComposingKey";
 import {
   filterListboxSections,
   listboxSectionsOptions,
   toListboxSections,
 } from "./selectItems";
+import { useSearchHighlight } from "./useSearchHighlight";
 
 const isWeb = Platform.OS === "web";
 
 // `listbox` is missing from react-native's `Role`; native ignores it.
 const listboxRole = "listbox" as string as ViewProps["role"];
-
-// A browser makes a scroller a Tab stop when nothing in it is one.
-const scrollerProps = { tabIndex: -1 } as const;
 
 export interface SearchListProps<
   TOption extends SelectOption = SelectOption,
@@ -96,7 +95,7 @@ export interface SearchListProps<
    * network, which paces its spinner. Defaults to 100, as on `Button`.
    */
   busyExpectedDurationMs?: number;
-  /** Shown in place of the options when there are none. */
+  /** Shown in place of the options when there are none. Defaults to "No result". */
   emptyLabel?: string;
   /** In place of `emptyLabel`: an `EmptyState`, skeletons, a failed load. */
   emptyContent?: ReactNode;
@@ -109,22 +108,24 @@ export interface SearchListProps<
   ref?: Ref<ComponentRef<typeof RNTextInput>>;
 }
 
-interface HighlightedOption {
-  value: string;
-  query: string;
-}
-
 interface PointerPosition {
   x: number;
   y: number;
 }
 
-/** The first option at or after `start` that can be chosen, else the first. */
-function findStart(options: readonly SelectOption[], start: number): number {
-  const index = options.findIndex(
-    (option, position) => position >= start && !option.disabled,
-  );
-  return index === -1 ? options.findIndex((option) => !option.disabled) : index;
+function findRow(id: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+}
+
+/**
+ * Scrolls the list alone: `scrollIntoView` would move the page too, to a list
+ * the user is not in.
+ */
+function revealInScroller(scroller: HTMLElement, row: HTMLElement): void {
+  const frame = scroller.getBoundingClientRect();
+  const { top, bottom } = row.getBoundingClientRect();
+  if (top < frame.top) scroller.scrollTop -= frame.top - top;
+  else if (bottom > frame.bottom) scroller.scrollTop += bottom - frame.bottom;
 }
 
 /**
@@ -146,11 +147,12 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
   defaultHighlightedIndex = 0,
   busyValue = null,
   busyExpectedDurationMs = 100,
-  emptyLabel = "No results",
+  emptyLabel = "No result",
   emptyContent,
   children,
   className,
   listClassName,
+  pending = false,
   ...inputProps
 }: SearchListProps<TOption>): ReactNode {
   const listId = useId();
@@ -166,29 +168,25 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
   const shownOptions = listboxSectionsOptions(sections);
   const hasOptions = shownOptions.length > 0;
 
-  // The option rather than its index, and only for the query it was reached
-  // in: a list refreshed under the highlight leaves it on the same option.
-  const [highlighted, setHighlighted] = useState<HighlightedOption>();
-  const highlightedPosition =
-    highlighted?.query === query
-      ? shownOptions.findIndex(
-          (option) => option.value === highlighted.value && !option.disabled,
-        )
-      : -1;
-  const highlightedIndex =
-    highlightedPosition === -1
-      ? findStart(shownOptions, defaultHighlightedIndex)
-      : highlightedPosition;
-  const highlightedOption = shownOptions[highlightedIndex];
+  const { highlightedIndex, highlightedOption, moveHighlight } =
+    useSearchHighlight({
+      options: shownOptions,
+      query,
+      pending,
+      defaultIndex: defaultHighlightedIndex,
+    });
   const highlightedId = highlightedOption
     ? optionId(highlightedIndex)
     : undefined;
 
+  const scrollerRef = useRef<ComponentRef<typeof RNScrollView>>(null);
   useEffect(() => {
     if (!isWeb || highlightedId === undefined) return;
-    document
-      .querySelector(`#${CSS.escape(highlightedId)}`)
-      ?.scrollIntoView({ block: "nearest" });
+    const scroller = scrollerRef.current as unknown as HTMLElement | null;
+    const row = findRow(highlightedId);
+    // Under the pointer, a row cut by the edge would slide away from it.
+    if (!scroller || !row || row.matches(":hover")) return;
+    revealInScroller(scroller, row);
   }, [highlightedId, highlightedOption?.value]);
 
   const choose = (option: TOption): void => {
@@ -202,6 +200,8 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
       event.nativeEvent as unknown as KeyboardEvent;
     if (key !== "ArrowDown" && key !== "ArrowUp") return;
     if (altKey || ctrlKey || metaKey || shiftKey) return;
+    // An input method moves through its own candidates.
+    if (isComposingKey(event.nativeEvent)) return;
     const enabledOptions = shownOptions.filter((option) => !option.disabled);
     const current = enabledOptions.findIndex(
       (option) => option.value === highlightedOption?.value,
@@ -210,7 +210,12 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
     event.preventDefault();
     const step = key === "ArrowDown" ? 1 : enabledOptions.length - 1;
     const next = enabledOptions[(current + step) % enabledOptions.length];
-    if (next) setHighlighted({ value: next.value, query });
+    if (!next) return;
+    moveHighlight(next);
+    // The page too, for a list taller than it.
+    findRow(optionId(shownOptions.indexOf(next)))?.scrollIntoView({
+      block: "nearest",
+    });
   };
 
   // The arrows scroll the rows under a still pointer, which browsers report as
@@ -222,9 +227,15 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
     pointerRef.current = { x, y };
     if (last === null || (last.x === x && last.y === y)) return;
     if (!option.disabled && option.value !== highlightedOption?.value) {
-      setHighlighted({ value: option.value, query });
+      moveHighlight(option);
     }
   };
+
+  const scrollerProps = {
+    ref: scrollerRef,
+    // A browser makes a scroller a Tab stop when nothing in it is one.
+    tabIndex: -1,
+  } as const;
 
   // Web only in effect, and mostly untyped by react-native.
   const comboboxProps = {
@@ -273,12 +284,13 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
         {...inputProps}
         {...comboboxProps}
         aria-label={ariaLabel}
+        pending={pending}
         value={query}
         onValueChange={setQuery}
         onKeyPress={isWeb ? onKeyPress : undefined}
         onSubmit={(submitted) => {
           if (highlightedOption) choose(highlightedOption);
-          else if (busyValue === null) onSubmit?.(submitted);
+          else if (!hasOptions && busyValue === null) onSubmit?.(submitted);
         }}
       />
       {children}

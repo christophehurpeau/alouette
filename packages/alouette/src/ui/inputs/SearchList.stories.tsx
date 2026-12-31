@@ -1,4 +1,11 @@
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FolderRegularIcon } from "alouette-icons/phosphor-icons/Folder";
 import { type ReactNode, useState } from "react";
@@ -11,6 +18,7 @@ import { Icon } from "../primitives/Icon";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import { StoryGrid } from "../story-components/StoryGrid";
 import { SearchList, type SearchListProps } from "./SearchList";
 import type { SelectOption } from "./Select.shared";
 
@@ -31,8 +39,6 @@ const manyProjects: SelectOption[] = Array.from({ length: 30 }, (_, index) => ({
   label: `project-${index + 1}`,
   value: `/work/project-${index + 1}`,
 }));
-
-const ignore = (): void => {};
 
 function ProjectRow({ option }: { option: ProjectOption }): ReactNode {
   return (
@@ -60,9 +66,29 @@ function ProjectList(
       placeholder="Search a project"
       options={projects}
       className="w-full max-w-[420px]"
-      onSelect={ignore}
+      onSelect={fn()}
       {...props}
     />
+  );
+}
+
+function LongLabelList(
+  props: Partial<SearchListProps<ProjectOption>>,
+): ReactNode {
+  return (
+    <View className="w-[260px]">
+      <ProjectList
+        options={[
+          {
+            label: "octo-org/every-project-archived-this-year",
+            value: "/work/octo-org/every-project-archived-this-year",
+            updated: "2 months ago",
+          },
+          projects[1]!,
+        ]}
+        {...props}
+      />
+    </View>
   );
 }
 
@@ -87,7 +113,7 @@ export const SearchListPreviewStory: ThisStory = {
     "aria-label": "Search a project",
     placeholder: "Search a project",
     options: projects,
-    onSelect: ignore,
+    onSelect: fn(),
   },
   render: (args) => <SearchList {...args} />,
 };
@@ -110,11 +136,21 @@ export const SearchListVariantsStory: ThisStory = {
         />
       </Story.Section>
       <Story.Section title="Busy">
-        <ProjectList busyValue="/work/lark" />
-        <ProjectList
-          busyValue="/work/lark"
-          renderOption={(option) => <ProjectRow option={option} />}
-        />
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="label">
+            <View className="w-[320px]">
+              <ProjectList busyValue="/work/lark" />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="custom rows">
+            <View className="w-[320px]">
+              <ProjectList
+                busyValue="/work/lark"
+                renderOption={(option) => <ProjectRow option={option} />}
+              />
+            </View>
+          </StoryGrid.Col>
+        </StoryGrid.Row>
       </Story.Section>
       <Story.Section title="Groups and disabled options">
         <SearchList
@@ -136,7 +172,7 @@ export const SearchListVariantsStory: ThisStory = {
               ],
             },
           ]}
-          onSelect={ignore}
+          onSelect={fn()}
         />
       </Story.Section>
       <Story.Section title="Content above the list">
@@ -147,32 +183,67 @@ export const SearchListVariantsStory: ThisStory = {
       <Story.Section title="Pending">
         <ProjectList pending defaultQuery="lark" />
       </Story.Section>
-      <Story.Section title="Empty">
-        <ProjectList defaultQuery="penguin" />
+      <Story.Section title="Custom filter, on the path">
         <ProjectList
-          options={[]}
-          emptyContent={
-            <EmptyState
-              level={3}
-              icon={<FolderRegularIcon />}
-              title="No project yet"
-            />
-          }
+          defaultQuery="work/l"
+          filterOption={(option, query) => option.value.includes(query)}
+          renderOption={(option) => <ProjectRow option={option} />}
         />
       </Story.Section>
+      <Story.Section title="Empty">
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="emptyLabel">
+            <View className="w-[320px]">
+              <ProjectList defaultQuery="penguin" />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="emptyContent">
+            <View className="w-[320px]">
+              <ProjectList
+                options={[]}
+                emptyContent={
+                  <EmptyState
+                    level={3}
+                    icon={<FolderRegularIcon />}
+                    title="No project yet"
+                  />
+                }
+              />
+            </View>
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
       <Story.Section title="Long labels">
-        <SearchList
-          aria-label="Search a long name"
-          className="w-[260px]"
-          options={[
-            {
-              label: "every project owned by octo-org and archived this year",
-              value: "long",
-            },
-            { label: "lark", value: "lark" },
-          ]}
-          onSelect={ignore}
-        />
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="end">
+            <LongLabelList />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="middle">
+            <LongLabelList labelTruncation="middle" />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="start">
+            <LongLabelList labelTruncation="start" />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="none">
+            <LongLabelList labelTruncation="none" />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="custom rows">
+            <LongLabelList
+              renderOption={(option) => <ProjectRow option={option} />}
+            />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="Taller than its frame">
+        <View className="h-[240px]">
+          <SearchList
+            aria-label="Search a project"
+            className="w-full max-w-[420px]"
+            options={manyProjects}
+            defaultHighlightedIndex={7}
+            onSelect={fn()}
+          />
+        </View>
       </Story.Section>
       <Story.Section title="Compact">
         <DensityScope density="compact">
@@ -211,7 +282,7 @@ function ModalDemo(): ReactNode {
           aria-label="Search in the dialog"
           listClassName="h-[200px]"
           options={projects}
-          onSelect={ignore}
+          onSelect={fn()}
         />
       </Modal>
     </>
@@ -231,6 +302,32 @@ function RefreshedDemo(): ReactNode {
         text="Reverse"
         onPress={() => {
           setOptions(options.toReversed());
+        }}
+      />
+    </>
+  );
+}
+
+function ServerSearchDemo(): ReactNode {
+  const [options, setOptions] = useState<SelectOption[]>(projects);
+  const [pending, setPending] = useState(false);
+  return (
+    <>
+      <SearchList
+        aria-label="Server"
+        options={options}
+        filterOption={() => true}
+        pending={pending}
+        onQueryChange={() => {
+          setPending(true);
+        }}
+        onSelect={onSelect}
+      />
+      <Button
+        text="Respond"
+        onPress={() => {
+          setOptions(options.toReversed());
+          setPending(false);
         }}
       />
     </>
@@ -272,11 +369,15 @@ export const SearchListTestsStory: ThisStory = {
       <Story.Section title="Refreshed">
         <RefreshedDemo />
       </Story.Section>
+      <Story.Section title="Server search">
+        <ServerSearchDemo />
+      </Story.Section>
       <Story.Section title="Scrolls">
         <View className="h-[240px]">
           <SearchList
             aria-label="Many"
             options={manyProjects}
+            defaultHighlightedIndex={29}
             onSelect={onSelect}
           />
         </View>
@@ -303,6 +404,33 @@ export const SearchListTestsStory: ThisStory = {
       await waitFor(() => expect(highlightedOf(field)).toHaveTextContent(name));
     };
 
+    const expectInScroller = async (many: HTMLElement): Promise<void> => {
+      await waitFor(async () => {
+        const row = highlightedOf(many)!.getBoundingClientRect();
+        const scroller = canvas
+          .getByRole("listbox", { name: "Many" })
+          .parentElement!.parentElement!.getBoundingClientRect();
+        await expect(row.top).toBeGreaterThanOrEqual(scroller.top - 1);
+        await expect(row.bottom).toBeLessThanOrEqual(scroller.bottom + 1);
+      });
+    };
+
+    await step("a list opens on its highlight, not the page", async () => {
+      const many = canvas.getByRole("combobox", { name: "Many" });
+      await expectHighlighted(many, "project-30");
+      await expectInScroller(many);
+      for (
+        let parent = canvasElement.parentElement;
+        parent !== null;
+        parent = parent.parentElement
+      ) {
+        await expect(parent.scrollTop).toBe(0);
+      }
+      await expect(many.getBoundingClientRect().top).toBeGreaterThan(
+        window.innerHeight,
+      );
+    });
+
     const field = canvas.getByRole("combobox", { name: "Search a project" });
     const list = canvas.getByRole("listbox", { name: "Search a project" });
 
@@ -317,6 +445,12 @@ export const SearchListTestsStory: ThisStory = {
       await expect(field).toHaveFocus();
     });
 
+    await step("the arrows of a composition are left to it", async () => {
+      await fireEvent.keyDown(field, { key: "ArrowUp", isComposing: true });
+      await fireEvent.keyDown(field, { key: "ArrowUp", keyCode: 229 });
+      await expectHighlighted(field, "sparrow");
+    });
+
     await step("Enter chooses the highlighted option", async () => {
       await userEvent.keyboard("{Enter}");
       await expect(onSelect).toHaveBeenCalledExactlyOnceWith(projects[3]);
@@ -325,18 +459,38 @@ export const SearchListTestsStory: ThisStory = {
     await step("typing goes back to the first match", async () => {
       await userEvent.keyboard("a");
       await expectHighlighted(field, "alouette");
+      await userEvent.keyboard("{ArrowDown}");
+      await expectHighlighted(field, "lark");
       await userEvent.keyboard("r");
       await expectHighlighted(field, "lark");
+    });
+
+    await step("so does going back to an earlier query", async () => {
+      await userEvent.keyboard("{Backspace}");
+      await expectHighlighted(field, "alouette");
+      await userEvent.keyboard("r");
     });
 
     await step("Enter submits a query nothing matches", async () => {
       await userEvent.keyboard("/new{Enter}");
       await expect(onSubmit).toHaveBeenCalledExactlyOnceWith("ar/new");
       await expect(onSelect).toHaveBeenCalledOnce();
-      await expect(canvas.getByRole("status")).toHaveTextContent("No results");
+      await expect(canvas.getByRole("status")).toHaveTextContent("No result");
       await expect(field).toHaveAttribute("aria-expanded", "false");
       await userEvent.keyboard("{Escape}");
       await expect(field).toHaveValue("");
+    });
+
+    await step("Enter does nothing on disabled options alone", async () => {
+      onSelect.mockClear();
+      onSubmit.mockClear();
+      await userEvent.keyboard("archived{Enter}");
+      await expect(
+        canvas.getByRole("option", { name: "archived" }),
+      ).toBeVisible();
+      await expect(onSelect).not.toHaveBeenCalled();
+      await expect(onSubmit).not.toHaveBeenCalled();
+      await userEvent.keyboard("{Escape}");
     });
 
     await step(
@@ -371,23 +525,33 @@ export const SearchListTestsStory: ThisStory = {
 
     await step("the highlight follows its option in a new order", async () => {
       const refreshed = canvas.getByRole("combobox", { name: "Refreshed" });
-      await userEvent.type(refreshed, "{ArrowDown}");
+      const reverse = canvas.getByRole("button", { name: "Reverse" });
+      const refreshedList = canvas.getByRole("listbox", { name: "Refreshed" });
+      await expectHighlighted(refreshed, "alouette");
+      await userEvent.click(reverse);
+      await expect(
+        within(refreshedList).getAllByRole("option")[0],
+      ).toHaveTextContent("sparrow");
+      await expectHighlighted(refreshed, "alouette");
+      await userEvent.type(refreshed, "{ArrowUp}");
       await expectHighlighted(refreshed, "lark");
-      await userEvent.click(canvas.getByRole("button", { name: "Reverse" }));
+      await userEvent.click(reverse);
       await expectHighlighted(refreshed, "lark");
+    });
+
+    await step("pending results start from their own first match", async () => {
+      const server = canvas.getByRole("combobox", { name: "Server" });
+      await userEvent.type(server, "a");
+      await expectHighlighted(server, "alouette");
+      await userEvent.click(canvas.getByRole("button", { name: "Respond" }));
+      await expectHighlighted(server, "sparrow");
     });
 
     await step("the highlighted option is scrolled into view", async () => {
       const many = canvas.getByRole("combobox", { name: "Many" });
-      await userEvent.type(many, "{ArrowUp}");
-      await expectHighlighted(many, "project-30");
-      await waitFor(async () => {
-        const row = highlightedOf(many)!.getBoundingClientRect();
-        const scroller = canvas
-          .getByRole("listbox", { name: "Many" })
-          .parentElement!.parentElement!.getBoundingClientRect();
-        await expect(row.bottom).toBeLessThanOrEqual(scroller.bottom + 1);
-      });
+      await userEvent.type(many, "{ArrowDown}");
+      await expectHighlighted(many, "project-1");
+      await expectInScroller(many);
     });
 
     await step("Escape clears before it closes a dialog", async () => {

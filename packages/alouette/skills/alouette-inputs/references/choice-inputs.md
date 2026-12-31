@@ -183,7 +183,8 @@ import { SearchList } from "alouette";
   `onKeyPress` handling or a highlighted index of your own.
 - `query` / `onQueryChange` control the text. For a server search, pass
   `filterOption={() => true}` and `pending`, keeping the previous options until the
-  next are there.
+  next are there. Without `pending`, the highlight stays on an option of the
+  previous results instead of starting at the first of the next ones.
 - `renderOption` draws a row, its `label` staying the accessible name.
 - `busyValue` puts a spinner on the option being acted on and ignores the others.
 - `emptyContent` replaces `emptyLabel` with skeletons, an `EmptyState` or an error.
