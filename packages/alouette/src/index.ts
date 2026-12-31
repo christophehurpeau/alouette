@@ -160,6 +160,12 @@ export type { IconButtonProps } from "./ui/actions/IconButton";
 export { IconButton } from "./ui/actions/IconButton";
 export type { TooltipIconButtonProps } from "./ui/actions/TooltipIconButton";
 export { TooltipIconButton } from "./ui/actions/TooltipIconButton";
+export type { ToolbarProps } from "./ui/actions/Toolbar";
+export { Toolbar } from "./ui/actions/Toolbar";
+export type { ToolbarGroupProps } from "./ui/actions/ToolbarGroup";
+export { ToolbarGroup } from "./ui/actions/ToolbarGroup";
+export type { ToolbarSeparatorProps } from "./ui/actions/ToolbarSeparator";
+export { ToolbarSeparator } from "./ui/actions/ToolbarSeparator";
 export type { MenuProps, MenuTriggerParams } from "./ui/actions/Menu";
 export { Menu } from "./ui/actions/Menu";
 export type { FilterMenuChipProps } from "./ui/actions/FilterMenuChip";
@@ -355,6 +361,15 @@ export type { EditableInlineProps } from "./ui/data/EditableInline";
 export { EditableInline } from "./ui/data/EditableInline";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
+export type { StatProps, StatTrendPlacement } from "./ui/data/Stat";
+export { Stat } from "./ui/data/Stat";
+export type { StatTrendProps, StatTrendSize } from "./ui/data/StatTrend";
+export { StatTrend } from "./ui/data/StatTrend";
+export type {
+  StatTrendDirection,
+  StatTrendSentiment,
+  StatTrendSummary,
+} from "./ui/data/statTrendAriaLabel";
 export type {
   ConnectionStateProps,
   ConnectionStateStatus,
