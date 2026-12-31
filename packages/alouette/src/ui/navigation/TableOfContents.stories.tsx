@@ -523,11 +523,13 @@ export const VariantsTableOfContentsStory: ThisStory = {
 
 export const PageTableOfContentsStory: ThisStory = {
   name: "TableOfContents Beside a Page",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => <ResponsiveWindowPage page="page" />,
 };
 
 export const CollapsedTableOfContentsStory: ThisStory = {
   name: "TableOfContents Collapsed, Open",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => <CollapsedWindowPage page="collapsed" />,
   play: async ({ canvasElement }) => {
     await userEvent.click(
@@ -539,6 +541,7 @@ export const CollapsedTableOfContentsStory: ThisStory = {
 
 export const ScrollContainerTableOfContentsStory: ThisStory = {
   name: "TableOfContents In a ScrollView",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => <ScrollViewPage page="container" />,
 };
 
