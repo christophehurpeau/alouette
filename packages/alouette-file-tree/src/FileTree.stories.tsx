@@ -1,0 +1,562 @@
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+  AccentScope,
+  Box,
+  Button,
+  DensityScope,
+  Story,
+  StoryGrid,
+  View,
+} from "alouette";
+import { type ReactNode, useState } from "react";
+import { FileTree } from "./FileTree";
+import type {
+  FileTreeDecoration,
+  FileTreeLabelProps,
+  FileTreeProps,
+} from "./fileTree.shared";
+
+type ThisStory = StoryObj<typeof FileTree>;
+
+const lineCounts = (added: number, deleted: number): FileTreeDecoration => ({
+  parts: [
+    { text: `+${String(added)}`, status: "added" },
+    { text: " " },
+    { text: `−${String(deleted)}`, status: "deleted" },
+  ],
+  label: `${String(added)} added, ${String(deleted)} removed`,
+});
+
+/** Files that changed, each with its status and what happened to it. */
+const changes = {
+  paths: [
+    "packages/sdk/src/diff/types.ts",
+    "packages/sdk/src/git/readBranchDiff.ts",
+    "packages/ui/src/FileTree.tsx",
+    "packages/ui/src/LegacyList.tsx",
+    "packages/ui/src/MovedHere.test.tsx",
+    "assets/logo.png",
+    "dist/index.js",
+    "notes.md",
+    "README.md",
+  ],
+  statuses: {
+    "packages/sdk/src/diff/types.ts": "modified",
+    "packages/sdk/src/git/readBranchDiff.ts": "modified",
+    "packages/ui/src/FileTree.tsx": "added",
+    "packages/ui/src/LegacyList.tsx": "deleted",
+    "packages/ui/src/MovedHere.test.tsx": "renamed",
+    "assets/logo.png": "added",
+    "dist/index.js": "ignored",
+    "notes.md": "untracked",
+  },
+  decorations: {
+    "packages/sdk/src/diff/types.ts": lineCounts(32, 0),
+    "packages/sdk/src/git/readBranchDiff.ts": lineCounts(186, 24),
+    "packages/ui/src/FileTree.tsx": lineCounts(190, 0),
+    "packages/ui/src/LegacyList.tsx": lineCounts(0, 88),
+    "assets/logo.png": { parts: [{ text: "binary" }] },
+  },
+} satisfies Pick<FileTreeProps, "decorations" | "paths" | "statuses">;
+
+interface DemoTreeProps extends Partial<
+  Omit<FileTreeLabelProps, "aria-labelledby">
+> {
+  initialPath?: string | null;
+}
+
+function DemoTree({
+  initialPath = null,
+  onSelect,
+  ...props
+}: DemoTreeProps): ReactNode {
+  const [selectedPath, setSelectedPath] = useState(initialPath);
+  return (
+    <FileTree
+      aria-label="Files"
+      paths={changes.paths}
+      selectedPath={selectedPath}
+      onSelect={(path) => {
+        setSelectedPath(path);
+        onSelect?.(path);
+      }}
+      {...props}
+    />
+  );
+}
+
+interface DemoColProps extends DemoTreeProps {
+  title: string;
+}
+
+function DemoCol({ title, ...props }: DemoColProps): ReactNode {
+  return (
+    <StoryGrid.Col title={title}>
+      <Box className="surface surface-sm h-[360px] w-[320px]">
+        <DemoTree {...props} />
+      </Box>
+    </StoryGrid.Col>
+  );
+}
+
+/** The tree is in a shadow root, which the queries do not enter by themselves. */
+const findTree = async (
+  canvasElement: HTMLElement,
+  name = "Files",
+): Promise<HTMLElement> => {
+  const group = await within(canvasElement).findByRole("group", { name });
+  return waitFor(() => {
+    const found = [...group.querySelectorAll("*")]
+      .map(({ shadowRoot }) =>
+        shadowRoot?.querySelector<HTMLElement>("[role=tree]"),
+      )
+      .find(Boolean);
+    if (!found) throw new Error("The tree is not rendered yet");
+    return found;
+  });
+};
+
+const getSelectedPaths = (tree: HTMLElement): (string | undefined)[] =>
+  within(tree)
+    .queryAllByRole("treeitem", { selected: true })
+    .map((row) => row.dataset.itemPath);
+
+export default {
+  title: "alouette-file-tree/FileTree",
+  component: FileTree,
+  parameters: {
+    componentSubtitle:
+      "Files by folder, searchable, each with its git state. A flat list on native.",
+  },
+  argTypes: {
+    initialExpansion: { control: "select", options: ["open", "closed"] },
+    withSearch: { control: "boolean" },
+  },
+} satisfies Meta<typeof FileTree>;
+
+export const FileTreePreviewStory: ThisStory = {
+  name: "FileTree Preview",
+  parameters: {
+    layout: "padded",
+    chromatic: { disableSnapshot: true },
+  },
+  args: { initialExpansion: "open", withSearch: true },
+  render: ({ initialExpansion, withSearch }) => (
+    <Box className="surface surface-sm h-[360px]">
+      <DemoTree
+        {...changes}
+        key={initialExpansion}
+        initialExpansion={initialExpansion}
+        withSearch={withSearch}
+      />
+    </Box>
+  ),
+};
+
+export const FileTreeVariantsStory: ThisStory = {
+  name: "FileTree Variants",
+  render: () => (
+    <Story>
+      <Story.Section title="Files">
+        <StoryGrid.Row flexWrap>
+          <DemoCol title="paths alone" />
+          <DemoCol title="without search" withSearch={false} />
+          <DemoCol withSearchShortcut title="with the search shortcut" />
+          <DemoCol
+            title="a file selected"
+            initialPath="packages/ui/src/FileTree.tsx"
+          />
+          <DemoCol
+            title="statuses"
+            statuses={changes.statuses}
+            initialPath="packages/sdk/src/diff/types.ts"
+          />
+          <DemoCol title="statuses and decorations" {...changes} />
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="Folders closed at first">
+        <StoryGrid.Row flexWrap>
+          <DemoCol
+            title="nothing selected"
+            initialExpansion="closed"
+            statuses={changes.statuses}
+          />
+          <DemoCol
+            title="a file selected, its folders open"
+            initialExpansion="closed"
+            initialPath="packages/ui/src/FileTree.tsx"
+          />
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="Colors of the statuses">
+        <StoryGrid.Row flexWrap>
+          <DemoCol
+            title="replaced"
+            {...changes}
+            statusColors={{ added: "#2f81f7", modified: "#bf8700" }}
+          />
+          <StoryGrid.Col title="on an accented surface">
+            <AccentScope accent="info">
+              <Box className="surface surface-sm h-[360px] w-[320px]">
+                <DemoTree {...changes} initialPath="README.md" />
+              </Box>
+            </AccentScope>
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="Density">
+        <StoryGrid.Row flexWrap>
+          <DensityScope density="comfortable">
+            <DemoCol title="comfortable" {...changes} />
+          </DensityScope>
+          <DensityScope density="compact">
+            <DemoCol title="compact" {...changes} />
+          </DensityScope>
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="Content">
+        <StoryGrid.Row flexWrap>
+          <DemoCol
+            title="long names"
+            initialPath="packages/a-package-with-a-very-long-name/src/aFileWithAVeryLongNameNobodyShortened.ts"
+            paths={[
+              "packages/a-package-with-a-very-long-name/src/aFileWithAVeryLongNameNobodyShortened.ts",
+              "aFileWithAVeryLongNameAtTheRootOfTheRepository.config.ts",
+            ]}
+            statuses={{
+              "aFileWithAVeryLongNameAtTheRootOfTheRepository.config.ts":
+                "modified",
+            }}
+            decorations={{
+              "aFileWithAVeryLongNameAtTheRootOfTheRepository.config.ts":
+                lineCounts(1204, 987),
+            }}
+          />
+          <DemoCol
+            title="400 files"
+            paths={Array.from(
+              { length: 400 },
+              (_, index) =>
+                `packages/package-${String(index % 8)}/src/module${String(index)}.ts`,
+            )}
+          />
+          <DemoCol title="no file" paths={[]} />
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="A list, for a file replaced by a folder of its name">
+        <StoryGrid.Row flexWrap>
+          <DemoCol
+            title="each status"
+            {...changes}
+            paths={["bin/cli", "bin/cli/index.ts", ...changes.paths]}
+            initialPath="packages/ui/src/FileTree.tsx"
+          />
+          <DemoCol
+            title="long names"
+            paths={[
+              "bin",
+              "bin/aFileWithAVeryLongNameNobodyShortened.config.ts",
+              "packages/a-package-with-a-very-long-name/src/index.ts",
+            ]}
+            decorations={{
+              "bin/aFileWithAVeryLongNameNobodyShortened.config.ts": lineCounts(
+                1204,
+                987,
+              ),
+            }}
+          />
+        </StoryGrid.Row>
+      </Story.Section>
+    </Story>
+  ),
+  // The tree is loaded on demand: a snapshot waits for it.
+  play: async ({ canvas }) => {
+    await waitFor(
+      () => expect(canvas.queryAllByRole("progressbar")).toHaveLength(0),
+      { timeout: 5000 },
+    );
+  },
+};
+
+export const FileTreeSearchVariantsStory: ThisStory = {
+  name: "FileTree Search Variants",
+  parameters: { layout: "padded" },
+  render: () => (
+    <StoryGrid.Row flexWrap>
+      <DemoCol
+        title="results, the first one highlighted"
+        aria-label="Results"
+        {...changes}
+      />
+      <DemoCol title="no result" aria-label="No result" {...changes} />
+      <DemoCol
+        title="a row focused with the keyboard"
+        aria-label="Focused"
+        {...changes}
+        initialPath="notes.md"
+      />
+    </StoryGrid.Row>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const getSearch = (name: string): HTMLElement =>
+      within(canvas.getByRole("group", { name })).getByRole("searchbox");
+    await findTree(canvasElement, "Results");
+    await userEvent.type(getSearch("Results"), "diff");
+    await userEvent.type(getSearch("No result"), "zzz");
+    const focused = within(await findTree(canvasElement, "Focused"));
+    await focused.findByRole("treeitem", { name: /notes\.md/ });
+    await userEvent.click(getSearch("Focused"));
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(getSearch("Focused")).not.toHaveFocus();
+  },
+};
+
+export const FileTreeSelectionTestsStory: ThisStory = {
+  name: "FileTree Selection Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onSelect: fn() },
+  render: ({ onSelect }) => (
+    <View className="h-[600px]">
+      <DemoTree {...changes} initialPath="README.md" onSelect={onSelect} />
+    </View>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const treeElement = await findTree(canvasElement);
+    const tree = within(treeElement);
+    await waitFor(() =>
+      expect(getSelectedPaths(treeElement)).toEqual(["README.md"]),
+    );
+
+    // The state and the decoration are read with the name.
+    const file = tree.getByRole("treeitem", {
+      name: /FileTree\.tsx.*190 added/,
+    });
+    await expect(file).toHaveAccessibleName(/Added/);
+
+    await userEvent.click(file);
+    await expect(args.onSelect).toHaveBeenCalledExactlyOnceWith(
+      "packages/ui/src/FileTree.tsx",
+    );
+    await waitFor(() =>
+      expect(getSelectedPaths(treeElement)).toEqual([
+        "packages/ui/src/FileTree.tsx",
+      ]),
+    );
+
+    // The folder of the selected file closes, and is not selected in its place.
+    const folder = tree.getByRole("treeitem", { name: /ui.*src/ });
+    await userEvent.click(folder);
+    await waitFor(() =>
+      expect(folder).toHaveAttribute("aria-expanded", "false"),
+    );
+    await expect(folder).toHaveAttribute("aria-selected", "false");
+    await expect(args.onSelect).toHaveBeenCalledOnce();
+  },
+};
+
+export const FileTreeUncontrolledTestsStory: ThisStory = {
+  name: "FileTree Without Selection Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onSelect: fn() },
+  render: ({ onSelect }) => (
+    <View className="h-[600px]">
+      <FileTree aria-label="Files" paths={changes.paths} onSelect={onSelect} />
+    </View>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const treeElement = await findTree(canvasElement);
+    const tree = within(treeElement);
+    const file = await tree.findByRole("treeitem", { name: /README\.md/ });
+    await userEvent.click(file);
+    await userEvent.click(file);
+    await expect(args.onSelect).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(getSelectedPaths(treeElement)).toEqual([]));
+  },
+};
+
+export const FileTreeRevealTestsStory: ThisStory = {
+  name: "FileTree Reveal Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <View className="h-[240px] w-[320px]">
+      <DemoTree
+        {...changes}
+        initialPath="packages/sdk/src/git/readBranchDiff.ts"
+      />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const tree = within(await findTree(canvasElement));
+    const group = within(canvasElement).getByRole("group", { name: "Files" });
+    // At the mount already, the whole row of the file shown is in view.
+    await waitFor(async () => {
+      const row = tree.getByRole("treeitem", { selected: true });
+      const frame = group.getBoundingClientRect();
+      const { top, bottom } = row.getBoundingClientRect();
+      await expect(top).toBeGreaterThanOrEqual(frame.top);
+      await expect(bottom).toBeLessThanOrEqual(frame.bottom + 0.5);
+    });
+    // Its name is cut before its line counts.
+    const counts = tree.getByTitle("186 added, 24 removed");
+    await expect(counts.textContent).toBe("+186 −24");
+    await expect(counts.scrollWidth).toBeLessThanOrEqual(counts.clientWidth);
+  },
+};
+
+function LiveTree(): ReactNode {
+  const [step, setStep] = useState(0);
+  return (
+    <View className="h-[600px] gap-m">
+      <Button
+        text="Next step"
+        onPress={() => {
+          setStep(step + 1);
+        }}
+      />
+      <FileTree
+        aria-label="Files"
+        paths={[
+          "docs/guide.md",
+          "src/index.ts",
+          ...(step >= 1 ? ["lib/new/file.ts"] : []),
+        ]}
+        decorations={
+          step >= 2 ? { "src/index.ts": lineCounts(4, 2) } : undefined
+        }
+        selectedPath={step >= 3 ? "docs/guide.md" : null}
+        onSelect={fn()}
+      />
+    </View>
+  );
+}
+
+export const FileTreeUpdateTestsStory: ThisStory = {
+  name: "FileTree Update Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => <LiveTree />,
+  play: async ({ canvas, canvasElement }) => {
+    const nextStep = canvas.getByRole("button", { name: "Next step" });
+    const treeElement = await findTree(canvasElement);
+    const tree = within(treeElement);
+    await userEvent.click(await tree.findByRole("treeitem", { name: /docs/ }));
+    await waitFor(() =>
+      expect(tree.queryByRole("treeitem", { name: /guide\.md/ })).toBeNull(),
+    );
+
+    // A file arrives: its folder is open, the closed one stays closed.
+    await userEvent.click(nextStep);
+    await tree.findByRole("treeitem", { name: /file\.ts/ });
+    await expect(
+      tree.queryByRole("treeitem", { name: /guide\.md/ }),
+    ).toBeNull();
+
+    // A decoration changes alone.
+    await userEvent.click(nextStep);
+    await tree.findByRole("treeitem", { name: /index\.ts.*4 added/ });
+
+    // The file shown is in the closed folder: it opens.
+    await userEvent.click(nextStep);
+    await tree.findByRole("treeitem", { name: /guide\.md/, selected: true });
+  },
+};
+
+export const FileTreeSearchTestsStory: ThisStory = {
+  name: "FileTree Search Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onSelect: fn() },
+  render: ({ onSelect }) => (
+    <View className="h-[600px]">
+      <DemoTree
+        withSearchShortcut
+        initialExpansion="closed"
+        labels={{ search: "Rechercher", noResult: "Aucun résultat" }}
+        onSelect={onSelect}
+      />
+    </View>
+  ),
+  play: async ({ args, canvas, canvasElement }) => {
+    const treeElement = await findTree(canvasElement);
+    const tree = within(treeElement);
+    const search = canvas.getByRole("searchbox", { name: "Rechercher" });
+    // oxlint-disable-next-line node-js/no-unsupported-features/node-builtins -- the browser's
+    const isApple = /Mac|iPhone|iPad|iPod/u.test(navigator.platform);
+    await userEvent.keyboard(
+      isApple ? "{Meta>}p{/Meta}" : "{Control>}p{/Control}",
+    );
+    await expect(search).toHaveFocus();
+
+    // Nothing matches: said, rather than showing every file.
+    await userEvent.type(search, "zzz");
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Aucun résultat",
+    );
+    await expect(treeElement.checkVisibility()).toBe(false);
+    await userEvent.type(search, "{Escape}");
+    await expect(search).toHaveValue("");
+    await expect(treeElement.checkVisibility()).toBe(true);
+    await tree.findByRole("treeitem", { name: /README/ });
+
+    // Enter opens the first match, without leaving the field.
+    await userEvent.type(search, "ui/src");
+    await tree.findByRole("treeitem", { name: /LegacyList/ });
+    await userEvent.type(search, "{Enter}");
+    await expect(args.onSelect).toHaveBeenLastCalledWith(
+      "packages/ui/src/FileTree.tsx",
+    );
+    await expect(search).toHaveFocus();
+
+    // The arrows go on among the results, and Escape ends the search.
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(search).not.toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() =>
+      expect(args.onSelect).toHaveBeenLastCalledWith(
+        "packages/ui/src/LegacyList.tsx",
+      ),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(search).toHaveValue(""));
+    await tree.findByRole("treeitem", { name: /LegacyList/, selected: true });
+  },
+};
+
+export const FileTreeListTestsStory: ThisStory = {
+  name: "FileTree List Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onSelect: fn() },
+  render: ({ onSelect }) => (
+    <View className="h-[600px]">
+      <DemoTree
+        paths={["bin/cli", "bin/cli/index.ts", "constructor", "constructor"]}
+        statuses={{ "bin/cli": "deleted", "bin/cli/index.ts": "added" }}
+        onSelect={onSelect}
+      />
+    </View>
+  ),
+  play: async ({ args, canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "bin/cli, Deleted" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "constructor" }),
+    ).toBeVisible();
+
+    const search = canvas.getByRole("searchbox");
+    await userEvent.type(search, "INDEX");
+    await expect(
+      canvas.queryByRole("button", { name: "constructor" }),
+    ).toBeNull();
+    await userEvent.clear(search);
+
+    const file = canvas.getByRole("button", {
+      name: "bin/cli/index.ts, Added",
+    });
+    await userEvent.click(file);
+    await expect(file).toHaveAttribute("aria-current", "true");
+    await userEvent.click(file);
+    await expect(args.onSelect).toHaveBeenCalledExactlyOnceWith(
+      "bin/cli/index.ts",
+    );
+  },
+};

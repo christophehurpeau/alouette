@@ -22,7 +22,7 @@ function readStoryExports(source: string): Map<string, string> {
 // controls, and a test is only played.
 describe.each(
   globSync(
-    "{alouette,alouette-dnd,alouette-editor,alouette-files}/src/**/*.stories.tsx",
+    "{alouette,alouette-dnd,alouette-editor,alouette-file-tree,alouette-files}/src/**/*.stories.tsx",
     {
       cwd: packagesDir,
     },
