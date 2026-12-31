@@ -1,14 +1,18 @@
 ---
 name: alouette-menus
 description: >
-  Put several actions behind one trigger: Menu and MenuItem, SplitButton and
-  ActionSplitButton (one button with a choice of which action it runs),
-  FilterMenuChip. Load when adding an overflow or "more" menu, a dropdown of
-  actions, a kebab button, a context menu of a row, a button with a choice of
-  methods, or a row of filter chips.
+  Put several actions behind one trigger: Menu and MenuItem, ContextMenu (right
+  click or long press on an element), SplitButton and ActionSplitButton (one
+  button with a choice of which action it runs), FilterMenuChip. Load when
+  adding an overflow or "more" menu, a dropdown of actions, a kebab button, a
+  context menu or right click menu of a row or a card, a button with a choice
+  of methods, or a row of filter chips.
 sources:
   - packages/alouette/src/ui/actions/Menu.tsx
   - packages/alouette/src/ui/actions/MenuItem.tsx
+  - packages/alouette/src/ui/actions/ContextMenu.tsx
+  - packages/alouette/src/ui/actions/useContextMenuTarget.ts
+  - packages/alouette/src/ui/actions/useContextMenuTarget.web.ts
   - packages/alouette/src/ui/actions/FilterMenuChip.tsx
   - packages/alouette/src/ui/actions/SplitButton.tsx
   - packages/alouette/src/ui/actions/SplitButtonOption.tsx
@@ -63,6 +67,74 @@ the items in a `ScrollView`.
 The account menu of an application header is already built on it:
 `AppHeaderAccount` and `AppSidebarAccount` take the `MenuItem`s as children
 (alouette-app-shell/SKILL.md).
+
+## ContextMenu, the shortcut to an element's actions
+
+A `ContextMenu` opens the same `MenuItem`s by a right click on web and a long
+press on native. **Nothing on screen tells it is there, so it is never the only
+way to an action**: a row's actions go in a `Menu` behind a visible "more" button
+first, for touch and screen reader users, and the `ContextMenu` repeats them. Write
+the items once.
+
+```tsx
+import {
+  ContextMenu,
+  IconButton,
+  Menu,
+  MenuItem,
+  PressableListItem,
+  Text,
+} from "alouette";
+
+function DocumentRow({ document, open, rename, remove }: DocumentRowProps) {
+  const label = `Actions for ${document.name}`;
+  const actions = (
+    <>
+      <MenuItem label="Rename" onPress={rename} />
+      <MenuItem label="Delete" accent="danger" onPress={remove} />
+    </>
+  );
+  return (
+    <ContextMenu
+      label={label}
+      render={(target) => (
+        <PressableListItem
+          {...target}
+          aria-label={`Open ${document.name}`}
+          trailing={
+            <Menu
+              label={label}
+              render={(trigger) => (
+                <IconButton
+                  {...trigger}
+                  accent="neutral"
+                  variant="soft"
+                  aria-label={label}
+                  icon={<DotsThreeVerticalRegularIcon />}
+                />
+              )}
+            >
+              {actions}
+            </Menu>
+          }
+          onPress={open}
+        >
+          <Text>{document.name}</Text>
+        </PressableListItem>
+      )}
+    >
+      {actions}
+    </ContextMenu>
+  );
+}
+```
+
+- Spread the params onto a pressable (`PressableListItem`, `PressableBox`): a
+  `View` has no long press on native, and the keyboard cannot reach it on web.
+- A text field and selected text inside the element keep the browser's own menu.
+  `disabled` leaves it to the whole element.
+- On a row with `href`, the browser's link menu is replaced: leave the
+  `ContextMenu` out where opening the link in a new tab matters more.
 
 ## FilterMenuChip — the trigger of a filter's menu
 

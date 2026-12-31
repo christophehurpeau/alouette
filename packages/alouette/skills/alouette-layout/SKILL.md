@@ -151,6 +151,9 @@ import { Separator } from "alouette";
 <Separator vertical />   {/* vertical */}
 ```
 
+Its color is `border-border-sharp`, and `border-border-muted` between the items of
+a `Menu` or a `ContextMenu`, with no class to add.
+
 ### Background gradient
 
 ```tsx

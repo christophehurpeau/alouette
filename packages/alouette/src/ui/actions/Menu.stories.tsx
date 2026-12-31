@@ -449,6 +449,14 @@ export const TestsMenuStory: ThisStory = {
         44,
       );
     }
+    // The line between the items is the muted one, without a class for it.
+    const separator = within(menu).getByRole("separator");
+    await expect(getComputedStyle(separator).borderBottomColor).toBe(
+      toRgb(
+        getComputedStyle(separator).getPropertyValue("--color-border-muted"),
+        menu,
+      ),
+    );
     // The panel is wider than the trigger it hangs off, and right-aligned to it.
     const triggerBox = trigger.getBoundingClientRect();
     const menuBox = menu.getBoundingClientRect();
