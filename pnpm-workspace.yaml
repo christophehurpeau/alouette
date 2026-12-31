@@ -34,6 +34,7 @@ permissions:
       - alouette-editor
       - alouette-external-links
       - alouette-feedback
+      - alouette-file-tree
       - alouette-files
       - alouette-forms
       - alouette-icons

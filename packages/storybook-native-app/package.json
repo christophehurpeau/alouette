@@ -48,6 +48,7 @@
     "alouette": "workspace:*",
     "alouette-dnd": "workspace:*",
     "alouette-editor": "workspace:*",
+    "alouette-file-tree": "workspace:*",
     "alouette-files": "workspace:*",
     "alouette-icons": "workspace:*",
     "expo": "58.1.5",
