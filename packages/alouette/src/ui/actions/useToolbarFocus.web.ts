@@ -22,8 +22,8 @@ const controlSelector = [
 function isEnabledControl(element: HTMLElement): boolean {
   return (
     !element.matches(':disabled, [aria-disabled="true"]') &&
-    // Rendered: a group may be hidden at a breakpoint.
-    element.getClientRects().length > 0
+    // A group may be hidden at a breakpoint.
+    element.checkVisibility({ visibilityProperty: true })
   );
 }
 
@@ -86,10 +86,11 @@ export function useToolbarFocus(orientation: ToolbarOrientation): ToolbarRef {
     if (!toolbar) return undefined;
     let lastFocused: HTMLElement | undefined;
 
+    const readAllControls = (): HTMLElement[] => [
+      ...toolbar.querySelectorAll<HTMLElement>(controlSelector),
+    ];
     const readControls = (): HTMLElement[] =>
-      [...toolbar.querySelectorAll<HTMLElement>(controlSelector)].filter(
-        isEnabledControl,
-      );
+      readAllControls().filter(isEnabledControl);
 
     const findTabStop = (controls: HTMLElement[]): HTMLElement | undefined => {
       const last = lastFocused;
@@ -109,8 +110,12 @@ export function useToolbarFocus(orientation: ToolbarOrientation): ToolbarRef {
     };
 
     const applyTabStop = (): void => {
-      const controls = readControls();
-      const tabStop = findTabStop(controls);
+      const controls = readAllControls();
+      const tabStop = findTabStop(controls.filter(isEnabledControl));
+      // The whole bar is hidden, and nothing tells when an ancestor's
+      // `visibility` shows it again: it keeps the stop it had.
+      if (!tabStop) return;
+      // The disabled and hidden ones too: the last stop may have become one.
       for (const control of controls) {
         const tabIndex = control === tabStop ? "0" : "-1";
         if (control.getAttribute("tabindex") !== tabIndex) {
@@ -143,22 +148,32 @@ export function useToolbarFocus(orientation: ToolbarOrientation): ToolbarRef {
 
     applyTabStop();
     // `tabindex` too: a nested radio group and react-native-web write their
-    // own. The bar only writes a value that differs, so this settles.
+    // own. The bar only writes a value that differs, so this settles. `class`
+    // and `style` show and hide a group.
     const mutationObserver = new MutationObserver(applyTabStop);
     mutationObserver.observe(toolbar, {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["tabindex", "disabled", "aria-disabled"],
+      attributeFilter: [
+        "tabindex",
+        "disabled",
+        "aria-disabled",
+        "class",
+        "style",
+      ],
     });
-    // A breakpoint shows and hides controls without touching the DOM.
+    // A breakpoint shows and hides controls without touching the DOM, nor
+    // always the size of the bar, which itself may be mounted hidden.
     const resizeObserver = new ResizeObserver(applyTabStop);
     resizeObserver.observe(toolbar);
+    window.addEventListener("resize", applyTabStop);
     toolbar.addEventListener("keydown", onKeyDown, { capture: true });
     toolbar.addEventListener("focusin", onFocusIn);
     return () => {
       mutationObserver.disconnect();
       resizeObserver.disconnect();
+      window.removeEventListener("resize", applyTabStop);
       toolbar.removeEventListener("keydown", onKeyDown, { capture: true });
       toolbar.removeEventListener("focusin", onFocusIn);
     };

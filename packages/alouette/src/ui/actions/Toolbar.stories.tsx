@@ -494,6 +494,47 @@ export const ToolbarDisabledAfterPressTestsStory: ThisStory = {
   },
 };
 
+/** The tab stop is hidden or disabled from outside the bar, whose size stays. */
+export const ToolbarUnreachableTabStopTestsStory: ThisStory = {
+  name: "Toolbar Unreachable Tab Stop Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section withSurface title="Tab stop hidden, then disabled">
+        <FormattingToolbar />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const toolbar = within(canvasElement).getByRole("toolbar", {
+      name: "Formatting",
+    });
+    const [history] = within(toolbar).getAllByRole("group");
+    const bold = within(toolbar).getByRole("button", { name: "Bold" });
+    await expect(tabStopsOf(toolbar)).toEqual(["Undo"]);
+
+    // Still laid out, but it cannot take the focus.
+    history!.style.visibility = "hidden";
+    await waitFor(() => expect(tabStopsOf(toolbar)).toEqual(["Bold"]));
+    history!.style.visibility = "";
+    await waitFor(() => expect(tabStopsOf(toolbar)).toEqual(["Undo"]));
+    history!.style.display = "none";
+    await waitFor(() => expect(tabStopsOf(toolbar)).toEqual(["Bold"]));
+
+    // As a link does, which has no `disabled` to leave the Tab order with.
+    bold.setAttribute("aria-disabled", "true");
+    await waitFor(() => expect(tabStopsOf(toolbar)).toEqual(["Italic"]));
+
+    // A bar hidden as a whole is still a Tab stop once shown again.
+    const card = toolbar.parentElement!;
+    card.style.visibility = "hidden";
+    bold.removeAttribute("aria-disabled");
+    await new Promise(requestAnimationFrame);
+    card.style.visibility = "";
+    await expect(tabStopsOf(toolbar)).toEqual(["Italic"]);
+  },
+};
+
 /** The controls that need keys of their own: a radio group, a field, a menu. */
 export const ToolbarNestedControlsTestsStory: ThisStory = {
   name: "Toolbar Nested Controls Tests",
