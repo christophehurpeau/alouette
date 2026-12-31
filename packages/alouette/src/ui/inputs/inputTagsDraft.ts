@@ -26,14 +26,25 @@ export interface CommitTagsParams {
   values: readonly string[];
   maxValues: number | undefined;
   allowDuplicates: boolean;
-  validate: ((value: string, values: readonly string[]) => boolean) | undefined;
+  /** The error of a value that cannot be added. */
+  validate:
+    | ((value: string, values: readonly string[]) => string | undefined)
+    | undefined;
 }
+
+/** Why a value was refused, for the message under the field. */
+export type TagRejection =
+  | { reason: "duplicate"; value: string }
+  | { reason: "full"; maxValues: number }
+  | { reason: "invalid"; error: string };
 
 export interface CommittedTags {
   /** With what the text added, last. */
   values: string[];
   /** What the text held and was refused, to put back in the input. */
   rejectedText: string;
+  /** Why the first of the refused values was. */
+  rejection: TagRejection | null;
 }
 
 /**
@@ -44,7 +55,7 @@ export interface CommittedTags {
 export function commitTags({
   text,
   values,
-  maxValues = Infinity,
+  maxValues,
   allowDuplicates,
   validate,
 }: CommitTagsParams): CommittedTags {
@@ -52,12 +63,31 @@ export function commitTags({
   const candidates = allowDuplicates ? typed : [...new Set(typed)];
   const next = [...values];
   const rejected: string[] = [];
+  let firstRejection: TagRejection | null = null;
+
+  const findRejection = (value: string): TagRejection | null => {
+    if (!allowDuplicates && next.includes(value)) {
+      return { reason: "duplicate", value };
+    }
+    if (maxValues !== undefined && next.length >= maxValues) {
+      return { reason: "full", maxValues };
+    }
+    const error = validate?.(value, next);
+    return error === undefined ? null : { reason: "invalid", error };
+  };
+
   for (const value of candidates) {
-    const accepted =
-      next.length < maxValues &&
-      (allowDuplicates || !next.includes(value)) &&
-      (validate === undefined || validate(value, next));
-    (accepted ? next : rejected).push(value);
+    const rejection = findRejection(value);
+    if (rejection === null) {
+      next.push(value);
+    } else {
+      rejected.push(value);
+      firstRejection ??= rejection;
+    }
   }
-  return { values: next, rejectedText: rejected.join(", ") };
+  return {
+    values: next,
+    rejectedText: rejected.join(", "),
+    rejection: firstRejection,
+  };
 }

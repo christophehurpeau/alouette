@@ -3,7 +3,7 @@ name: alouette-inputs
 description: >
   The controls that take a value from the user: InputText, TextArea,
   InputPassword, InputSearch, InputCode (a one-time code), InputNumber (a number
-  with minus and plus buttons), InputTags (several free texts as chips), Select,
+  with minus and plus buttons), InputTags (several free texts as tags), Select,
   FilterableSelect, InputTextAutocomplete, Switch, Checkbox, radio, segmented
   and card choices for one or several values, ColorModePicker. Load when adding
   a text field, a password or code field, a quantity stepper or number field, a
@@ -160,10 +160,11 @@ A date, a period or a time is `InputDate`, `InputDateRange` or `InputTime`
 Files and images are `FileInput` and `ImagePicker`, from the separate
 `alouette-files` package (alouette-files/SKILL.md).
 
-### InputTags: several free texts in one field
+### InputTags: several free texts
 
 For values the user makes up: keywords, recipients, labels. Several values among
-known options are a `FilterableSelect` with `multiple`, even when they show as chips.
+known options are a `FilterableSelect` with `multiple`; a list of tags without an
+input is a `TagGroup` (alouette-data/SKILL.md).
 
 ```tsx
 <InputTags
@@ -173,18 +174,25 @@ known options are a `FilterableSelect` with `multiple`, even when they show as c
   values={recipients}
   onValuesChange={setRecipients}
   maxValues={10}
-  validate={(value) => value.includes("@")}
+  validate={(value) =>
+    value.includes("@") ? undefined : t("recipients.invalid", { value })
+  }
   removeLabel={(value) => t("recipients.remove", { value })}
 />
 ```
 
-- Enter, a comma, a pasted list and leaving the field add values, already trimmed: a
+- `variant="field"` (the default) is an `InputText` with the tags under it: a form, long
+  values, pasted lists. `variant="inline"` is the tags followed by an "Add" button that
+  opens a small input: short values read more than edited, like the labels of an issue.
+- Enter, a comma, a pasted list and leaving the input add values, already trimmed: a
   value never holds a comma.
-- `validate` and duplicates (unless `allowDuplicates`) are refused: the text stays in
-  the field, which shows itself invalid without a message. Say what is expected in
-  the `details` of the `FormItem`.
+- `validate` returns the error of a value, `undefined` when it can be added. A refused
+  value stays in the input over its error; so does a duplicate (unless
+  `allowDuplicates`) or one over `maxValues`.
 - `values` you pass are not checked: a rule on the whole list is the form's
   `validate`.
+- Outside English, pass every text: `addLabel`, `removeLabel`, `duplicateError`, and with
+  `maxValues` also `countLabel` ("3 of 3") and `maxValuesError`.
 - In a `FormField`: `ref={field.ref}` `values={field.value}`
   `onValuesChange={field.onChange}` `onBlur={field.onBlur}`, plus the same label and
   error wiring as `InputText`.

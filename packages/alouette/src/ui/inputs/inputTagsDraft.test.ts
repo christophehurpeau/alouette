@@ -50,6 +50,7 @@ describe("commitTags", () => {
     expect(commit({ text: "web, native", values: ["ui"] })).toEqual({
       values: ["ui", "web", "native"],
       rejectedText: "",
+      rejection: null,
     });
   });
 
@@ -57,20 +58,28 @@ describe("commitTags", () => {
     expect(commit({ text: "ui, web, web", values: ["ui"] })).toEqual({
       values: ["ui", "web"],
       rejectedText: "ui",
+      rejection: { reason: "duplicate", value: "ui" },
     });
   });
 
   it("keeps every duplicate with allowDuplicates", () => {
     expect(
       commit({ text: "ui, web, web", values: ["ui"], allowDuplicates: true }),
-    ).toEqual({ values: ["ui", "ui", "web", "web"], rejectedText: "" });
+    ).toEqual({
+      values: ["ui", "ui", "web", "web"],
+      rejectedText: "",
+      rejection: null,
+    });
   });
 
   it("refuses what validate rejects, given the values so far", () => {
-    const validate = vi.fn((value: string) => value.includes("@"));
+    const validate = vi.fn((value: string) =>
+      value.includes("@") ? undefined : `${value} is not an address.`,
+    );
     expect(commit({ text: "a@b, c, d@e", validate })).toEqual({
       values: ["a@b", "d@e"],
       rejectedText: "c",
+      rejection: { reason: "invalid", error: "c is not an address." },
     });
     expect(validate.mock.calls.map(([value]) => value)).toEqual([
       "a@b",
@@ -83,6 +92,13 @@ describe("commitTags", () => {
     expect(commit({ text: "b, c, d", values: ["a"], maxValues: 2 })).toEqual({
       values: ["a", "b"],
       rejectedText: "c, d",
+      rejection: { reason: "full", maxValues: 2 },
     });
+  });
+
+  it("says why the first of the refused values was", () => {
+    expect(
+      commit({ text: "a, b, c", values: ["a"], maxValues: 2 }).rejection,
+    ).toEqual({ reason: "duplicate", value: "a" });
   });
 });
