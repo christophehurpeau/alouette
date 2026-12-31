@@ -131,6 +131,9 @@ import { SectionTitle } from "alouette";
 </View>;
 ```
 
+Its `id` makes it the target of a `#` link or of a `TableOfContentsItem`
+(alouette-navigation/SKILL.md).
+
 ### Boxes
 
 `Box` is a themed `View` (accepts `accent`). `InteractiveBox` adds press/hover

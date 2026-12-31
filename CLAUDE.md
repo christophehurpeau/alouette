@@ -615,8 +615,8 @@ arrow keys, per WAI-ARIA, on web (native has no keyboard): `radiogroup`
 through `selection/useRovingFocus.web.ts`, the arrows selecting what they land
 on; `menu` through `useMenuKeyboard.web.ts`, where Tab and Shift+Tab close the
 menu and move on from its trigger (after a control in the menu's `header`). A
-navigation (`NavBar`, `SidebarNav`, `HeaderNav`) is a set of links, so each
-item stays its own Tab stop.
+navigation (`NavBar`, `SidebarNav`, `HeaderNav`, `TableOfContents`) is a set of
+links, so each item stays its own Tab stop.
 
 ## Radius scale is large — `rounded-md` is a stadium
 
