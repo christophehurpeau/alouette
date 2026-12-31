@@ -635,6 +635,17 @@
   font-size: var(--text-base);
 }
 
+/* text-sm-size-only — what Text defaults to: the 14px React Native and
+   react-native-web give a text without a size, on web in rem so that it follows
+   the root font size. Native keeps the 14px: react-native-css counts 14px in a
+   rem, not 16. No line-height, which would move the layouts. */
+@utility text-sm-size-only {
+  font-size: var(--text-sm);
+  @variant native {
+    font-size: 14px;
+  }
+}
+
 /* lowered — one class so the recessed ground and its inset shadow cannot
    drift apart */
 @utility lowered {

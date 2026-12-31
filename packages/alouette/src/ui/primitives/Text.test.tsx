@@ -42,10 +42,12 @@ afterEach(cleanup);
 describe("Text", () => {
   it("renders default classes when no className given", () => {
     render(createElement(Text, { testID: "t" }));
-    expect(screen.getByTestId("t").className).toBe("font-body text-sharp");
+    expect(screen.getByTestId("t").className).toBe(
+      "font-body text-sharp text-sm-size-only",
+    );
   });
 
-  it("passes a size class through alongside defaults", () => {
+  it("replaces the default size with the one passed", () => {
     render(createElement(Text, { className: "text-base", testID: "t" }));
     expect(screen.getByTestId("t").className).toBe(
       "font-body text-sharp text-base",
@@ -98,7 +100,7 @@ describe("Text", () => {
       ),
     );
     expect(screen.getByTestId("outer").className).toBe(
-      "font-heading-bold text-muted",
+      "text-sm-size-only font-heading-bold text-muted",
     );
     expect(screen.getByTestId("inner").className).toBe("");
   });

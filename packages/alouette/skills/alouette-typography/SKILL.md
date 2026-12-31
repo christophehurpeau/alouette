@@ -71,6 +71,9 @@ Family and weight are a single utility — never a standalone `font-bold`:
 `text-xs` 12 · `text-sm` 14 · `text-base` 16 · `text-lg` 18 · `text-xl` 24 ·
 `text-2xl` 32 · `text-3xl` 40 · `text-4xl` 48 · `text-5xl` 64 · `text-6xl` 80.
 
+Without one, a `Text` is 14px with no line-height of its own. Every size is in
+rem: on web, an app scales all its text from the `font-size` of `<html>`.
+
 Pair `font-heading*` with `text-xl` (24px) or larger — the heading family is
 tuned for display sizes. For smaller emphasis, use `font-body-bold`.
 
@@ -92,7 +95,7 @@ arbitrary text, nor in a box sized by its padding.
 ### Nested Text inherits
 
 A `Text` nested in another `Text` (or a `Paragraph`) drops the `font-body` /
-`text-sharp` defaults and inherits the family, weight, color and size it does
+`text-sharp` / size defaults and inherits the family, weight, color and size it does
 not set itself, so a run of a rich-text renderer is a plain `<Text>`:
 
 ```tsx

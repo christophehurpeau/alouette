@@ -17,7 +17,7 @@ export default {
         component: `### Usage
 All styling via \`className\`. \`<Text>\` defaults to \`font-body\` (regular body family), so plain body text needs no family class.
 - **Family + weight**: \`font-body\` (default, omit for regular), \`font-body-bold\`, \`font-body-extrabold\`; \`font-heading\`, \`font-heading-bold\`, \`font-heading-extrabold\`; \`font-mono\`, \`font-mono-bold\`, \`font-mono-extrabold\`
-- **Size**: standard Tailwind — \`text-xs\`, \`text-sm\`, \`text-base\`, \`text-lg\`, \`text-xl\`, \`text-2xl\`, \`text-3xl\`, \`text-4xl\`, \`text-5xl\`, \`text-6xl\`
+- **Size**: 14px by default, without a line-height; standard Tailwind — \`text-xs\`, \`text-sm\`, \`text-base\`, \`text-lg\`, \`text-xl\`, \`text-2xl\`, \`text-3xl\`, \`text-4xl\`, \`text-5xl\`, \`text-6xl\`
 - **Color**: \`text-sharp\`, \`text-muted\`, \`text-accent\`, \`text-on-accent\`
 
 ~~~tsx
@@ -180,6 +180,9 @@ export const Tests: ThisStory = {
           outer <Text>inner</Text>
         </Text>
       </Story.Section>
+      <Story.Section title="Default size">
+        <Text>No size class</Text>
+      </Story.Section>
       <Story.Section title="Italic">
         <Text className="font-body-bold italic">Slanted bold</Text>
       </Story.Section>
@@ -196,6 +199,15 @@ export const Tests: ThisStory = {
     await expect(inner.fontFamily).toBe(outer.fontFamily);
     await expect(inner.color).toBe(outer.color);
     await expect(inner.fontSize).toBe(outer.fontSize);
+
+    const unsized = canvas.getByText("No size class");
+    await expect(getComputedStyle(unsized).fontSize).toBe("14px");
+    document.documentElement.style.fontSize = "200%";
+    try {
+      await expect(getComputedStyle(unsized).fontSize).toBe("28px");
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
 
     const italic = getComputedStyle(canvas.getByText("Slanted bold"));
     await expect(italic.fontStyle).toBe("italic");
