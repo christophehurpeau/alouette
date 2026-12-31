@@ -19,10 +19,10 @@
     "jsx": "react-jsx" /* 'react-jsx' is used with react/jsx-runtime (react >=17 || >= 16.14.0 | >= 15.7.0) */,
 
     "paths": {
-      "alouette": ["../../packages/alouette/src"],
-      "alouette/*": ["../../packages/alouette/src/*"],
       "alouette-icons": ["../../packages/alouette-icons/lib"],
-      "alouette-icons/*": ["../../packages/alouette-icons/lib/*"]
+      "alouette-icons/*": ["../../packages/alouette-icons/lib/*"],
+      "alouette": ["../../packages/alouette/src"],
+      "alouette/*": ["../../packages/alouette/src/*"]
     }
   },
   "references": [{ "path": "../../packages/alouette/tsconfig.json" }]
