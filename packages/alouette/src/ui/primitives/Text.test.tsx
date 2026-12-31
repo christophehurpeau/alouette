@@ -43,14 +43,14 @@ describe("Text", () => {
   it("renders default classes when no className given", () => {
     render(createElement(Text, { testID: "t" }));
     expect(screen.getByTestId("t").className).toBe(
-      "font-body text-sharp text-sm-size-only",
+      "font-body text-base text-sharp",
     );
   });
 
   it("replaces the default size with the one passed", () => {
-    render(createElement(Text, { className: "text-base", testID: "t" }));
+    render(createElement(Text, { className: "text-lg", testID: "t" }));
     expect(screen.getByTestId("t").className).toBe(
-      "font-body text-sharp text-base",
+      "font-body text-sharp text-lg",
     );
   });
 
@@ -100,7 +100,7 @@ describe("Text", () => {
       ),
     );
     expect(screen.getByTestId("outer").className).toBe(
-      "text-sm-size-only font-heading-bold text-muted",
+      "text-base font-heading-bold text-muted",
     );
     expect(screen.getByTestId("inner").className).toBe("");
   });

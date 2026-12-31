@@ -77,5 +77,9 @@ export function Kbd({
     <kbd className={capClassName}>{children}</kbd>
   );
 
-  return hasTextAncestor ? renderedKeys : <Text>{renderedKeys}</Text>;
+  return hasTextAncestor ? (
+    renderedKeys
+  ) : (
+    <Text className="text-sm">{renderedKeys}</Text>
+  );
 }
