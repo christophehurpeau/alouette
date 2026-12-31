@@ -2,11 +2,12 @@
 name: alouette-navigation
 description: >
   Move the user between places: NavBar (destinations), Tabs (views of one
-  screen), SidebarNav, HeaderNav, Breadcrumbs, ScrollMap (a scrollbar marking
-  places of a long content). Load when building a tab bar, a section switcher, a
-  sidebar or header navigation, a breadcrumb trail, a minimap or overview ruler
-  (the changes of a diff, search results, errors), or any
-  navigation between routes: never a RadioButtonGroup, nor a Link wrapped
+  screen), SidebarNav, HeaderNav, Breadcrumbs, TableOfContents (sections of one
+  page), ScrollMap (a scrollbar marking places of a long content). Load when
+  building a tab bar, a section switcher, a sidebar or header navigation, a
+  breadcrumb trail, an "on this page" list with anchor links or a scroll spy, a
+  minimap or overview ruler (the changes of a diff, search results, errors), or
+  any navigation between routes: never a RadioButtonGroup, nor a Link wrapped
   around a Text.
 sources:
   - packages/alouette/src/ui/navigation/NavBar.tsx
@@ -24,6 +25,13 @@ sources:
   - packages/alouette/src/ui/navigation/SidebarNavItem.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.tsx
   - packages/alouette/src/ui/navigation/BreadcrumbItem.tsx
+  - packages/alouette/src/ui/navigation/TableOfContents.tsx
+  - packages/alouette/src/ui/navigation/TableOfContentsItem.tsx
+  - packages/alouette/src/ui/navigation/CollapsedTableOfContents.tsx
+  - packages/alouette/src/ui/navigation/useSectionNavigation.ts
+  - packages/alouette/src/ui/navigation/useSectionNavigation.web.ts
+  - packages/alouette/src/ui/navigation/scrollSpy.web.ts
+  - packages/alouette/src/ui/navigation/currentSection.ts
   - packages/alouette/src/ui/navigation/ScrollMap.tsx
   - packages/alouette/src/ui/navigation/ScrollMapMark.tsx
   - packages/alouette/src/ui/navigation/useScrolledContent.ts
@@ -31,6 +39,7 @@ sources:
   - packages/alouette/src/ui/navigation/NavBar.stories.tsx
   - packages/alouette/src/ui/navigation/Tabs.stories.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.stories.tsx
+  - packages/alouette/src/ui/navigation/TableOfContents.stories.tsx
   - packages/alouette/src/ui/navigation/ScrollMap.stories.tsx
 ---
 
@@ -249,6 +258,42 @@ page, the others are links routed through `onNavigate`.
 The separator, conditional crumbs and `<Link asChild>`:
 [references/breadcrumbs.md](references/breadcrumbs.md).
 
+### Table of contents: the sections of a long page
+
+`TableOfContents` links to places within the page and marks the one being read;
+`SidebarNav` links to routes. An item's `value` is the `id` of its section's
+heading, and its sub-sections are its children.
+
+```tsx
+import { SectionTitle, TableOfContents, TableOfContentsItem } from "alouette";
+
+<View className="flex-row items-start gap-xl">
+  <TableOfContents
+    className="w-[220px] web:sticky web:top-[88px]"
+    scrollOffset={80}
+  >
+    <TableOfContentsItem value="install" label="Install">
+      <TableOfContentsItem value="fonts" label="Fonts" />
+    </TableOfContentsItem>
+    <TableOfContentsItem value="usage" label="Usage" />
+  </TableOfContents>
+  <View className="shrink grow basis-0">
+    <SectionTitle id="install">Install</SectionTitle>…
+  </View>
+</View>;
+```
+
+On web it needs nothing else: it follows the scroll of the window or of the
+`ScrollView` around the sections, and a press scrolls, updates the URL hash and
+moves the focus to the heading. `scrollOffset` clears a sticky header, for a link
+opened directly on a hash too. Native scrolls from `onNavigate`, which web never
+calls.
+
+On a narrow screen, `collapsed` leaves one mark per section, and the table opens
+over the page on hover or press. The responsive pair, a list taller than the
+screen, native and headings of your own:
+[references/table-of-contents.md](references/table-of-contents.md).
+
 ### Scroll map: where things are in a long content
 
 A thin bar standing for the whole content: marks where something is worth seeing,
@@ -395,6 +440,23 @@ Wrong:
 ```
 
 Correct: use `NavBar` / `Tabs`.
+
+### HIGH Scrolling from a TableOfContents onValueChange
+
+Wrong:
+
+```tsx
+<TableOfContents onValueChange={(id) => scrollToSection(id)}>…</TableOfContents>
+```
+
+Correct:
+
+```tsx
+<TableOfContents onNavigate={(id) => scrollToSection(id)}>…</TableOfContents>
+```
+
+On web `onValueChange` also reports the section the reader scrolled to, so the page
+would jump under them. `onNavigate` is native only: web scrolls by itself.
 
 ### LOW Omitting aria-label on the group
 
