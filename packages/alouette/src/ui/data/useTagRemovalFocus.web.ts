@@ -3,11 +3,11 @@ import type { View as RNView } from "react-native";
 import type { TagRemovalFocusRef } from "./useTagRemovalFocus";
 
 function readRemoveButtons(list: HTMLElement): HTMLElement[] {
-  return [
-    ...list.querySelectorAll<HTMLElement>(
-      '[role="button"]:not([aria-disabled="true"])',
-    ),
-  ];
+  return [...list.querySelectorAll<HTMLElement>('[role="button"]')];
+}
+
+function isEnabled(button: HTMLElement): boolean {
+  return button.getAttribute("aria-disabled") !== "true";
 }
 
 /**
@@ -57,7 +57,12 @@ export function useTagRemovalFocus(): TagRemovalFocusRef {
       focused = null;
       // The app may have moved the focus itself.
       if (document.activeElement !== document.body) return;
-      (buttons[focusedIndex] ?? buttons.at(-1))?.focus();
+      // The disabled ones count in the places, being disabled at any time, and
+      // are then skipped.
+      const next =
+        buttons.slice(focusedIndex).find(isEnabled) ??
+        buttons.slice(0, focusedIndex).filter(isEnabled).at(-1);
+      next?.focus();
     });
 
     observer.observe(list, { subtree: true, childList: true });

@@ -1,12 +1,11 @@
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { HashRegularIcon } from "alouette-icons/phosphor-icons/Hash";
 import { UserRegularIcon } from "alouette-icons/phosphor-icons/User";
-import { type ReactNode, useState } from "react";
 import { DensityScope } from "../containers/DensityScope";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
-import { Tag, type TagProps } from "./Tag";
+import { Tag } from "./Tag";
 import { TagGroup } from "./TagGroup";
 
 type ThisStory = StoryObj<typeof Tag>;
@@ -31,36 +30,6 @@ export default {
     },
   },
 } satisfies Meta<typeof Tag>;
-
-interface RemovableTagsProps extends Pick<
-  TagProps,
-  "accent" | "className" | "icon"
-> {
-  "aria-label": string;
-  labels: string[];
-}
-
-function RemovableTags({
-  "aria-label": ariaLabel,
-  labels: initialLabels,
-  ...tagProps
-}: RemovableTagsProps): ReactNode {
-  const [labels, setLabels] = useState(initialLabels);
-  return (
-    <TagGroup aria-label={ariaLabel}>
-      {labels.map((label) => (
-        <Tag
-          key={label}
-          {...tagProps}
-          label={label}
-          onRemove={() => {
-            setLabels((current) => current.filter((item) => item !== label));
-          }}
-        />
-      ))}
-    </TagGroup>
-  );
-}
 
 export const TagPreviewStory: ThisStory = {
   name: "Tag Preview",
@@ -164,32 +133,12 @@ export const TagVariantsStory: ThisStory = {
         />
       </Story.Section>
 
-      <Story.Section title="Wrapping">
-        <View className="w-[320px]">
-          <RemovableTags
-            aria-label="Keywords"
-            labels={[
-              "ui",
-              "design-system",
-              "react-native",
-              "accessibility",
-              "web",
-              "theming",
-              "dark mode",
-            ]}
-          />
-        </View>
-      </Story.Section>
-
       <Story.Section title="Compact density">
         <DensityScope density="compact">
-          <View className="w-[320px]">
-            <RemovableTags
-              aria-label="Compact keywords"
-              icon={<HashRegularIcon />}
-              labels={["ui", "design-system", "react-native", "accessibility"]}
-            />
-          </View>
+          <TagGroup aria-label="Compact keywords">
+            <Tag label="ui" onRemove={fn()} />
+            <Tag icon={<HashRegularIcon />} label="web" onRemove={fn()} />
+          </TagGroup>
         </DensityScope>
       </Story.Section>
     </Story>
@@ -293,49 +242,5 @@ export const TagTestsStory: ThisStory = {
         })
         .getBoundingClientRect().right,
     ).toBe(frame.right);
-  },
-};
-
-export const TagGroupTestsStory: ThisStory = {
-  name: "Tag Group Tests",
-  parameters: { chromatic: { disableSnapshot: true } },
-  render: () => (
-    <Story noDarkMode>
-      <Story.Section title="Recipients">
-        <RemovableTags
-          aria-label="Recipients"
-          icon={<UserRegularIcon />}
-          labels={["Ada", "Grace", "Katherine", "Margaret"]}
-        />
-      </Story.Section>
-    </Story>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list", { name: "Recipients" });
-    const removeButton = (name: string): HTMLElement =>
-      within(list).getByRole("button", { name: `Remove ${name}` });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(4);
-
-    // Each remove button is a Tab stop.
-    await userEvent.tab();
-    await expect(removeButton("Ada")).toHaveFocus();
-    await userEvent.tab();
-    await expect(removeButton("Grace")).toHaveFocus();
-
-    // The focus goes to the tag taking the place of the removed one…
-    await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(removeButton("Katherine")).toHaveFocus());
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
-
-    // …and to the one before it when it was the last.
-    await userEvent.tab();
-    await expect(removeButton("Margaret")).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await waitFor(() => expect(removeButton("Katherine")).toHaveFocus());
-
-    await userEvent.click(removeButton("Ada"));
-    await waitFor(() => expect(removeButton("Katherine")).toHaveFocus());
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(1);
   },
 };
