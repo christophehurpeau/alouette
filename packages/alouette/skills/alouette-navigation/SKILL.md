@@ -2,9 +2,10 @@
 name: alouette-navigation
 description: >
   Move the user between places: NavBar (destinations), Tabs (views of one
-  screen), SidebarNav, HeaderNav, Breadcrumbs. Load when building a tab bar, a
-  section switcher, a sidebar or header navigation, a breadcrumb trail, or any
-  navigation between routes: never a RadioButtonGroup, nor a Link wrapped
+  screen), SidebarNav, HeaderNav, Breadcrumbs, Pagination (pages of a list).
+  Load when building a tab bar, a section switcher, a sidebar or header
+  navigation, a breadcrumb trail, previous and next page buttons, a paged table,
+  or any navigation between routes: never a RadioButtonGroup, nor a Link wrapped
   around a Text.
 sources:
   - packages/alouette/src/ui/navigation/NavBar.tsx
@@ -22,9 +23,11 @@ sources:
   - packages/alouette/src/ui/navigation/SidebarNavItem.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.tsx
   - packages/alouette/src/ui/navigation/BreadcrumbItem.tsx
+  - packages/alouette/src/ui/navigation/Pagination.tsx
   - packages/alouette/src/ui/navigation/NavBar.stories.tsx
   - packages/alouette/src/ui/navigation/Tabs.stories.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.stories.tsx
+  - packages/alouette/src/ui/navigation/Pagination.stories.tsx
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -241,6 +244,37 @@ page, the others are links routed through `onNavigate`.
 
 The separator, conditional crumbs and `<Link asChild>`:
 [references/breadcrumbs.md](references/breadcrumbs.md).
+
+### Pagination: the pages of a list or a table
+
+Pages count from 1. The app slices or fetches the list itself.
+
+```tsx
+import { Pagination } from "alouette";
+
+<Pagination page={page} pageCount={pageCount} onPageChange={setPage} />;
+```
+
+When the page is in the URL, `getHref` makes each page a real link on web, and
+`onPageChange` routes:
+
+```tsx
+<Pagination
+  page={page}
+  pageCount={pageCount}
+  getHref={(target) => `/reports?page=${target}`}
+  onPageChange={(target) => router.push(`/reports?page=${target}`)}
+/>
+```
+
+Without `onPageChange` the link navigates by itself on web, and a press does
+nothing on native.
+
+A screen too narrow for the pages gets "3 of 12" between the two controls. That
+follows the screen, not the container: in a side panel or a narrow card, pass
+`variant="summary"`. With several paginations on a screen, give each an
+`aria-label`; translate with `previousLabel`, `nextLabel`, `pageLabel` and
+`summaryLabel`.
 
 ## Common Mistakes
 
