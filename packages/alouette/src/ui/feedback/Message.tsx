@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import type { VariantProps } from "tailwind-variants";
 import type { Except } from "type-fest";
 import type { Accent } from "../../core/AlouetteConfig";
+import { NeutralButtonsContext } from "../../core/NeutralButtonsContext";
 import { tv } from "../../core/tv";
 import { IconButton } from "../actions/IconButton";
 import { AccentScope } from "../containers/AccentScope";
@@ -61,7 +62,8 @@ interface MessageBaseProps {
   /**
    * Interactive elements ending the message, right-aligned below its text: a
    * `DecisionBar` for a decision (Cancel and a primary action), a single
-   * `Button` otherwise. Inside the banner, never beside it.
+   * `Button` otherwise. Inside the banner, never beside it. They are neutral
+   * by default: an accented one passes its `accent`, and is `filled` or `soft`.
    */
   actions?: ReactNode;
   /**
@@ -123,9 +125,13 @@ export function Message({
         <View className="shrink grow gap-m">
           <Paragraph className="text-base text-sharp">{children}</Paragraph>
           {actions === undefined ? null : (
-            <View className="flex-row flex-wrap justify-end gap-m">
-              {actions}
-            </View>
+            <AccentScope accent="neutral">
+              <NeutralButtonsContext value>
+                <View className="flex-row flex-wrap justify-end gap-m">
+                  {actions}
+                </View>
+              </NeutralButtonsContext>
+            </AccentScope>
           )}
         </View>
         {onDismiss ? (

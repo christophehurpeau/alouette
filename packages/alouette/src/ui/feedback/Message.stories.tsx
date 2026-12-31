@@ -5,6 +5,8 @@ import { type ReactNode, useState } from "react";
 import { controlHeightsPx } from "../../controlSizes";
 import { Button } from "../actions/Button";
 import { DecisionBar } from "../actions/DecisionBar";
+import { AccentScope } from "../containers/AccentScope";
+import { PortalAccentScope } from "../containers/PortalAccentScope";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, accentsWithoutNeutral } from "../story-components/Story";
@@ -153,7 +155,14 @@ export const Variants: ThisStory = {
         <WarningMessage
           actions={
             <DecisionBar
-              primary={<Button text="Delete" onPress={() => {}} />}
+              primary={
+                <Button
+                  variant="filled"
+                  accent="danger"
+                  text="Delete"
+                  onPress={() => {}}
+                />
+              }
               onDismiss={() => {}}
             />
           }
@@ -163,6 +172,20 @@ export const Variants: ThisStory = {
         <InfoMessage actions={<Button text="Review" onPress={() => {}} />}>
           A newer version is available.
         </InfoMessage>
+        <WarningMessage
+          actions={
+            <DecisionBar
+              dismissText="Discard my edits"
+              primary={<Button text="Keep my edits" onPress={() => {}} />}
+              onDismiss={() => {}}
+            />
+          }
+        >
+          The file changed since it was opened.
+        </WarningMessage>
+        <ErrorMessage actions={<Button text="Retry" onPress={() => {}} />}>
+          The projects could not be loaded.
+        </ErrorMessage>
       </Story.Section>
 
       <Story.Section withSurface title="Edge Cases">
@@ -274,6 +297,27 @@ export const MessageTestsStory: ThisStory = {
       <Story.Section title="Present from the first render">
         <WarningMessage>Your trial ends in 3 days.</WarningMessage>
       </Story.Section>
+      <Story.Section title="Accent of the actions">
+        <Button accent="neutral" text="Neutral" />
+        <Button accent="danger" text="Danger" />
+        <Button accent="brand" text="Brand" />
+        <WarningMessage
+          actions={
+            <>
+              <Button text="By default" />
+              <Button accent="danger" text="Its own" />
+              <AccentScope accent="danger">
+                <Button text="Of a nearer scope" />
+              </AccentScope>
+              <PortalAccentScope>
+                <Button text="In a portal" />
+              </PortalAccentScope>
+            </>
+          }
+        >
+          Low disk space.
+        </WarningMessage>
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement }) => {
@@ -293,6 +337,14 @@ export const MessageTestsStory: ThisStory = {
     // No role by default: a static message is read in the flow.
     const trial = canvas.getByText("Your trial ends in 3 days.");
     await expect(trial.closest("[aria-live]")).toBe(null);
+
+    const colorOf = (name: string): string =>
+      getComputedStyle(canvas.getByText(name)).color;
+    await expect(colorOf("Neutral")).not.toBe(colorOf("Danger"));
+    await expect(colorOf("By default")).toBe(colorOf("Neutral"));
+    await expect(colorOf("Its own")).toBe(colorOf("Danger"));
+    await expect(colorOf("Of a nearer scope")).toBe(colorOf("Danger"));
+    await expect(colorOf("In a portal")).toBe(colorOf("Brand"));
 
     // The body is prose.
     await expect(trial.tagName).toBe("P");
