@@ -15,8 +15,8 @@ This skill builds on alouette-theming. Read it first for the color token model.
 
 # alouette — Typography
 
-`Text` and `Paragraph` have no variant props: style them with `className`. `Text`
-defaults to `font-body` + `text-sharp`, so plain body text needs no class.
+`Text` and `Paragraph` have no variant props: style them with `className`. Both
+default to `font-body text-base text-sharp`, so plain body text needs no class.
 
 ## Setup
 
@@ -24,7 +24,7 @@ defaults to `font-body` + `text-sharp`, so plain body text needs no class.
 import { Text, Paragraph } from "alouette";
 
 <Text className="font-heading-extrabold text-4xl">Title</Text>
-<Paragraph className="text-base">Body copy.</Paragraph>
+<Paragraph>Body copy.</Paragraph>
 ```
 
 ## Core Patterns

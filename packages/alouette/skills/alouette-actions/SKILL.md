@@ -240,9 +240,13 @@ import { ExternalLinkButton, ExternalLinkText, InternalLinkButton, LinkText } fr
 <InternalLinkButton href="/settings" text="Settings" />
 ```
 
+`InternalLinkButton` is a real link on web, and native routes from `onPress`: wrap it
+in expo Router's `<Link asChild>`, which handles both. An `onPress` of the app's that
+navigates calls `event.preventDefault()`, or the page reloads over it.
+
 `LinkText` and `ExternalLinkText` are the inline counterparts, for a link inside a
 text flow rather than a call to action. `LinkText` goes to an in-app destination
-(native routes from `onPress`), `ExternalLinkText` leaves the app. Both nest in a
+in the same way, `ExternalLinkText` leaves the app. Both nest in a
 `Text` or `Paragraph` and wrap with it. Primary navigation between screens is a
 `NavBar`, not a text link (alouette-navigation/SKILL.md); how an external link
 opens: alouette-external-links/SKILL.md.
