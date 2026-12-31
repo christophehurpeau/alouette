@@ -3,12 +3,13 @@ name: alouette-inputs
 description: >
   The controls that take a value from the user: InputText, TextArea,
   InputPassword, InputSearch, InputCode (a one-time code), InputNumber (a number
-  with minus and plus buttons), Select, FilterableSelect, InputTextAutocomplete,
-  Switch, Checkbox, radio, segmented and card choices for one or several values,
-  ColorModePicker. Load when adding a text field, a password or code field, a
-  quantity stepper or number field, a search bar, a dropdown, a searchable
-  picker, a toggle, checkboxes, radio buttons, a segmented choice, or a
-  light/dark switch. Form binding is alouette-forms.
+  with minus and plus buttons), InputTags (several free texts as tags), Select,
+  FilterableSelect, InputTextAutocomplete, Switch, Checkbox, radio, segmented
+  and card choices for one or several values, ColorModePicker. Load when adding
+  a text field, a password or code field, a quantity stepper or number field, a
+  tags, chips, keywords or recipients field, a search bar, a dropdown, a
+  searchable picker, a toggle, checkboxes, radio buttons, a segmented choice, or
+  a light/dark switch. Form binding is alouette-forms.
 sources:
   - packages/alouette/src/ui/inputs/InputText.tsx
   - packages/alouette/src/ui/inputs/InputPassword.tsx
@@ -18,6 +19,9 @@ sources:
   - packages/alouette/src/ui/inputs/InputNumber.tsx
   - packages/alouette/src/ui/inputs/numberValue.ts
   - packages/alouette/src/ui/inputs/InputNumber.stories.tsx
+  - packages/alouette/src/ui/inputs/InputTags.tsx
+  - packages/alouette/src/ui/inputs/InputTags.stories.tsx
+  - packages/alouette/src/ui/inputs/inputTagsDraft.ts
   - packages/alouette/src/ui/inputs/Select.shared.tsx
   - packages/alouette/src/ui/inputs/Select.tsx
   - packages/alouette/src/ui/inputs/Select.web.tsx
@@ -156,6 +160,43 @@ A date, a period or a time is `InputDate`, `InputDateRange` or `InputTime`
 Files and images are `FileInput` and `ImagePicker`, from the separate
 `alouette-files` package (alouette-files/SKILL.md).
 
+### InputTags: several free texts
+
+For values the user makes up: keywords, recipients, labels. Several values among
+known options are a `FilterableSelect` with `multiple`; a list of tags without an
+input is a `TagGroup` (alouette-data/SKILL.md).
+
+```tsx
+<InputTags
+  aria-label="Recipients"
+  inputMode="email"
+  placeholder="Add an address"
+  values={recipients}
+  onValuesChange={setRecipients}
+  maxValues={10}
+  validate={(value) =>
+    value.includes("@") ? undefined : t("recipients.invalid", { value })
+  }
+  removeLabel={(value) => t("recipients.remove", { value })}
+/>
+```
+
+- `variant="field"` (the default) is an `InputText` with the tags under it: a form, long
+  values, pasted lists. `variant="inline"` is the tags followed by an "Add" button that
+  opens a small input: short values read more than edited, like the labels of an issue.
+- Enter, a comma, a pasted list and leaving the input add values, already trimmed: a
+  value never holds a comma.
+- `validate` returns the error of a value, `undefined` when it can be added. A refused
+  value stays in the input over its error; so does a duplicate (unless
+  `allowDuplicates`) or one over `maxValues`.
+- `values` you pass are not checked: a rule on the whole list is the form's
+  `validate`.
+- Outside English, pass every text: `addLabel`, `removeLabel`, `duplicateError`, and with
+  `maxValues` also `countLabel` ("3 of 3") and `maxValuesError`.
+- In a `FormField`: `ref={field.ref}` `values={field.value}`
+  `onValuesChange={field.onChange}` `onBlur={field.onBlur}`, plus the same label and
+  error wiring as `InputText`.
+
 ### TextArea, Switch, disabled
 
 ```tsx
@@ -179,6 +220,7 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | picks from a list too long to scan, or several values | `FilterableSelect`                     |
 | types a query, to search or to filter a visible list  | `InputSearch`                          |
 | types a text that may match a known value             | `InputTextAutocomplete`                |
+| types several values of their own                     | `InputTags`                            |
 | picks one of a longer or self-evident visible list    | `RadioGroup` + `Radio`                 |
 | picks one of 2-4 compact choices (a view, a range)    | `RadioButtonGroup` + `RadioButton`     |
 | picks one of a few options that need explaining       | `RadioCardGroup` + `RadioCard`         |

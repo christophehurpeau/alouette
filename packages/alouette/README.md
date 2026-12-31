@@ -183,7 +183,7 @@ Alouette ships a universal component set styled through `className`:
 
 - **Actions** — `Button`, `ExternalLinkButton`, `InternalLinkButton`, `IconButton`, `DecisionBar`
 - **Containers** — `Box` (raised with the `surface` utility), `InteractiveBox`, `SafeAreaBox`, `Popover`, `ScopedTheme`, `AccentScope`, `PresenceOne`, `PresenceList`
-- **Inputs** — `InputText`, `InputCode`, `InputTextAutocomplete`, `TextArea`, `Switch`, `InputDate`, `InputDateRange`, `InputTime`, `Calendar`, `RangeCalendar`, `TimePicker`
+- **Inputs** — `InputText`, `InputCode`, `InputTags`, `InputTextAutocomplete`, `TextArea`, `Switch`, `InputDate`, `InputDateRange`, `InputTime`, `Calendar`, `RangeCalendar`, `TimePicker`
 - **Feedback** — `Message`, `InfoMessage`, `ConfirmationMessage`, `WarningMessage`, `EmptyState`
 - **Data** — `PressableBox`, `PressableListItem`
 - **Layout** — `GradientBackground`, `GradientScrollView`, `GlowBackground`, `SectionTitle`

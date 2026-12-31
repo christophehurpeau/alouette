@@ -2,14 +2,20 @@
 name: alouette-data
 description: >
   Show a value the app already holds: Badge (status, count or category pill),
-  Avatar, Bullet, EditableInline (a value which is its own edit button),
-  EditableItem and EditableSection (a value behind an edit button), Code and CodeBlock, Kbd (a key or a keyboard shortcut), Blockquote
-  and Citation, Disclosure (collapsible content). Load when showing a status
-  chip, an icon list, an avatar, a value or section with an edit affordance,
-  code, a shortcut hint, a quote, collapsible details, or rendering markdown.
+  Tag and TagGroup (values the user can remove), Avatar, Bullet, EditableInline
+  (a value which is its own edit button), EditableItem and EditableSection (a
+  value behind an edit button), Code and CodeBlock, Kbd (a key or a keyboard
+  shortcut), Blockquote and Citation, Disclosure (collapsible content). Load when
+  showing a status chip, removable chips (recipients, keywords, applied filters),
+  an icon list, an avatar, a value or section with an edit affordance, code, a
+  shortcut hint, a quote, collapsible details, or rendering markdown.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx
+  - packages/alouette/src/ui/data/Tag.tsx
+  - packages/alouette/src/ui/data/Tag.stories.tsx
+  - packages/alouette/src/ui/data/TagGroup.tsx
+  - packages/alouette/src/ui/data/TagGroup.stories.tsx
   - packages/alouette/src/ui/data/EditableInline.tsx
   - packages/alouette/src/ui/data/EditableInline.stories.tsx
   - packages/alouette/src/ui/data/EditableItem.tsx
@@ -94,6 +100,33 @@ with a wrapper — it takes no `className`.
   </Badge>
 </View>
 ```
+
+## Tag and TagGroup
+
+`Tag` is a value the user attached and can take off: a recipient, a keyword, an
+applied filter. `onRemove` is what sets it apart: a label that cannot be removed is
+a `Badge`, and a filter whose value is changed from a menu is a `FilterMenuChip`
+(alouette-menus/SKILL.md). Several tags go in a `TagGroup`, which holds nothing but
+`Tag`s: a "Clear all" button or a text field goes beside it.
+
+```tsx
+import { Tag, TagGroup } from "alouette";
+
+<TagGroup aria-label="Recipients">
+  {recipients.map(({ id, name }) => (
+    <Tag
+      key={id}
+      label={name}
+      removeLabel={(label) => t("recipients.remove", { label })}
+      onRemove={() => removeRecipient(id)}
+    />
+  ))}
+</TagGroup>;
+```
+
+Key the tags by the value, never by the index. Removing a tag moves the focus to its
+neighbor; after the last one, move it yourself, to the field that adds a value. A
+long label is cut to the width available, or to a `max-w-*` passed as `className`.
 
 ## Avatar
 
