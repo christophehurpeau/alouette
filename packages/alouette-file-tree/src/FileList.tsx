@@ -2,6 +2,7 @@ import { FlatList } from "alouette";
 import type { ReactNode } from "react";
 import { FileListRow } from "./FileListRow";
 import type { FileTreeLabels, FileTreeProps } from "./fileTree.shared";
+import { useRevealedRow } from "./useRevealedRow";
 
 export interface FileListProps extends Pick<
   FileTreeProps,
@@ -32,8 +33,14 @@ export function FileList({
   statusColors,
   labels,
 }: FileListProps): ReactNode {
+  const { listProps, onRowLayout, onRowPress } = useRevealedRow(
+    paths,
+    selectedPath ?? null,
+  );
+
   return (
     <FlatList
+      {...listProps}
       className="min-h-0 flex-1"
       contentContainerClassName="px-xs"
       keyboardShouldPersistTaps="handled"
@@ -47,8 +54,11 @@ export function FileList({
           selected={path === selectedPath}
           statusColors={statusColors}
           labels={labels}
+          onLayout={onRowLayout}
           onPress={() => {
-            if (path !== selectedPath) onSelect(path);
+            if (path === selectedPath) return;
+            onRowPress(path);
+            onSelect(path);
           }}
         />
       )}

@@ -1,6 +1,6 @@
 import { PressableBox, Text, View } from "alouette";
 import type { ReactNode } from "react";
-import { Platform } from "react-native";
+import { Platform, type ViewProps } from "react-native";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { StatusText } from "./StatusText";
 import type {
@@ -27,6 +27,7 @@ interface FileListRowProps {
   selected: boolean;
   statusColors: FileTreeProps["statusColors"];
   labels: FileTreeLabels;
+  onLayout: ViewProps["onLayout"];
   onPress: () => void;
 }
 
@@ -37,6 +38,7 @@ export function FileListRow({
   selected,
   statusColors,
   labels,
+  onLayout,
   onPress,
 }: FileListRowProps): ReactNode {
   const { name, folder } = splitPath(path);
@@ -55,6 +57,7 @@ export function FileListRow({
       className={
         selected ? "rounded-xs bg-interactive-soft-active" : "rounded-xs"
       }
+      onLayout={onLayout}
     >
       <PressableBox
         variant="soft"

@@ -9,7 +9,7 @@ import {
   StoryGrid,
   View,
 } from "alouette";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, StrictMode, useState } from "react";
 import { FileTree } from "./FileTree";
 import type {
   FileTreeDecoration,
@@ -544,6 +544,101 @@ export const FileTreeSpacingTestsStory: ThisStory = {
         await expect(bottom).toBeLessThanOrEqual(frame.bottom + 0.5);
       });
     }
+  },
+};
+
+/** A row in view has all of it within the frame of the files. */
+const expectInView = async (
+  row: HTMLElement,
+  group: Element,
+): Promise<void> => {
+  const frame = group.getBoundingClientRect();
+  const { top, bottom } = row.getBoundingClientRect();
+  await expect(top).toBeGreaterThanOrEqual(frame.top);
+  await expect(bottom).toBeLessThanOrEqual(frame.bottom + 0.5);
+};
+
+const farPaths = Array.from(
+  { length: 200 },
+  (_, index) => `src/file${String(index).padStart(3, "0")}.ts`,
+);
+
+export const FileTreeStrictModeTestsStory: ThisStory = {
+  name: "FileTree Strict Mode Reveal Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <StrictMode>
+      <View className="h-[240px] w-[320px]">
+        <DemoTree paths={farPaths} initialPath="src/file150.ts" />
+      </View>
+    </StrictMode>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const tree = within(await findTree(canvasElement));
+    await waitFor(async () => {
+      await expectInView(
+        tree.getByRole("treeitem", { selected: true }),
+        canvas.getByRole("group", { name: "Files" }),
+      );
+    });
+  },
+};
+
+function FarList(): ReactNode {
+  const [selectedPath, setSelectedPath] = useState("src/file150.ts");
+  return (
+    <View className="h-[300px] w-[320px] gap-xs">
+      <Button
+        text="Show the first file"
+        onPress={() => {
+          setSelectedPath("src/file003.ts");
+        }}
+      />
+      <FileTree
+        aria-label="Files"
+        // `src` is also a folder: a list.
+        paths={["src", ...farPaths]}
+        selectedPath={selectedPath}
+        onSelect={setSelectedPath}
+      />
+    </View>
+  );
+}
+
+export const FileTreeListRevealTestsStory: ThisStory = {
+  name: "FileTree List Reveal Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => <FarList />,
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole("group", { name: "Files" });
+    await waitFor(
+      async () => {
+        await expectInView(
+          canvas.getByRole("button", { name: "src/file150.ts" }),
+          group,
+        );
+      },
+      { timeout: 5000 },
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Show the first file" }),
+    );
+    await waitFor(
+      async () => {
+        await expectInView(
+          canvas.getByRole("button", { name: "src/file003.ts" }),
+          group,
+        );
+      },
+      { timeout: 5000 },
+    );
+
+    // A press on a row in view does not move the list.
+    const other = canvas.getByRole("button", { name: "src/file004.ts" });
+    const { top } = other.getBoundingClientRect();
+    await userEvent.click(other);
+    await expect(other).toHaveAttribute("aria-current", "true");
+    await expect(other.getBoundingClientRect().top).toBeCloseTo(top, 0);
   },
 };
 

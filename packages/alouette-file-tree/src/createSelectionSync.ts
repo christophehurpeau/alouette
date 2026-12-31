@@ -17,6 +17,8 @@ export interface SelectionSync {
 export const createSelectionSync = (): SelectionSync => {
   let syncing = false;
   let scrollFrame: number | undefined;
+  // Outlives a cancelled frame: an effect replayed by StrictMode asks again.
+  let unrevealedPath: string | null = null;
 
   const run: SelectionSync["run"] = (change) => {
     syncing = true;
@@ -50,8 +52,9 @@ export const createSelectionSync = (): SelectionSync => {
       const item = path === null ? null : model.getItem(path);
       const wasSelected = item?.isSelected() ?? false;
       select(model, path);
-      if (wasSelected) return;
+      if (wasSelected && path !== unrevealedPath) return;
       cancelScroll();
+      unrevealedPath = item ? path : null;
       if (path === null || !item) return;
       model.setExpandedPaths([
         ...model.getExpandedPaths(),
@@ -59,6 +62,7 @@ export const createSelectionSync = (): SelectionSync => {
       ]);
       // Until it is laid out, the tree scrolls by an estimate of its height.
       scrollFrame = requestAnimationFrame(() => {
+        unrevealedPath = null;
         model.scrollToPath(path, { focus: false, offset: "nearest" });
       });
     },
