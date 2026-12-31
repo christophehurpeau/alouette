@@ -1,4 +1,5 @@
 import { getCurrentSection } from "./currentSection";
+import { findScroller } from "./findScroller.web";
 
 /** Frames without a move after which a scroll is over. */
 const settledFrames = 10;
@@ -9,24 +10,6 @@ interface Layout {
   scrollTop: number;
   maxScrollTop: number;
   sections: { id: string; top: number }[];
-}
-
-function isSectionScroller(element: Element): boolean {
-  return (
-    element.scrollHeight - element.clientHeight > 1 &&
-    /auto|scroll/.test(getComputedStyle(element).overflowY)
-  );
-}
-
-// Not a parameter: an app shell owns its scroll container, out of the reach of
-// the screen that renders the table.
-function findScroller(section: Element): Element {
-  let ancestor = section.parentElement;
-  while (ancestor && ancestor !== document.body) {
-    if (isSectionScroller(ancestor)) return ancestor;
-    ancestor = ancestor.parentElement;
-  }
-  return document.scrollingElement ?? document.documentElement;
 }
 
 function readLayout(ids: Iterable<string>): Layout | undefined {
