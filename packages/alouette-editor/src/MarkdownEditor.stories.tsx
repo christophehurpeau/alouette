@@ -318,6 +318,47 @@ export const MarkdownEditorToolbarActionStory: ThisStory = {
   },
 };
 
+export const MarkdownEditorToolbarKeyboardStory: ThisStory = {
+  name: "MarkdownEditor Toolbar With The Keyboard",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Toolbar with the keyboard">
+        <Controlled
+          compact
+          aria-label="Review comment"
+          value="one"
+          renderToolbarActions={renderSuggestionAction}
+        />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", {
+      name: "Review comment",
+    });
+    const button = (name: string): HTMLElement =>
+      canvas.getByRole("button", { name });
+
+    button("Heading 1").focus();
+    // the app's own action is reached as the others
+    await userEvent.keyboard("{End}");
+    await expect(button("Suggest a change")).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(button("Heading 1")).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(button("Heading 2")).toHaveFocus();
+
+    // one Tab stop: the next one is the text
+    await userEvent.tab();
+    await expect(editor).toHaveFocus();
+    button("Heading 2").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(documentOf(editor)).toBe("## one");
+    await expect(editor).toHaveFocus();
+  },
+};
+
 export const MarkdownEditorSearchStory: ThisStory = {
   name: "MarkdownEditor Search",
   render: () => (
