@@ -35,6 +35,21 @@ function readLayout(ids: Iterable<string>): Layout | undefined {
   };
 }
 
+/**
+ * The ids the hash of the page may stand for. Like the browser, as it is written
+ * or unescaped.
+ */
+function readHashIds(): string[] {
+  const id = window.location.hash.slice(1);
+  if (id === "") return [];
+  try {
+    return [id, decodeURIComponent(id)];
+  } catch {
+    // Not an escape sequence, as in `#100%`.
+    return [id];
+  }
+}
+
 /** The section the reader asked for, current until they scroll away from it. */
 interface Pin {
   id: string;
@@ -84,14 +99,16 @@ export function createScrollSpy({
   let resizeObserver: ResizeObserver | undefined;
   let missingObserver: MutationObserver | undefined;
   let missingObserved = false;
-  // The page was opened on a hash whose section has not been reached yet.
-  let hashPending = false;
+  // The section of the hash has not been rendered yet: where the scroll was when
+  // the page got that hash.
+  let pendingHashScrollTop: number | undefined;
 
   const observeContent = (scroller: Element | undefined): void => {
     if (scroller === observedScroller) return;
     observedScroller = scroller;
     resizeObserver?.disconnect();
     resizeObserver?.observe(document.body);
+    if (scroller) resizeObserver?.observe(scroller);
     for (const child of scroller?.children ?? []) {
       resizeObserver?.observe(child);
     }
@@ -129,11 +146,7 @@ export function createScrollSpy({
   const findHashSection = ():
     | { id: string; top: number; layout: Layout }
     | undefined => {
-    const { hash, href } = window.location;
-    if (hash === "") return undefined;
-    const id = [...ids].find(
-      (candidate) => new URL(`#${candidate}`, href).hash === hash,
-    );
+    const id = readHashIds().find((candidate) => ids.has(candidate));
     const layout = id === undefined ? undefined : readLayout([id]);
     const section = layout?.sections[0];
     return layout && section && { ...section, layout };
@@ -155,21 +168,24 @@ export function createScrollSpy({
     top: number,
   ): boolean => Math.abs(Math.min(top, maxScrollTop) - scrollTop) <= 1;
 
-  // Nor does it jump at all when the section was not there yet as the page
-  // loaded. Scrolled anywhere else, the page was restored or already read.
-  const landOnHash = (): void => {
+  // Nor does it jump at all when the section was not there yet. Scrolled anywhere
+  // else since, the page was restored or already read.
+  const landOnHash = (hashScrollTop: number): void => {
     const section = findHashSection();
     if (!section) return;
-    hashPending = false;
+    pendingHashScrollTop = undefined;
     const { id, top, layout } = section;
-    if (layout.scrollTop <= 1 || isBrowserJump(layout, top)) {
+    if (
+      Math.abs(layout.scrollTop - hashScrollTop) <= 1 ||
+      isBrowserJump(layout, top)
+    ) {
       scrollToTop(layout, top, "instant");
     }
     settlePin(id);
   };
 
   const update = (): void => {
-    if (hashPending) landOnHash();
+    if (pendingHashScrollTop !== undefined) landOnHash(pendingHashScrollTop);
     const layout = readLayout(ids);
     observeContent(layout?.scroller);
     observeMissingSections((layout?.sections.length ?? 0) < ids.size);
@@ -225,7 +241,7 @@ export function createScrollSpy({
   const startPin = (id: string): void => {
     if (!ids.has(id)) return;
     stopFollowing();
-    hashPending = false;
+    pendingHashScrollTop = undefined;
     pin = { id, restScrollTop: undefined };
     onCurrentChange(id);
     followPin(id);
@@ -233,7 +249,14 @@ export function createScrollSpy({
 
   const onHashChange = (): void => {
     const section = findHashSection();
-    if (!section) return;
+    if (!section) {
+      pendingHashScrollTop =
+        window.location.hash === ""
+          ? undefined
+          : (readLayout(ids)?.scrollTop ?? 0);
+      return;
+    }
+    pendingHashScrollTop = undefined;
     const { id, top, layout } = section;
     stopFollowing();
     // Going back, the browser restores the scroll of the window only.
@@ -262,7 +285,7 @@ export function createScrollSpy({
       document.addEventListener("scroll", refresh, scrollOptions);
       window.addEventListener("resize", refresh);
       window.addEventListener("hashchange", onHashChange);
-      hashPending = window.location.hash !== "";
+      pendingHashScrollTop = window.location.hash === "" ? undefined : 0;
       update();
       return () => {
         started = false;
