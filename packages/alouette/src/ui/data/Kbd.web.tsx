@@ -16,11 +16,13 @@ export type {
 
 // Sized in em, so the cap follows the text around it. The negative margin keeps
 // the cap out of the height of the line box: it never grows the line it sits in.
-// The minimum width is the height, so a key of one sign is a square.
+// The bottom border is the front side of the key, thicker than the others.
+// The minimum width is the height, borders included, so a key of one sign is a
+// square.
 // A label longer than the line is cut by `overflow-clip`: `hidden` would move the
 // baseline of an inline-block to its bottom edge.
 const keyCapClassName =
-  "inline-block -my-[0.25em] min-w-[calc(1.3em+2px)] max-w-full overflow-clip text-ellipsis rounded-[0.4em] border border-border-muted bg-surface px-[0.32em] text-center font-body text-[0.85em] leading-[1.3] whitespace-nowrap text-sharp shadow-s [word-spacing:normal]";
+  "inline-block -my-[0.25em] min-w-[calc(1.3em+1px+max(2px,0.15em))] max-w-full overflow-clip text-ellipsis rounded-[0.4em] border border-b-[length:max(2px,0.15em)] border-border-muted bg-surface px-[0.32em] text-center font-body text-[0.85em] leading-[1.3] whitespace-nowrap text-sharp shadow-s [word-spacing:normal]";
 
 interface ResolvedKeyProps {
   resolvedKey: ResolvedKbdKey;

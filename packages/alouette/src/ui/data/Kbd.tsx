@@ -94,7 +94,7 @@ function KeyCap({
   return (
     <View
       className={twMerge(
-        "min-h-[24px] min-w-[24px] shrink flex-row items-center justify-center rounded-[6px] border border-border-muted bg-surface px-[5px] shadow-s",
+        "min-h-[24px] min-w-[24px] shrink flex-row items-center justify-center rounded-[6px] border border-b-2 border-border-muted bg-surface px-[5px] shadow-s",
         className,
       )}
     >
