@@ -183,8 +183,20 @@ export const VariantsStory: StoryObj = {
       <Story.Section title="With the app's header and footer">
         <ContactScreenSectionListWithChrome label="Sectioned list" />
       </Story.Section>
+
+      <Story.Section title="Sticky section headers under the app's header, scrolled">
+        <ContactScreenSectionListWithChrome sticky label="Sticky sections" />
+      </Story.Section>
     </Story>
   ),
+  play: async ({ canvasElement }) => {
+    for (const list of within(canvasElement).getAllByLabelText(
+      "Sticky sections",
+    )) {
+      list.scrollTop = 130;
+      await expect(list.scrollTop).toBe(130);
+    }
+  },
 };
 
 export const TestsStory: StoryObj = {

@@ -233,6 +233,55 @@ function VirtualizedContactScreenList(): ReactNode {
   );
 }
 
+function PagedContactScreenList(): ReactNode {
+  return (
+    <View className="h-[300px]">
+      <ScreenFlatList<Contact>
+        pagingEnabled
+        aria-label="Paged list"
+        header={<AppHeader brand={<AppHeaderBrand title="Alouette" />} />}
+        footer={<DemoFooter />}
+        data={[{ name: "Aaron" }, { name: "Alice" }, { name: "Avery" }]}
+        keyExtractor={(item) => item.name}
+        renderItem={({ item }) => (
+          <View className="page-container h-[300px] py-s">
+            <ContactRow name={item.name} />
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+
+function InvertedContactScreenList(): ReactNode {
+  return (
+    <View className="h-[300px]">
+      <ScreenFlatList<Contact>
+        inverted
+        aria-label="Inverted list"
+        header={
+          <AppHeader
+            brand={<AppHeaderBrand title="Alouette" subtitle="Messages" />}
+          />
+        }
+        footer={
+          <Box role="contentinfo" className="px-m py-sm">
+            <Text className="text-sm text-muted">© 2026 Alouette</Text>
+            <Text className="text-sm text-muted">Legal notice</Text>
+          </Box>
+        }
+        data={[{ name: "Aaron" }, { name: "Alice" }]}
+        keyExtractor={(item) => item.name}
+        renderItem={({ item }) => (
+          <View className="page-container py-xxs">
+            <ContactRow name={item.name} />
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+
 function UnderNativeHeaderContactScreenList(): ReactNode {
   return (
     <SafeAreaScope topOverlayHeight={48}>
@@ -283,8 +332,28 @@ export const VariantsStory: StoryObj = {
       <Story.Section title="Under a transparent native header">
         <UnderNativeHeaderContactScreenList />
       </Story.Section>
+
+      <Story.Section title="More rows than are rendered, scrolled">
+        <VirtualizedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Paged — each row snaps">
+        <PagedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Inverted — the header at the bottom">
+        <InvertedContactScreenList />
+      </Story.Section>
     </Story>
   ),
+  play: async ({ canvasElement }) => {
+    for (const list of within(canvasElement).getAllByLabelText(
+      "Virtualized list",
+    )) {
+      await waitFor(() => expect(list.scrollHeight).toBeGreaterThan(2000));
+      list.scrollTop = 1000;
+    }
+  },
 };
 
 export const TestsStory: StoryObj = {
@@ -314,6 +383,14 @@ export const TestsStory: StoryObj = {
 
       <Story.Section title="More rows than are rendered">
         <VirtualizedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Paged — each row snaps">
+        <PagedContactScreenList />
+      </Story.Section>
+
+      <Story.Section title="Inverted — the header at the bottom">
+        <InvertedContactScreenList />
       </Story.Section>
 
       <Story.Section title="Without slots">
@@ -429,5 +506,29 @@ export const TestsStory: StoryObj = {
         return bottom > virtualizedBox.top && top < virtualizedBox.bottom;
       });
     await expect(visibleRows.length).toBeGreaterThanOrEqual(4);
+
+    // Paging stops on a row, wherever the scroll was left.
+    const paged = canvas.getByLabelText("Paged list");
+    const pagedCanvas = within(paged);
+    const pagedHeaderHeight = pagedCanvas
+      .getByRole("banner")
+      .getBoundingClientRect().height;
+    paged.scrollTop = pagedHeaderHeight + 300 + 60;
+    await waitFor(() =>
+      expect(paged.scrollTop).toBeCloseTo(pagedHeaderHeight + 300, 0),
+    );
+
+    // Inverted, the chrome is still upright.
+    const invertedCanvas = within(canvas.getByLabelText("Inverted list"));
+    await expect(
+      invertedCanvas.getByText("Alouette").getBoundingClientRect().top,
+    ).toBeLessThan(
+      invertedCanvas.getByText("Messages").getBoundingClientRect().top,
+    );
+    await expect(
+      invertedCanvas.getByText("© 2026 Alouette").getBoundingClientRect().top,
+    ).toBeLessThan(
+      invertedCanvas.getByText("Legal notice").getBoundingClientRect().top,
+    );
   },
 };

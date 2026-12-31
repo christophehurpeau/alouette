@@ -3,6 +3,7 @@ import {
   SafeAreaScope,
   allSafeAreaEdges,
 } from "../../core/SafeAreaEdgesContext";
+import { twMerge } from "../../core/twMerge";
 import type { FlatListProps } from "../primitives/FlatList";
 import { View } from "../primitives/View";
 import {
@@ -67,13 +68,18 @@ export function ScreenListHeaderChrome({
   );
 }
 
+interface ScreenListFooterChromeProps extends ScreenListChromeProps {
+  className?: string;
+}
+
 /** The `footer` slot, at the bottom of what the rows leave. */
 export function ScreenListFooterChrome({
   children,
-}: ScreenListChromeProps): ReactNode {
+  className,
+}: ScreenListFooterChromeProps): ReactNode {
   if (!hasChrome(children)) return null;
   return (
-    <View className="mt-auto">
+    <View className={twMerge("mt-auto", className)}>
       <SafeAreaScope consumedEdges={allSafeAreaEdges}>{children}</SafeAreaScope>
     </View>
   );
