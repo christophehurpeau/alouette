@@ -256,7 +256,7 @@ export const CalendarTestsStory: ThisStory = {
 
 export const CalendarMotionStory: ThisStory = {
   name: "Calendar Motion",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: () => <DemoCalendar defaultValue="2026-12-24" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

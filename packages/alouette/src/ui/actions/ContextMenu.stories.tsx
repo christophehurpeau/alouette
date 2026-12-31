@@ -282,7 +282,10 @@ async function leavesBrowserMenu(open: () => Promise<void>): Promise<boolean> {
 
 export const ContextMenuOpenStory: ThisStory = {
   name: "ContextMenu Open",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="h-[320px] gap-xs p-m">
       <DocumentRow
@@ -313,7 +316,10 @@ export const ContextMenuOpenStory: ThisStory = {
 
 export const ContextMenuAccentStory: ThisStory = {
   name: "ContextMenu Accent And Long Header",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="h-[360px] w-[320px] p-m">
       <DocumentRow

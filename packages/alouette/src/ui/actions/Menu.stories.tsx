@@ -693,7 +693,10 @@ export const TabMenuStory: ThisStory = {
  */
 export const LeftEdgeMenuStory: ThisStory = {
   name: "Menu Left Edge",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="items-start p-xs">
       <MenuDemo />
@@ -756,7 +759,10 @@ function isWithin(inner: DOMRect, outer: DOMRect): boolean {
  */
 export const LongMenuStory: ThisStory = {
   name: "Menu Long",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="items-start p-xs">
       <LongMenu />
@@ -803,7 +809,10 @@ export const LongMenuStory: ThisStory = {
  */
 export const LongMenuNearEdgeStory: ThisStory = {
   name: "Menu Long Near Edge",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="h-screen items-start justify-end p-xs">
       <LongMenu />

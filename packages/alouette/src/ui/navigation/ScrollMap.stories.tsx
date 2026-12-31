@@ -323,6 +323,7 @@ function WindowPage(): ReactNode {
 
 export const PageScrollMapStory: ThisStory = {
   name: "ScrollMap Beside a Page",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => <WindowPage />,
 };
 
