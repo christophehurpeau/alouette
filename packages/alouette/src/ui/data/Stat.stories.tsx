@@ -202,96 +202,60 @@ export const StatVariantsStory: ThisStory = {
         <StatGrid loading />
       </Story.Section>
 
-      <Story.Section withSurface title="Content">
-        <View className="flex-row flex-wrap gap-x-xxl gap-y-l">
-          <Stat label="Projects" value={12} />
-          <Stat label="Response time" value={412} unit="ms" />
-          <Stat
-            icon={<UsersRegularIcon />}
-            label="Active users"
-            value="48,200"
-          />
-          <Stat
-            icon={<TimerRegularIcon />}
-            label="Build time"
-            value="3.4"
-            unit="min"
-            trend={
-              <StatTrend
-                direction="down"
-                sentiment="positive"
-                label="20 s vs last week"
-              />
-            }
-          />
-          <Box accent="brand">
-            <Stat
-              icon={<ChartLineRegularIcon />}
-              label="In a brand scope"
-              value="98.2%"
-            />
-          </Box>
-        </View>
+      <Story.Section withSurface title="Label and value">
+        <Stat label="Projects" value={12} />
       </Story.Section>
 
-      <Story.Section withSurface title="Trends">
-        <View className="flex-row flex-wrap gap-x-xxl gap-y-l">
-          <View className="gap-xs">
-            <StatTrend direction="up" sentiment="positive" label="up, good" />
-            <StatTrend direction="up" sentiment="negative" label="up, bad" />
-            <StatTrend direction="up" label="up, neutral" />
-          </View>
-          <View className="gap-xs">
+      <Story.Section withSurface title="Unit">
+        <Stat label="Response time" value={412} unit="ms" />
+      </Story.Section>
+
+      <Story.Section withSurface title="Icon">
+        <Stat icon={<UsersRegularIcon />} label="Active users" value="48,200" />
+      </Story.Section>
+
+      <Story.Section withSurface title="Icon, unit and trend">
+        <Stat
+          icon={<TimerRegularIcon />}
+          label="Build time"
+          value="3.4"
+          unit="min"
+          trend={
             <StatTrend
               direction="down"
               sentiment="positive"
-              label="down, good"
+              label="20 s vs last week"
             />
-            <StatTrend
-              direction="down"
-              sentiment="negative"
-              label="down, bad"
-            />
-            <StatTrend direction="down" label="down, neutral" />
-          </View>
-          <View className="gap-xs">
-            <StatTrend
-              direction="flat"
-              sentiment="positive"
-              label="flat, good"
-            />
-            <StatTrend
-              direction="flat"
-              sentiment="negative"
-              label="flat, bad"
-            />
-            <StatTrend direction="flat" label="flat, neutral" />
-          </View>
-        </View>
+          }
+        />
       </Story.Section>
 
-      <Story.Section withSurface title="Value size">
-        <View className="flex-row flex-wrap items-start gap-x-xxl gap-y-l">
+      <Story.Section withSurface title="Icon in a brand scope">
+        <Box accent="brand">
           <Stat
-            label="text-4xl"
-            value="99.98"
-            unit="%"
-            valueClassName="text-4xl"
+            icon={<ChartLineRegularIcon />}
+            label="Success rate"
+            value="98.2%"
           />
-          <Stat
-            loading
-            label="text-4xl, loading"
-            value="99.98"
-            unit="%"
-            valueClassName="text-4xl"
-          />
-          <Stat
-            label="text-lg"
-            value="99.98"
-            unit="%"
-            valueClassName="text-lg"
-          />
-        </View>
+        </Box>
+      </Story.Section>
+
+      <Story.Section withSurface title="Larger value">
+        <Stat label="Uptime" value="99.98" unit="%" valueClassName="text-4xl" />
+      </Story.Section>
+
+      <Story.Section withSurface title="Larger value, loading">
+        <Stat
+          loading
+          label="Uptime"
+          value="99.98"
+          unit="%"
+          valueClassName="text-4xl"
+        />
+      </Story.Section>
+
+      <Story.Section withSurface title="Smaller value">
+        <Stat label="Uptime" value="99.98" unit="%" valueClassName="text-lg" />
       </Story.Section>
 
       <Story.Section withSurface title="Loading, value not known yet">
@@ -345,28 +309,28 @@ export const StatVariantsStory: ThisStory = {
         </View>
       </Story.Section>
 
-      <Story.Section withSurface title="Trend sizes">
+      <Story.Section withSurface title="Trend at the end, md">
         <Stat
-          label="sm"
-          value="88.42 kB"
-          trendPlacement="end"
-          trend={<StatTrend size="sm" direction="up" label="1.02 kB" />}
-        />
-        <Stat
-          label="md"
+          label="Bundle size"
           value="88.42 kB"
           trendPlacement="end"
           trend={<StatTrend size="md" direction="up" label="1.02 kB" />}
         />
+      </Story.Section>
+
+      <Story.Section withSurface title="Trend at the end, lg">
         <Stat
-          label="lg"
+          label="Bundle size"
           value="88.42 kB"
           valueClassName="text-3xl"
           trendPlacement="end"
           trend={<StatTrend size="lg" direction="up" label="1.02 kB" />}
         />
+      </Story.Section>
+
+      <Story.Section withSurface title="Trend at the end, xl">
         <Stat
-          label="xl"
+          label="Bundle size"
           value="88.42 kB"
           valueClassName="text-5xl"
           trendPlacement="end"
@@ -378,31 +342,32 @@ export const StatVariantsStory: ThisStory = {
         <HeadedStat title="Bundle size of alouette" />
       </Story.Section>
 
-      <Story.Section title="Long content in a narrow card">
-        <View className="flex-row flex-wrap items-start gap-md">
-          <Box className="surface w-[240px]">
-            <Stat
-              icon={<TimerRegularIcon />}
-              label="Median time between the opening of a pull request and its merge"
-              value="2 days 14 hours"
-              trend={
-                <StatTrend
-                  direction="up"
-                  sentiment="negative"
-                  label="6 hours 20 minutes longer than the same period last year"
-                />
-              }
-            />
-          </Box>
-          <Box className="surface w-[240px]">
-            <Stat
-              label="Requests"
-              value="48,293,104"
-              unit="requests per day"
-              valueClassName="text-xl"
-            />
-          </Box>
-        </View>
+      <Story.Section title="Long texts in a narrow card">
+        <Box className="surface w-[240px]">
+          <Stat
+            icon={<TimerRegularIcon />}
+            label="Median time between the opening of a pull request and its merge"
+            value="2 days 14 hours"
+            trend={
+              <StatTrend
+                direction="up"
+                sentiment="negative"
+                label="6 hours 20 minutes longer than the same period last year"
+              />
+            }
+          />
+        </Box>
+      </Story.Section>
+
+      <Story.Section title="Long number and unit in a narrow card">
+        <Box className="surface w-[240px]">
+          <Stat
+            label="Requests"
+            value="48,293,104"
+            unit="requests per day"
+            valueClassName="text-xl"
+          />
+        </Box>
       </Story.Section>
     </Story>
   ),
