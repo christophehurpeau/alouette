@@ -21,8 +21,8 @@ importers:
         specifier: 13.0.0
         version: 13.0.0(@typescript/typescript6@6.0.2)
       '@pob/root':
-        specifier: 30.2.0
-        version: 30.2.0
+        specifier: 31.3.0
+        version: 31.3.0
       '@reviewtools/cli':
         specifier: 0.4.1
         version: 0.4.1(@typescript/typescript6@6.0.2)
@@ -2705,13 +2705,13 @@ packages:
     engines: {node: ^24.24.0 || >=26.15.0}
     hasBin: true
 
-  '@pob/root@30.2.0':
-    resolution: {integrity: sha512-en1BIJWx3HrtXNognV84iS8YzmdUspIv8oqXA2Z1hfxE4+zAi9qHMNvDVqrtQY09zgg+fKV63GAzKOzsA3yV9Q==}
+  '@pob/root@31.3.0':
+    resolution: {integrity: sha512-XXi+DboKvmhUOx8FIiW0hVkJKtXeNA1QT+7QnEwr/8oQEecm07g7RrBo+cMVJ+qAMQdyL1tjSBC44rMlLk54KQ==}
     engines: {node: ^24.24.0 || >=26.15.0}
     hasBin: true
 
-  '@pob/version@10.1.0':
-    resolution: {integrity: sha512-6Qnps4gndoI+u3UlQI5gbKn8C5UpbgrrFZiNF37hPMyIEU0bUgxuhytq7H8phB8QevlCixCzjrlJ9VXgAaP55A==}
+  '@pob/version@10.2.2':
+    resolution: {integrity: sha512-ky+toihTpBdZWGwDUmI/vLxYQLMVxq07q03nsX9YC6zIla2jPUUQ8rTDk4WHv98Qk+1W8PcAIlNKNGQ3AMkIvg==}
     engines: {node: ^24.24.0 || >=26.15.0}
     hasBin: true
 
@@ -5793,20 +5793,20 @@ packages:
     resolution: {integrity: sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==}
     engines: {node: '>=18'}
 
-  nightingale-levels@19.0.0:
-    resolution: {integrity: sha512-Y5sQEaWgZN33OzvDLK6u5sYuVvr5iyCpJLQvmmXFS1jkLTa/k2xlclYbBgG9DOUsks1O9M9uO+vwoUxVsyAzpA==}
+  nightingale-levels@19.0.1:
+    resolution: {integrity: sha512-ayR/v4O4D4CR8VKxD9ZD/+LgCxKxHK4NGBhI4Oa3MBNEGFU3j4KO39CVGfav3GQWCaK5/dZr28vs9cl6DUIStw==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale-logger@19.0.0:
-    resolution: {integrity: sha512-yltS+E0c6ljigL3Vvl7G50HZ3MfW8PntVaIwI8tJ+omQu+XeRWWLqtaJRX3FQcWhTCYTQdpp3CLsOE5pxeZ2fQ==}
+  nightingale-logger@19.0.1:
+    resolution: {integrity: sha512-j53Lov4jV1BNuyqV9DNL1dD6OvoM8JfyWTDOOaeRF2DV9XYF8OtIlAWCawVBRw5Fmn3otwgcEaEOzOHb1Fnr+Q==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale-types@19.0.0:
-    resolution: {integrity: sha512-BoKo6+gKoJ9YKUFj3HJ10hL6XohrIwDZpzuEg3zxyF12X9M6rHV/ORABNkMeh45HG40q+mVae5kDgaQsjHWk0A==}
+  nightingale-types@19.0.1:
+    resolution: {integrity: sha512-22AS2nM5vkfrkPZWXw5YyO+J6CXEYbHCJdd7IFUNaGe9GLINjIZGX95MpEiqsk0XF0hL7P8PZUwMVEbgvfkL3Q==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale@19.0.0:
-    resolution: {integrity: sha512-DLmEHXIUOCQcMD6VsZNB4QBsEnpopekMOueuKByt9F6KKgXKS6QNHKSC9PrbKkSAJ2dvwY7BmLlzSsrzJTA+pw==}
+  nightingale@19.0.1:
+    resolution: {integrity: sha512-LfZE6CJJKVxTH8wc3Jc5GaVZqVOlXbTCa7FvD+Do6HvupKCjDVx6fiwmIOFZ0KSSKJV0iTI+VsIF8Uwy/Jf8wQ==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
   no-case@3.0.4:
@@ -6024,8 +6024,8 @@ packages:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
 
-  pob-dependencies@30.1.0:
-    resolution: {integrity: sha512-QzhrW44AQyorY17twtYgm5HH4vqoEs3kybL7lO5LcaMJ0rgVnDAYixEGZNmXLsF51n1YQALmsx/YZxEQHRP2pw==}
+  pob-dependencies@31.2.0:
+    resolution: {integrity: sha512-VobpN++GZlIYhuw+7koKfpmsiXNNVx5lR4mQY3bI6a6/4YT0eKScs56pB7+USvWKiWZjuryRF+vNbPolEsXcUw==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
   polished@4.3.1:
@@ -9103,12 +9103,12 @@ snapshots:
     dependencies:
       rollup: 5.2.1
 
-  '@pob/root@30.2.0':
+  '@pob/root@31.3.0':
     dependencies:
       '@commitlint/format': 21.3.0
       '@commitlint/lint': 21.3.0
       '@commitlint/types': 21.3.0
-      '@pob/version': 10.1.0
+      '@pob/version': 10.2.2
       conventional-changelog-conventionalcommits: 10.4.3
       conventional-changelog-writer: 9.3.0
       conventional-commits-parser: 7.1.6
@@ -9118,7 +9118,7 @@ snapshots:
       oxlint: 1.99.0(oxlint-tsgolint@7.1.2000)
       oxlint-tsgolint: 7.1.2000
       picomatch: 4.0.7
-      pob-dependencies: 30.1.0
+      pob-dependencies: 31.2.0
       semver: 7.8.6
       unbash: 6.0.6
     transitivePeerDependencies:
@@ -9126,14 +9126,14 @@ snapshots:
       - svelte
       - vite-plus
 
-  '@pob/version@10.1.0':
+  '@pob/version@10.2.2':
     dependencies:
       commander: 15.1.0
       conventional-changelog-conventionalcommits: 10.4.3
       conventional-changelog-preset-loader: 6.0.1
       conventional-changelog-writer: 9.3.0
       conventional-commits-parser: 7.1.6
-      nightingale: 19.0.0
+      nightingale: 19.0.1
       semver: 7.8.6
 
   '@polka/url@1.0.0-next.29': {}
@@ -12291,25 +12291,25 @@ snapshots:
     dependencies:
       content-type: 2.1.0
 
-  nightingale-levels@19.0.0: {}
+  nightingale-levels@19.0.1: {}
 
-  nightingale-logger@19.0.0:
+  nightingale-logger@19.0.1:
     dependencies:
       '@types/node': 24.10.1
-      nightingale-levels: 19.0.0
-      nightingale-types: 19.0.0
+      nightingale-levels: 19.0.1
+      nightingale-types: 19.0.1
 
-  nightingale-types@19.0.0:
+  nightingale-types@19.0.1:
     dependencies:
-      nightingale-levels: 19.0.0
+      nightingale-levels: 19.0.1
 
-  nightingale@19.0.0:
+  nightingale@19.0.1:
     dependencies:
       '@types/node': 24.10.1
       ansi-styles: 7.0.0
-      nightingale-levels: 19.0.0
-      nightingale-logger: 19.0.0
-      nightingale-types: 19.0.0
+      nightingale-levels: 19.0.1
+      nightingale-logger: 19.0.1
+      nightingale-types: 19.0.1
 
   no-case@3.0.4:
     dependencies:
@@ -12579,7 +12579,7 @@ snapshots:
 
   pngjs@7.0.0: {}
 
-  pob-dependencies@30.1.0: {}
+  pob-dependencies@31.2.0: {}
 
   polished@4.3.1:
     dependencies:
