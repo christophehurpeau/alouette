@@ -82,7 +82,8 @@ export interface SearchListProps<
   labelTruncation?: TextTruncation;
   /**
    * Position, across the options shown, where the highlight starts, and starts
-   * again when the query changes. Defaults to the first.
+   * again when the query changes. Defaults to the first. Web only, as the
+   * highlight.
    */
   defaultHighlightedIndex?: number;
   /**
@@ -168,7 +169,7 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
   const shownOptions = listboxSectionsOptions(sections);
   const hasOptions = shownOptions.length > 0;
 
-  const { highlightedIndex, highlightedOption, moveHighlight } =
+  const { highlightedIndex, highlightedOption, settled, moveHighlight } =
     useSearchHighlight({
       options: shownOptions,
       query,
@@ -191,6 +192,17 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
 
   const choose = (option: TOption): void => {
     if (busyValue === null) onSelect(option);
+  };
+
+  const submit = (submitted: string): void => {
+    // The options of this query are still to come.
+    if (!settled) return;
+    // Native shows no highlight: its submit key takes the first option.
+    const option = isWeb
+      ? highlightedOption
+      : shownOptions.find(({ disabled }) => !disabled);
+    if (option) choose(option);
+    else if (!hasOptions && busyValue === null) onSubmit?.(submitted);
   };
 
   // react-native-web calls `onKeyPress` on keydown. Enter is `onSubmit`, which
@@ -288,10 +300,7 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
         value={query}
         onValueChange={setQuery}
         onKeyPress={isWeb ? onKeyPress : undefined}
-        onSubmit={(submitted) => {
-          if (highlightedOption) choose(highlightedOption);
-          else if (!hasOptions && busyValue === null) onSubmit?.(submitted);
-        }}
+        onSubmit={submit}
       />
       {children}
       <ScrollView

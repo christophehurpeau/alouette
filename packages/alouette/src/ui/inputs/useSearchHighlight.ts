@@ -23,6 +23,8 @@ export interface SearchHighlight<TOption extends SelectOption> {
   /** `-1` when no option can be chosen. */
   highlightedIndex: number;
   highlightedOption: TOption | undefined;
+  /** It is not a leftover of the results of a previous query. */
+  settled: boolean;
   moveHighlight: (option: TOption) => void;
 }
 
@@ -74,6 +76,7 @@ export function useSearchHighlight<TOption extends SelectOption>({
   return {
     highlightedIndex,
     highlightedOption,
+    settled: !pending || moved,
     moveHighlight: (option) => {
       setHighlight({ query, value: option.value, moved: true });
     },

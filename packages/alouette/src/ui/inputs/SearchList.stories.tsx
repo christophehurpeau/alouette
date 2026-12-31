@@ -322,6 +322,14 @@ function ServerSearchDemo(): ReactNode {
           setPending(true);
         }}
         onSelect={onSelect}
+        onSubmit={onSubmit}
+      />
+      <Button
+        text="Respond empty"
+        onPress={() => {
+          setOptions([]);
+          setPending(false);
+        }}
       />
       <Button
         text="Respond"
@@ -543,8 +551,35 @@ export const SearchListTestsStory: ThisStory = {
       const server = canvas.getByRole("combobox", { name: "Server" });
       await userEvent.type(server, "a");
       await expectHighlighted(server, "alouette");
+      onSelect.mockClear();
+      onSubmit.mockClear();
+      await userEvent.keyboard("{Enter}");
+      await expect(onSelect).not.toHaveBeenCalled();
       await userEvent.click(canvas.getByRole("button", { name: "Respond" }));
       await expectHighlighted(server, "sparrow");
+      await userEvent.type(server, "{Enter}");
+      await expect(onSelect).toHaveBeenCalledExactlyOnceWith(projects[3]);
+    });
+
+    await step("a row moved to can be chosen while pending", async () => {
+      const server = canvas.getByRole("combobox", { name: "Server" });
+      onSelect.mockClear();
+      await userEvent.type(server, "r{ArrowDown}{Enter}");
+      await expect(onSelect).toHaveBeenCalledExactlyOnceWith(projects[2]);
+    });
+
+    await step("no query is submitted while pending", async () => {
+      const server = canvas.getByRole("combobox", { name: "Server" });
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Respond empty" }),
+      );
+      await userEvent.type(server, "k{Enter}");
+      await expect(onSubmit).not.toHaveBeenCalled();
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Respond empty" }),
+      );
+      await userEvent.type(server, "{Enter}");
+      await expect(onSubmit).toHaveBeenCalledExactlyOnceWith("ark");
     });
 
     await step("the highlighted option is scrolled into view", async () => {
