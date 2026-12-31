@@ -110,11 +110,12 @@ jobs:
           TZ: UTC
 
       # Most components are only tested by the play functions of their stories.
+      # Without isolation, the preview is loaded once and not for each file.
       - name: Test the stories
         if: ${{ !cancelled() }}
         run: >-
           pnpm exec vitest run
-          --config packages/storybook-native-app/vite.config.ts --root .
+          --config packages/storybook-native-app/vite.config.ts --root . --no-isolate
           $COVERAGE_OPTIONS --coverage.reportsDirectory=coverage/stories
         env:
           TZ: UTC
