@@ -159,6 +159,39 @@ value, takes the options of that value, and is reset when it changes.
   value={repository} onValueChange={setRepository} />
 ```
 
+## SearchList
+
+An `InputSearch` above the options it filters, always in view: a project to open, a
+session to switch to. Choosing acts through `onSelect`, it holds no value: a form
+value is a `FilterableSelect`.
+
+```tsx
+import { SearchList } from "alouette";
+
+<SearchList
+  aria-label="Search a project"
+  placeholder="Search a project"
+  options={projects.map(({ path, name }) => ({ value: path, label: name }))}
+  onSelect={({ value }) => open(value)}
+  busyValue={openingPath}
+  emptyLabel="No project"
+/>;
+```
+
+- On web the field keeps the focus: Up and Down move the highlight, Enter chooses
+  it, Escape clears the query and only then reaches a dialog around. Never add
+  `onKeyPress` handling or a highlighted index of your own.
+- `query` / `onQueryChange` control the text. For a server search, pass
+  `filterOption={() => true}` and `pending`, keeping the previous options until the
+  next are there.
+- `renderOption` draws a row, its `label` staying the accessible name.
+- `busyValue` puts a spinner on the option being acted on and ignores the others.
+- `emptyContent` replaces `emptyLabel` with skeletons, an `EmptyState` or an error.
+- `children` go between the field and the list: filters, the current directory.
+- `onSubmit` gets the query on Enter when no option is left: a path typed in full.
+- It shrinks to its parent and scrolls inside. In a dialog, set a height on
+  `listClassName` so that it does not resize while typing.
+
 ## InputTextAutocomplete
 
 A text field backed by a filtered listbox, whose text is the field's own value.
