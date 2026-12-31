@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getAncestorFolders,
   getNextExpandedFolders,
+  getPathFrom,
   hasFileAsFolder,
   splitPath,
 } from "./fileTreePaths.ts";
@@ -30,6 +31,14 @@ describe("splitPath", () => {
       folder: "src/ui",
     });
     expect(splitPath("README.md")).toEqual({ name: "README.md", folder: "" });
+  });
+});
+
+describe("getPathFrom", () => {
+  it("leaves out the folder, for a path in it only", () => {
+    expect(getPathFrom("src/ui", "src/ui/a/b.ts")).toBe("a/b.ts");
+    expect(getPathFrom("src/ui", "src/uikit/b.ts")).toBe("src/uikit/b.ts");
+    expect(getPathFrom("", "src/b.ts")).toBe("src/b.ts");
   });
 });
 

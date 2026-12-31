@@ -18,7 +18,9 @@ text such as its line counts. The tree is drawn by
 [`@pierre/trees`](https://trees.software) on web, loaded when it is first
 rendered; on native the files are a flat list.
 
-`FileTypeIcon` is the glyph of a file's type, known from its name.
+`FileOutline` shows files in the order the app gives, under groups that fold.
+
+`FileTypeIcon` is the glyph of a file's type, known from its path.
 
 ## Setup
 
@@ -55,3 +57,37 @@ are rendered.
 it on ⌘P (Ctrl+P outside a Mac).
 
 `labels` translates the search field and the states, in English by default.
+
+### Files in an order of your own
+
+`FileTree` sorts the files by folder. `FileOutline` keeps the order it is given,
+under groups that fold, with what is read with a file (its tests) a level below
+it:
+
+```tsx
+import { FileOutline } from "alouette-file-tree";
+
+<FileOutline
+  aria-label="Files in reading order"
+  groups={[
+    {
+      id: "ui",
+      title: "packages/ui",
+      description: "2 files",
+      folder: "packages/ui",
+      files: [
+        {
+          path: "packages/ui/src/App.tsx",
+          nested: [{ path: "packages/ui/src/App.test.tsx" }],
+        },
+        { path: "packages/ui/src/Button.tsx" },
+      ],
+    },
+  ]}
+  decorations={{ "packages/ui/src/App.tsx": { parts: [{ text: "entry" }] } }}
+  selectedPath={openPath}
+  onSelect={setOpenPath}
+/>;
+```
+
+It is as high as its rows, all of them rendered: put it in a scroll view.

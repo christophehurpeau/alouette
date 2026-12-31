@@ -17,7 +17,7 @@ export default {
   title: "alouette-file-tree/FileTypeIcon",
   component: FileTypeIcon,
   parameters: {
-    componentSubtitle: "The glyph of a file's type, known from its name.",
+    componentSubtitle: "The glyph of a file's type, known from its path.",
   },
 } satisfies Meta<typeof FileTypeIcon>;
 
@@ -46,6 +46,7 @@ export const FileTypeIconVariantsStory: ThisStory = {
           <IconCol path="query.sql" />
           <IconCol path="build.sh" />
           <IconCol path="Button.test.tsx" />
+          <IconCol path="__tests__/Button.tsx" />
         </StoryGrid.Row>
       </Story.Section>
       <Story.Section title="Documents and styles">

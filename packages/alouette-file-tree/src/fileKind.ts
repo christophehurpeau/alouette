@@ -81,7 +81,23 @@ const kindByExtension: ReadonlyMap<string, FileKind> = new Map(
 
 const testPattern = /\.(?:spec|stories|test)\.[^.]+$/u;
 
-/** What a file is, from its name, for the icon standing for it. */
+const testFolderPattern =
+  /(?:^|\/)(?:__fixtures__|__mocks__|__tests__|fixtures|tests?)\//u;
+
+const codeKinds: ReadonlySet<FileKind> = new Set([
+  "javascript",
+  "jsx",
+  "python",
+  "rust",
+  "tsx",
+  "typescript",
+  "vue",
+]);
+
+/**
+ * What a file is, from its path, for the icon standing for it. Code in a folder
+ * of tests is a test; a snapshot or an image there stays what it is.
+ */
 export const getFileKind = (path: string): FileKind => {
   const name = path.slice(path.lastIndexOf("/") + 1);
   if (lockFiles.has(name) || name.endsWith(".lock")) return "lock";
@@ -92,7 +108,11 @@ export const getFileKind = (path: string): FileKind => {
     dot > 0
       ? kindByExtension.get(name.slice(dot + 1).toLowerCase())
       : undefined;
-  if (known !== undefined) return known;
+  if (known !== undefined) {
+    return codeKinds.has(known) && testFolderPattern.test(path)
+      ? "test"
+      : known;
+  }
   // A dotfile without a known extension (.gitignore, .npmrc, .env)
   if (name.startsWith(".")) return "config";
   return "file";
