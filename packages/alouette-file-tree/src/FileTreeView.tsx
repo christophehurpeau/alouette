@@ -16,8 +16,14 @@ import {
 import { createSelectionSync } from "./createSelectionSync";
 import type { FileTreeLabels, FileTreeProps } from "./fileTree.shared";
 import { getNextExpandedFolders } from "./fileTreePaths";
-import { fileTreeCss, getFileTreeStyle, getStatusColor } from "./fileTreeStyle";
+import {
+  fileTreeCss,
+  fileTreeRowSizes,
+  getFileTreeStyle,
+  getStatusColor,
+} from "./fileTreeStyle";
 import type { FilesViewProps } from "./filesView.shared";
+import { scrollRowIntoView } from "./rowScroll";
 
 export interface FileTreeViewProps extends Omit<
   FilesViewProps,
@@ -86,7 +92,8 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
     paths,
     flattenEmptyDirectories: true,
     initialExpansion,
-    density: density === "compact" ? "compact" : "relaxed",
+    density: density === "compact" ? "compact" : "default",
+    itemHeight: fileTreeRowSizes[density].itemHeight,
     icons: { set: "standard", colored: false },
     unsafeCSS: fileTreeCss,
     fileTreeSearchMode: "hide-non-matches",
@@ -164,12 +171,14 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
     ref,
     () => ({
       focusResults: () => {
-        model
+        const row = model
           .getFileTreeContainer()
           ?.shadowRoot?.querySelector<HTMLElement>(
             '[role="treeitem"][tabindex="0"]',
-          )
-          ?.focus();
+          );
+        if (!row) return;
+        row.focus();
+        scrollRowIntoView(row);
       },
       // The highlighted row, or the first file when it is a folder.
       getBestMatch: () => {
@@ -187,7 +196,16 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
   return (
     <Trees.FileTree
       model={model}
-      style={getFileTreeStyle(mode, statusColors)}
+      style={getFileTreeStyle(mode, density, statusColors)}
+      // Captured: the tree stops the keys it handles.
+      onKeyDownCapture={() => {
+        // Once the tree has moved the focus, and scrolled to it by where it is
+        // in the layout.
+        requestAnimationFrame(() => {
+          const row = model.getFileTreeContainer()?.shadowRoot?.activeElement;
+          if (row instanceof HTMLElement) scrollRowIntoView(row);
+        });
+      }}
     />
   );
 }

@@ -60,6 +60,22 @@ const changes = {
   },
 } satisfies Pick<FileTreeProps, "decorations" | "paths" | "statuses">;
 
+/** Folders ending together, before a folder and before a file. */
+const nestedPaths = [
+  "docs/guide.md",
+  "docs/setup.md",
+  "src/core/theme/colors.ts",
+  "src/core/theme/spacing.ts",
+  "src/ui/actions/Button.tsx",
+  "src/ui/actions/IconButton.tsx",
+  "src/ui/inputs/InputText.tsx",
+  "src/ui/inputs/Select.tsx",
+  "src/ui/index.ts",
+  "src/index.ts",
+  "package.json",
+  "README.md",
+];
+
 interface DemoTreeProps extends Partial<
   Omit<FileTreeLabelProps, "aria-labelledby">
 > {
@@ -88,12 +104,18 @@ function DemoTree({
 
 interface DemoColProps extends DemoTreeProps {
   title: string;
+  /** Its height. */
+  frameClassName?: string;
 }
 
-function DemoCol({ title, ...props }: DemoColProps): ReactNode {
+function DemoCol({
+  title,
+  frameClassName = "h-[360px]",
+  ...props
+}: DemoColProps): ReactNode {
   return (
     <StoryGrid.Col title={title}>
-      <Box className="surface surface-sm h-[360px] w-[320px]">
+      <Box className={`surface surface-sm w-[320px] ${frameClassName}`}>
         <DemoTree {...props} />
       </Box>
     </StoryGrid.Col>
@@ -173,6 +195,28 @@ export const FileTreeVariantsStory: ThisStory = {
             initialPath="packages/sdk/src/diff/types.ts"
           />
           <DemoCol title="statuses and decorations" {...changes} />
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="Folders in folders">
+        <StoryGrid.Row flexWrap>
+          <DensityScope density="comfortable">
+            <DemoCol
+              title="comfortable"
+              withSearch={false}
+              frameClassName="h-[560px]"
+              paths={nestedPaths}
+              initialPath="src/ui/inputs/InputText.tsx"
+            />
+          </DensityScope>
+          <DensityScope density="compact">
+            <DemoCol
+              title="compact"
+              withSearch={false}
+              frameClassName="h-[560px]"
+              paths={nestedPaths}
+              initialPath="src/ui/inputs/InputText.tsx"
+            />
+          </DensityScope>
         </StoryGrid.Row>
       </Story.Section>
       <Story.Section title="Folders closed at first">
@@ -401,6 +445,48 @@ export const FileTreeRevealTestsStory: ThisStory = {
     const counts = tree.getByTitle("186 added, 24 removed");
     await expect(counts.textContent).toBe("+186 −24");
     await expect(counts.scrollWidth).toBeLessThanOrEqual(counts.clientWidth);
+  },
+};
+
+export const FileTreeSpacingTestsStory: ThisStory = {
+  name: "FileTree Spacing Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <View className="h-[240px] w-[320px]">
+      <DemoTree withSearch={false} paths={nestedPaths} />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const treeElement = await findTree(canvasElement);
+    const tree = within(treeElement);
+    const getGap = (above: RegExp, below: RegExp): number =>
+      tree.getByRole("treeitem", { name: below }).getBoundingClientRect().top -
+      tree.getByRole("treeitem", { name: above }).getBoundingClientRect()
+        .bottom;
+    // More space under the content of a folder than over it, and between files.
+    await tree.findByRole("treeitem", { name: /setup\.md/ });
+    const over = getGap(/^docs/, /guide\.md/);
+    const between = getGap(/guide\.md/, /setup\.md/);
+    const under = getGap(/setup\.md/, /^src/);
+    await expect(over).toBeLessThan(between);
+    await expect(between).toBeLessThan(under);
+
+    // A row reached with the keyboard is never cut, down then back up.
+    const frame = treeElement.getBoundingClientRect();
+    await userEvent.click(tree.getByRole("treeitem", { name: /^docs/ }));
+    await userEvent.click(tree.getByRole("treeitem", { name: /^docs/ }));
+    for (const key of [
+      ...Array.from({ length: 16 }, () => "{ArrowDown}"),
+      ...Array.from({ length: 16 }, () => "{ArrowUp}"),
+    ]) {
+      await userEvent.keyboard(key);
+      await waitFor(async () => {
+        const row = (treeElement.getRootNode() as ShadowRoot).activeElement;
+        const { top, bottom } = row!.getBoundingClientRect();
+        await expect(top).toBeGreaterThanOrEqual(frame.top - 0.5);
+        await expect(bottom).toBeLessThanOrEqual(frame.bottom + 0.5);
+      });
+    }
   },
 };
 

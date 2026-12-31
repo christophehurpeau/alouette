@@ -1,5 +1,6 @@
 import type { FileTree as FileTreeModel } from "@pierre/trees";
 import { getAncestorFolders } from "./fileTreePaths";
+import { findRow, scrollRowIntoView } from "./rowScroll";
 
 export interface SelectionSync {
   /** Whether the selection is being set from here, which is not a press. */
@@ -59,6 +60,10 @@ export const createSelectionSync = (): SelectionSync => {
       // Until it is laid out, the tree scrolls by an estimate of its height.
       scrollFrame = requestAnimationFrame(() => {
         model.scrollToPath(path, { focus: false, offset: "nearest" });
+        scrollFrame = requestAnimationFrame(() => {
+          const row = findRow(model, path);
+          if (row) scrollRowIntoView(row);
+        });
       });
     },
     cancelScroll,

@@ -1,3 +1,4 @@
+import type { Density } from "alouette";
 import type { CSSProperties } from "react";
 import type { FileTreeProps, FileTreeStatus } from "./fileTree.shared";
 
@@ -17,13 +18,29 @@ export const getStatusColor = (
   statusColors: FileTreeProps["statusColors"],
 ): string => statusColors?.[status] ?? statusInks[status];
 
+/**
+ * In px. Every row is as far from the next in the layout, which the tree
+ * virtualizes. Each is then moved up by `step` for each folder it is in: a
+ * folder comes closer to its content, and what follows the content is further
+ * away, by one more step for each folder that ends there.
+ */
+export const fileTreeRowSizes: Record<
+  Density,
+  { itemHeight: number; step: number }
+> = {
+  comfortable: { itemHeight: 30, step: 4 },
+  compact: { itemHeight: 24, step: 3 },
+};
+
 /** alouette's tokens, under the names the tree reads through its shadow root. */
 export const getFileTreeStyle = (
   mode: "dark" | "light",
+  density: Density,
   statusColors: FileTreeProps["statusColors"],
 ): CustomProperties => ({
   height: "100%",
   colorScheme: mode,
+  "--file-tree-step": `${String(fileTreeRowSizes[density].step)}px`,
   "--trees-bg-override": "transparent",
   "--trees-fg-override": "var(--color-sharp)",
   "--trees-fg-muted-override": "var(--color-muted)",
@@ -53,14 +70,38 @@ export const getFileTreeStyle = (
   "--trees-padding-inline-override": "8px",
 });
 
+/** The folders a row can be in, past which its spacing no longer changes. */
+const depths = Array.from({ length: 24 }, (_, index) => index + 1);
+
 /**
  * What no variable of the tree sets. The name of a file is cut before its
  * decoration, whose numbers would read wrong. The ring is the keyboard's only;
  * while the search field holds the focus, the row Enter opens is highlighted as
  * an option is. A `scrollbar-color` inherited from the page would replace the
  * tree's thin scrollbar by the system's.
+ *
+ * The guides of the outer folders run down through the space left where an
+ * inner one ends.
  */
 export const fileTreeCss = `
+[data-type="item"] {
+  flex: none;
+  height: calc(var(--trees-row-height) - var(--file-tree-step));
+  min-height: 0 !important;
+  margin-bottom: var(--file-tree-step);
+  transform: translateY(calc(var(--file-tree-step) * var(--file-tree-depth, 0) * -1));
+}
+${depths.map((depth) => `[aria-level="${String(depth + 1)}"] { --file-tree-depth: ${String(depth)}; }`).join("\n")}
+[data-item-section="spacing-item"] {
+  height: auto;
+  align-self: stretch;
+  margin-bottom: calc(var(--file-tree-step) * var(--file-tree-inner-folders, 0) * -1);
+  pointer-events: none;
+}
+${depths.map((depth) => `[data-item-section="spacing-item"]:nth-last-child(${String(depth + 1)}) { --file-tree-inner-folders: ${String(depth)}; }`).join("\n")}
+:host(:hover) [data-item-section="spacing-item"] {
+  opacity: 1;
+}
 [data-item-section="decoration"] {
   flex: none;
   max-width: 60%;
