@@ -38,8 +38,8 @@ This skill builds on alouette-theming. Read it first for the accent model.
 Buttons and pressables carry their hover, press, focus and disabled states.
 `size="lg"` is the prominent call to action of a landing page or a hero, never a
 size for an action among others. Without an `accent`, a `Button` takes the accent
-of the nearest accent scope (a `Modal`, `Message`, `Box` or `AccentScope`), and
-`"brand"` outside one.
+of the nearest accent scope (a `Modal`, `Box` or `AccentScope`), and `"brand"`
+outside one. In the `actions` of a `Message`, it is neutral.
 
 **The secondary action is neutral `soft`.** Beside a call to action, the other one
 is `accent="neutral" variant="soft"`, a neutral text button, never a neutral

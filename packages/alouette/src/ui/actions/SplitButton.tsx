@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo } from "react";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
+import { useButtonDefaultAccent } from "../../core/NeutralButtonsContext";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import { useControllableValue } from "../../core/useControllableValue";
@@ -105,7 +106,10 @@ interface SplitButtonBaseProps {
   /** Defaults to `tonal`. No `soft`: a text button has no ground to split. */
   variant?: SplitButtonVariant;
   size?: ButtonSize;
-  /** Defaults to the inherited accent, or `brand` outside an accent scope. */
+  /**
+   * Defaults to `neutral` in the `actions` of a `Message`, else to the
+   * inherited accent, or `brand` outside an accent scope.
+   */
   accent?: AccentOrNeutral;
   disabled?: boolean;
   /**
@@ -167,7 +171,8 @@ export function SplitButton({
     state: stateProp,
     expectedDurationMs: expectedDurationMsProp,
   });
-  const accent = useAccentOrInheritedOrBrand(accentProp);
+  const defaultAccent = useButtonDefaultAccent();
+  const accent = useAccentOrInheritedOrBrand(accentProp ?? defaultAccent);
   const [value, onSelect] = useControllableValue({
     value: controlledValue,
     defaultValue,
