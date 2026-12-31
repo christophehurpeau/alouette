@@ -52,18 +52,12 @@ function readLayout(ids: Iterable<string>): Layout | undefined {
   };
 }
 
-/**
- * The ids the hash of the page may stand for. Like the browser, as it is written
- * or unescaped.
- */
-function readHashIds(): string[] {
-  const id = window.location.hash.slice(1);
-  if (id === "") return [];
+/** `hash` without its escape sequences, as is when it has invalid ones. */
+function unescapeHash(hash: string): string {
   try {
-    return [id, decodeURIComponent(id)];
+    return decodeURIComponent(hash);
   } catch {
-    // Not an escape sequence, as in `#100%`.
-    return [id];
+    return hash;
   }
 }
 
@@ -146,6 +140,11 @@ export function createScrollSpy({
     }
   };
 
+  const stopFollowing = (): void => {
+    if (followFrame !== undefined) cancelAnimationFrame(followFrame);
+    followFrame = undefined;
+  };
+
   // A section near the end cannot reach the top: it stays current as long as
   // the scroll brought it into view. Out of view, the reader took over.
   const settlePin = (id: string): void => {
@@ -163,7 +162,15 @@ export function createScrollSpy({
   const findHashSection = ():
     | { id: string; top: number; layout: Layout }
     | undefined => {
-    const id = readHashIds().find((candidate) => ids.has(candidate));
+    const { hash, href } = window.location;
+    if (hash === "") return undefined;
+    const unescapedHash = unescapeHash(hash);
+    // Escaped by the browser, or by who wrote the link.
+    const id = [...ids].find(
+      (candidate) =>
+        new URL(`#${candidate}`, href).hash === hash ||
+        `#${candidate}` === unescapedHash,
+    );
     const layout = id === undefined ? undefined : readLayout([id]);
     const section = layout?.sections[0];
     return layout && section && { ...section, layout };
@@ -191,6 +198,7 @@ export function createScrollSpy({
     const section = findHashSection();
     if (!section) return;
     pendingHashScrollTop = undefined;
+    stopFollowing();
     const { id, top, layout } = section;
     if (
       Math.abs(layout.scrollTop - hashScrollTop) <= 1 ||
@@ -248,11 +256,6 @@ export function createScrollSpy({
       }
     };
     followFrame = requestAnimationFrame(follow);
-  };
-
-  const stopFollowing = (): void => {
-    if (followFrame !== undefined) cancelAnimationFrame(followFrame);
-    followFrame = undefined;
   };
 
   const startPin = (id: string): void => {

@@ -264,8 +264,14 @@ function LateArticlePage({ page }: { page: string }): ReactNode {
   );
 }
 
-/** Its last section comes once the reader is in the middle of the first one. */
-function LateSectionPage({ page }: { page: string }): ReactNode {
+interface LateSectionPageProps {
+  page: string;
+  /** Both sections fit in the frame. */
+  short?: boolean;
+}
+
+/** Its last section comes once the reader is in the first one. */
+function LateSectionPage({ page, short }: LateSectionPageProps): ReactNode {
   const [loaded, setLoaded] = useState(false);
   return (
     <View className="bg-screen">
@@ -285,9 +291,17 @@ function LateSectionPage({ page }: { page: string }): ReactNode {
           <TableOfContentsItem value={`${page}-usage`} label="Usage" />
         </TableOfContents>
         <View className="shrink grow basis-0 gap-xl">
-          <DemoSection id={`${page}-overview`} title="Overview" />
+          <DemoSection
+            id={`${page}-overview`}
+            title="Overview"
+            paragraphs={short ? 1 : 10}
+          />
           {loaded ? (
-            <DemoSection id={`${page}-usage`} title="Usage" paragraphs={20} />
+            <DemoSection
+              id={`${page}-usage`}
+              title="Usage"
+              paragraphs={short ? 1 : 20}
+            />
           ) : null}
         </View>
       </ScrollView>
@@ -908,7 +922,7 @@ export const TestsLateHashTableOfContentsStory: ThisStory = {
   name: "TableOfContents Late Hash Tests",
   parameters: { chromatic: { disableSnapshot: true } },
   beforeEach: () => openOnHash(window.location.href),
-  render: () => <LateSectionPage page="later" />,
+  render: () => <LateSectionPage page="100%-café" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const nav = within(
@@ -917,9 +931,10 @@ export const TestsLateHashTableOfContentsStory: ThisStory = {
     const scroller = canvas.getByLabelText("Documentation");
     await expectCurrent(nav, "Overview");
 
-    // The section of the new hash is reached once rendered, from mid-page.
+    // The section of the new hash is reached once rendered, from mid-page. Its id
+    // is no escape sequence, and the browser escapes a part of it.
     scroller.scrollTop = 100;
-    window.location.hash = "#later-usage";
+    window.location.hash = "#100%-café-usage";
     await new Promise((resolve) => {
       setTimeout(resolve, 100);
     });
@@ -929,6 +944,33 @@ export const TestsLateHashTableOfContentsStory: ThisStory = {
       canvas.getByRole("heading", { name: "Usage" }),
       scroller.getBoundingClientRect().top + 16,
     );
+    await expectCurrent(nav, "Usage");
+  },
+};
+
+export const TestsPressThenHashTableOfContentsStory: ThisStory = {
+  name: "TableOfContents Press Then Hash Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: () => openOnHash(window.location.href),
+  render: () => <LateSectionPage short page="short" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = within(
+      canvas.getByRole("navigation", { name: "On this page" }),
+    );
+    const hashChanged = new Promise((resolve) => {
+      window.addEventListener("hashchange", resolve, { once: true });
+    });
+
+    // The last request wins, though the scroll of the press is still followed.
+    nav.getByRole("link", { name: "Overview" }).click();
+    window.location.hash = "#short-usage";
+    await hashChanged;
+    canvas.getByRole("button", { name: "Load" }).click();
+    await expectCurrent(nav, "Usage");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 400);
+    });
     await expectCurrent(nav, "Usage");
   },
 };
