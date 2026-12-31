@@ -115,12 +115,14 @@ interface ContactScreenListWithChromeProps {
   label: string;
   contacts: Contact[];
   signedIn?: boolean;
+  initialNumToRender?: number;
 }
 
 function ContactScreenListWithChrome({
   label,
   contacts,
   signedIn = true,
+  initialNumToRender,
 }: ContactScreenListWithChromeProps): ReactNode {
   return (
     <View className="h-[300px]">
@@ -132,6 +134,7 @@ function ContactScreenListWithChrome({
           ) : null
         }
         footer={<DemoFooter />}
+        initialNumToRender={initialNumToRender}
         data={contacts}
         ListHeaderComponentClassName="page-container pt-m pb-xs"
         ListHeaderComponent={
@@ -226,6 +229,8 @@ function VirtualizedContactScreenList(): ReactNode {
   return (
     <ContactScreenListWithChrome
       label="Virtualized list"
+      // Enough to scroll a snapshot without waiting for the next batches.
+      initialNumToRender={40}
       contacts={Array.from({ length: 300 }, (_, index) => ({
         name: `Contact ${index}`,
       }))}
@@ -350,8 +355,8 @@ export const VariantsStory: StoryObj = {
     for (const list of within(canvasElement).getAllByLabelText(
       "Virtualized list",
     )) {
-      await waitFor(() => expect(list.scrollHeight).toBeGreaterThan(2000));
       list.scrollTop = 1000;
+      await expect(list.scrollTop).toBe(1000);
     }
   },
 };
