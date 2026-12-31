@@ -77,6 +77,7 @@ export const twMergeConfig: ConfigExtension<
         "control-chip-icon",
         "control-chip-stacked",
         "control-inset",
+        "control-floating",
       ],
       shadow: ["s", "m", "l", "lowered", "bar"],
       container: ["page"],

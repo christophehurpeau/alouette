@@ -86,6 +86,7 @@
   --spacing-control-chip-icon: 36px;
   --spacing-control-chip-stacked: 40px;
   --spacing-control-inset: 8px;
+  --spacing-control-floating: 76px;
 
   /* breakpoints — must match Breakpoints.ts */
   --breakpoint-sm: 480px;
@@ -245,6 +246,7 @@
     --spacing-control-chip-icon: 36px;
     --spacing-control-chip-stacked: 40px;
     --spacing-control-inset: 8px;
+    --spacing-control-floating: 76px;
   }
   .density-compact {
     --spacing-control-sm: 32px;
@@ -254,6 +256,7 @@
     --spacing-control-chip-icon: 28px;
     --spacing-control-chip-stacked: 32px;
     --spacing-control-inset: 4px;
+    --spacing-control-floating: 68px;
   }
 }
 

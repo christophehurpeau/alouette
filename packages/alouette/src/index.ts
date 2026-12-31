@@ -160,6 +160,8 @@ export type { IconButtonProps } from "./ui/actions/IconButton";
 export { IconButton } from "./ui/actions/IconButton";
 export type { TooltipIconButtonProps } from "./ui/actions/TooltipIconButton";
 export { TooltipIconButton } from "./ui/actions/TooltipIconButton";
+export type { FloatingActionButtonProps } from "./ui/actions/FloatingActionButton";
+export { FloatingActionButton } from "./ui/actions/FloatingActionButton";
 export type { MenuProps, MenuTriggerParams } from "./ui/actions/Menu";
 export { Menu } from "./ui/actions/Menu";
 export type { FilterMenuChipProps } from "./ui/actions/FilterMenuChip";

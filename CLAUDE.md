@@ -443,14 +443,16 @@ layout spacing scale (`min-h-9` is 36px, below the touch target): `min-h-control
 for a field, a menu or listbox row, a nav item, the segmented bar, a selection
 row; `control-sm` / `control-lg` for the other `Button` sizes; `control-chip*`
 for the visible chip of a segmented item; `control-inset` for the vertical
-padding of a label that may wrap. One table holds them (`controlSizesPx` in
-`build-css.ts`), one column per density:
+padding of a label that may wrap; `control-floating` for the room a
+`FloatingActionButton` takes at the end of a scrolled content. One table holds
+them (`controlSizesPx` in `build-css.ts`), one column per density:
 
 | token                                      | comfortable  | compact      |
 | ------------------------------------------ | ------------ | ------------ |
 | `control-sm` / `-md` / `-lg`               | 38 / 44 / 52 | 32 / 36 / 44 |
 | `control-chip` / `-chip-icon` / `-stacked` | 32 / 36 / 40 | 28 / 28 / 32 |
 | `control-inset`                            | 8            | 4            |
+| `control-floating`                         | 76           | 68           |
 
 `comfortable` is the `@theme` default and keeps every control at the 44px touch
 target. `<DensityScope density="compact">` swaps the tokens for its subtree, for

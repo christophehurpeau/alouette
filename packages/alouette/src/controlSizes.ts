@@ -14,6 +14,7 @@ export const densityVariables = {
     "--spacing-control-chip-icon": 36,
     "--spacing-control-chip-stacked": 40,
     "--spacing-control-inset": 8,
+    "--spacing-control-floating": 76,
   },
   compact: {
     "--spacing-control-sm": 32,
@@ -23,6 +24,7 @@ export const densityVariables = {
     "--spacing-control-chip-icon": 28,
     "--spacing-control-chip-stacked": 32,
     "--spacing-control-inset": 4,
+    "--spacing-control-floating": 68,
   },
 } as const;
 
