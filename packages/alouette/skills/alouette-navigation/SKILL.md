@@ -2,10 +2,11 @@
 name: alouette-navigation
 description: >
   Move the user between places: NavBar (destinations), Tabs (views of one
-  screen), SidebarNav, HeaderNav, Breadcrumbs. Load when building a tab bar, a
-  section switcher, a sidebar or header navigation, a breadcrumb trail, or any
-  navigation between routes: never a RadioButtonGroup, nor a Link wrapped
-  around a Text.
+  screen), SidebarNav, HeaderNav, Breadcrumbs, and Steps (the progress through a
+  sequence). Load when building a tab bar, a section switcher, a sidebar or
+  header navigation, a breadcrumb trail, a stepper or wizard (checkout,
+  onboarding, multi-step form), or any navigation between routes: never a
+  RadioButtonGroup, nor a Link wrapped around a Text.
 sources:
   - packages/alouette/src/ui/navigation/NavBar.tsx
   - packages/alouette/src/ui/navigation/NavBarItem.tsx
@@ -22,9 +23,13 @@ sources:
   - packages/alouette/src/ui/navigation/SidebarNavItem.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.tsx
   - packages/alouette/src/ui/navigation/BreadcrumbItem.tsx
+  - packages/alouette/src/ui/navigation/Steps.tsx
+  - packages/alouette/src/ui/navigation/Step.tsx
+  - packages/alouette/src/ui/navigation/stepsState.ts
   - packages/alouette/src/ui/navigation/NavBar.stories.tsx
   - packages/alouette/src/ui/navigation/Tabs.stories.tsx
   - packages/alouette/src/ui/navigation/Breadcrumbs.stories.tsx
+  - packages/alouette/src/ui/navigation/Steps.stories.tsx
 ---
 
 This skill builds on alouette-theming. Read it first for the accent model.
@@ -241,6 +246,24 @@ page, the others are links routed through `onNavigate`.
 
 The separator, conditional crumbs and `<Link asChild>`:
 [references/breadcrumbs.md](references/breadcrumbs.md).
+
+### Steps: where the user is in a sequence
+
+For steps done in order, where being on one means the previous ones are done.
+Views the user opens in any order are `Tabs`; a page's place in the hierarchy is
+`Breadcrumbs`. `Steps` shows the progress only: the app renders the step's content
+and its Back and Continue buttons.
+
+```tsx
+<Steps value={step}>
+  <Step value="cart" title="Cart" />
+  <Step value="shipping" title="Shipping" />
+  <Step value="payment" title="Payment" />
+</Steps>
+```
+
+Letting the user go back, a step in error, a finished sequence, `vertical`, and
+translating it: [references/steps.md](references/steps.md).
 
 ## Common Mistakes
 
