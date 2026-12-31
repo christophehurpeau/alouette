@@ -1,34 +1,10 @@
 import { useEffect, useState } from "react";
+import { findScroller } from "./findScroller.web";
 import { type VisibleRange, getVisibleRange } from "./scrollMapGeometry";
 import type {
   ScrolledContent,
   ScrolledContentParams,
 } from "./useScrolledContent";
-
-function isScroller(element: Element): boolean {
-  return (
-    element.scrollHeight - element.clientHeight > 1 &&
-    /auto|scroll/.test(getComputedStyle(element).overflowY)
-  );
-}
-
-// Not a parameter: an app shell owns its scroll container, out of the reach of
-// the screen that renders the map.
-function findScroller(content: Element): Element {
-  let ancestor = content.parentElement;
-  while (ancestor && ancestor !== document.body) {
-    if (isScroller(ancestor)) return ancestor;
-    ancestor = ancestor.parentElement;
-  }
-  // The overflow of `body` is the window's, unless `html` has one of its own.
-  if (
-    getComputedStyle(document.documentElement).overflowY !== "visible" &&
-    isScroller(document.body)
-  ) {
-    return document.body;
-  }
-  return document.scrollingElement ?? document.documentElement;
-}
 
 interface Layout {
   scroller: Element;

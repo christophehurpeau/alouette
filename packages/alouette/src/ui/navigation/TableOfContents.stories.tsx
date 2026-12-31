@@ -19,6 +19,7 @@ import { Paragraph, Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
+import { scrollInBody } from "../story-components/scrollInBody";
 import { TableOfContents, type TableOfContentsProps } from "./TableOfContents";
 import { TableOfContentsItem } from "./TableOfContentsItem";
 
@@ -1028,6 +1029,35 @@ export const TestsTallTableOfContentsStory: ThisStory = {
     if (!list) throw new Error("expected a list");
     list.style.paddingTop = "300px";
     await waitForVisible("Usage");
+  },
+};
+
+export const TestsBodyTableOfContentsStory: ThisStory = {
+  name: "TableOfContents Body Tests",
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: () => {
+    const restoreUrl = openOnHash(window.location.href);
+    const restoreScroll = scrollInBody();
+    return () => {
+      restoreScroll();
+      restoreUrl();
+    };
+  },
+  render: () => <ColumnWindowPage page="body" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = within(
+      canvas.getByRole("navigation", { name: "On this page" }),
+    );
+    await expectCurrent(nav, "Overview");
+
+    document.body.scrollTop = document.body.scrollHeight;
+    await expectCurrent(nav, "License");
+
+    await userEvent.click(nav.getByRole("link", { name: "Install" }));
+    await waitForTop(canvas.getByRole("heading", { name: "Install" }), 80);
+    await expectCurrent(nav, "Install");
+    await expect(window.scrollY).toBe(0);
   },
 };
 

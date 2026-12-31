@@ -17,6 +17,7 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
+import { scrollInBody } from "../story-components/scrollInBody";
 import { ScrollMap, type ScrollMapProps } from "./ScrollMap";
 import { ScrollMapMark } from "./ScrollMapMark";
 
@@ -537,19 +538,6 @@ export const TestsLateScrollMapStory: ThisStory = {
     );
   },
 };
-
-/** `body` scrolls rather than the window, which `html` keeps from it. */
-function scrollInBody(): () => void {
-  const { documentElement, body } = document;
-  const htmlStyle = documentElement.style.cssText;
-  const bodyStyle = body.style.cssText;
-  documentElement.style.cssText += "; height: 100%; overflow: hidden";
-  body.style.cssText += "; height: 100%; overflow-y: auto";
-  return () => {
-    documentElement.style.cssText = htmlStyle;
-    body.style.cssText = bodyStyle;
-  };
-}
 
 export const TestsBodyScrollMapStory: ThisStory = {
   name: "ScrollMap Body Tests",
