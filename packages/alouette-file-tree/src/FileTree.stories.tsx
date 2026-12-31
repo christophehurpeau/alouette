@@ -62,6 +62,8 @@ const changes = {
 
 /** Folders ending together, before a folder and before a file. */
 const nestedPaths = [
+  "app/api/client.ts",
+  "app/home/Header.tsx",
   "docs/guide.md",
   "docs/setup.md",
   "src/core/theme/colors.ts",
@@ -203,7 +205,7 @@ export const FileTreeVariantsStory: ThisStory = {
             <DemoCol
               title="comfortable"
               withSearch={false}
-              frameClassName="h-[540px]"
+              frameClassName="h-[690px]"
               paths={nestedPaths}
               initialPath="src/ui/inputs/InputText.tsx"
             />
@@ -212,7 +214,7 @@ export const FileTreeVariantsStory: ThisStory = {
             <DemoCol
               title="compact"
               withSearch={false}
-              frameClassName="h-[540px]"
+              frameClassName="h-[690px]"
               paths={nestedPaths}
               initialPath="src/ui/inputs/InputText.tsx"
             />
@@ -519,15 +521,12 @@ export const FileTreeSpacingTestsStory: ThisStory = {
       tree.getByRole("treeitem", { name: below }).getBoundingClientRect().top -
       tree.getByRole("treeitem", { name: above }).getBoundingClientRect()
         .bottom;
-    // More space under the content of a folder than over it, and between files.
     await tree.findByRole("treeitem", { name: /setup\.md/ });
-    const over = getGap(/^docs/, /guide\.md/);
-    const between = getGap(/guide\.md/, /setup\.md/);
-    const under = getGap(/setup\.md/, /^src/);
-    await expect(over).toBeLessThan(between);
-    await expect(between).toBeLessThan(under);
-    // `xxs`.
-    await expect(under).toBeCloseTo(4);
+    await expect(getGap(/^docs/, /guide\.md/)).toBeCloseTo(0);
+    await expect(getGap(/guide\.md/, /setup\.md/)).toBeCloseTo(2);
+    // `xxs` over a folder, however many end there: `docs` follows two.
+    await expect(getGap(/setup\.md/, /^src/)).toBeCloseTo(4);
+    await expect(getGap(/Header\.tsx/, /^docs/)).toBeCloseTo(4);
 
     // A row reached with the keyboard is never cut, down then back up.
     const frame = treeElement.getBoundingClientRect();

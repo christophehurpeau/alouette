@@ -31,9 +31,8 @@ export const getFileTreeStyle = (
 ): CustomProperties => ({
   height: "100%",
   colorScheme: mode,
-  // Each row is moved up by a step for each folder it is in: a folder touches
-  // its content, two files are a step apart, and a folder is `xxs` under the
-  // content of the one before, plus a step for each other folder ending there.
+  // Between two files. A folder is twice as far, `xxs`, under what precedes it,
+  // and touches its first file.
   "--file-tree-step": "calc(var(--spacing-xxs) / 2)",
   "--trees-bg-override": "transparent",
   "--trees-fg-override": "var(--color-sharp)",
@@ -64,18 +63,12 @@ export const getFileTreeStyle = (
   "--trees-padding-inline-override": "var(--spacing-xs)",
 });
 
-/** The folders a row can be in, past which its spacing no longer changes. */
-const depths = Array.from({ length: 24 }, (_, index) => index + 1);
-
 /**
  * What no variable of the tree sets. The name of a file is cut before its
  * decoration, whose numbers would read wrong. The ring is the keyboard's only;
  * while the search field holds the focus, the row Enter opens is highlighted as
  * an option is. A `scrollbar-color` inherited from the page would replace the
  * tree's thin scrollbar by the system's.
- *
- * The guides of the outer folders run down through the space left where an
- * inner one ends.
  */
 export const fileTreeCss = `
 [data-type="item"] {
@@ -83,16 +76,16 @@ export const fileTreeCss = `
   height: calc(var(--trees-row-height) - var(--file-tree-step));
   min-height: 0 !important;
   margin-bottom: var(--file-tree-step);
-  transform: translateY(calc(var(--file-tree-step) * var(--file-tree-depth, 0) * -1));
 }
-${depths.map((depth) => `[aria-level="${String(depth + 1)}"] { --file-tree-depth: ${String(depth)}; }`).join("\n")}
+[data-type="item"][data-item-type="folder"] {
+  margin-block: var(--file-tree-step) 0;
+}
 [data-item-section="spacing-item"] {
   height: auto;
   align-self: stretch;
-  margin-bottom: calc(var(--file-tree-step) * var(--file-tree-inner-folders, 0) * -1);
+  margin-block: calc(var(--file-tree-step) * -1);
   pointer-events: none;
 }
-${depths.map((depth) => `[data-item-section="spacing-item"]:nth-last-child(${String(depth + 1)}) { --file-tree-inner-folders: ${String(depth)}; }`).join("\n")}
 :host(:hover) [data-item-section="spacing-item"] {
   opacity: 1;
 }

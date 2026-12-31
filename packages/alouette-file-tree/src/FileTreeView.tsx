@@ -23,7 +23,6 @@ import {
   getStatusColor,
 } from "./fileTreeStyle";
 import type { FilesViewProps } from "./filesView.shared";
-import { scrollRowIntoView } from "./rowScroll";
 
 export interface FileTreeViewProps extends Omit<
   FilesViewProps,
@@ -169,14 +168,12 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
     ref,
     () => ({
       focusResults: () => {
-        const row = model
+        model
           .getFileTreeContainer()
           ?.shadowRoot?.querySelector<HTMLElement>(
             '[role="treeitem"][tabindex="0"]',
-          );
-        if (!row) return;
-        row.focus();
-        scrollRowIntoView(row);
+          )
+          ?.focus();
       },
       // The highlighted row, or the first file when it is a folder.
       getBestMatch: () => {
@@ -195,15 +192,6 @@ export function FileTreeView(props: FileTreeViewProps): ReactNode {
     <Trees.FileTree
       model={model}
       style={getFileTreeStyle(mode, statusColors)}
-      // Captured: the tree stops the keys it handles.
-      onKeyDownCapture={() => {
-        // Once the tree has moved the focus, and scrolled to it by where it is
-        // in the layout.
-        requestAnimationFrame(() => {
-          const row = model.getFileTreeContainer()?.shadowRoot?.activeElement;
-          if (row instanceof HTMLElement) scrollRowIntoView(row);
-        });
-      }}
     />
   );
 }
