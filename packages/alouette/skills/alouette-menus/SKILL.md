@@ -55,6 +55,11 @@ destructive action. `href` makes it a link, so expo Router's `<Link asChild>`
 composes with it. `checked` makes the rows a set of choices. The keyboard is
 handled.
 
+An action the app also binds to keys shows them with `shortcut`, as `Kbd` takes
+them: `<MenuItem label="Find" shortcut={["Mod", "F"]} onPress={find} />`. It is
+display only, and hidden where there is no keyboard. Never write the keys in the
+`label`.
+
 An item whose action returns a promise takes `action` (from `useAction`)
 instead of `onPress`, its `ActionErrorMessage` placed under the trigger
 (alouette-actions/references/async-actions.md).

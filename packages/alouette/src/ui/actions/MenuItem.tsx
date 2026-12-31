@@ -3,6 +3,10 @@ import { type ReactNode, useEffect, useRef } from "react";
 import type { GestureResponderEvent } from "react-native";
 import type { Accent } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
+import { useIsApplePlatform } from "../../core/useIsApplePlatform";
+import { Kbd } from "../data/Kbd";
+import type { KbdKey } from "../data/resolveKbdKey";
+import { toAriaKeyShortcuts } from "../data/toAriaKeyShortcuts";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
@@ -27,6 +31,9 @@ const menuItemVariants = tv({
     iconSlot: "size-[20px]",
     label: "flex-1 text-base text-sharp",
     description: "text-sm text-muted",
+    // Only where a keyboard is likely: neither on native nor on a touch screen.
+    shortcut: "hidden shrink-0 pl-m web:flex web:[@media(hover:none)]:hidden",
+    shortcutKey: "",
   },
   variants: {
     accented: {
@@ -39,14 +46,18 @@ const menuItemVariants = tv({
         icon: "text-disabled-muted",
         label: "text-disabled-sharp",
         description: "text-disabled-muted",
+        shortcutKey: "text-disabled-muted",
       },
       false: {},
     },
     // The check lines up with the label's first line, above the description.
+    // `max-w` keeps a long description from widening the panel, `min-w-full`
+    // wins over it where another row already did.
     withDescription: {
       true: {
-        frame: "items-start py-xs max-w-[360px]",
+        frame: "items-start py-xs min-w-full max-w-[360px]",
         check: "mt-[2px]",
+        shortcut: "mt-[2px]",
       },
       false: { frame: "items-center" },
     },
@@ -82,6 +93,12 @@ export interface MenuItemProps {
    * with `href`, which navigates.
    */
   action?: ActionHandle;
+  /**
+   * The keys that run the action from the page, shown at the end of the row as
+   * `Kbd` draws them. Display only: the app binds them. Web only, and not on a
+   * touch screen.
+   */
+  shortcut?: readonly KbdKey[];
   onPress?: (event: GestureResponderEvent) => void;
 }
 
@@ -99,9 +116,11 @@ export function MenuItem({
   href,
   disabled,
   action,
+  shortcut,
   onPress: onPressProp,
 }: MenuItemProps): ReactNode {
   const { close } = useMenuContext();
+  const isApple = useIsApplePlatform();
   // The menu unmounts its items when it closes: an action resolving after
   // that must not close a later opening.
   const mountedRef = useRef(false);
@@ -165,6 +184,10 @@ export function MenuItem({
           ? "menuitem"
           : "menuitemradio") as PressableBoxProps["role"],
         "aria-checked": checked,
+        // The keys are hidden from the name of the item, and told here.
+        "aria-keyshortcuts": shortcut
+          ? toAriaKeyShortcuts(shortcut, isApple)
+          : undefined,
         // A disabled Pressable never sees the press, so dropping the href is
         // the only thing that stops the browser from following the link anyway.
         href: disabled === true ? undefined : href,
@@ -211,6 +234,13 @@ export function MenuItem({
           terminalIconSize={20}
         />
       )}
+      {shortcut ? (
+        <View aria-hidden className={styles.shortcut()}>
+          <Text className="text-sm">
+            <Kbd keys={shortcut} className={styles.shortcutKey()} />
+          </Text>
+        </View>
+      ) : null}
     </PressableBox>
   );
 }
