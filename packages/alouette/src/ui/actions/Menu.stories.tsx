@@ -445,11 +445,14 @@ export const ShortcutsMenuStory: ThisStory = {
       within(menu).getByRole("menuitem", { name: "Profile" }),
     ).not.toHaveAttribute("aria-keyshortcuts");
 
-    // The longest label stays on one line, with room before its keys.
+    // The longest label stays on one line where the panel has the room, and
+    // wraps before its keys on a narrow screen.
     const label = within(duplicate).getByText("Duplicate with its attachments");
     const range = document.createRange();
     range.selectNodeContents(label);
-    await expect(range.getClientRects()).toHaveLength(1);
+    if (window.innerWidth >= 768) {
+      await expect(range.getClientRects()).toHaveLength(1);
+    }
     const keysRights = [
       ...menu.querySelectorAll('[role="menuitem"] > [aria-hidden="true"]'),
     ].flatMap((keys) =>
@@ -464,6 +467,9 @@ export const ShortcutsMenuStory: ThisStory = {
       (duplicateKeys?.getBoundingClientRect().left ?? 0) -
         range.getBoundingClientRect().right,
     ).toBeGreaterThanOrEqual(16);
+    await expect(Math.max(...keysRights)).toBeLessThanOrEqual(
+      duplicate.getBoundingClientRect().right,
+    );
   },
 };
 
