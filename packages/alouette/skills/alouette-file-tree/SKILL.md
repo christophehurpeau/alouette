@@ -53,6 +53,11 @@ import { FileTree } from "alouette-file-tree";
 - `selectedPath` is the file shown elsewhere, `null` for none. Without the prop, a
   press selects nothing and each one calls `onSelect`: for a tree that scrolls to
   a place already on screen.
+- `onSelect` is not called for `selectedPath`, already open in an editor. In a
+  diff, `onSelectedPress` is: give both the function that scrolls to the file.
+- `disabledPaths` lists files with nothing to open (a binary left out of a diff):
+  dimmed, reached with the arrow keys, never passed to `onSelect`. A decoration
+  says why.
 - `initialExpansion="closed"` for a whole repository. A diff stays open.
 - The search field is part of it: never put an `InputSearch` above. `withSearch={false}`
   leaves it out, for a few files.
@@ -65,7 +70,8 @@ import { FileTree } from "alouette-file-tree";
 ## Git states and line counts
 
 `statuses` and `decorations` are records by path. The part of a decoration with a
-`status` takes its color, and `label` is what a screen reader hears:
+`status` takes its color, and `label` is what a screen reader hears, and its
+tooltip on web:
 
 ```tsx
 <FileTree
@@ -113,6 +119,7 @@ of a search by relevance), use `FileOutline`:
         files: [
           {
             path: "packages/ui/src/App.tsx",
+            emphasized: true,
             nested: [{ path: "packages/ui/src/App.test.tsx" }],
           },
           { path: "packages/ui/src/Button.tsx" },
@@ -128,12 +135,13 @@ of a search by relevance), use `FileOutline`:
 ```
 
 - `nested` is one level: what is read with the file. `disabled` lists a file with
-  nothing to open.
+  nothing to open. `emphasized` sets a name in bold, for where to start: a screen
+  reader is not told, so say it in a decoration too.
 - `folder` is left out of the rows of the group; screen readers hear the whole path.
 - `statuses`, `decorations` and `statusColors` are those of `FileTree`. A word about
   a file ("entry", "viewed") is a decoration.
-- `onSelect` is called for `selectedPath` too, unlike `FileTree`'s: in a diff, it
-  brings the file back to its top.
+- `onSelect` is called for `selectedPath` too, where `FileTree` has
+  `onSelectedPress`: in a diff, it brings the file back to its top.
 - `groupRowClassName` pins the groups on web. The ground is the one the outline is
   on, or the files show through.
 - It is as high as its rows and renders all of them: it goes in a scroll view, and

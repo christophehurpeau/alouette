@@ -6,6 +6,11 @@ export interface FileOutlineFile {
   path: string;
   /** Listed, with nothing to open: its row cannot be pressed. */
   disabled?: boolean;
+  /**
+   * Sets its name in bold, for where to start. A screen reader is not told: a
+   * decoration says it in words.
+   */
+  emphasized?: boolean;
 }
 
 export interface FileOutlineEntry extends FileOutlineFile {

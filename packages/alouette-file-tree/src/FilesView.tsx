@@ -8,8 +8,10 @@ export function FilesView({
   matchingPaths,
   statuses,
   decorations,
+  disabledPaths,
   selectedPath,
   onSelect,
+  onSelectedPress,
   statusColors,
   labels,
 }: FilesViewProps): ReactNode {
@@ -17,9 +19,10 @@ export function FilesView({
     ref,
     () => ({
       focusResults: () => undefined,
-      getBestMatch: () => matchingPaths[0],
+      getBestMatch: () =>
+        matchingPaths.find((path) => !disabledPaths.has(path)),
     }),
-    [matchingPaths],
+    [matchingPaths, disabledPaths],
   );
 
   return (
@@ -27,10 +30,12 @@ export function FilesView({
       paths={matchingPaths}
       statuses={statuses}
       decorations={decorations}
+      disabledPaths={disabledPaths}
       selectedPath={selectedPath}
       statusColors={statusColors}
       labels={labels}
       onSelect={onSelect}
+      onSelectedPress={onSelectedPress}
     />
   );
 }

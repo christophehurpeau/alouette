@@ -5,7 +5,7 @@ import type { FileTreeLabels, FileTreeProps } from "./fileTree.shared";
 export interface FilesViewHandle {
   /** Moves the focus to the first result. */
   focusResults: () => void;
-  /** The file Enter opens. */
+  /** The file Enter opens, never a disabled one. */
   getBestMatch: () => string | undefined;
 }
 
@@ -13,7 +13,12 @@ export interface FilesViewProps
   extends
     Pick<
       FileTreeProps,
-      "decorations" | "onSelect" | "selectedPath" | "statusColors" | "statuses"
+      | "decorations"
+      | "onSelect"
+      | "onSelectedPress"
+      | "selectedPath"
+      | "statusColors"
+      | "statuses"
     >,
     Required<Pick<FileTreeProps, "initialExpansion">> {
   ref: Ref<FilesViewHandle>;
@@ -21,6 +26,7 @@ export interface FilesViewProps
   paths: readonly string[];
   /** Those the query matches. */
   matchingPaths: readonly string[];
+  disabledPaths: ReadonlySet<string>;
   query: string;
   /** Escape was pressed among the results. */
   onQueryClear: () => void;

@@ -30,6 +30,7 @@ export function FilesView({
   matchingPaths,
   ...props
 }: FilesViewProps): ReactNode {
+  const { disabledPaths } = props;
   const density = useDensity();
   const isTree = useMemo(() => !hasFileAsFolder(paths), [paths]);
   const treeRef = useRef<FilesViewHandle>(null);
@@ -41,12 +42,16 @@ export function FilesView({
       focusResults: () => {
         treeRef.current?.focusResults();
         listRef.current
-          ?.querySelector<HTMLElement>('[role="button"], button')
+          ?.querySelector<HTMLElement>(
+            ':is([role="button"], button):not(:disabled)',
+          )
           ?.focus();
       },
-      getBestMatch: () => treeRef.current?.getBestMatch() ?? matchingPaths[0],
+      getBestMatch: () =>
+        treeRef.current?.getBestMatch() ??
+        matchingPaths.find((path) => !disabledPaths.has(path)),
     }),
-    [matchingPaths],
+    [matchingPaths, disabledPaths],
   );
 
   if (!isTree) {
@@ -66,10 +71,12 @@ export function FilesView({
           paths={matchingPaths}
           statuses={props.statuses}
           decorations={props.decorations}
+          disabledPaths={disabledPaths}
           selectedPath={props.selectedPath}
           statusColors={props.statusColors}
           labels={props.labels}
           onSelect={props.onSelect}
+          onSelectedPress={props.onSelectedPress}
         />
       </div>
     );

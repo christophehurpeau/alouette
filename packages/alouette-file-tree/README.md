@@ -56,6 +56,9 @@ are rendered.
 `withSearch={false}` leaves out the search field, and `withSearchShortcut` focuses
 it on ⌘P (Ctrl+P outside a Mac).
 
+`onSelectedPress` is called when the file of `selectedPath` is pressed again, which
+`onSelect` is not, and `disabledPaths` dims the files with nothing to open.
+
 `labels` translates the search field and the states, in English by default.
 
 ### Files in an order of your own
@@ -89,5 +92,8 @@ import { FileOutline } from "alouette-file-tree";
   onSelect={setOpenPath}
 />;
 ```
+
+`disabled` on a file lists it with nothing to open, and `emphasized` sets its name
+in bold.
 
 It is as high as its rows, all of them rendered: put it in a scroll view.
