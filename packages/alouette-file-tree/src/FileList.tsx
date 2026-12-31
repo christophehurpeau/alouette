@@ -2,6 +2,7 @@ import { FlatList } from "alouette";
 import type { ReactNode } from "react";
 import { FileListRow } from "./FileListRow";
 import type { FileTreeLabels, FileTreeProps } from "./fileTree.shared";
+import { getOwn } from "./getOwn";
 import { useRevealedRow } from "./useRevealedRow";
 
 export interface FileListProps extends Pick<
@@ -15,13 +16,6 @@ export interface FileListProps extends Pick<
 > {
   labels: FileTreeLabels;
 }
-
-// A file can be named `constructor`.
-const getOwn = <Value,>(
-  values: Readonly<Record<string, Value>> | undefined,
-  path: string,
-): Value | undefined =>
-  values && Object.hasOwn(values, path) ? values[path] : undefined;
 
 /** One row per file, in the order given, where there is no tree. */
 export function FileList({

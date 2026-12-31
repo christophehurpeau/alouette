@@ -3,16 +3,20 @@ name: alouette-file-tree
 description: >
   Show files by folder with the separate alouette-file-tree package: FileTree, a
   searchable tree with each file's git state on web, a flat list on native,
-  and FileTypeIcon, the glyph of a file's type. Load when adding a file
+  FileOutline, files in an order of the app's own under groups that fold, and
+  FileTypeIcon, the glyph of a file's type. Load when adding a file
   explorer, a repository browser, the list of the files a diff or a pull request
-  changed, a go to file shortcut, or before installing a tree library. Picking
-  or dropping files is alouette-files, editing one is alouette-editor.
+  changed, a reading order, a go to file shortcut, or before installing a tree
+  library. Picking or dropping files is alouette-files, editing one is
+  alouette-editor.
 sources:
   - packages/alouette-file-tree/src/index.ts
   - packages/alouette-file-tree/src/FileTree.tsx
   - packages/alouette-file-tree/src/FilesView.web.tsx
   - packages/alouette-file-tree/src/fileTree.shared.ts
   - packages/alouette-file-tree/src/defaultFileTreeLabels.ts
+  - packages/alouette-file-tree/src/FileOutline.tsx
+  - packages/alouette-file-tree/src/fileOutline.shared.ts
   - packages/alouette-file-tree/src/FileTypeIcon.tsx
 ---
 
@@ -89,6 +93,51 @@ import { FileTree } from "alouette-file-tree";
 ```
 
 `statusColors` replaces the colors, to match the theme of a diff shown beside.
+
+## An order of the app's own
+
+`FileTree` sorts by folder and cannot be given another order. When the order
+carries the meaning (the files of a change in the order to read them, the results
+of a search by relevance), use `FileOutline`:
+
+```tsx
+<ScrollView>
+  <FileOutline
+    aria-label="Files in reading order"
+    groups={[
+      {
+        id: "ui",
+        title: "packages/ui",
+        description: "2 files · 1 test",
+        folder: "packages/ui",
+        files: [
+          {
+            path: "packages/ui/src/App.tsx",
+            nested: [{ path: "packages/ui/src/App.test.tsx" }],
+          },
+          { path: "packages/ui/src/Button.tsx" },
+        ],
+      },
+    ]}
+    decorations={{ "packages/ui/src/App.tsx": { parts: [{ text: "entry" }] } }}
+    groupRowClassName="bg-screen web:sticky web:top-0 web:z-1"
+    selectedPath={shownPath}
+    onSelect={scrollToFile}
+  />
+</ScrollView>
+```
+
+- `nested` is one level: what is read with the file. `disabled` lists a file with
+  nothing to open.
+- `folder` is left out of the rows of the group; screen readers hear the whole path.
+- `statuses`, `decorations` and `statusColors` are those of `FileTree`. A word about
+  a file ("entry", "viewed") is a decoration.
+- `onSelect` is called for `selectedPath` too, unlike `FileTree`'s: in a diff, it
+  brings the file back to its top.
+- `groupRowClassName` pins the groups on web. The ground is the one the outline is
+  on, or the files show through.
+- It is as high as its rows and renders all of them: it goes in a scroll view, and
+  thousands of files go in a `FileTree`.
 
 ## Common Mistakes
 

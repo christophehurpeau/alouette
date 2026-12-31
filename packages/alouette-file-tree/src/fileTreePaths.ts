@@ -22,6 +22,12 @@ export const splitPath = (path: string): { name: string; folder: string } => {
   };
 };
 
+/** The path from `folder`, whole when it is not in it. */
+export const getPathFrom = (folder: string, path: string): string =>
+  folder !== "" && path.startsWith(`${folder}/`)
+    ? path.slice(folder.length + 1)
+    : path;
+
 interface NextExpandedFoldersParams {
   previousPaths: readonly string[];
   paths: readonly string[];

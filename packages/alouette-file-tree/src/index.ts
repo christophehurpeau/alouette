@@ -1,4 +1,13 @@
 export type {
+  FileOutlineEntry,
+  FileOutlineFile,
+  FileOutlineGroup,
+  FileOutlineLabelProps,
+  FileOutlineLabelledbyProps,
+  FileOutlineProps,
+} from "./fileOutline.shared";
+export { FileOutline } from "./FileOutline";
+export type {
   FileTreeDecoration,
   FileTreeDecorationPart,
   FileTreeLabelProps,

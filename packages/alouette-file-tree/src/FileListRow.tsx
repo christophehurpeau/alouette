@@ -1,8 +1,7 @@
-import { PressableBox, Text, View } from "alouette";
+import { PressableBox, View } from "alouette";
 import type { ReactNode } from "react";
 import { Platform, type ViewProps } from "react-native";
-import { FileTypeIcon } from "./FileTypeIcon";
-import { StatusText } from "./StatusText";
+import { FileRowContent } from "./FileRowContent";
 import type {
   FileTreeDecoration,
   FileTreeLabels,
@@ -10,15 +9,7 @@ import type {
   FileTreeStatus,
 } from "./fileTree.shared";
 import { splitPath } from "./fileTreePaths";
-
-const statusLetters: Record<FileTreeStatus, string | undefined> = {
-  added: "A",
-  deleted: "D",
-  ignored: undefined,
-  modified: "M",
-  renamed: "R",
-  untracked: "U",
-};
+import { getFileRowLabel } from "./getFileRowLabel";
 
 interface FileListRowProps {
   path: string;
@@ -42,15 +33,6 @@ export function FileListRow({
   onPress,
 }: FileListRowProps): ReactNode {
   const { name, folder } = splitPath(path);
-  const letter = status && statusLetters[status];
-  const accessibleName = [
-    path,
-    status && labels[status],
-    decoration &&
-      (decoration.label ?? decoration.parts.map(({ text }) => text).join("")),
-  ]
-    .filter(Boolean)
-    .join(", ");
 
   return (
     <View
@@ -66,47 +48,18 @@ export function FileListRow({
         {...(Platform.OS === "web"
           ? { "aria-current": selected || undefined }
           : { "aria-selected": selected })}
-        aria-label={accessibleName}
+        aria-label={getFileRowLabel({ path, status, decoration, labels })}
         className="min-h-control-md flex-row items-center gap-xs rounded-xs px-xs"
         onPress={onPress}
       >
-        <FileTypeIcon path={path} />
-        <Text numberOfLines={1} className="min-w-0 flex-1 text-sm">
-          <StatusText
-            status={status}
-            statusColors={statusColors}
-            className="font-body text-sm"
-          >
-            {name}
-          </StatusText>
-          {folder === "" ? null : (
-            <Text className="font-body text-xs text-muted">{`  ${folder}`}</Text>
-          )}
-        </Text>
-        {decoration ? (
-          <Text className="shrink-0 text-xs text-muted">
-            {decoration.parts.map((part, index) => (
-              <StatusText
-                // oxlint-disable-next-line react/no-array-index-key -- the parts have no identity of their own
-                key={index}
-                status={part.status ?? "ignored"}
-                statusColors={part.status ? statusColors : undefined}
-                className="font-body text-xs"
-              >
-                {part.text}
-              </StatusText>
-            ))}
-          </Text>
-        ) : null}
-        {letter ? (
-          <StatusText
-            status={status}
-            statusColors={statusColors}
-            className="w-[12px] shrink-0 text-center font-body-bold text-xs"
-          >
-            {letter}
-          </StatusText>
-        ) : null}
+        <FileRowContent
+          path={path}
+          name={name}
+          folder={folder}
+          status={status}
+          decoration={decoration}
+          statusColors={statusColors}
+        />
       </PressableBox>
     </View>
   );
