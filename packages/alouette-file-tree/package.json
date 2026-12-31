@@ -64,7 +64,7 @@
     "@pierre/trees": "1.5.0"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "13.0.0",
+    "@pob/rollup-esbuild": "13.1.0",
     "@types/react": "19.3.0",
     "alouette": "workspace:*",
     "alouette-icons": "workspace:*",
