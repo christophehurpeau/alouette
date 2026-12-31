@@ -452,7 +452,7 @@ export const StatTestsStory: ThisStory = {
               direction="up"
               sentiment="positive"
               label="12 % par rapport à mars"
-              formatAriaLabel={({ label }) => `en hausse de ${label}`}
+              formatAriaLabel={({ label }) => `en hausse de ${label}, positif`}
             />
           }
         />
@@ -491,7 +491,7 @@ export const StatTestsStory: ThisStory = {
       ).toBeVisible();
       await expect(
         canvas.getByRole("img", {
-          name: "en hausse de 12 % par rapport à mars",
+          name: "en hausse de 12 % par rapport à mars, positif",
         }),
       ).toBeVisible();
     });

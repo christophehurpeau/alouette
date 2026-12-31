@@ -164,7 +164,7 @@ export const StatTrendVariantsStory: ThisStory = {
           direction="up"
           sentiment="positive"
           label="12 % par rapport à mars"
-          formatAriaLabel={({ label }) => `en hausse de ${label}`}
+          formatAriaLabel={({ label }) => `en hausse de ${label}, positif`}
         />
       </Story.Section>
 
