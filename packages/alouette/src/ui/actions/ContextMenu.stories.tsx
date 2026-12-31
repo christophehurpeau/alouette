@@ -112,7 +112,7 @@ function DocumentActions({ onAction }: DocumentActionsProps): ReactNode {
 
 interface DocumentRowProps extends Pick<
   ContextMenuProps,
-  "disabled" | "header" | "onOpenChange"
+  "accent" | "disabled" | "header" | "onOpenChange"
 > {
   name: string;
   onAction?: (action: string) => void;
@@ -311,6 +311,39 @@ export const ContextMenuOpenStory: ThisStory = {
   },
 };
 
+export const ContextMenuAccentStory: ThisStory = {
+  name: "ContextMenu Accent And Long Header",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <View className="h-[360px] w-[320px] p-m">
+      <DocumentRow
+        name="report.pdf"
+        accent="info"
+        header={
+          <Text className="font-body-bold text-sm text-accent">
+            Quarterly report of the alouette organization, final version.pdf
+          </Text>
+        }
+      />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getByRole("button", {
+      name: "Open report.pdf",
+    });
+    await rightClick(row, pointIn(row, 60, 30));
+    const menu = await screen.findByRole("menu", {
+      name: "Actions for report.pdf",
+    });
+    finishAnimations();
+    const { left, right } = menu.getBoundingClientRect();
+    await expect(left).toBeGreaterThanOrEqual(8);
+    await expect(right).toBeLessThanOrEqual(
+      document.documentElement.clientWidth - 8,
+    );
+  },
+};
+
 export const ContextMenuFlippedStory: ThisStory = {
   name: "ContextMenu Flipped",
   parameters: { layout: "fullscreen" },
@@ -465,6 +498,46 @@ export const ContextMenuTestsStory: ThisStory = {
   },
 };
 
+export const ContextMenuResizeTestsStory: ThisStory = {
+  name: "ContextMenu Resize Tests",
+  parameters: { layout: "fullscreen", chromatic: { disableSnapshot: true } },
+  render: () => (
+    <View className="h-[320px] p-m">
+      <DocumentRow name="report.pdf" />
+    </View>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getByRole("button", {
+      name: "Open report.pdf",
+    });
+    const coords = pointIn(row, 260, 30);
+    await rightClick(row, coords);
+    const menu = await screen.findByRole("menu", {
+      name: "Actions for report.pdf",
+    });
+    finishAnimations();
+
+    // A play cannot resize its own frame.
+    const page = document.documentElement;
+    const narrowWidth = coords.clientX + 40;
+    Object.defineProperty(page, "clientWidth", {
+      configurable: true,
+      value: narrowWidth,
+    });
+    try {
+      window.dispatchEvent(new Event("resize"));
+      await waitFor(() =>
+        expect(menu.getBoundingClientRect().right).toBeCloseTo(
+          coords.clientX - panelPaddingPx,
+          0,
+        ),
+      );
+    } finally {
+      Reflect.deleteProperty(page, "clientWidth");
+    }
+  },
+};
+
 export const ContextMenuBrowserMenuTestsStory: ThisStory = {
   name: "ContextMenu Browser Menu Tests",
   parameters: { chromatic: { disableSnapshot: true } },
@@ -498,6 +571,14 @@ export const ContextMenuBrowserMenuTestsStory: ThisStory = {
     await expect(
       await leavesBrowserMenu(async () => {
         await fireEvent.contextMenu(text, onText);
+      }),
+    ).toBe(true);
+    // From the keyboard too, the key going to the body when nothing is focused.
+    await fireEvent.pointerDown(canvasElement);
+    await fireEvent.keyDown(document.body, { key: "F10", shiftKey: true });
+    await expect(
+      await leavesBrowserMenu(async () => {
+        await fireEvent.contextMenu(text);
       }),
     ).toBe(true);
     await expect(screen.queryByRole("menu")).toBe(null);

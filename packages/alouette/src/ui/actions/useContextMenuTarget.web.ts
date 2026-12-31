@@ -40,6 +40,12 @@ function isPointOnSelectedText({ clientX, clientY }: MouseEvent): boolean {
   );
 }
 
+function holdsSelectedText(element: Element): boolean {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed) return false;
+  return selection.containsNode(element, true);
+}
+
 function rectAround(element: Element): EdgeRect {
   const { left, top, right, bottom } = element.getBoundingClientRect();
   return {
@@ -82,6 +88,7 @@ export function useContextMenuTarget({
     if (event.defaultPrevented || isTextField(element)) return;
     const lastInput = lastInputRef.current;
     if (lastInput === "pointerOnSelectedText") return;
+    if (lastInput === "keyboard" && holdsSelectedText(element)) return;
     event.preventDefault();
     // Browsers on macOS select the word under a right click before they fire
     // the event.
@@ -110,7 +117,9 @@ export function useContextMenuTarget({
       },
       { signal, capture: true },
     );
-    node.addEventListener(
+    // On the document: with text selected and nothing focused, the key goes to
+    // the body and the `contextmenu` to the text.
+    document.addEventListener(
       "keydown",
       () => {
         lastInputRef.current = "keyboard";

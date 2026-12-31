@@ -403,7 +403,7 @@ export const Variants: ThisStory = {
           <DocumentRow variant="outlined" name="draft.pdf" />
           <DocumentRow href="/documents/linked" name="linked.pdf" />
           <DocumentRow disabled name="archived.pdf" />
-          <View className="w-[280px]">
+          <View className="w-[280px] flex-row">
             <DocumentRow name="Quarterly report of the alouette organization, final version.pdf" />
           </View>
         </View>
@@ -575,6 +575,9 @@ export const TrailingTests: ThisStory = {
       <Story.Section title="trailing">
         <LoggedDocumentRow name="report.pdf" />
         <LoggedDocumentRow href="/documents/linked" name="linked.pdf" />
+        <View className="w-[280px] flex-row">
+          <DocumentRow name="Quarterly report of the organization.pdf" />
+        </View>
       </Story.Section>
     </Story>
   ),
@@ -604,9 +607,9 @@ export const TrailingTests: ThisStory = {
 
     // The control takes its own press, the row keeps the rest, caret included.
     await userEvent.click(more);
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Rename" }),
-    );
+    const rename = await screen.findByRole("menuitem", { name: "Rename" });
+    await expect(canvas.getByText("report.pdf:none")).toBeInTheDocument();
+    await userEvent.click(rename);
     await expect(canvas.getByText("report.pdf:rename")).toBeInTheDocument();
     const underCaret = document.elementFromPoint(
       caretBox.left + caretBox.width / 2,
@@ -622,6 +625,12 @@ export const TrailingTests: ThisStory = {
     await expect(link).not.toContainElement(
       canvas.getByRole("button", { name: "Actions for linked.pdf" }),
     );
+
+    // Shrinks in a constrained row, as one without `trailing` does.
+    const constrained = canvas.getByRole("button", {
+      name: "Open Quarterly report of the organization.pdf",
+    });
+    await expect(constrained.getBoundingClientRect().width).toBeCloseTo(280, 0);
   },
 };
 

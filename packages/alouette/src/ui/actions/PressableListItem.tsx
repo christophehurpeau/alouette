@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { View } from "react-native";
 import { tv } from "../../core/tv";
+import { twMerge } from "../../core/twMerge";
+import { boxBaseClasses } from "../containers/Box";
 import { Icon } from "../primitives/Icon";
 import { ActionStateSlot } from "./ButtonStateOverlay";
 import { PressableBox, type PressableBoxProps } from "./PressableBox";
@@ -169,7 +171,7 @@ export function PressableListItem({
   );
   if (!trailing) return row;
   return (
-    <View className={className}>
+    <View className={twMerge(boxBaseClasses, className)}>
       {row}
       <View className={styles.trailing()} pointerEvents="box-none">
         {trailing}

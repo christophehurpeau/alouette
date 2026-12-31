@@ -127,6 +127,14 @@ interface AnchorPosition {
   viewportHeight: number;
 }
 
+function readViewportSize(): Pick<
+  AnchorPosition,
+  "viewportHeight" | "viewportWidth"
+> {
+  const { clientWidth, clientHeight } = document.documentElement;
+  return { viewportWidth: clientWidth, viewportHeight: clientHeight };
+}
+
 interface Point {
   x: number;
   y: number;
@@ -146,8 +154,7 @@ function readAnchorPosition(
   rect: EdgeRect,
   host: HTMLElement | undefined,
 ): AnchorPosition {
-  const viewportWidth = document.documentElement.clientWidth;
-  const viewportHeight = document.documentElement.clientHeight;
+  const { viewportWidth, viewportHeight } = readViewportSize();
   const origin = readOrigin(host);
   return {
     top: rect.top - origin.y,
@@ -348,7 +355,17 @@ export function Popover({
     if (!open || portalHost === null) return undefined;
     if (anchorRect) {
       setPosition(readAnchorPosition(anchorRect, portalHost));
-      return undefined;
+      // The rect was read in the viewport as it opened: only the bounds are
+      // read again, the box keeping its place in the page.
+      const updateBounds = (): void => {
+        setPosition(
+          (previous) => previous && { ...previous, ...readViewportSize() },
+        );
+      };
+      window.addEventListener("resize", updateBounds);
+      return () => {
+        window.removeEventListener("resize", updateBounds);
+      };
     }
     const anchor = anchorRef?.current as HTMLElement | null | undefined;
     if (!anchor) return undefined;
