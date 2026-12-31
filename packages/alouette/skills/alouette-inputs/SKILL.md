@@ -7,9 +7,9 @@ description: >
   FilterableSelect, InputTextAutocomplete, Switch, Checkbox, radio, segmented
   and card choices for one or several values, ColorModePicker. Load when adding
   a text field, a password or code field, a quantity stepper or number field, a
-  tags, keywords or recipients field, a search bar, a dropdown, a searchable
-  picker, a toggle, checkboxes, radio buttons, a segmented choice, or a
-  light/dark switch. Form binding is alouette-forms.
+  tags, chips, keywords or recipients field, a search bar, a dropdown, a
+  searchable picker, a toggle, checkboxes, radio buttons, a segmented choice, or
+  a light/dark switch. Form binding is alouette-forms.
 sources:
   - packages/alouette/src/ui/inputs/InputText.tsx
   - packages/alouette/src/ui/inputs/InputPassword.tsx
