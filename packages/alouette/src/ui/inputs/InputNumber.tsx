@@ -6,15 +6,14 @@ import {
   type TextInputProps as RNTextInputProps,
   type TextStyle,
 } from "react-native";
+import { formatNumber, readDecimalSeparator } from "../../core/formatNumber";
 import { useControllableNullable } from "../../core/useControllableNullable";
 import { InputNumberStepButton } from "./InputNumberStepButton";
 import { InputText, type InputTextProps } from "./InputText";
 import {
   clampNumber,
   countDecimals,
-  formatNumber,
   parseNumber,
-  readDecimalSeparator,
   stepNumber,
 } from "./numberValue";
 

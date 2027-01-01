@@ -69,6 +69,8 @@ const [files, setFiles] = useState<readonly PickedFile[]>([]);
   one replaces it.
 - The field says itself which files it refused, and why. Check the type and the
   size again on the server.
+- Pass the app's `locale` for the decimal separator of the sizes (`1,5 MB` with
+  `fr-FR`). The units stay in English unless `labels.fileSize` writes them.
 - State the constraints in `FormField` or `FormItem` around it, not in `labels`,
   which translates the field.
 

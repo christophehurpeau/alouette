@@ -50,6 +50,12 @@ export interface FilePickerFieldProps extends FileRules {
    */
   invalid?: boolean;
   accent?: AccentOrNeutral;
+  /**
+   * BCP 47 tag whose decimal separator the file sizes are written with
+   * (`fr-FR` shows `1,5 MB`), the app's own. Defaults to a point. The units are
+   * translated by `labels.fileSize`, which takes its place.
+   */
+  locale?: string;
   /** Translates the field. Defaults to English. */
   labels?: Partial<FilePickerLabels>;
   /** The user is done with the field: its picker closed, or files were dropped. */

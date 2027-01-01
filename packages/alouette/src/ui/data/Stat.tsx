@@ -54,6 +54,11 @@ function StatPlaceholder({ line, children }: StatPlaceholderProps): ReactNode {
 export type StatTrendPlacement = "below" | "end";
 
 interface StatBaseProps {
+  /**
+   * BCP 47 tag whose decimal separator a number `value` is written with
+   * (`fr-FR` shows `2,5`), the app's own. Defaults to a point.
+   */
+  locale?: string;
   /** Follows the value, smaller: `"ms"`, `"EUR"`. */
   unit?: string;
   /** A `StatTrend`. */
@@ -89,8 +94,9 @@ interface StatLabelledbyProps {
 
 interface StatLoadedProps {
   /**
-   * The figure, formatted by the app. A number is shown as is, and rises or
-   * drops into place when it changes.
+   * The figure, formatted by the app. A number is shown as is, but for the
+   * decimal separator of `locale`, and rises or drops into place when it
+   * changes.
    */
   value: number | string;
   loading?: false;
@@ -117,6 +123,7 @@ export type StatProps = StatBaseProps &
 export function Stat({
   label,
   value,
+  locale,
   unit,
   trend,
   trendPlacement = "below",
@@ -135,7 +142,7 @@ export function Stat({
   const figure = (
     <View className={styles.figure()}>
       {typeof value === "number" && !loading ? (
-        <CountText count={value} className={valueClasses} />
+        <CountText count={value} locale={locale} className={valueClasses} />
       ) : (
         // A no-break space holds the line of a value not known yet.
         <Text className={valueClasses}>{value ?? "\u00A0"}</Text>
