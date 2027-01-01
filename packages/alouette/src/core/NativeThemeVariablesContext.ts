@@ -1,14 +1,24 @@
 import { createContext, use } from "react";
-import type { AlouetteTheme } from "./AlouetteConfig";
+import type {
+  AlouetteModeTheme,
+  AlouetteTheme,
+  BrandRelation,
+} from "./AlouetteConfig";
+
+type BrandRelationTheme = `${AlouetteModeTheme}_${BrandRelation}`;
+type ThemeVariables = Record<`--${string}`, string>;
 
 /**
  * Resolved CSS-variable map for every theme — the JS mirror of the palette CSS,
  * consumed by `ScopedTheme` (feeds NativeWind's `VariableContextProvider`). This is the shape of `generateTheme(...).themeVariables`.
+ *
+ * The themes of `brand-near`, `brand-far` and `brand-opposed` are optional: a
+ * map generated before 27.13 has none, and still type-checks.
  */
-export type ThemeVariablesMap = Record<
-  AlouetteTheme,
-  Record<`--${string}`, string>
->;
+export type ThemeVariablesMap = Partial<
+  Record<BrandRelationTheme, ThemeVariables>
+> &
+  Record<Exclude<AlouetteTheme, BrandRelationTheme>, ThemeVariables>;
 
 /**
  * Holds the active {@link ThemeVariablesMap}. Defaults to the bundled default

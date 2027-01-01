@@ -56,6 +56,27 @@ import { themeVariables } from "./themeVariables";
 existing accents, it does not add new ones. Passing `alouette/defaultThemeVariables`
 beside a custom CSS type-checks but leaves native on the default colors.
 
-The `chart-*` colors are in every palette and no override changes them: they were chosen
-together, to stay apart with a red-green color blindness too. A palette generated before 27.11 does not
-have them: run the script again before using them.
+## The accents that go with `brand`, and the marks
+
+`brand-near`, `brand-far` and `brand-opposed` are derived from the `hue` and the `intensity`
+of `brand`, so re-coloring `brand` is enough. Its hue ramp and its type are not carried
+over. Override one to choose its color:
+
+```ts
+writeTheme({
+  outDir: "src",
+  overrides: {
+    brand: { type: "accent", hue: 300 },
+    "brand-far": { type: "accent", hue: 75 },
+  },
+});
+```
+
+Each accent also gets a mark, the fill of a dot or a bar: its hue, at the lightness that
+keeps it visible and apart from the others. When no lightness does, as for two accents of
+the same hue, `writeTheme` prints a warning naming the two tokens, and returns it in
+`warnings`. The palette is written all the same: move the hue of the override, or keep the
+pair out of one chart. A gray `brand` (`intensity` under 0.3) has a strong gray for mark,
+and its relations keep a hue.
+
+A palette generated before 27.13 has none of them: run the script again before using them.

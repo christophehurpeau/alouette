@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { format } from "oxfmt";
 import type { ThemeVariablesMap } from "../core/NativeThemeVariablesContext.ts";
 import { generateTheme } from "./generateTheme.ts";
@@ -30,7 +30,9 @@ describe("writeTheme", () => {
     expect(readFileSync(oklchCssPath!, "utf8")).toContain(oklchCss);
     const contents = readFileSync(themeVariablesPath, "utf8");
     for (const [theme, themeVars] of Object.entries(themeVariables)) {
-      expect(contents).toContain(`  ${theme}: {`);
+      expect(contents).toContain(
+        theme.includes("-") ? `  "${theme}": {` : `  ${theme}: {`,
+      );
       for (const [name, value] of Object.entries(themeVars)) {
         expect(contents).toContain(`"${name}": "${value}"`);
       }
@@ -59,6 +61,19 @@ describe("writeTheme", () => {
     expect(() => readFileSync(join(outDir, "palette-oklch.css"))).toThrow();
   });
 
+  it("prints what an override made hard to tell apart, and still writes", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { cssPath, warnings } = writeTheme({
+      outDir,
+      overrides: { "brand-near": { type: "accent", hue: 230 } },
+    });
+
+    expect(warnings).not.toHaveLength(0);
+    expect(warn).toHaveBeenCalledTimes(warnings.length);
+    expect(readFileSync(cssPath, "utf8")).toContain("light_brand-near");
+    warn.mockRestore();
+  });
+
   it("emits theme keys unquoted, as a formatter would leave them", () => {
     const { themeVariablesPath } = writeTheme({ outDir });
     const contents = readFileSync(themeVariablesPath, "utf8");
@@ -82,7 +97,9 @@ describe("writeTheme", () => {
 
     for (const path of [cssPath, oklchCssPath!, themeVariablesPath]) {
       const contents = readFileSync(path, "utf8");
-      const { code } = await format(path, contents, { printWidth: 80 });
+      const { code, errors } = await format(path, contents, { printWidth: 80 });
+      // A file that does not parse comes back unchanged, with its error apart.
+      expect(errors, path).toStrictEqual([]);
       expect(code, path).toBe(contents);
     }
   });

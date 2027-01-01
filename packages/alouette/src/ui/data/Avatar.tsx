@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { VariantProps } from "tailwind-variants";
-import type { Accent } from "../../core/AlouetteConfig";
+import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import { Box } from "../containers/Box";
@@ -80,7 +80,7 @@ export interface AvatarProps extends AvatarVariantProps {
   image?: ReactNode;
   /** Accent of the disc. Defaults to the inherited accent, or `brand` outside
    * an accent scope. */
-  accent?: Accent;
+  accent?: AccentOrNeutral;
   className?: string;
 }
 

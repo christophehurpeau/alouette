@@ -8,6 +8,7 @@ import {
 type AlouetteClassGroupIds =
   | DefaultClassGroupIds
   | "focus-ring"
+  | "keep-color"
   | "lowered"
   | "skeleton"
   | "page-container"
@@ -97,6 +98,7 @@ export const twMergeConfig: ConfigExtension<
       // Unlisted, a `text-*` utility is taken for a color and drops the ink.
       "font-size": ["text-base-size-only"],
       "focus-ring": ["focus-ring", "focus-ring-inset"],
+      "keep-color": ["keep-color"],
       lowered: ["lowered"],
       skeleton: ["skeleton"],
       "page-container": ["page-container"],

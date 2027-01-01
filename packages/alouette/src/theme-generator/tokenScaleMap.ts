@@ -12,8 +12,9 @@ export type Mode = "dark" | "light";
 export type ScaleNum = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
 export interface TokenStep {
-  source: "grayscale" | "self";
-  step: ScaleNum;
+  /** `self` is the accent the token is emitted for. */
+  source: AccentName | "self";
+  step: ScaleNum | "mark";
   alpha?: string;
 }
 export interface TokenLiteral {
@@ -77,6 +78,9 @@ const grayscaleOnly =
 const perMode = (values: Record<Mode, string>): TokenResolver =>
   grayscaleOnly(({ mode }) => ({ literal: values[mode] }));
 
+const markOf = (source: AccentName): TokenResolver =>
+  grayscaleOnly(() => ({ source, step: "mark" }));
+
 // Insertion order is significant: it is the order tokens are emitted into
 // the palette CSS / themeVariables, with the grayscale-only block first.
 export const tokenScaleMap: Record<string, TokenResolver> = {
@@ -101,24 +105,18 @@ export const tokenScaleMap: Record<string, TokenResolver> = {
   "bar-dark-shadow": perMode({ dark: "#00000066", light: "#00000020" }),
   "bar-soft-shadow": perMode({ dark: "#0000004d", light: "#00000018" }),
 
-  /* grayscale-only chart colors: the fills of marks that carry data. Five
-     series, in this order, then the rest folded together (`other`), and three
-     states that go with `chart-1` alone. Values of their own rather than steps
-     of a scale, and the same whatever the overrides: no step of the accents is
-     at once 3:1 on the grounds and apart from the others with protanopia or
-     deuteranopia, and a hue changed by an app would undo it. Any two of a set
-     may touch. `other` stays under 3:1 on purpose: a gray that is not paler
-     than the series is either confused with one of them or heavier than most.
-     After a change of value, `chartColors.test.ts` names the pair it breaks. */
-  "chart-1": perMode({ dark: "#45A1F8", light: "#2684ED" }),
-  "chart-2": perMode({ dark: "#E57129", light: "#B8520C" }),
-  "chart-3": perMode({ dark: "#15957B", light: "#118F73" }),
-  "chart-4": perMode({ dark: "#E766B1", light: "#D953A8" }),
-  "chart-5": perMode({ dark: "#9362E4", light: "#7242C2" }),
-  "chart-other": perMode({ dark: "#585858", light: "#ABABAB" }),
-  "chart-success": perMode({ dark: "#329D38", light: "#0E7011" }),
-  "chart-warning": perMode({ dark: "#E7AC2A", light: "#B67C10" }),
-  "chart-danger": perMode({ dark: "#F95E60", light: "#CD1622" }),
+  /* grayscale-only marks: the `mark` of each accent under its own name, for
+     many marks side by side without a scope around each (the bars of a chart),
+     or for the shapes of an SVG, where a scope would be an invalid element. */
+  "mark-brand": markOf("brand"),
+  "mark-brand-opposed": markOf("brand-opposed"),
+  "mark-brand-near": markOf("brand-near"),
+  "mark-brand-far": markOf("brand-far"),
+  "mark-neutral": markOf("grayscale"),
+  "mark-success": markOf("success"),
+  "mark-warning": markOf("warning"),
+  "mark-danger": markOf("danger"),
+  "mark-info": markOf("info"),
 
   /* grayscale-only backgrounds */
   screen: grayscaleOnly(self(2, 3)),
@@ -256,6 +254,9 @@ export const tokenScaleMap: Record<string, TokenResolver> = {
   },
 
   /* specials */
+  // The fill of a small shape without text (a dot, a bar) in the scope of an
+  // accent: see markColors.ts.
+  mark: () => ({ source: "self", step: "mark" }),
   selection: self(10, 10, "40"),
 };
 

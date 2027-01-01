@@ -17,6 +17,7 @@ export type {
   AlouetteModeTheme,
   AlouetteScopedTheme,
   AlouetteTheme,
+  BrandRelation,
   ColorModePreference,
   Accent,
   AccentOrNeutral,

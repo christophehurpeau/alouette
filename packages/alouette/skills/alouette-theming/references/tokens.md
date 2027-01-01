@@ -45,18 +45,17 @@ Reference as `bg-*`, `text-*`, `border-*`, `outline-*`.
 | `screen-gradient-middle` | `via-screen-gradient-middle` |
 | `screen-gradient-end`    | `to-screen-gradient-end`     |
 
-### Chart colors
+### Marks
 
-The fills of marks that carry data, the same under every accent. How to assign them:
-[Color the marks of a chart](../SKILL.md#color-the-marks-of-a-chart).
+The fill of a small shape without text: a dot, a bar, a part of a total. How to assign them:
+[Color a dot, a bar, a part](../SKILL.md#color-a-dot-a-bar-a-part-the-marks).
 
-| Token                  | className examples           | Use                            |
-| ---------------------- | ---------------------------- | ------------------------------ |
-| `chart-1` to `chart-5` | `bg-chart-1`, `fill-chart-1` | The series, in that order      |
-| `chart-other`          | `bg-chart-other`             | The rest added up, or no state |
-| `chart-success`        | `bg-chart-success`           | A state that is good           |
-| `chart-warning`        | `bg-chart-warning`           | A state to watch               |
-| `chart-danger`         | `bg-chart-danger`            | A state that is bad            |
+| Token                                                                   | className examples                 | Use                                         |
+| ----------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------- |
+| `mark`                                                                  | `bg-mark`                          | The mark of the accent around it            |
+| `mark-brand`, `mark-brand-opposed`, `mark-brand-near`, `mark-brand-far` | `bg-mark-brand`, `fill-mark-brand` | Categories and series, in that order        |
+| `mark-neutral`                                                          | `bg-mark-neutral`                  | The rest added up, or no state, never alone |
+| `mark-success`, `mark-warning`, `mark-danger`, `mark-info`              | `bg-mark-danger`                   | States                                      |
 
 ### Interactive tokens
 
@@ -88,5 +87,5 @@ Use as `shadow-*`: `s` · `m` · `l` · `lowered`.
 ## Theme names (ScopedTheme)
 
 `ScopedTheme theme={...}` accepts `"light"`, `"dark"`, or `"{mode}_{accent}"`
-(e.g. `"light_brand"`, `"dark_danger"`). Prefer the `accent` prop or
+(e.g. `"light_brand"`, `"dark_brand-opposed"`). Prefer the `accent` prop or
 `AccentScope` over composing theme names by hand.

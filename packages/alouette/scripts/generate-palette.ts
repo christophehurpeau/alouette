@@ -10,16 +10,13 @@
 //   node scripts/generate-palette.ts --gamut=p3  # the web palette
 
 import Color from "colorjs.io";
+import { resolvePaletteSpecs } from "../src/theme-generator/brandRelations.ts";
 import type {
   ColorScale,
   Gamut,
 } from "../src/theme-generator/createColorScale.ts";
-import {
-  createOklchScale,
-  maxChroma,
-  toHex,
-} from "../src/theme-generator/createColorScale.ts";
-import { defaultPaletteSpecs } from "../src/theme-generator/paletteSpecs.ts";
+import { maxChroma, toHex } from "../src/theme-generator/createColorScale.ts";
+import { createThemeScales } from "../src/theme-generator/generateTheme.ts";
 import type {
   AccentName,
   ResolvedToken,
@@ -40,13 +37,12 @@ const formatColor = (color: {
     : toHex(color);
 
 const palettes: Record<string, ColorScale> = {};
-for (const [name, spec] of Object.entries(defaultPaletteSpecs)) {
-  for (const mode of ["light", "dark"] as const) {
-    const scale = createOklchScale(spec, mode, gamut);
-    palettes[`${name}.${mode}`] = Object.fromEntries(
-      Object.entries(scale).map(([step, color]) => [step, formatColor(color)]),
-    ) as unknown as ColorScale;
-  }
+for (const [name, scale] of Object.entries(
+  createThemeScales(resolvePaletteSpecs(), gamut),
+)) {
+  palettes[name] = Object.fromEntries(
+    Object.entries(scale).map(([step, color]) => [step, formatColor(color)]),
+  ) as unknown as ColorScale;
 }
 
 // ANSI color codes for terminal display
@@ -138,7 +134,7 @@ Object.entries(palettes).forEach(([name, palette]) => {
 // source palette come from the shared tokenScaleMap (same table build-css.ts
 // emits from), so these can never drift from the tokens. Badge/body text is
 // normal text, so AA needs 4.5:1.
-const at = (palette: ColorScale, step: number) =>
+const at = (palette: ColorScale, step: number | "mark") =>
   palette[step as keyof ColorScale];
 
 // A pair is normal text (AA 4.5) unless it names the non-text threshold.
@@ -242,17 +238,17 @@ const tokenPairs: {
     bg,
     minRatio: WCAG_AA_NON_TEXT,
   })),
-  // The marks of a chart. `chart-other` is under 3:1 on purpose, and what each
-  // tells from the others is checked by `chartColors.test.ts`.
+  // `mark-neutral` is under 3:1 on purpose, and what tells the marks apart is
+  // checked by `markColors.test.ts`.
   ...[
-    "chart-1",
-    "chart-2",
-    "chart-3",
-    "chart-4",
-    "chart-5",
-    "chart-success",
-    "chart-warning",
-    "chart-danger",
+    "mark-brand",
+    "mark-brand-opposed",
+    "mark-brand-near",
+    "mark-brand-far",
+    "mark-success",
+    "mark-warning",
+    "mark-danger",
+    "mark-info",
   ].flatMap((fg) =>
     ["screen", "surface", "highlight"].map((bg) => ({
       label: `mark: ${fg} on ${bg}`,
@@ -279,7 +275,7 @@ const tokenColor = (
   mode: "light" | "dark",
 ) => {
   if ("literal" in resolved) return resolved.literal;
-  const source = resolved.source === "grayscale" ? "grayscale" : accent;
+  const source = resolved.source === "self" ? accent : resolved.source;
   const hex = at(grouped[source]![mode]!, resolved.step);
   return resolved.alpha ? hex + resolved.alpha : hex;
 };
@@ -337,7 +333,7 @@ const displayTokenPairs = (accent: AccentName, mode: "light" | "dark") => {
 };
 
 console.log(
-  `\n${ansiColors.bright}=== Composed token pairs (normal text: AA 4.5, AAA 7; focus ring and chart marks: 3)${
+  `\n${ansiColors.bright}=== Composed token pairs (normal text: AA 4.5, AAA 7; focus ring and marks: 3)${
     showAllPairs ? "" : " — failures only, --all for every pair"
   } ===${ansiColors.reset}`,
 );

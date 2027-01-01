@@ -18,7 +18,10 @@ import type { AccentName } from "./paletteSpecs.ts";
 import type { Mode, ScaleNum } from "./tokenScaleMap.ts";
 import { tokenScaleMap } from "./tokenScaleMap.ts";
 
-export type ThemeScales = Record<`${AccentName}.${Mode}`, OklchScale>;
+/** The steps of an accent, and the fill of its marks (step 8 when left out). */
+export type ThemeScale = OklchScale & { mark?: OklchColor };
+
+export type ThemeScales = Record<`${AccentName}.${Mode}`, ThemeScale>;
 
 export type ColorFormatName = "oklch" | "srgb";
 
@@ -27,6 +30,9 @@ export type ColorFormatName = "oklch" | "srgb";
 const accentEmitOrder: AccentName[] = [
   "grayscale",
   "brand",
+  "brand-near",
+  "brand-far",
+  "brand-opposed",
   "info",
   "success",
   "warning",
@@ -84,7 +90,7 @@ interface ColorAtParams {
   scales: ThemeScales;
   mode: Mode;
   accentName: AccentName;
-  step: ScaleNum;
+  step: ScaleNum | "mark";
 }
 
 const colorAt = ({
@@ -92,7 +98,10 @@ const colorAt = ({
   mode,
   accentName,
   step,
-}: ColorAtParams): OklchColor => scales[`${accentName}.${mode}`][step];
+}: ColorAtParams): OklchColor => {
+  const scale = scales[`${accentName}.${mode}`];
+  return step === "mark" ? (scale.mark ?? scale[8]) : scale[step];
+};
 
 interface BuildThemeVarsParams {
   scales: ThemeScales;
@@ -125,7 +134,7 @@ const buildThemeVars = ({
       colorAt({
         scales,
         mode,
-        accentName: resolved.source === "grayscale" ? "grayscale" : accentName,
+        accentName: resolved.source === "self" ? accentName : resolved.source,
         step: resolved.step,
       }),
     );
