@@ -72,23 +72,66 @@ function DemoTabs(): ReactNode {
   );
 }
 
-function DemoContent(): ReactNode {
+function DemoPanel({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}): ReactNode {
   return (
     <View className="gap-sm p-m">
-      <Text className="font-heading-bold text-lg">Salt lagoons</Text>
-      <Box className="surface surface-sm gap-xs">
-        <Text className="font-body-bold">Greater flamingo</Text>
-        <Text className="text-sm text-muted">214 birds, 12 ringed</Text>
-      </Box>
-      <Box className="surface surface-sm">
-        <InputText aria-label="Note" placeholder="Add a note" />
-      </Box>
+      <Text className="font-heading-bold text-lg">{title}</Text>
+      {children}
     </View>
   );
 }
 
-/** Taller than the sheet, so it scrolls. */
+function DemoCard({
+  title,
+  details,
+}: {
+  title: string;
+  details: string;
+}): ReactNode {
+  return (
+    <Box className="surface surface-sm gap-xs">
+      <Text className="font-body-bold">{title}</Text>
+      <Text className="text-sm text-muted">{details}</Text>
+    </Box>
+  );
+}
+
 function DemoSightings(): ReactNode {
+  return (
+    <DemoPanel title="Sightings">
+      <DemoCard title="Greater flamingo" details="214 birds, 12 ringed" />
+      <DemoCard title="Black-winged stilt" details="38 birds, 2 nests" />
+    </DemoPanel>
+  );
+}
+
+function DemoPlaces(): ReactNode {
+  return (
+    <DemoPanel title="Places">
+      <DemoCard title="Salt lagoons" details="Best seen from the dyke" />
+      <Box className="surface surface-sm">
+        <InputText aria-label="Note" placeholder="Add a note" />
+      </Box>
+    </DemoPanel>
+  );
+}
+
+function DemoReports(): ReactNode {
+  return (
+    <DemoPanel title="Reports">
+      <DemoCard title="April count" details="252 birds over 6 mornings" />
+    </DemoPanel>
+  );
+}
+
+/** Taller than the sheet, so it scrolls. */
+function DemoLongSightings(): ReactNode {
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-sm p-m">
       {Array.from({ length: 12 }, (_, index) => (
@@ -100,9 +143,28 @@ function DemoSightings(): ReactNode {
   );
 }
 
+interface DemoContentProps {
+  value: string | null;
+  sightings: ReactNode;
+}
+
+function DemoContent({ value, sightings }: DemoContentProps): ReactNode {
+  switch (value) {
+    case "places":
+      return <DemoPlaces />;
+    case "reports":
+      return <DemoReports />;
+    case null:
+    default:
+      return sightings;
+  }
+}
+
 interface DemoRowProps extends Partial<
-  Omit<SheetWithTabsProps, "onValueChange">
+  Omit<SheetWithTabsProps, "onValueChange" | "children">
 > {
+  /** The content of the Sightings tab. */
+  sightings?: ReactNode;
   /** Without the screen beside it, for the sheet to fill the row. */
   alone?: boolean;
 }
@@ -110,7 +172,7 @@ interface DemoRowProps extends Partial<
 function DemoRow({
   alone = false,
   value: initialValue = null,
-  children = <DemoContent />,
+  sightings = <DemoSightings />,
   tabs = <DemoTabs />,
   ...props
 }: DemoRowProps): ReactNode {
@@ -133,7 +195,7 @@ function DemoRow({
         value={value}
         onValueChange={setValue}
       >
-        {children}
+        <DemoContent value={value} sightings={sightings} />
       </SheetWithTabs>
     </View>
   );
@@ -170,9 +232,7 @@ export const VariantsSheetWithTabsStory: ThisStory = {
       </Story.Section>
 
       <Story.Section title="Scrolling content">
-        <DemoRow value="sightings">
-          <DemoSightings />
-        </DemoRow>
+        <DemoRow value="sightings" sightings={<DemoLongSightings />} />
       </Story.Section>
 
       <Story.Section title="One tab">
@@ -239,9 +299,11 @@ export const TestsSheetWithTabsStory: ThisStory = {
         <DemoRow value="sightings" className="max-w-[320px]" />
       </Story.Section>
       <Story.Section title="Scrolling content">
-        <DemoRow value="sightings" aria-label="Scrolled panels">
-          <DemoSightings />
-        </DemoRow>
+        <DemoRow
+          value="sightings"
+          aria-label="Scrolled panels"
+          sightings={<DemoLongSightings />}
+        />
       </Story.Section>
     </Story>
   ),
@@ -250,7 +312,6 @@ export const TestsSheetWithTabsStory: ThisStory = {
     const tabs = within(canvas.getByRole("group", { name: "Panels" }));
     const sightings = tabs.getByRole("button", { name: "Sightings" });
     const places = tabs.getByRole("button", { name: "Places" });
-    const note = canvas.getByRole("textbox", { name: "Note" });
 
     await step("each tab is a touch target", async () => {
       for (const tab of tabs.getAllByRole("button")) {
@@ -263,19 +324,24 @@ export const TestsSheetWithTabsStory: ThisStory = {
     await step("the shown tab names the content", async () => {
       await expect(sightings).toHaveAttribute("aria-expanded", "true");
       const content = canvas.getAllByRole("region", { name: "Sightings" })[0]!;
-      await expect(content).toContainElement(note);
+      await expect(content).toContainElement(
+        canvas.getByText("Greater flamingo"),
+      );
       await expect(sightings).toHaveAttribute("aria-controls", content.id);
     });
 
-    await step("another tab takes its place", async () => {
-      await userEvent.type(note, "ringed");
+    await step("another tab takes its place, with its content", async () => {
       await userEvent.click(places);
       await expect(places).toHaveAttribute("aria-expanded", "true");
       await expect(sightings).toHaveAttribute("aria-expanded", "false");
       await expect(
         canvas.getByRole("region", { name: "Places" }),
-      ).toContainElement(note);
+      ).toContainElement(canvas.getByRole("textbox", { name: "Note" }));
+      await expect(canvas.queryByText("Greater flamingo")).toBeNull();
     });
+
+    const note = canvas.getByRole("textbox", { name: "Note" });
+    await userEvent.type(note, "ringed");
 
     await step("the shape is joined to the shown tab", async () => {
       finishAnimations();
@@ -309,10 +375,10 @@ export const TestsSheetWithTabsStory: ThisStory = {
     });
 
     await step("the keyboard opens it, its content as it was", async () => {
-      sightings.focus();
+      places.focus();
       await userEvent.keyboard("{Enter}");
-      await expect(sightings).toHaveAttribute("aria-expanded", "true");
-      await expect(sightings).toHaveFocus();
+      await expect(places).toHaveAttribute("aria-expanded", "true");
+      await expect(places).toHaveFocus();
       await expect(note).toBeVisible();
       await expect(note).toHaveValue("ringed");
     });

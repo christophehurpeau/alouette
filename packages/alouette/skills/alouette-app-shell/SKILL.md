@@ -312,7 +312,8 @@ const [panel, setPanel] = useState<string | null>(null);
   folded. For a width known at runtime only (the user drags it), wrap the sheet in a
   `flex-row` of that width while `panel` is not `null`.
 - Put `surface` cards straight in it, as on a screen: no `surface` around them all.
-- The content stays mounted while folded. To keep the state of a panel when
+- The content stays mounted while folded, as it was when last open: `children`
+  passed meanwhile show once it opens again. To keep the state of a panel when
   another one is shown, keep each of them mounted too, the others `hidden`.
 - Its tabs are icons only, a few of them. Views with a text label are `Tabs`
   (alouette-navigation/SKILL.md).

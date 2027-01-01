@@ -51,7 +51,10 @@ export interface SheetWithTabsProps {
   onValueChange: (value: string | null) => void;
   /** The `SheetTab`s, from top to bottom. */
   tabs: ReactNode;
-  /** The content of the shown tab. It stays mounted while the sheet is folded. */
+  /**
+   * The content of the shown tab. It stays mounted while the sheet is folded, as
+   * it was when last open: what is passed meanwhile shows once it opens again.
+   */
   children: ReactNode;
   /**
    * The size of the open sheet with its tabs, which fills its row by default: a
@@ -79,6 +82,10 @@ export function SheetWithTabs({
   const shownTabId = useId();
   const leavingShapeRef = useRef<HTMLElement | undefined>(undefined);
   const folded = value === null;
+  // The app picks the children from `value`: folded, they are no longer those
+  // of the tab that was shown, which would unmount and lose its state.
+  const openChildrenRef = useRef(children);
+  if (!folded) openChildrenRef.current = children;
   const styles = sheetWithTabsVariants({ folded });
 
   const buttonsContext = useMemo(
@@ -122,7 +129,7 @@ export function SheetWithTabs({
           aria-hidden={folded}
           className={styles.content()}
         >
-          {children}
+          {openChildrenRef.current}
         </View>
         <View role="group" aria-label={ariaLabel} className={styles.tabs()}>
           <SheetWithTabsContextProvider value={buttonsContext}>
