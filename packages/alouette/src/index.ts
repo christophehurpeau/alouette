@@ -282,6 +282,8 @@ export type { CheckboxGroupProps } from "./ui/inputs/CheckboxGroup";
 export { CheckboxGroup } from "./ui/inputs/CheckboxGroup";
 export type { CheckboxProps } from "./ui/inputs/Checkbox";
 export { Checkbox } from "./ui/inputs/Checkbox";
+export type { CheckboxButtonProps } from "./ui/inputs/CheckboxButton";
+export { CheckboxButton } from "./ui/inputs/CheckboxButton";
 export type { CheckboxCardGroupProps } from "./ui/inputs/CheckboxCardGroup";
 export { CheckboxCardGroup } from "./ui/inputs/CheckboxCardGroup";
 export type { CheckboxCardProps } from "./ui/inputs/CheckboxCard";

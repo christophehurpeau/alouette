@@ -34,7 +34,7 @@ export interface ToggleButtonProps extends Omit<
 }
 
 /**
- * A button that stays pressed: a reaction, a favorite, a filter. Every state
+ * A button that stays pressed: a reaction, a favorite. Every state
  * wears the `tonal` material, neutral released and accented pressed, and a
  * pressed toggle keeps its `activeIcon`, so the state is not told by color
  * alone.
