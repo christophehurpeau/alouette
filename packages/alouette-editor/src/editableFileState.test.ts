@@ -5,6 +5,7 @@ import type {
 } from "./editableFileState.ts";
 import {
   editableFileReducer,
+  hasUnsavedEdits,
   initialEditableFileState,
 } from "./editableFileState.ts";
 
@@ -161,6 +162,47 @@ describe("a save", () => {
       submitted: null,
       outcome: { kind: "conflict", source: "theirs" },
     });
+  });
+});
+
+describe("unsaved edits", () => {
+  const unsaved = (...actions: EditableFileAction[]): boolean =>
+    hasUnsavedEdits(run(actions));
+
+  it("are a draft which differs from what it started from", () => {
+    expect(unsaved()).toBe(false);
+    expect(hasUnsavedEdits(run([], "suggested"))).toBe(true);
+    expect(unsaved(edited)).toBe(true);
+    expect(unsaved(edited, { type: "edited", draft: "base" })).toBe(false);
+    expect(unsaved(changed("theirs"))).toBe(false);
+  });
+
+  it("stay until the file holds the draft", () => {
+    expect(unsaved(edited, submitted)).toBe(true);
+    expect(unsaved(edited, submitted, saved("mine"))).toBe(false);
+    expect(unsaved(edited, submitted, changed("mine"))).toBe(false);
+    expect(
+      unsaved(edited, submitted, { type: "failed", message: "refused" }),
+    ).toBe(true);
+    expect(
+      unsaved(
+        edited,
+        submitted,
+        { type: "edited", draft: "mine, more" },
+        saved("mine"),
+      ),
+    ).toBe(true);
+  });
+
+  it("include a conflict, until it is resolved", () => {
+    const conflict = [
+      edited,
+      changed("theirs"),
+      { type: "edited", draft: "base" },
+    ] satisfies EditableFileAction[];
+    expect(unsaved(...conflict)).toBe(true);
+    expect(unsaved(...conflict, { type: "editsDiscarded" })).toBe(false);
+    expect(unsaved(...conflict, { type: "editsKept" })).toBe(true);
   });
 });
 
