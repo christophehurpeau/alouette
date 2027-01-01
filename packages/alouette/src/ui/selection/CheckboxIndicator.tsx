@@ -25,7 +25,6 @@ const checkboxIndicatorVariants = tv({
       // `interactive-outlined-disabled`: that token is also the disabled tonal
       // card's ground, where the box would vanish.
       true: {
-        box: "border-disabled-muted",
         glyph: "text-highlight",
       },
       // Same foreground as RadioIndicator. The check is cut out of the fill
@@ -40,6 +39,7 @@ const checkboxIndicatorVariants = tv({
       true: {},
       false: {},
     },
+    tonalGround: { true: {}, false: {} },
   },
   compoundVariants: [
     {
@@ -50,9 +50,28 @@ const checkboxIndicatorVariants = tv({
       },
     },
     {
+      disabled: true,
+      tonalGround: false,
+      class: { box: "border-disabled-muted" },
+    },
+    {
       selected: true,
       disabled: true,
+      tonalGround: false,
       class: { box: "bg-disabled-muted" },
+    },
+    // In dark mode the disabled tonal ground is two steps from
+    // `disabled-muted`: the box takes the label's ink, or it vanishes.
+    {
+      disabled: true,
+      tonalGround: true,
+      class: { box: "border-disabled-sharp" },
+    },
+    {
+      selected: true,
+      disabled: true,
+      tonalGround: true,
+      class: { box: "bg-disabled-sharp" },
     },
     {
       withPressEffect: true,
@@ -60,7 +79,11 @@ const checkboxIndicatorVariants = tv({
       class: { box: "group-active:translate-y-px" },
     },
   ],
-  defaultVariants: { disabled: false, withPressEffect: false },
+  defaultVariants: {
+    disabled: false,
+    withPressEffect: false,
+    tonalGround: false,
+  },
 });
 
 export interface CheckboxIndicatorProps {
@@ -68,6 +91,8 @@ export interface CheckboxIndicatorProps {
   disabled?: boolean;
   /** Takes the row's press on the box alone, for a row that does not move. */
   withPressEffect?: boolean;
+  /** On a `tonal` pressable, whose disabled ground hides the default box. */
+  tonalGround?: boolean;
 }
 
 /**
@@ -82,11 +107,13 @@ export function CheckboxIndicator({
   selected,
   disabled,
   withPressEffect,
+  tonalGround,
 }: CheckboxIndicatorProps): ReactNode {
   const styles = checkboxIndicatorVariants({
     selected,
     disabled,
     withPressEffect,
+    tonalGround,
   });
   return (
     <SelectionIndicatorAccentScope>

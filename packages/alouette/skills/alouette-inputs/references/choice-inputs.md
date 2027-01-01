@@ -464,10 +464,10 @@ the group, not to its options: `value={field.value}` +
 `invalid={invalid}`, plus `aria-required={required}` on the radio groups and
 `ColorSwatchPicker` (not on checkboxes). No `ref`.
 
-A standalone `Checkbox` (accepting terms) and a `Switch` take the same
-`invalid`, `aria-describedby` and `aria-required` themselves. The checkbox keeps
-its own `label` as its name, so it skips `labelId`; the switch takes
-`aria-labelledby={labelId}`.
+A standalone `Checkbox` (accepting terms), a `CheckboxButton` and a `Switch` take
+the same `invalid`, `aria-describedby` and `aria-required` themselves. The first
+two keep their own `label` as their name, so they skip `labelId`; the switch
+takes `aria-labelledby={labelId}`.
 
 ```tsx
 <FormField

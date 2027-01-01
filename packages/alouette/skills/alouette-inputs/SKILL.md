@@ -5,7 +5,8 @@ description: >
   InputPassword, InputSearch, InputCode (a one-time code), InputNumber (a number
   with minus and plus buttons), Select, FilterableSelect, InputTextAutocomplete,
   SearchList (a search above the list it filters, always in view),
-  Switch, Checkbox, radio, segmented and card choices for one or several values,
+  Switch, CheckboxButton (a button with a box to check),
+  Checkbox, radio, segmented and card choices for one or several values,
   ColorModePicker, ColorSwatchPicker. Load when adding a text field, a password
   or code field, a quantity stepper or number field, a search bar, a project or
   item switcher driven by the arrow keys, a dropdown, a searchable picker, a
@@ -51,6 +52,7 @@ sources:
   - packages/alouette/src/ui/inputs/RadioCardGroup.stories.tsx
   - packages/alouette/src/ui/inputs/CheckboxGroup.tsx
   - packages/alouette/src/ui/inputs/Checkbox.tsx
+  - packages/alouette/src/ui/inputs/CheckboxButton.tsx
   - packages/alouette/src/ui/inputs/CheckboxCardGroup.tsx
   - packages/alouette/src/ui/inputs/CheckboxCard.tsx
   - packages/alouette/src/ui/selection/CheckboxIndicator.tsx
@@ -170,7 +172,7 @@ A date, a period or a time is `InputDate`, `InputDateRange` or `InputTime`
 Files and images are `FileInput` and `ImagePicker`, from the separate
 `alouette-files` package (alouette-files/SKILL.md).
 
-### TextArea, Switch, disabled
+### TextArea, Switch, CheckboxButton, disabled
 
 ```tsx
 <TextArea value={notes} onChangeText={setNotes} placeholder="Notes" />
@@ -184,6 +186,17 @@ Files and images are `FileInput` and `ImagePicker`, from the separate
 
 A `Switch` has no label of its own: name it with `aria-label`, or
 `aria-labelledby` pointing at the visible text beside it.
+
+`CheckboxButton` is the same boolean as a button holding its label and a box,
+empty then ticked, for a toolbar, a filter bar or a place where a `Switch` would
+need a label beside it:
+
+```tsx
+<CheckboxButton label="Show archived" checked={shown} onValueChange={setShown} />
+<CheckboxButton size="sm" label="Autosave" defaultChecked />
+```
+
+Its `label` says what is on when checked, and never changes with the state.
 
 ### Select, autocomplete and single-select groups
 
@@ -200,6 +213,7 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | picks several visible options                         | `CheckboxGroup` or `CheckboxCardGroup` |
 | opts in, in a form                                    | a standalone `Checkbox`                |
 | turns a setting on, applied at once                   | `Switch`                               |
+| the same, as a button among other controls            | `CheckboxButton`                       |
 | picks light, dark or system                           | `ColorModePicker`                      |
 | picks a color among a fixed set                       | `ColorSwatchPicker` + `ColorSwatch`    |
 | picks a color of the set, or any other one            | the same, ended by `CustomColorSwatch` |

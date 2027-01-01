@@ -66,14 +66,14 @@ const buttonSizeMetrics: Record<
 const buttonVariants = tv({
   slots: {
     frame: "flex-row flex-center relative",
-    text: "font-body-bold text-center shrink transition-opacity duration-fade",
+    text: "font-body-bold shrink transition-opacity duration-fade",
     glyph: "shrink-0 transition-opacity duration-fade",
     icon: "",
   },
   variants: {
     size: {
       sm: {
-        frame: "rounded-full px-sm gap-xxs min-h-control-sm",
+        frame: "rounded-full px-sm min-h-control-sm",
         text: "text-sm py-xxs",
       },
       md: {
@@ -92,6 +92,11 @@ const buttonVariants = tv({
       soft: {},
     },
     disabled: { true: {}, false: {} },
+    // A label wrapping beside a checkbox starts at it, as `Checkbox`'s does.
+    withIndicator: {
+      true: { text: "text-left" },
+      false: { text: "text-center" },
+    },
     // The state's spinner or icon takes the label's place, as IconButton's
     // takes its glyph's. The glyph's opacity sits on a View: Icon drops its
     // className on native.
@@ -101,6 +106,9 @@ const buttonVariants = tv({
     },
   },
   compoundVariants: [
+    // The box is larger than an `sm` glyph, and crowds the label at its gap.
+    { size: "sm", withIndicator: false, class: { frame: "gap-xxs" } },
+    { size: "sm", withIndicator: true, class: { frame: "gap-xs" } },
     {
       variant: "tonal",
       disabled: false,
@@ -154,7 +162,7 @@ const buttonVariants = tv({
       class: { icon: "text-disabled-muted", text: "text-disabled-muted" },
     },
   ],
-  defaultVariants: { size: "md", variant: "tonal" },
+  defaultVariants: { size: "md", variant: "tonal", withIndicator: false },
 });
 
 interface ButtonSizeProps {
@@ -235,7 +243,7 @@ function useLinkButtonHref({
 
 /**
  * Internal: `Button` without its tooltip and action, plus what `ToggleButton`
- * adds on the same frame. Not exported from the package.
+ * and `CheckboxButton` add on the same frame. Not exported from the package.
  */
 export interface ButtonPressableProps extends Omit<
   ButtonProps,
@@ -243,6 +251,8 @@ export interface ButtonPressableProps extends Omit<
 > {
   /** Shows `activeIcon` at rest too: a pressed toggle. */
   iconActive?: boolean;
+  /** Before the label, in place of an `icon`: the box of a `CheckboxButton`. */
+  indicator?: ReactNode;
   /** A number after the label, in tabular figures (a reaction's count). */
   count?: number;
 }
@@ -251,6 +261,7 @@ export function ButtonPressable({
   icon,
   activeIcon,
   iconActive = false,
+  indicator,
   count,
   text,
   disabled,
@@ -277,6 +288,7 @@ export function ButtonPressable({
     variant,
     disabled: isDisabled || isPending || isSettled,
     covered: overlay.visible,
+    withIndicator: indicator !== undefined,
   });
 
   return (
@@ -300,6 +312,7 @@ export function ButtonPressable({
         terminalIconSize={terminalIconSize}
         onFilledGround={variant === "filled"}
       />
+      {indicator}
       {icon ? (
         <View className={styles.glyph()}>
           <InteractiveIcon
