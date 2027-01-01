@@ -131,7 +131,7 @@ list to choose from with the arrow keys is `SearchList`.
 
 ```tsx
 <InputNumber aria-label="Quantity" min={1} max={20} value={quantity} onValueChange={setQuantity} />
-<InputNumber aria-label="Weight in kg" min={0} step={0.1} defaultValue={0.5} />
+<InputNumber aria-label="Weight in kg" locale={locale} min={0} step={0.1} defaultValue={0.5} />
 ```
 
 - The value is `number | null`, `null` when the field is empty: hold it in a
@@ -141,6 +141,9 @@ list to choose from with the arrow keys is `SearchList`.
 - `step` is what the buttons and arrow keys add; it does not restrict what is
   typed. An amount stepped by 1 but typed with cents needs
   `inputMode="decimal"` for its phone keyboard.
+- Pass the app's `locale` wherever the value can have decimals: `fr-FR` shows
+  `2,5`, and without it the field shows `2.5`. Both separators are read when
+  typed, and the value stays a number.
 - Translate the buttons with `decrementLabel` / `incrementLabel`, and name what
   they change when a screen has several ("Remove an adult").
 - Digits that are not a number to count (a postal code, a card number) stay an

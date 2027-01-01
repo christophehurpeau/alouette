@@ -1,6 +1,6 @@
 import { MinusRegularIcon } from "alouette-icons/phosphor-icons/Minus";
 import { PlusRegularIcon } from "alouette-icons/phosphor-icons/Plus";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import {
   Platform,
   type TextInputProps as RNTextInputProps,
@@ -14,6 +14,7 @@ import {
   countDecimals,
   formatNumber,
   parseNumber,
+  readDecimalSeparator,
   stepNumber,
 } from "./numberValue";
 
@@ -84,6 +85,12 @@ export interface InputNumberProps extends Omit<
    * was read, on blur or on Enter.
    */
   onValueChange?: (value: number | null) => void;
+  /**
+   * BCP 47 tag whose decimal separator the value is written with (`fr-FR`
+   * shows `2,5`), the app's own. Defaults to a point. Typed text is read with
+   * either separator.
+   */
+  locale?: string;
   /** A negative `min` opens a keyboard that has the minus sign. */
   min?: number;
   max?: number;
@@ -110,6 +117,7 @@ export function InputNumber({
   value: controlledValue,
   defaultValue,
   onValueChange,
+  locale,
   min,
   max,
   step = 1,
@@ -128,6 +136,10 @@ export function InputNumber({
     onValueChange,
     isValid: isNumber,
   });
+  const decimalSeparator = useMemo(
+    () => readDecimalSeparator(locale),
+    [locale],
+  );
   const [storedDraft, setStoredDraft] = useState<Draft | null>(null);
   const draft = storedDraft?.value === value ? storedDraft : null;
   // Dropped for good, or the text would come back with the value it was typed
@@ -210,7 +222,10 @@ export function InputNumber({
       {...props}
       disabled={disabled}
       style={[inputStyle, style]}
-      value={draft?.text ?? (value === null ? "" : formatNumber(value))}
+      value={
+        draft?.text ??
+        (value === null ? "" : formatNumber(value, decimalSeparator))
+      }
       startSlot={
         <InputNumberStepButton
           icon={<MinusRegularIcon />}

@@ -4,6 +4,7 @@ import {
   countDecimals,
   formatNumber,
   parseNumber,
+  readDecimalSeparator,
   stepNumber,
 } from "./numberValue.ts";
 
@@ -32,6 +33,28 @@ describe("formatNumber", () => {
   ])("writes %d as %s, which is read back", (value, text) => {
     expect(formatNumber(value)).toBe(text);
     expect(parseNumber(text)).toBe(value);
+  });
+
+  it.each([
+    [2.5, "2,5"],
+    [-1234.25, "-1234,25"],
+    [1.5e-7, "0,00000015"],
+    [1000, "1000"],
+  ])("writes %d with a comma as %s, which is read back", (value, text) => {
+    expect(formatNumber(value, ",")).toBe(text);
+    expect(parseNumber(text)).toBe(value);
+  });
+});
+
+describe("readDecimalSeparator", () => {
+  it.each([
+    [undefined, "."],
+    ["en-US", "."],
+    ["fr-FR", ","],
+    ["de-DE", ","],
+    ["de-CH", "."],
+  ])("reads the separator of %s as %s", (locale, separator) => {
+    expect(readDecimalSeparator(locale)).toBe(separator);
   });
 });
 
