@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.9.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.8.0...alouette%4027.9.0) (2027-01-01)
+
+### Features
+
+* **alouette:** add ColorSwatchPicker ([#655](https://github.com/christophehurpeau/alouette/issues/655))
+
 ## [27.8.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.7.0...alouette%4027.8.0) (2027-01-01)
 
 ### Features

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.2.0](https://github.com/christophehurpeau/alouette/compare/alouette-markdown%400.1.0...alouette-markdown%400.2.0) (2027-01-01)
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette
+
+
 ## 0.1.0 (2027-01-01)
 
 ### Features
