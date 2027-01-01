@@ -233,7 +233,8 @@ import {
 ### Wiring tab panels
 
 `Tab` passes `id` and `aria-controls` through; render the panel yourself and
-point it back at the tab. `Tabs` renders no panel.
+point it back at the tab. `Tabs` renders no panel. Panels that open beside
+the screen and fold away are `SheetWithTabs` (alouette-app-shell/SKILL.md).
 
 ```tsx
 <Tabs aria-label="Ranges" value={range} onValueChange={setRange}>
