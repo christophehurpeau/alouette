@@ -311,6 +311,14 @@ export const TestsDisabledCheckboxCardGroupStory: ThisStory = {
     );
     await expect(emailBox.backgroundColor).toBe("rgba(0, 0, 0, 0)");
 
+    // The box and the description are as readable as the label.
+    const labelColor = getComputedStyle(within(email).getByText("Email")).color;
+    await expect(emailBox.borderTopColor).toBe(labelColor);
+    await expect(
+      getComputedStyle(within(email).getByText("A summary in your inbox"))
+        .color,
+    ).toBe(labelColor);
+
     // A checked disabled box stays filled, like an enabled one.
     const pushBox = getComputedStyle(getBox(push));
     await expect(pushBox.borderTopColor).not.toBe(

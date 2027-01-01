@@ -25,7 +25,6 @@ const checkboxIndicatorVariants = tv({
       // `interactive-outlined-disabled`: that token is also the disabled tonal
       // card's ground, where the box would vanish.
       true: {
-        box: "border-disabled-muted",
         glyph: "text-highlight",
       },
       // Same foreground as RadioIndicator. The check is cut out of the fill
@@ -40,6 +39,7 @@ const checkboxIndicatorVariants = tv({
       true: {},
       false: {},
     },
+    disabledInk: { muted: {}, sharp: {} },
   },
   compoundVariants: [
     {
@@ -50,9 +50,28 @@ const checkboxIndicatorVariants = tv({
       },
     },
     {
+      disabled: true,
+      disabledInk: "muted",
+      class: { box: "border-disabled-muted" },
+    },
+    {
       selected: true,
       disabled: true,
+      disabledInk: "muted",
       class: { box: "bg-disabled-muted" },
+    },
+    // `disabled-muted` is lost on a button's grounds in dark mode: the box takes
+    // the ink of the label.
+    {
+      disabled: true,
+      disabledInk: "sharp",
+      class: { box: "border-disabled-sharp" },
+    },
+    {
+      selected: true,
+      disabled: true,
+      disabledInk: "sharp",
+      class: { box: "bg-disabled-sharp" },
     },
     {
       withPressEffect: true,
@@ -60,7 +79,11 @@ const checkboxIndicatorVariants = tv({
       class: { box: "group-active:translate-y-px" },
     },
   ],
-  defaultVariants: { disabled: false, withPressEffect: false },
+  defaultVariants: {
+    disabled: false,
+    withPressEffect: false,
+    disabledInk: "muted",
+  },
 });
 
 export interface CheckboxIndicatorProps {
@@ -68,10 +91,16 @@ export interface CheckboxIndicatorProps {
   disabled?: boolean;
   /** Takes the row's press on the box alone, for a row that does not move. */
   withPressEffect?: boolean;
+  /**
+   * The ink of the disabled box, `muted` by default. `sharp` on the ground of a
+   * button, which hides a muted box in dark mode.
+   */
+  disabledInk?: "muted" | "sharp";
 }
 
 /**
- * Checked-box indicator shared by Checkbox and CheckboxCard. Prefer those:
+ * Checked-box indicator shared by Checkbox, CheckboxButton and CheckboxCard.
+ * Prefer those:
  * compose it only for a row they cannot render (a task list whose content
  * holds a link).
  * Display-only: its hover/focus/active colors are driven by the `group` on the
@@ -82,11 +111,13 @@ export function CheckboxIndicator({
   selected,
   disabled,
   withPressEffect,
+  disabledInk,
 }: CheckboxIndicatorProps): ReactNode {
   const styles = checkboxIndicatorVariants({
     selected,
     disabled,
     withPressEffect,
+    disabledInk,
   });
   return (
     <SelectionIndicatorAccentScope>
