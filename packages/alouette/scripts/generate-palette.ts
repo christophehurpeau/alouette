@@ -147,6 +147,8 @@ const tokenPairs: {
   fg: string;
   bg: string;
   minRatio?: number;
+  /** Measured on the neutral grounds alone. */
+  neutralOnly?: boolean;
 }[] = [
   {
     label: "sharp on highlight-accent",
@@ -240,6 +242,26 @@ const tokenPairs: {
     bg,
     minRatio: WCAG_AA_NON_TEXT,
   })),
+  // The marks of a chart. `chart-other` is under 3:1 on purpose, and what each
+  // tells from the others is checked by `chartColors.test.ts`.
+  ...[
+    "chart-1",
+    "chart-2",
+    "chart-3",
+    "chart-4",
+    "chart-5",
+    "chart-success",
+    "chart-warning",
+    "chart-danger",
+  ].flatMap((fg) =>
+    ["screen", "surface", "highlight"].map((bg) => ({
+      label: `mark: ${fg} on ${bg}`,
+      fg,
+      bg,
+      minRatio: WCAG_AA_NON_TEXT,
+      neutralOnly: true,
+    })),
+  ),
 ];
 
 const grouped: Record<
@@ -275,6 +297,7 @@ const displayTokenPairs = (accent: AccentName, mode: "light" | "dark") => {
   const isGrayscale = accent === "grayscale";
   const ctx = { mode, isGrayscale, accent };
   const rows = tokenPairs
+    .filter(({ neutralOnly = false }) => isGrayscale || !neutralOnly)
     .map(({ label, fg, bg, minRatio = WCAG_AA_NORMAL }) => {
       const fgResolved = resolveTokenEffective(fg, ctx);
       const bgResolved = resolveTokenEffective(bg, ctx);
@@ -314,7 +337,7 @@ const displayTokenPairs = (accent: AccentName, mode: "light" | "dark") => {
 };
 
 console.log(
-  `\n${ansiColors.bright}=== Composed token pairs (normal text: AA 4.5, AAA 7; focus ring: 3)${
+  `\n${ansiColors.bright}=== Composed token pairs (normal text: AA 4.5, AAA 7; focus ring and chart marks: 3)${
     showAllPairs ? "" : " — failures only, --all for every pair"
   } ===${ansiColors.reset}`,
 );

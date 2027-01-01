@@ -342,6 +342,8 @@ export function App() {
 `"grayscale"`), `hue` (0–360), optional `hueHi` / `hueLo` (hue ramp across the
 lightness range) and `intensity` (chroma multiplier). The accent set is fixed —
 `generateTheme` re-colors the existing accents, it does not add new ones.
+The colors of chart marks (`bg-chart-1`, …) are the same in every palette, whatever
+the overrides.
 
 ### Color format: hex everywhere, OKLCH as a web opt-in
 

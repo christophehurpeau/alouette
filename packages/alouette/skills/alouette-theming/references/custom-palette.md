@@ -55,3 +55,7 @@ import { themeVariables } from "./themeVariables";
 `intensity` (chroma multiplier). The accent set is fixed — this re-colors the
 existing accents, it does not add new ones. Passing `alouette/defaultThemeVariables`
 beside a custom CSS type-checks but leaves native on the default colors.
+
+The `chart-*` colors are in every palette and no override changes them: they were chosen
+together, to stay apart with a red-green color blindness too. A palette generated before 27.11 does not
+have them: run the script again before using them.

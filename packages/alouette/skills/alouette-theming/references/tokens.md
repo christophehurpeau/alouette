@@ -45,6 +45,19 @@ Reference as `bg-*`, `text-*`, `border-*`, `outline-*`.
 | `screen-gradient-middle` | `via-screen-gradient-middle` |
 | `screen-gradient-end`    | `to-screen-gradient-end`     |
 
+### Chart colors
+
+The fills of marks that carry data, the same under every accent. How to assign them:
+[Color the marks of a chart](../SKILL.md#color-the-marks-of-a-chart).
+
+| Token                  | className examples           | Use                            |
+| ---------------------- | ---------------------------- | ------------------------------ |
+| `chart-1` to `chart-5` | `bg-chart-1`, `fill-chart-1` | The series, in that order      |
+| `chart-other`          | `bg-chart-other`             | The rest added up, never alone |
+| `chart-success`        | `bg-chart-success`           | A state that is good           |
+| `chart-warning`        | `bg-chart-warning`           | A state to watch               |
+| `chart-danger`         | `bg-chart-danger`            | A state that is bad            |
+
 ### Interactive tokens
 
 The `interactive-*` families belong to the state variants of `Button`,

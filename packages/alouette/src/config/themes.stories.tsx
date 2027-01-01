@@ -52,6 +52,15 @@ const tokenSwatchVariants = tv({
       "interactive-pressable": "bg-(--color-interactive-pressable)",
       "interactive-hover": "bg-(--color-interactive-hover)",
       translucent: "bg-(--color-translucent)",
+      "chart-1": "bg-(--color-chart-1)",
+      "chart-2": "bg-(--color-chart-2)",
+      "chart-3": "bg-(--color-chart-3)",
+      "chart-4": "bg-(--color-chart-4)",
+      "chart-5": "bg-(--color-chart-5)",
+      "chart-other": "bg-(--color-chart-other)",
+      "chart-success": "bg-(--color-chart-success)",
+      "chart-warning": "bg-(--color-chart-warning)",
+      "chart-danger": "bg-(--color-chart-danger)",
       "disabled-sharp": "bg-(--color-disabled-sharp)",
       "disabled-muted": "bg-(--color-disabled-muted)",
       muted: "bg-(--color-muted)",
@@ -74,6 +83,15 @@ interface TokenSwatchProps {
     | "accent"
     | "border-muted"
     | "border-sharp"
+    | "chart-1"
+    | "chart-2"
+    | "chart-3"
+    | "chart-4"
+    | "chart-5"
+    | "chart-danger"
+    | "chart-other"
+    | "chart-success"
+    | "chart-warning"
     | "disabled-muted"
     | "disabled-sharp"
     | "emphasis"
@@ -217,6 +235,17 @@ function ThemeTokens({ themeMode }: ThemeTokensProps): ReactNode {
           <TokenSwatch token="disabled-sharp" />
           <TokenSwatch token="disabled-muted" />
           <TokenSwatch token="muted" />
+        </TokenGroup>
+        <TokenGroup group="Chart">
+          <TokenSwatch token="chart-1" />
+          <TokenSwatch token="chart-2" />
+          <TokenSwatch token="chart-3" />
+          <TokenSwatch token="chart-4" />
+          <TokenSwatch token="chart-5" />
+          <TokenSwatch token="chart-other" />
+          <TokenSwatch token="chart-success" />
+          <TokenSwatch token="chart-warning" />
+          <TokenSwatch token="chart-danger" />
         </TokenGroup>
         <TokenGroup group="Form">
           <TokenSwatch token="form-border-disabled" />

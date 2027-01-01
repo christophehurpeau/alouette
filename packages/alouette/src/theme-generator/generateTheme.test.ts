@@ -154,6 +154,37 @@ describe("generateTheme", () => {
     expect(shadowVars("dark_danger")).toStrictEqual(shadowVars("dark"));
   });
 
+  it("gives every palette the same chart colors, and accents their mode's", () => {
+    const chartVars = (
+      variables: Record<string, string>,
+    ): Record<string, string> =>
+      Object.fromEntries(
+        Object.entries(variables).filter(([name]) =>
+          name.startsWith("--color-chart-"),
+        ),
+      );
+    const { css, themeVariables } = generateTheme({
+      grayscale: { type: "grayscale", hue: 250, intensity: 0.35 },
+      brand: { type: "accent", hue: 300 },
+      danger: { type: "brightAccent", hue: 10 },
+    });
+
+    for (const mode of ["light", "dark"] as const) {
+      const expected = chartVars(defaultThemeVariables[mode]);
+      expect(Object.keys(expected)).toHaveLength(9);
+      for (const theme of Object.keys(themeVariables) as AlouetteTheme[]) {
+        if (!theme.startsWith(mode)) continue;
+        expect(chartVars(themeVariables[theme]), theme).toStrictEqual(expected);
+      }
+    }
+    // Inherited on web: an accent block declares none.
+    const accentBlocks = [...css.matchAll(/_[a-z]+ \{([^}]*)\}/g)];
+    expect(accentBlocks).toHaveLength(20);
+    for (const [, block = ""] of accentBlocks) {
+      expect(block).not.toContain("--color-chart-");
+    }
+  });
+
   it("leaves grayscale base tokens untouched when an accent is overridden", () => {
     const { themeVariables } = generateTheme({
       brand: { type: "accent", hue: 300 },

@@ -155,6 +155,12 @@ Every palette is computed in OKLCH and serialized twice: **sRGB hex** (what nati
 
 The web Storybook has a `colorFormat` toolbar global (sRGB / OKLCH, default sRGB so what is reviewed matches native). It is a **CSS-only** switch, because web resolves tokens from the palette CSS and never from the `themeVariables` map: `src/global.css` imports only `default-palette.css`, and `.storybook/preview.tsx` keeps the overlay in a **disabled `<style>`** (imported with Vite's `?inline`, appended to `<head>` after `global.css` so it lands last in `@layer theme`) that a decorator enables when the global is `oklch` — a `<style>`, not a `<link>`, because a link's `disabled` is unreliable until its sheet loads. There is no native counterpart: `oklch()` is unrenderable on device, so `AlouetteDecorator` always passes the hex map through. The `ColorFormatSrgb` / `ColorFormatOklch` stories in `themes.stories.tsx` assert the computed accent is `rgb(...)` vs `oklch(...)`.
 
+### Chart colors
+
+`chart-1` to `chart-5`, `chart-other` and `chart-{success,warning,danger}` (`tokenScaleMap.ts`) are the fills of marks that carry data. Unlike the accents they are values of their own, not steps of a scale, and no override of an app reaches them: each was chosen against the others, in both modes, and `chartColors.test.ts` checks every pair under simulated protanopia and deuteranopia as well as the 3:1 on the grounds. The OKLCH overlay writes the same colors, without the display-p3 chroma the accents get.
+
+A component of the library takes such a class from the app and never names one itself: a palette generated before 27.11 does not have them, so its marks would be invisible until the app regenerates it, a breaking change. A component showing one value keeps the `accent` of its scope.
+
 ### Component organization
 
 Components live in `packages/alouette/src/ui/` organized by category:
