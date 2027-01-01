@@ -11,7 +11,10 @@ import {
 // `shadow-s` go around both: on each of them, they would draw a line at the
 // joint. It is a layer under the content, which would otherwise be painted
 // again with the shadow at each of its changes. React Native has no such filter
-// on iOS: there the sheet alone casts the shadow.
+// on iOS: there the sheet alone casts the shadow. A filter draws the light
+// outside the edge, where `shadow-s` has it inside: it is opaque, and the sheet
+// leaves it its 1px, to stay level with the panel beside it.
+// The ground is the row's: painted here, it would cut the shadow of that panel.
 // The first tab starts where the round corner of the sheet and the tab's own
 // curve both end.
 // Folded, the content keeps its layout and its scroll positions, without the
@@ -22,8 +25,8 @@ const sheetWithTabsVariants = tv({
     frame: "min-h-0 py-xs pr-xxs",
     body: "min-h-0 flex-1 flex-row",
     shape:
-      "pointer-events-none absolute inset-0 flex-row web:[filter:drop-shadow(0_-1px_0.5px_var(--color-shadow-highlight))_drop-shadow(0_1px_1px_var(--color-dark-shadow))_drop-shadow(0_2px_2px_var(--color-soft-shadow))]",
-    sheet: "flex-1 rounded-sm bg-screen native:shadow-s",
+      "pointer-events-none absolute inset-0 flex-row web:[filter:drop-shadow(0_-1px_0_color-mix(in_srgb,white_20%,var(--color-screen)))_drop-shadow(0_1px_1px_var(--color-dark-shadow))_drop-shadow(0_2px_2px_var(--color-soft-shadow))]",
+    sheet: "flex-1 rounded-sm bg-screen native:shadow-s web:mt-px",
     content: "",
     tabs: "w-control-md shrink-0 pt-[28px]",
   },
@@ -35,7 +38,7 @@ const sheetWithTabsVariants = tv({
           "native:hidden web:invisible web:absolute web:size-0 web:[content-visibility:hidden]",
       },
       false: {
-        frame: "min-w-0 flex-1 bg-lowered pl-xs",
+        frame: "min-w-0 flex-1 pl-xs",
         content: "min-h-0 min-w-0 flex-1 overflow-hidden rounded-sm",
       },
     },
@@ -68,7 +71,9 @@ export interface SheetWithTabsProps {
  * the shown one part of the sheet. Pressing it again folds the sheet, which
  * gives its width back to the row and leaves the tabs.
  *
- * The sheet has the ground of a screen, so a `surface` in it is raised too.
+ * It paints no ground: its row is `bg-lowered`, open or folded, with the screen in a
+ * raised panel beside it. The sheet has the ground of a screen, so a `surface` in
+ * it is raised too.
  */
 export function SheetWithTabs({
   "aria-label": ariaLabel,

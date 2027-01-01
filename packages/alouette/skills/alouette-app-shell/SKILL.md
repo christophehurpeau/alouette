@@ -288,8 +288,10 @@ a raised sheet; pressing its tab again folds the sheet, and its tabs stay.
 ```tsx
 const [panel, setPanel] = useState<string | null>(null);
 
-<View className="flex-1 flex-row">
-  <View className="min-w-0 flex-1">{screen}</View>
+<View className="flex-1 flex-row bg-lowered">
+  <View className="my-xs ml-xs min-w-0 flex-1 rounded-sm bg-screen shadow-s">
+    {screen}
+  </View>
   <SheetWithTabs
     aria-label="Panels"
     value={panel}
@@ -307,6 +309,8 @@ const [panel, setPanel] = useState<string | null>(null);
 </View>;
 ```
 
+- The row keeps its `bg-lowered` whether the sheet is open or folded, and the screen
+  is a raised panel on it: never switch a ground with `panel`.
 - `null` is the folded sheet: start from it when the row has no room for a panel.
 - The open sheet fills its row, so cap it with a `max-w-*`, which it ignores once
   folded. For a width known at runtime only (the user drags it), wrap the sheet in a

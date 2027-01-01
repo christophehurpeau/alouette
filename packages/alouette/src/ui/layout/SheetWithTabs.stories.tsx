@@ -27,8 +27,10 @@ export default {
       description: {
         component: `### Composition
 ~~~tsx
-<View className="flex-1 flex-row">
-  <View className="min-w-0 flex-1">{screen}</View>
+<View className="flex-1 flex-row bg-lowered">
+  <View className="my-xs ml-xs min-w-0 flex-1 rounded-sm bg-screen shadow-s">
+    {screen}
+  </View>
   <SheetWithTabs
     aria-label="Panels"
     value={panel}
@@ -46,6 +48,7 @@ export default {
 </View>
 ~~~
 
+- The row has the lowered ground, open or folded, and the screen is a raised panel on it
 - Pressing the shown tab again folds the sheet: \`onValueChange\` is called with \`null\`
 - The sheet has the ground of a screen, so a \`surface\` in it is raised
 - The content stays mounted while the sheet is folded, so its state and its scroll position survive`,
@@ -178,9 +181,9 @@ function DemoRow({
 }: DemoRowProps): ReactNode {
   const [value, setValue] = useState(initialValue);
   return (
-    <View className="h-[340px] flex-row justify-end bg-screen">
+    <View className="h-[340px] flex-row justify-end bg-lowered">
       {alone ? null : (
-        <View className="min-w-0 flex-1 gap-sm p-m">
+        <View className="my-xs ml-xs min-w-0 flex-1 gap-sm rounded-sm bg-screen p-m shadow-s">
           <Text className="font-heading-bold text-xl">Camargue wetlands</Text>
           <Paragraph>
             Flamingos gather on the salt lagoons from April. Count them from the
