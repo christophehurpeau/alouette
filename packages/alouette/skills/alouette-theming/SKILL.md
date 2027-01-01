@@ -259,16 +259,15 @@ marks with a red-green color blindness too. Never `bg-accent` or `bg-border-shar
 {
   /* many marks: by name, without a scope around each */
 }
-<View className="h-[24px] flex-row gap-[2px]">
-  <View className="keep-color bg-mark-brand" style={{ flexGrow: photos }} />
-  <View
-    className="keep-color bg-mark-brand-opposed"
-    style={{ flexGrow: videos }}
-  />
-  <View className="keep-color bg-mark-neutral" style={{ flexGrow: others }} />
+<View className="flex-row gap-xxs">
+  <View className="keep-color size-[10px] rounded-full bg-mark-brand" />
+  <View className="keep-color size-[10px] rounded-full bg-mark-brand-opposed" />
+  <View className="keep-color size-[10px] rounded-full bg-mark-neutral" />
 </View>;
 ```
 
+- A total cut in parts, and the legend of a chart, have their components, which take these
+  classes: alouette-charts/SKILL.md.
 - **Series** of a chart, in order: `bg-mark-brand`, `-brand-opposed`, `-brand-near`,
   `-brand-far`, then the rest added up in `-neutral`. A single series is `bg-mark-brand`. A
   color belongs to its series, so a filter does not hand it to another.

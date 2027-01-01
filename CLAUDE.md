@@ -163,6 +163,12 @@ Each accent has a **mark** (`theme-generator/markColors.ts`), the fill of a smal
 
 A palette generated before 27.13 has neither: its themes are optional in `ThemeVariablesMap`, and `ScopedTheme` keeps the accent around and warns (`useMissingAccentWarning`). So a component of the library never uses a mark or a derived accent by itself: every app would have to regenerate its palette, a breaking change.
 
+### Charts
+
+Charts are plain views in `ui/data/`, in the core: a package of its own is for a dependency to keep out of apps. They take `ChartSeries` (`chartSeries.ts`), the array the app also gives to `ChartLegend`, so that a name, a color and an order are written once; the first series is nearest to the baseline, and first in the legend. The app names the color, as a `bg-mark-*` class; the key and the mark add `keep-color`.
+
+A chart has a name that says its result, or is `aria-hidden` beside a text that says it. Its marks are read one at a time through `useMarkReading`, never with a `Tooltip` or a Tab stop each: a `grid` of one row on web, one `adjustable` element on native, whose mark read is written under the chart by `MarkReadingOutput`. The mark read keeps its color (no opacity, no ring): `BreakdownBar` makes it grow.
+
 ### Component organization
 
 Components live in `packages/alouette/src/ui/` organized by category:
@@ -626,8 +632,9 @@ arrow keys, per WAI-ARIA, on web (native has no keyboard): `radiogroup`
 through `selection/useRovingFocus.web.ts`, the arrows selecting what they land
 on, except an item whose press opens something (`data-opens-on-press`, as
 `CustomColorSwatch`), which only takes the focus; `menu` through `useMenuKeyboard.web.ts`, where Tab and Shift+Tab close the
-menu and move on from its trigger (after a control in the menu's `header`). A
-navigation (`NavBar`, `SidebarNav`, `HeaderNav`, `TableOfContents`) is a set of
+menu and move on from its trigger (after a control in the menu's `header`). The
+marks of a chart are a `grid` (`useMarkReading.web.ts`), which stops at its ends:
+they have an order. A navigation (`NavBar`, `SidebarNav`, `HeaderNav`, `TableOfContents`) is a set of
 links, so each item stays its own Tab stop.
 
 ## Radius scale is large — `rounded-md` is a stadium
