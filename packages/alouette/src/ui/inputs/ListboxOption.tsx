@@ -59,11 +59,24 @@ const optionVariants = tv({
       },
       false: {},
     },
+    // The look of a pending `PressableBox`. The busy row keeps its ink, so that
+    // it stands out of the ones it holds back.
+    blocked: {
+      busy: { row: "cursor-not-allowed" },
+      dimmed: { row: "opacity-70" },
+    },
     multiple: {
       true: { row: "gap-xs" },
       false: { row: "gap-xxs" },
     },
   },
+  compoundVariants: [
+    {
+      cursor: "rest",
+      blocked: "busy",
+      className: { row: "active:bg-transparent" },
+    },
+  ],
   defaultVariants: { cursor: "hover", disabled: false, multiple: false },
 });
 
@@ -92,6 +105,11 @@ export interface ListboxOptionProps extends Omit<
    * the default tone does not show.
    */
   highlightTone?: ListboxHighlightTone;
+  /**
+   * A choice is under way, and no other can be made: on this row (`busy`), or
+   * on another one (`dimmed`), which ignores the pointer.
+   */
+  blocked?: "busy" | "dimmed";
   labelTruncation?: TextTruncation;
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
@@ -112,14 +130,17 @@ export function ListboxOption({
   multiple = false,
   highlighted,
   highlightTone = "default",
+  blocked,
   labelTruncation = "end",
   children,
   ...props
 }: ListboxOptionProps): ReactNode {
   const disabled = option.disabled === true;
+  const inert = disabled || blocked === "dimmed";
   const styles = optionVariants({
     cursor: cursorState(highlighted, highlightTone),
     disabled,
+    blocked,
     multiple,
   });
   return (
@@ -128,17 +149,18 @@ export function ListboxOption({
       // Custom content may hold more text than the label (an avatar's
       // initials), which would all run into the name.
       aria-label={children === undefined ? undefined : option.label}
+      aria-busy={blocked === "busy" ? true : undefined}
       {...props}
       // react-native-web's Pressable re-declares `aria-disabled` from its own
       // `disabled` prop, after the props it is spread, so it has to be
       // restated here — as does downshift's, which the spread carries.
-      aria-disabled={disabled}
+      aria-disabled={inert}
       // downshift's `getItemProps` reports the *highlighted* row as
       // `aria-selected`; the cursor is already carried by
       // `aria-activedescendant`, so the actual selection wins here — otherwise
       // it would only be conveyed by the unlabelled check icon.
       aria-selected={selected}
-      disabled={disabled}
+      disabled={inert}
       className={styles.row()}
     >
       {children === undefined ? (
