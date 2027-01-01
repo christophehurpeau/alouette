@@ -69,6 +69,16 @@ const onSourceChanged = (
   return { ...state, source, outcome: { kind: "conflict", source } };
 };
 
+/**
+ * A conflict counts even with the draft typed back to what it started from:
+ * the file no longer holds that text, and the choice is still to be made.
+ */
+export const hasUnsavedEdits = ({
+  base,
+  draft,
+  outcome,
+}: EditableFileState): boolean => draft !== base || outcome.kind === "conflict";
+
 export const editableFileReducer = (
   state: EditableFileState,
   action: EditableFileAction,
