@@ -301,6 +301,12 @@ label it with `aria-label` or `aria-labelledby`.
 - `CheckboxGroup` + `Checkbox`: the list, laid out like `RadioGroup`.
 - `CheckboxCardGroup` + `CheckboxCard`: the cards, same `layout` and `variant` as
   `RadioCardGroup`.
+- `ToggleButtonGroup` + `ToggleButtonGroupItem`: a segmented bar whose items stay
+  pressed independently (bold and italic, weekdays, map layers), with the
+  `compact` and `variant="icon"` of `RadioButtonGroup`. `stretch` fills the
+  container. A bar wider than its container truncates its labels, so shorten them
+  and spell them out in the item's `aria-label` (`label="M" aria-label="Monday"`).
+  Options that need a sentence or more than one row are a `CheckboxGroup`.
 
 A `Checkbox` rendered outside a `CheckboxGroup` is a standalone boolean: `checked`,
 `defaultChecked`, `onValueChange(checked)`. Inside a group it requires `value`.
@@ -312,6 +318,13 @@ A `Checkbox` rendered outside a `CheckboxGroup` is a standalone boolean: `checke
 </CheckboxGroup>
 
 <Checkbox label="I accept the terms" checked={accepted} onValueChange={setAccepted} />
+
+<ToggleButtonGroup variant="icon" aria-label="Formatting" values={marks} onValuesChange={setMarks}>
+  <ToggleButtonGroupItem value="bold" label="Bold" icon={<TextBRegularIcon />}
+    activeIcon={<TextBDuotoneIcon />} />
+  <ToggleButtonGroupItem value="italic" label="Italic" icon={<TextItalicRegularIcon />}
+    activeIcon={<TextItalicDuotoneIcon />} />
+</ToggleButtonGroup>
 ```
 
 ### Composing a row: `CheckboxIndicator` / `RadioIndicator`

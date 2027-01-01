@@ -46,6 +46,8 @@ sources:
   - packages/alouette/src/ui/inputs/Radio.tsx
   - packages/alouette/src/ui/inputs/RadioButtonGroup.tsx
   - packages/alouette/src/ui/inputs/RadioButton.tsx
+  - packages/alouette/src/ui/inputs/ToggleButtonGroup.tsx
+  - packages/alouette/src/ui/inputs/ToggleButtonGroupItem.tsx
   - packages/alouette/src/ui/inputs/RadioCardGroup.tsx
   - packages/alouette/src/ui/inputs/RadioCard.tsx
   - packages/alouette/src/ui/inputs/RadioCardGroup.stories.tsx
@@ -176,7 +178,7 @@ Files and images are `FileInput` and `ImagePicker`, from the separate
 A `Switch` has no label of its own: name it with `aria-label`, or
 `aria-labelledby` pointing at the visible text beside it.
 
-### Select, autocomplete and single-select groups
+### Select, autocomplete and choice groups
 
 | The user                                              | Use                                    |
 | ----------------------------------------------------- | -------------------------------------- |
@@ -188,7 +190,9 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | picks one of a longer or self-evident visible list    | `RadioGroup` + `Radio`                 |
 | picks one of 2-4 compact choices (a view, a range)    | `RadioButtonGroup` + `RadioButton`     |
 | picks one of a few options that need explaining       | `RadioCardGroup` + `RadioCard`         |
-| picks several visible options                         | `CheckboxGroup` or `CheckboxCardGroup` |
+| picks several visible options, a form field           | `CheckboxGroup` or `CheckboxCardGroup` |
+| switches several things on and off in one bar         | `ToggleButtonGroup`                    |
+| switches one thing on and off with a button           | `ToggleButton` (alouette-actions)      |
 | opts in, in a form                                    | a standalone `Checkbox`                |
 | turns a setting on, applied at once                   | `Switch`                               |
 | picks light, dark or system                           | `ColorModePicker`                      |
