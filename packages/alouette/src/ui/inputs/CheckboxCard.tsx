@@ -27,10 +27,11 @@ const checkboxCardVariants = tv({
     variant: { tonal: {}, outlined: {} },
     selected: { true: {}, false: {} },
     disabled: {
+      // One ink for all: `disabled-muted` is lost on both grounds in dark mode.
       true: {
-        icon: "text-disabled-muted",
+        icon: "text-disabled-sharp",
         label: "text-disabled-sharp",
-        description: "text-disabled-muted",
+        description: "text-disabled-sharp",
       },
       false: {},
     },
@@ -142,7 +143,11 @@ export function CheckboxCard({
               </Text>
             ) : null}
           </View>
-          <CheckboxIndicator selected={selected} disabled={isDisabled} />
+          <CheckboxIndicator
+            selected={selected}
+            disabledInk="sharp"
+            disabled={isDisabled}
+          />
         </PressableBox>
       </SelectionAccentScope>
     </DefaultAccentScope>
