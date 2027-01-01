@@ -45,17 +45,21 @@ function MarkReadingPanel({
     );
   });
   const getMark = useEffectEvent(getReadMark);
-  // A change of the data moves the mark read too, at once and again at the end
-  // of its transition.
+  // A change of the data moves the mark read too: the panel follows it for as long
+  // as the marks are in transition.
   useLayoutEffect(() => {
-    const anchorPanel = (): void => {
-      setAnchor(readAnchor());
-    };
-    anchorPanel();
     const row = getMark()?.parentElement;
-    row?.addEventListener("transitionend", anchorPanel);
+    let frame: number | undefined;
+    const follow = (): void => {
+      setAnchor(readAnchor());
+      const isMoving = row
+        ?.getAnimations({ subtree: true })
+        .some(({ playState }) => playState === "running");
+      if (isMoving) frame = requestAnimationFrame(follow);
+    };
+    follow();
     return () => {
-      row?.removeEventListener("transitionend", anchorPanel);
+      if (frame !== undefined) cancelAnimationFrame(frame);
     };
   }, [marks, readKey]);
 

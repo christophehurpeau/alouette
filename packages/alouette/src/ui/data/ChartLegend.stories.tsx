@@ -135,19 +135,6 @@ export const ChartLegendVariantsStory: ThisStory = {
         <StorageLegend />
       </Story.Section>
 
-      <Story.Section withSurface title="One color at several strengths">
-        <ChartLegend
-          entries={[
-            {
-              key: "2024",
-              label: "2024",
-              colorClassName: "bg-mark-brand opacity-60",
-            },
-            { key: "2026", label: "2026", colorClassName: "bg-mark-brand" },
-          ]}
-        />
-      </Story.Section>
-
       <Story.Section withSurface title="In a column">
         <StorageLegend className="flex-col" />
       </Story.Section>

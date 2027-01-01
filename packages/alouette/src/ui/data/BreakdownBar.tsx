@@ -23,7 +23,10 @@ const breakdownBarVariants = tv({
   slots: {
     root: "w-full gap-xxs",
     frame: "w-full flex-row",
-    surface: "basis-0 min-w-0",
+    surface:
+      "basis-0 min-w-0 transition-[flex-grow] duration-progress ease-standard",
+    // What `max` leaves empty: its width moves with the one of the parts.
+    rest: "basis-0 transition-[flex-grow] duration-progress ease-standard",
     row: "flex-1 flex-row",
     part: "basis-0 rounded-[4px] transition-[flex-grow] duration-progress ease-standard",
     fill: "keep-color absolute inset-x-0",
@@ -116,8 +119,8 @@ interface BreakdownBarBaseProps {
    */
   max?: number;
   /**
-   * `h-[12px]` sets the height of a bar without tooltips. With them it is the
-   * height of a target, and stays.
+   * `h-[12px]` sets the height of a bar without tooltips. With them the bar
+   * keeps the height of a target, and an `h-*` is left out.
    */
   className?: string;
 }
@@ -170,7 +173,8 @@ function ReadableBreakdownBar({
     joined,
   });
   return (
-    <View className={styles.root({ class: className })}>
+    // Its own height would leave the bar out of it.
+    <View className={styles.root({ class: [className, "h-auto"] })}>
       <View className={styles.frame()}>
         <View
           {...surfaceProps}
@@ -185,7 +189,7 @@ function ReadableBreakdownBar({
           />
         </View>
         {/* Beside the grid, whose row holds parts only. */}
-        <View style={{ flexGrow: restShare, flexBasis: 0 }} />
+        <View className={styles.rest()} style={{ flexGrow: restShare }} />
       </View>
       <MarkReadingOutput {...outputProps} />
     </View>
@@ -238,7 +242,7 @@ export function BreakdownBar({
           >
             <BreakdownRow layout={layout} withTooltips={false} />
           </View>
-          <View style={{ flexGrow: restShare, flexBasis: 0 }} />
+          <View className={styles.rest()} style={{ flexGrow: restShare }} />
         </>
       )}
     </View>

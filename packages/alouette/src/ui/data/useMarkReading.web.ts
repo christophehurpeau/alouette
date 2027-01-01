@@ -63,8 +63,13 @@ export function useMarkReading({
   const [pointedKey, setPointedKey] = useState<string>();
   const [focusedKey, setFocusedKey] = useState<string>();
   const [lastReadKey, setLastReadKey] = useState<string>();
+  /** A mark has the focus, which the mouse and Escape leave unread. */
+  const [hasFocus, setHasFocus] = useState(false);
   const isPressOnSurfaceRef = useRef(false);
   const touchRef = useRef<Touch>(undefined);
+  /** The panel was opened by a press: the finger or the pen that lifts leaves it. */
+  const isOpenedByPressRef = useRef(false);
+  const isMouseOverRef = useRef(false);
   /** Closed by Escape under the mouse: it stays closed until the mouse reads another mark. */
   const dismissedKeyRef = useRef<string>(undefined);
   const endPointing = useCallback(() => {
@@ -98,13 +103,15 @@ export function useMarkReading({
   });
 
   const onPointerMove = useEffectEvent((event: PointerEvent): void => {
-    if (event.pointerType !== "touch") {
+    const touch = touchRef.current;
+    if (!touch) {
+      // The mouse, or a pen over the screen.
+      isMouseOverRef.current = true;
+      isOpenedByPressRef.current = false;
       readWithPointer(event);
       return;
     }
     // A browser sends a move or two before it takes the finger for a scroll.
-    const touch = touchRef.current;
-    if (!touch) return;
     touch.kind = resolveTouchKind(
       touch.kind,
       event.clientX - touch.startX,
@@ -115,10 +122,11 @@ export function useMarkReading({
 
   const onPointerUp = useEffectEvent((event: PointerEvent): void => {
     const touch = touchRef.current;
-    if (!touch || event.pointerType !== "touch") return;
     touchRef.current = undefined;
     // A tap reads as it ends: until then it can be the start of a scroll.
-    if (touch.kind !== "scroll") readWithPointer(event);
+    if (!touch || touch.kind === "scroll") return;
+    isOpenedByPressRef.current = true;
+    readWithPointer(event);
   });
 
   const readWithKeyboard = useEffectEvent((mark: HTMLElement): void => {
@@ -131,6 +139,7 @@ export function useMarkReading({
   const onFocusIn = useEffectEvent((event: FocusEvent): void => {
     if (!surface) return;
     const mark = event.target as HTMLElement;
+    setHasFocus(true);
     setLastReadKey(marks[readMarkElements(surface).indexOf(mark)]?.key);
     // A click leaves the focus behind: only the keyboard focus reads.
     if (mark.matches(":focus-visible")) readWithKeyboard(mark);
@@ -162,9 +171,9 @@ export function useMarkReading({
       (event) => {
         dismissedKeyRef.current = undefined;
         touchRef.current =
-          event.pointerType === "touch"
-            ? { startX: event.clientX, startY: event.clientY, kind: "tap" }
-            : undefined;
+          event.pointerType === "mouse"
+            ? undefined
+            : { startX: event.clientX, startY: event.clientY, kind: "tap" };
       },
       options,
     );
@@ -181,8 +190,9 @@ export function useMarkReading({
       "pointerleave",
       (event) => {
         dismissedKeyRef.current = undefined;
-        // A finger that lifts leaves the panel open, to be read.
-        if (event.pointerType !== "touch") hoverEnd.schedule();
+        isMouseOverRef.current = false;
+        if (event.pointerType === "touch" || isOpenedByPressRef.current) return;
+        hoverEnd.schedule();
       },
       options,
     );
@@ -191,6 +201,7 @@ export function useMarkReading({
     surface.addEventListener(
       "focusout",
       () => {
+        setHasFocus(false);
         setFocusedKey(undefined);
       },
       options,
@@ -207,17 +218,14 @@ export function useMarkReading({
     ) {
       setPointedKey(undefined);
     }
-    if (
-      focusedKey === undefined ||
-      findMarkIndex(marks, focusedKey) !== undefined
-    ) {
-      return;
-    }
-    setFocusedKey(undefined);
+    if (!hasFocus || findMarkIndex(marks, lastReadKey) !== undefined) return;
+    setHasFocus(false);
     // The focus went with the mark, and the keyboard with it.
     if (surface && document.activeElement === document.body) {
-      readMarkElements(surface)[tabStopIndex]?.focus();
+      readMarkElements(surface)[tabStopIndex]?.focus({ preventScroll: true });
     }
+    // Closed by Escape, the panel does not come back with the focus.
+    if (focusedKey === undefined) setFocusedKey(undefined);
   });
   useLayoutEffect(() => {
     leaveMissingMarks();
@@ -259,12 +267,18 @@ export function useMarkReading({
             : undefined,
         onClose: (reason) => {
           if (reason === "outsidePress" && isPressOnSurfaceRef.current) return;
-          if (reason === "escape") dismissedKeyRef.current = pointedKey;
+          // Not from the panel: the next visit opens it again.
+          if (reason === "escape" && isMouseOverRef.current) {
+            dismissedKeyRef.current = pointedKey;
+          }
           hoverEnd.cancel();
           setPointedKey(undefined);
           setFocusedKey(undefined);
         },
-        onPointerEnter: hoverEnd.cancel,
+        onPointerEnter: () => {
+          isMouseOverRef.current = false;
+          hoverEnd.cancel();
+        },
         onPointerLeave: hoverEnd.schedule,
       },
     },

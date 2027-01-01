@@ -319,6 +319,7 @@ function CleanedStorage(): ReactNode {
   return (
     <>
       <BreakdownBar
+        max={200}
         aria-label="Cleaned storage"
         parts={storageParts({ photos, videos: 50 })}
       />
@@ -433,6 +434,7 @@ export const BreakdownBarTestsStory: ThisStory = {
 
     // Nothing to read one by one, so nothing to reach.
     await expect(canvas.queryByRole("grid")).toBeNull();
+    await expect(barOf("Three parts")).not.toHaveAttribute("tabindex");
     await expect(barOf("Three parts").querySelector("[tabindex]")).toBeNull();
     // The hidden bar leaves its legend alone, in its colors.
     const list = canvas.getByRole("list");
@@ -445,6 +447,11 @@ export const BreakdownBarTestsStory: ThisStory = {
     );
 
     await userEvent.click(canvas.getByRole("button", { name: "Clean up" }));
+    // The end of the bar moves, as the parts do.
+    const end = marksOf(barOf("Cleaned storage")).at(-1)!;
+    await expect(end.getBoundingClientRect().right).toBeLessThan(
+      barOf("Cleaned storage").getBoundingClientRect().right - 20,
+    );
     await waitFor(async () => {
       finishAnimations();
       await expectWidths("Cleaned storage", [225, 75]);
@@ -479,27 +486,30 @@ function centerOf(element: HTMLElement): Coordinates {
 }
 
 /**
- * The pointer events of a finger, alone: those of `userEvent` also move the
+ * The pointer events of a finger or a pen, alone: those of `userEvent` also move the
  * focus, which a browser takes here for the one of the keyboard.
  */
 async function touch(
   target: HTMLElement,
   [start, ...moves]: [Coordinates, ...Coordinates[]],
+  pointerType: "pen" | "touch" = "touch",
 ): Promise<void> {
-  const pointerType = "touch";
   await fireEvent.pointerDown(target, { pointerType, ...start });
   for (const move of moves) {
     await fireEvent.pointerMove(target, { pointerType, ...move });
   }
   const end = moves.at(-1) ?? start;
   await fireEvent.pointerUp(target, { pointerType, ...end });
+  await fireEvent.pointerLeave(target, { pointerType, ...end });
 }
 
-type StorageOrder = "given" | "reversed" | "withoutVideos";
+type StorageOrder = "given" | "morePhotos" | "reversed" | "withoutVideos";
 
 function orderParts(order: StorageOrder): BreakdownPart[] {
   const parts = storageParts({ photos: 50, videos: 30, documents: 20 });
   switch (order) {
+    case "morePhotos":
+      return storageParts({ photos: 400, videos: 30, documents: 20 });
     case "reversed":
       return parts.toReversed();
     case "withoutVideos":
@@ -518,6 +528,12 @@ function ChangingVotes(): ReactNode {
         withTooltips
         aria-label="100 GB in three types"
         parts={orderParts(order)}
+      />
+      <Button
+        text="Add photos"
+        onPress={() => {
+          setOrder("morePhotos");
+        }}
       />
       <Button
         text="Reverse"
@@ -563,6 +579,8 @@ export const BreakdownBarReadingTestsStory: ThisStory = {
     // One Tab stop, the arrows inside, without wrapping.
     await userEvent.tab();
     await expect(photos).toHaveFocus();
+    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+    await expect(photos).toHaveFocus();
     await expect(getComputedStyle(photos).outlineWidth).toBe("2px");
     await expectPanel("Photos, 50 GB");
     await userEvent.keyboard("{ArrowLeft}");
@@ -591,12 +609,15 @@ export const BreakdownBarReadingTestsStory: ThisStory = {
 
     // Out, then back on the part last read.
     await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Reverse" })).toHaveFocus();
+    await expect(
+      canvas.getByRole("button", { name: "Add photos" }),
+    ).toHaveFocus();
     await expectNoPanel();
     await userEvent.tab({ shift: true });
     await expect(videos).toHaveFocus();
 
     // The stop follows its part when the data changes.
+    await userEvent.tab();
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
     await waitFor(() =>
@@ -631,6 +652,26 @@ export const BreakdownBarReadingTestsStory: ThisStory = {
     await expect(queryPanel()).toBeNull();
     await userEvent.pointer({ target: videos, coords: centerOf(videos) });
     await expectPanel("Videos, 30 GB");
+    // Or until it comes back, or presses.
+    await userEvent.keyboard("{Escape}");
+    await expectNoPanel();
+    await userEvent.unhover(videos);
+    await userEvent.pointer({ target: videos, coords: centerOf(videos) });
+    await expectPanel("Videos, 30 GB");
+    await userEvent.keyboard("{Escape}");
+    await expectNoPanel();
+    await fireEvent.pointerDown(videos, { pointerType: "mouse" });
+    await userEvent.pointer({
+      target: videos,
+      coords: { ...centerOf(videos), clientY: clientY + 2 },
+    });
+    await expectPanel("Videos, 30 GB");
+    // Escape from the panel does not keep the part closed on the next visit.
+    await userEvent.hover(queryPanel()!);
+    await userEvent.keyboard("{Escape}");
+    await expectNoPanel();
+    await userEvent.pointer({ target: videos, coords: centerOf(videos) });
+    await expectPanel("Videos, 30 GB");
     await userEvent.unhover(videos);
     await expectNoPanel();
   },
@@ -660,6 +701,14 @@ export const BreakdownBarTouchTestsStory: ThisStory = {
       { ...overPhotos, clientY: overPhotos.clientY + 40 },
     ]);
     await expect(queryPanel()).toBeNull();
+    // Nor one the browser takes for its own gesture.
+    await fireEvent.pointerDown(photos, {
+      pointerType: "touch",
+      ...overPhotos,
+    });
+    await fireEvent.pointerCancel(photos, { pointerType: "touch" });
+    await fireEvent.pointerUp(photos, { pointerType: "touch", ...overPhotos });
+    await expect(queryPanel()).toBeNull();
 
     // A tap reads the part under the finger.
     await touch(videos, [centerOf(videos)]);
@@ -676,6 +725,20 @@ export const BreakdownBarTouchTestsStory: ThisStory = {
 
     await touch(canvasElement, [{ clientX: 0, clientY: 0 }]);
     await expectNoPanel();
+
+    // So does the tap of a pen, whose panel stays once it has left.
+    await touch(videos, [centerOf(videos)], "pen");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    await expectPanel("Videos, 30 GB");
+
+    // A part that left the data is not read by itself when it comes back.
+    canvas.getByRole("button", { name: "Delete the videos" }).click();
+    await expectNoPanel();
+    canvas.getByRole("button", { name: "Reverse" }).click();
+    await canvas.findByRole("gridcell", { name: "Videos, 30 GB" });
+    await expect(queryPanel()).toBeNull();
   },
 };
 
@@ -699,6 +762,15 @@ export const BreakdownBarChangeTestsStory: ThisStory = {
           />
           <View className="size-[32px] bg-lowered" />
         </View>
+        <View className="w-[352px]">
+          <BreakdownBar
+            withTooltips
+            aria-label="With a height"
+            className="h-[12px]"
+            parts={storageParts({ photos: 50, videos: 50 })}
+          />
+          <Text>After the bar</Text>
+        </View>
       </Story.Section>
     </Story>
   ),
@@ -721,16 +793,25 @@ export const BreakdownBarChangeTestsStory: ThisStory = {
     await userEvent.unhover(documents);
     await expectPanel("Photos, 50 GB");
 
-    // The panel is beside its part once the widths have moved.
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-    await expectPanel("Documents, 20 GB");
-    canvas.getByRole("button", { name: "Delete the videos" }).click();
+    // The panel follows its part to the end of the move.
+    await userEvent.keyboard("{ArrowRight}");
+    await expectPanel("Videos, 30 GB");
+    const videosBefore = getPart("Videos, 30 GB");
+    const leftBefore = videosBefore.getBoundingClientRect().left;
+    canvas.getByRole("button", { name: "Add photos" }).click();
     await waitFor(async () => {
       finishAnimations();
-      await expect(queryPanel()!.getBoundingClientRect().left).toBeCloseTo(
-        documents.getBoundingClientRect().left,
-        0,
-      );
+      const { left } = videosBefore.getBoundingClientRect();
+      await expect(left).toBeGreaterThan(leftBefore + 20);
+      // Lined up with the start of the part, or with its end near the edge.
+      const { right } = videosBefore.getBoundingClientRect();
+      const panelRect = queryPanel()!.getBoundingClientRect();
+      await expect(
+        Math.min(
+          Math.abs(panelRect.left - left),
+          Math.abs(panelRect.right - right),
+        ),
+      ).toBeLessThan(1);
     });
 
     // The focus stays in the bar when its part leaves the data.
@@ -738,15 +819,35 @@ export const BreakdownBarChangeTestsStory: ThisStory = {
     const videos = await within(grid).findByRole("gridcell", {
       name: "Videos, 30 GB",
     });
-    await userEvent.keyboard("{ArrowRight}");
     await expect(videos).toHaveFocus();
     canvas.getByRole("button", { name: "Delete the videos" }).click();
     await waitFor(() => expect(getPart("Photos, 50 GB")).toHaveFocus());
     await expectPanel("Photos, 50 GB");
 
-    const bar = canvas.getByRole("grid", { name: "In a row" });
-    await expect(bar.getBoundingClientRect().width).toBe(352);
-    await expect(bar.getBoundingClientRect().height).toBe(32);
+    // Closed by Escape, the panel does not come back with the focus.
+    await userEvent.keyboard("{Escape}");
+    await expectNoPanel();
+    canvas.getByRole("button", { name: "Add photos" }).click();
+    await waitFor(() => expect(getPart("Photos, 400 GB")).toHaveFocus());
+    await userEvent.keyboard("{ArrowRight}{Escape}");
+    await expect(getPart("Videos, 30 GB")).toHaveFocus();
+    canvas.getByRole("button", { name: "Delete the videos" }).click();
+    await waitFor(() => expect(getPart("Photos, 50 GB")).toHaveFocus());
+    await expectNoPanel();
+
+    for (const name of ["In a row", "With a height"]) {
+      const { width, height } = canvas
+        .getByRole("grid", { name })
+        .getBoundingClientRect();
+      await expect(width).toBe(352);
+      await expect(height).toBe(32);
+    }
+    const next = canvas.getByText("After the bar").getBoundingClientRect();
+    await expect(next.top).toBeGreaterThanOrEqual(
+      canvas
+        .getByRole("grid", { name: "With a height" })
+        .getBoundingClientRect().bottom,
+    );
   },
 };
 
