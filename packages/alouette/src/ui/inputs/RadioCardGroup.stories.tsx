@@ -380,6 +380,18 @@ export const TestsDisabledRadioCardGroupStory: ThisStory = {
       getComputedStyle(getRing(privateCard)).borderTopColor,
     ).not.toBe(privateGround);
 
+    // The ring and the description are as readable as the label.
+    const labelColor = getComputedStyle(
+      within(privateCard).getByText("Privé"),
+    ).color;
+    await expect(getComputedStyle(getRing(privateCard)).borderTopColor).toBe(
+      labelColor,
+    );
+    await expect(
+      getComputedStyle(within(privateCard).getByText("Accessible à toi seul"))
+        .color,
+    ).toBe(labelColor);
+
     // A selected disabled card keeps both its ring and its dot.
     await expect(sharedCard).toHaveAttribute("aria-checked", "true");
     const sharedGround = getComputedStyle(sharedCard).backgroundColor;

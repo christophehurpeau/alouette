@@ -126,6 +126,19 @@ worded by `errorToMessage`.
 On a conflict the editor shows what the file holds now against the draft, and
 the notice offers to keep the edits or to discard them.
 
+### Before the page closes
+
+`onDirtyChange` tells a host that closing would lose something: a draft the file
+does not hold, or a conflict to resolve. Give each file its own `key`: a new
+`source` keeps the draft.
+
+```tsx
+<EditableFile key={path} {...fileProps} onDirtyChange={setUnsaved} />
+```
+
+It is called on a change only, starting from `false`, and with `false` when an
+unsaved file unmounts. With several files, keep one value per file.
+
 ## Two versions compared
 
 `compareTo` is another version of the text. The editor marks in place the lines

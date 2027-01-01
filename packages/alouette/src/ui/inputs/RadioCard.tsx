@@ -31,10 +31,11 @@ const radioCardVariants = tv({
     variant: { tonal: {}, outlined: {} },
     selected: { true: {}, false: {} },
     disabled: {
+      // One ink for all: `disabled-muted` is lost on both grounds in dark mode.
       true: {
-        icon: "text-disabled-muted",
+        icon: "text-disabled-sharp",
         label: "text-disabled-sharp",
-        description: "text-disabled-muted",
+        description: "text-disabled-sharp",
       },
       false: {},
     },
@@ -152,7 +153,11 @@ export function RadioCard({
               </Text>
             ) : null}
           </View>
-          <RadioIndicator selected={selected} disabled={isDisabled} />
+          <RadioIndicator
+            selected={selected}
+            disabledInk="sharp"
+            disabled={isDisabled}
+          />
         </PressableBox>
       </SelectionAccentScope>
     </DefaultAccentScope>

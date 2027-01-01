@@ -580,3 +580,79 @@ export const EditableFileShortcutStory: ThisStory = {
     );
   },
 };
+
+const reportDirty = fn();
+
+/** A listener made anew at each render, and a file which can be closed. */
+function DirtyChangeCase(): ReactNode {
+  const [renders, setRenders] = useState(0);
+  const [open, setOpen] = useState(true);
+  return (
+    <Box className="surface surface-sm gap-xs">
+      <Button
+        text={`Render again (${String(renders)})`}
+        onPress={() => {
+          setRenders(renders + 1);
+        }}
+      />
+      <Button
+        text="Close the file"
+        onPress={() => {
+          setOpen(false);
+        }}
+      />
+      {open ? (
+        <ConfigFile
+          onDirtyChange={(dirty) => {
+            reportDirty(dirty);
+          }}
+        />
+      ) : null}
+    </Box>
+  );
+}
+
+export const EditableFileDirtyChangeStory: ThisStory = {
+  name: "EditableFile Dirty Change",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Dirty change">
+        <DirtyChangeCase />
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    reportDirty.mockClear();
+    const canvas = within(canvasElement);
+    const press = async (name: RegExp | string): Promise<void> => {
+      await userEvent.click(await canvas.findByRole("button", { name }));
+    };
+    const expectReports = (...reports: boolean[]): Promise<void> =>
+      waitFor(async () => {
+        await expect(reportDirty.mock.calls).toEqual(
+          reports.map((dirty) => [dirty]),
+        );
+      });
+
+    await expectSaveDisabled(canvasElement);
+    await expectReports();
+
+    await userEvent.click(editorOf(canvasElement));
+    await userEvent.keyboard("  ");
+    await expectReports(true);
+    await press(/^Render again/);
+    await expect(
+      await canvas.findByRole("button", { name: "Render again (1)" }),
+    ).toBeVisible();
+    await expectReports(true);
+
+    await press("Revert");
+    await expectReports(true, false);
+
+    await userEvent.click(editorOf(canvasElement));
+    await userEvent.keyboard(" ");
+    await expectReports(true, false, true);
+    await press("Close the file");
+    await expectReports(true, false, true, false);
+  },
+};
