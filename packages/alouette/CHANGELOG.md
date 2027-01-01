@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.8.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.7.0...alouette%4027.8.0) (2027-01-01)
+
+### Features
+
+* **alouette-file-tree:** press the selected file again, disabled and emphasized files, decoration tooltip ([#699](https://github.com/christophehurpeau/alouette/issues/699))
+* **alouette-markdown:** add Markdown ([#709](https://github.com/christophehurpeau/alouette/issues/709))
+* **alouette:** add ScrollMap ([#689](https://github.com/christophehurpeau/alouette/issues/689))
+* **alouette:** add SearchList ([#696](https://github.com/christophehurpeau/alouette/issues/696))
+* **alouette:** add Stat ([#636](https://github.com/christophehurpeau/alouette/issues/636))
+* **alouette:** add TableOfContents ([#664](https://github.com/christophehurpeau/alouette/issues/664))
+* **alouette:** add Toolbar ([#645](https://github.com/christophehurpeau/alouette/issues/645))
+* **alouette:** same text sizes on native and web, text-base by default ([#695](https://github.com/christophehurpeau/alouette/issues/695))
+* **alouette:** show which option a SearchList is selecting, add renderTrailing ([#708](https://github.com/christophehurpeau/alouette/issues/708))
+
+### Bug Fixes
+
+* **alouette:** follow the scroll of body in TableOfContents ([#702](https://github.com/christophehurpeau/alouette/issues/702))
+* **alouette:** keep paging and inversion on a screen list with chrome ([#703](https://github.com/christophehurpeau/alouette/issues/703))
+* **alouette:** put the rows of a screen list with chrome in a main landmark ([#701](https://github.com/christophehurpeau/alouette/issues/701))
+* **deps:** update dependency downshift to v9.7.5 ([#676](https://github.com/christophehurpeau/alouette/issues/676))
+* **deps:** update dependency tailwind-variants to v4.2.1 ([#672](https://github.com/christophehurpeau/alouette/issues/672))
+
 ## [27.7.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.6.0...alouette%4027.7.0) (2026-12-31)
 
 ### Features
