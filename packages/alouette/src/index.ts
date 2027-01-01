@@ -384,6 +384,8 @@ export type { EditableInlineProps } from "./ui/data/EditableInline";
 export { EditableInline } from "./ui/data/EditableInline";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
+export type { BreakdownBarProps, BreakdownPart } from "./ui/data/BreakdownBar";
+export { BreakdownBar } from "./ui/data/BreakdownBar";
 export type { ChartLegendEntry, ChartLegendProps } from "./ui/data/ChartLegend";
 export { ChartLegend } from "./ui/data/ChartLegend";
 export type { ChartSeries } from "./ui/data/chartSeries";
