@@ -31,6 +31,7 @@ chart, or the marks are invisible.
 | a quota and what fills it                           | `BreakdownBar` with a "Free" part in `bg-mark-neutral` |
 | rows compared with each other, each one split       | a `BreakdownBar` per row, all with the same `max`      |
 | what the colors of a chart of the app's own are for | `ChartLegend`                                          |
+| values ranked, one bar per row for one value        | rows of the app's own: they are not parts of a total   |
 | one key figure and how it moved                     | `Stat` (alouette-data/SKILL.md)                        |
 | the completion of a task                            | `LinearProgress` (alouette-feedback/SKILL.md)          |
 
