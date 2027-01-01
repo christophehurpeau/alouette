@@ -89,7 +89,7 @@ jobs:
 
       - name: Size and public API
         run: |
-          for name in alouette alouette-dnd alouette-editor alouette-file-tree alouette-files; do
+          for name in alouette alouette-dnd alouette-editor alouette-file-tree alouette-files alouette-markdown; do
             pnpm exec reviewtools size --project "$name" --modules "packages/$name/dist/*-browser.es.js"
           done
           pnpm exec reviewtools api --project alouette packages/alouette/dist/definitions/index.d.ts
@@ -97,6 +97,7 @@ jobs:
           pnpm exec reviewtools api --project alouette-editor packages/alouette-editor/dist/definitions/index.d.ts
           pnpm exec reviewtools api --project alouette-file-tree packages/alouette-file-tree/dist/definitions/index.d.ts
           pnpm exec reviewtools api --project alouette-files packages/alouette-files/dist/definitions/{file-input,image-picker}.d.ts
+          pnpm exec reviewtools api --project alouette-markdown packages/alouette-markdown/dist/definitions/index.d.ts
 
       - name: Install Playwright chromium
         run: pnpm --dir packages/storybook-native-app exec playwright install --with-deps --only-shell chromium

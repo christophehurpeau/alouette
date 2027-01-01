@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { parseBlocks } from "./parseBlocks.ts";
+import { settleMarkdown } from "./settleMarkdown.ts";
+
+describe("settleMarkdown", () => {
+  it.each([
+    ["some **bold te", "some **bold te**"],
+    ["some **", "some"],
+    ["some **bold*", "some **bold**"],
+    ["some **bold**", "some **bold**"],
+    ["run `pnpm te", "run `pnpm te`"],
+    ["run `", "run"],
+    ["see [the doc](https://exa", "see the doc"],
+    ["see [the do", "see the do"],
+    ["see [the doc]", "see the doc"],
+    ["see [the doc](https://a.b) now", "see [the doc](https://a.b) now"],
+    ["an image ![alt](https://a", "an image alt"],
+    ["2 * 3 and a*b", "2 * 3 and a*b"],
+    ["**a *b", "**a *b***"],
+    ["a\\*b", "a\\*b"],
+    ["- **one**\n- **tw", "- **one**\n- **tw**"],
+  ])("closes the sentence of %j", (text, settled) => {
+    expect(settleMarkdown(text)).toBe(settled);
+  });
+
+  it.each([
+    ["text\n-", "text"],
+    ["text\n\n##", "text\n"],
+    ["text\n``", "text"],
+    ["- one\n- ", "- one"],
+    ["- one\n- [", "- one"],
+    ["1. one\n2", "1. one"],
+    ["text\n\n> [", "text\n"],
+    ["text\n\n> [!NOT", "text\n"],
+    ["text\n\n> [!NOTE]", "text\n"],
+  ])("holds the marker of %j", (text, settled) => {
+    expect(settleMarkdown(text)).toBe(settled);
+  });
+
+  it("leaves what is in a fence, but its closing", () => {
+    const code = "```ts\nconst a = **b;\n- ";
+    expect(settleMarkdown(code)).toBe(code);
+    expect(settleMarkdown("```ts\na\n``")).toBe("```ts\na");
+  });
+
+  it("holds every marker that ends the text", () => {
+    expect(settleMarkdown("some ~~***~~*")).toBe("some");
+    expect(settleMarkdown("**some *~~")).toBe("**some**");
+  });
+
+  it("does not choke on a text of markers", () => {
+    const markers = "~~*".repeat(5000);
+    const startedAt = performance.now();
+    expect(settleMarkdown(`a ${markers}`)).toBe("a");
+    expect(settleMarkdown(`a ${markers}b`)).toBe(`a ${markers}b`);
+    expect(performance.now() - startedAt).toBeLessThan(500);
+  });
+
+  it.each(["\nHello", "\n\nHello **you"])(
+    "comes to an end on %j, which starts with a line break",
+    (text) => {
+      expect(settleMarkdown(text)).toMatch(/^\n+Hello/);
+    },
+  );
+
+  it("shows a table as soon as its header is complete", () => {
+    const table = "| Name | Use |\n| --- | --- |\n| a | b |";
+    const types = new Set<string>();
+    for (let end = 1; end <= table.length; end += 1) {
+      const settled = settleMarkdown(table.slice(0, end));
+      for (const { type } of parseBlocks(settled) ?? []) types.add(type);
+    }
+    expect([...types]).toEqual(["table"]);
+  });
+});
