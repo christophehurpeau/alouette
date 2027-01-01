@@ -52,9 +52,12 @@ function ProjectRow({ option }: { option: ProjectOption }): ReactNode {
           {option.value}
         </Text>
       </View>
-      <Text className="text-xs text-muted">{option.updated}</Text>
     </>
   );
+}
+
+function ProjectUpdated({ option }: { option: ProjectOption }): ReactNode {
+  return <Text className="text-xs text-muted">{option.updated}</Text>;
 }
 
 function ProjectList(
@@ -130,23 +133,38 @@ export const SearchListVariantsStory: ThisStory = {
           <ProjectList />
         </View>
       </Story.Section>
+      <Story.Section title="Trailing">
+        <ProjectList
+          renderTrailing={(option) => <ProjectUpdated option={option} />}
+        />
+      </Story.Section>
       <Story.Section title="Custom rows">
         <ProjectList
           renderOption={(option) => <ProjectRow option={option} />}
+          renderTrailing={(option) => <ProjectUpdated option={option} />}
         />
       </Story.Section>
-      <Story.Section title="Busy">
+      <Story.Section title="Selecting">
         <StoryGrid.Row flexWrap>
           <StoryGrid.Col title="label">
             <View className="w-[320px]">
-              <ProjectList busyValue="/work/lark" />
+              <ProjectList selectingValue="/work/lark" />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="trailing">
+            <View className="w-[320px]">
+              <ProjectList
+                selectingValue="/work/lark"
+                renderTrailing={(option) => <ProjectUpdated option={option} />}
+              />
             </View>
           </StoryGrid.Col>
           <StoryGrid.Col title="custom rows">
             <View className="w-[320px]">
               <ProjectList
-                busyValue="/work/lark"
+                selectingValue="/work/lark"
                 renderOption={(option) => <ProjectRow option={option} />}
+                renderTrailing={(option) => <ProjectUpdated option={option} />}
               />
             </View>
           </StoryGrid.Col>
@@ -199,6 +217,7 @@ export const SearchListVariantsStory: ThisStory = {
           defaultQuery="work/l"
           filterOption={(option, query) => option.value.includes(query)}
           renderOption={(option) => <ProjectRow option={option} />}
+          renderTrailing={(option) => <ProjectUpdated option={option} />}
         />
       </Story.Section>
       <Story.Section title="Empty">
@@ -241,6 +260,7 @@ export const SearchListVariantsStory: ThisStory = {
           <StoryGrid.Col title="custom rows">
             <LongLabelList
               renderOption={(option) => <ProjectRow option={option} />}
+              renderTrailing={(option) => <ProjectUpdated option={option} />}
             />
           </StoryGrid.Col>
         </StoryGrid.Row>
@@ -353,6 +373,29 @@ function ServerSearchDemo(): ReactNode {
   );
 }
 
+function SelectingDemo(): ReactNode {
+  const [selectingValue, setSelectingValue] = useState<string | null>(
+    "/work/lark",
+  );
+  return (
+    <>
+      <ProjectList
+        aria-label="Selecting"
+        selectingValue={selectingValue}
+        renderTrailing={(option) => <ProjectUpdated option={option} />}
+        onSelect={onSelect}
+        onSubmit={onSubmit}
+      />
+      <Button
+        text="Settle"
+        onPress={() => {
+          setSelectingValue(null);
+        }}
+      />
+    </>
+  );
+}
+
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
@@ -376,14 +419,8 @@ export const SearchListTestsStory: ThisStory = {
           onSubmit={onSubmit}
         />
       </Story.Section>
-      <Story.Section title="Busy">
-        <SearchList
-          aria-label="Busy"
-          options={projects}
-          busyValue="/work/lark"
-          onSelect={onSelect}
-          onSubmit={onSubmit}
-        />
+      <Story.Section title="Selecting">
+        <SelectingDemo />
       </Story.Section>
       <Story.Section title="Refreshed">
         <RefreshedDemo />
@@ -526,20 +563,53 @@ export const SearchListTestsStory: ThisStory = {
       },
     );
 
-    await step("nothing is chosen while an option is busy", async () => {
-      onSelect.mockClear();
-      onSubmit.mockClear();
-      const busyList = within(canvas.getByRole("listbox", { name: "Busy" }));
-      await expect(
-        busyList.getByRole("option", { name: "lark" }),
-      ).toHaveAttribute("aria-busy", "true");
-      await userEvent.click(busyList.getByRole("option", { name: "sparrow" }));
+    await step(
+      "nothing is chosen while an option is being selected",
+      async () => {
+        onSelect.mockClear();
+        onSubmit.mockClear();
+        const selectingList = within(
+          canvas.getByRole("listbox", { name: "Selecting" }),
+        );
+        const lark = selectingList.getByRole("option", { name: "lark" });
+        const sparrow = selectingList.getByRole("option", { name: "sparrow" });
+        await expect(lark).toHaveAttribute("aria-busy", "true");
+        await expect(sparrow).toHaveAttribute("aria-disabled", "true");
+        await userEvent.hover(lark);
+        await expectHighlighted(
+          canvas.getByRole("combobox", { name: "Selecting" }),
+          "alouette",
+        );
+        await userEvent.click(lark);
+        await userEvent.click(sparrow, { pointerEventsCheck: 0 });
+        await userEvent.type(
+          canvas.getByRole("combobox", { name: "Selecting" }),
+          "{Enter}penguin{Enter}",
+        );
+        await expect(onSelect).not.toHaveBeenCalled();
+        await expect(onSubmit).not.toHaveBeenCalled();
+      },
+    );
+
+    await step("the spinner leaves the row as it was", async () => {
       await userEvent.type(
-        canvas.getByRole("combobox", { name: "Busy" }),
-        "{Enter}penguin{Enter}",
+        canvas.getByRole("combobox", { name: "Selecting" }),
+        "{Escape}",
       );
-      await expect(onSelect).not.toHaveBeenCalled();
-      await expect(onSubmit).not.toHaveBeenCalled();
+      const selectingList = within(
+        canvas.getByRole("listbox", { name: "Selecting" }),
+      );
+      const labelWidth = (): number =>
+        selectingList.getByText("lark").getBoundingClientRect().width;
+      const whileSelecting = labelWidth();
+      await userEvent.click(canvas.getByRole("button", { name: "Settle" }));
+      await expect(
+        selectingList.getByRole("option", { name: "lark" }),
+      ).not.toHaveAttribute("aria-busy");
+      await expect(
+        selectingList.getByRole("option", { name: "sparrow" }),
+      ).not.toHaveAttribute("aria-disabled", "true");
+      await expect(labelWidth()).toBe(whileSelecting);
     });
 
     await step("the highlight follows its option in a new order", async () => {

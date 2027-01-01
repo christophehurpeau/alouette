@@ -173,7 +173,7 @@ import { SearchList } from "alouette";
   placeholder="Search a project"
   options={projects.map(({ path, name }) => ({ value: path, label: name }))}
   onSelect={({ value }) => open(value)}
-  busyValue={openingPath}
+  selectingValue={openingPath}
   emptyLabel="No project"
 />;
 ```
@@ -187,7 +187,10 @@ import { SearchList } from "alouette";
   stays on an option of the previous results and Enter opens it. Set it as soon as
   the query changes, a debounce included.
 - `renderOption` draws a row, its `label` staying the accessible name.
-- `busyValue` puts a spinner on the option being acted on and ignores the others.
+- `renderTrailing` draws the end of a row: a date, a count. Keep it out of
+  `renderOption`, so that the spinner takes its place.
+- `selectingValue` puts a spinner on the option being acted on, dims the others and
+  ignores them. Never pass them as `disabled` meanwhile.
 - `emptyContent` replaces `emptyLabel` with skeletons, an `EmptyState` or an error.
 - `children` go between the field and the list: filters, the current directory.
 - `onSubmit` gets the query on Enter when no option is left: a path typed in full.
