@@ -882,7 +882,7 @@ The multi-select counterparts mirror this on `MultiSelectionContext.tsx`
 `CheckboxCardGroup`/`CheckboxCard`. A
 `Checkbox` outside a group is a standalone boolean (`checked` /
 `defaultChecked` / `onValueChange`, via `useControllableChecked`, shared with
-`Switch`).
+`Switch` and `CheckboxButton`, the button that draws the checkbox's box).
 
 `NavBarItem` is the exception to `value`: its identity is `href`, which
 react-native-web turns into a real `<a>` (native ignores it) — so expo Router's

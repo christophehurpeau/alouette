@@ -73,6 +73,9 @@ end of its toolbar.
 
 `MarkdownEditor` and `EditableFile` take `labels`, in English by default.
 
+`EditableFile` takes `onDirtyChange`, for the app to ask before the page closes
+on an unsaved edit.
+
 ## Colors
 
 The code tokens, the alerts, the links and the highlights are inked from

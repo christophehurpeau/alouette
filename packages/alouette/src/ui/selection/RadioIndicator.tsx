@@ -14,12 +14,8 @@ const radioIndicatorVariants = tv({
       false: { dot: "scale-0" },
     },
     disabled: {
-      // The row's disabled ink, not `interactive-outlined-disabled`: that token
-      // is also the disabled tonal card's ground, where the ring would vanish.
-      true: {
-        ring: "border-disabled-muted",
-        dot: "bg-disabled-muted",
-      },
+      // The ink is `disabledInk`'s.
+      true: {},
       // The accent's interactive foreground, selected or not, reacting to the
       // `group` on the pressable around it. Not `interactive-filled-*`: those
       // are grounds, and in dark mode the filled hover is the tonal hover
@@ -33,15 +29,34 @@ const radioIndicatorVariants = tv({
       true: {},
       false: {},
     },
+    disabledInk: { muted: {}, sharp: {} },
   },
   compoundVariants: [
+    // The row's disabled ink, not `interactive-outlined-disabled`: that token
+    // is also the disabled tonal card's ground, where the ring would vanish.
+    {
+      disabled: true,
+      disabledInk: "muted",
+      class: { ring: "border-disabled-muted", dot: "bg-disabled-muted" },
+    },
+    // `disabled-muted` is lost on a card's grounds in dark mode: the ring takes
+    // the ink of the label.
+    {
+      disabled: true,
+      disabledInk: "sharp",
+      class: { ring: "border-disabled-sharp", dot: "bg-disabled-sharp" },
+    },
     {
       withPressEffect: true,
       disabled: false,
       class: { ring: "group-active:translate-y-px" },
     },
   ],
-  defaultVariants: { disabled: false, withPressEffect: false },
+  defaultVariants: {
+    disabled: false,
+    withPressEffect: false,
+    disabledInk: "muted",
+  },
 });
 
 export interface RadioIndicatorProps {
@@ -49,6 +64,11 @@ export interface RadioIndicatorProps {
   disabled?: boolean;
   /** Takes the row's press on the ring alone, for a row that does not move. */
   withPressEffect?: boolean;
+  /**
+   * The ink of the disabled ring, `muted` by default. `sharp` on the ground of
+   * a card, which hides a muted ring in dark mode.
+   */
+  disabledInk?: "muted" | "sharp";
 }
 
 /**
@@ -61,11 +81,13 @@ export function RadioIndicator({
   selected,
   disabled,
   withPressEffect,
+  disabledInk,
 }: RadioIndicatorProps): ReactNode {
   const styles = radioIndicatorVariants({
     selected,
     disabled,
     withPressEffect,
+    disabledInk,
   });
   return (
     <SelectionIndicatorAccentScope>

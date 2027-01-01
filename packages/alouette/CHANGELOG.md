@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.12.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.11.0...alouette%4027.12.0) (2027-01-01)
+
+### Features
+
+* **alouette:** add SheetWithTabs, the panels beside a screen ([#718](https://github.com/christophehurpeau/alouette/issues/718))
+
+## [27.11.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.10.0...alouette%4027.11.0) (2027-01-01)
+
+### Features
+
+* **alouette-editor:** add `onDirtyChange` to EditableFile ([#720](https://github.com/christophehurpeau/alouette/issues/720))
+* **alouette:** add CheckboxButton ([#716](https://github.com/christophehurpeau/alouette/issues/716))
+
+### Bug Fixes
+
+* **alouette:** make a disabled RadioCard readable in dark mode ([#723](https://github.com/christophehurpeau/alouette/issues/723))
+
 ## [27.10.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.9.0...alouette%4027.10.0) (2027-01-01)
 
 ### Features

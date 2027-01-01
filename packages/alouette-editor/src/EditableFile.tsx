@@ -10,7 +10,7 @@ import {
 } from "alouette";
 import type { ActionOutcome } from "alouette";
 import type { ReactNode } from "react";
-import { useReducer } from "react";
+import { useEffect, useEffectEvent, useReducer } from "react";
 import { CodeEditor } from "./CodeEditor";
 import type { EditableFileLabels } from "./EditableFileNotice";
 import { EditableFileNotice } from "./EditableFileNotice";
@@ -20,6 +20,7 @@ import type { CodeLanguage } from "./codeLanguage";
 import type { EditableFileAction } from "./editableFileState";
 import {
   editableFileReducer,
+  hasUnsavedEdits,
   initialEditableFileState,
 } from "./editableFileState";
 
@@ -54,6 +55,19 @@ export interface EditableFileProps {
   path?: string;
   /** Opens with this text instead of `source`, unsaved: a suggested edit to review. */
   initialValue?: string;
+  /**
+   * Called when what would be lost by closing the file changes, not at each key:
+   * `true` with a draft the file does not hold, or a conflict to resolve. It
+   * stays `true` while a save is pending, and after one that failed or was
+   * refused. Typing back to the saved text, Revert, a save and "Discard my
+   * edits" give `false`.
+   *
+   * A host starts from `false`: mounting calls it only when unsaved (with
+   * `initialValue`), and unmounting while unsaved calls it with `false`. A new
+   * `source` does not drop the draft, even for another file: give each file its
+   * own `key`.
+   */
+  onDirtyChange?: (dirty: boolean) => void;
   /** An offset in the opening text to put the cursor at, and to focus. */
   cursor?: number | null;
   className?: string;
@@ -155,6 +169,7 @@ export function EditableFile({
   "aria-label": ariaLabel,
   path,
   initialValue,
+  onDirtyChange,
   cursor,
   className,
   lineNumbers,
@@ -174,6 +189,18 @@ export function EditableFile({
   const { base, draft, outcome } = state;
   const dirty = draft !== base;
   const savable = dirty && outcome.kind !== "conflict";
+
+  const unsaved = hasUnsavedEdits(state);
+  const emitDirtyChange = useEffectEvent((next: boolean) =>
+    onDirtyChange?.(next),
+  );
+  useEffect(() => {
+    if (!unsaved) return undefined;
+    emitDirtyChange(true);
+    return () => {
+      emitDirtyChange(false);
+    };
+  }, [unsaved]);
 
   const saveAction = useAction<unknown, Promise<EditableFileSaveResult>>(
     async () => {

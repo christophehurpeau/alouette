@@ -331,7 +331,9 @@ for the same case.
 
 The indicator only draws. The pressable must bring `group` in its `className`, the
 role and `aria-checked`, the accessible name, the target size, the focus ring, and
-`disabled` alongside the indicator's. The value lives in your own state.
+`disabled` alongside the indicator's. On a `PressableBox`, pass
+`disabledInk="sharp"`: its ground hides the default disabled box in dark mode. The
+value lives in your own state.
 
 ```tsx
 import {
@@ -464,10 +466,10 @@ the group, not to its options: `value={field.value}` +
 `invalid={invalid}`, plus `aria-required={required}` on the radio groups and
 `ColorSwatchPicker` (not on checkboxes). No `ref`.
 
-A standalone `Checkbox` (accepting terms) and a `Switch` take the same
-`invalid`, `aria-describedby` and `aria-required` themselves. The checkbox keeps
-its own `label` as its name, so it skips `labelId`; the switch takes
-`aria-labelledby={labelId}`.
+A standalone `Checkbox` (accepting terms), a `CheckboxButton` and a `Switch` take
+the same `invalid`, `aria-describedby` and `aria-required` themselves. The first
+two keep their own `label` as their name, so they skip `labelId`; the switch
+takes `aria-labelledby={labelId}`.
 
 ```tsx
 <FormField

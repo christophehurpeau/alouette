@@ -18,8 +18,7 @@ export default {
   title: "alouette/Actions/ToggleButton",
   component: ToggleButton,
   parameters: {
-    componentSubtitle:
-      "A button that stays pressed: a reaction, a favorite, a filter",
+    componentSubtitle: "A button that stays pressed: a reaction, a favorite",
     docs: {
       description: {
         component: `### Material
@@ -42,7 +41,7 @@ Web: a \`button\` with \`aria-pressed\`. Native: a \`togglebutton\` with the \`c
 <ToggleButton size="sm" text="❤️" count={4} aria-label="Like, 4" />
 ~~~
 
-A filter that opens a choice is a \`FilterMenuChip\`, not a toggle.`,
+A setting named by its text ("Show archived") is a \`CheckboxButton\`, and a filter that opens a choice a \`FilterMenuChip\`.`,
       },
     },
   },
