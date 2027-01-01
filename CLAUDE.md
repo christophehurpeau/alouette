@@ -568,7 +568,9 @@ outline-offset-2 outline-accent`, applied with `focus-visible:` (or
 (audited in `packages/alouette/scripts/generate-palette.ts` under the non-text threshold), where
 a border token (`border-sharp`) or a ground (`interactive-filled-pressable`)
 meets the dark tonal ground on the same step and vanishes. It is never a
-per-variant color, and never transitions. `focus-ring-inset` is the same ring
+per-variant color, and never transitions. A ring around a control means the
+focus, never the selection nor the hover, which a second ring would be confused
+with: a selected `ColorSwatch` grows under its check instead. `focus-ring-inset` is the same ring
 2px **inside** the edge, for three cases: the raised `tonal` material, whose
 shadow sits where an outer ring would, the `soft` one, ringed like `tonal` so
 the two read as one family, and a pressable whose parent clips (`surface` is
@@ -614,7 +616,8 @@ A group that announces a composite role is one Tab stop and moves with the
 arrow keys, per WAI-ARIA, on web (native has no keyboard): `radiogroup`
 (`RadioGroup`, `RadioButtonGroup`, `RadioCardGroup`) and `tablist` (`Tabs`)
 through `selection/useRovingFocus.web.ts`, the arrows selecting what they land
-on; `menu` through `useMenuKeyboard.web.ts`, where Tab and Shift+Tab close the
+on, except an item whose press opens something (`data-opens-on-press`, as
+`CustomColorSwatch`), which only takes the focus; `menu` through `useMenuKeyboard.web.ts`, where Tab and Shift+Tab close the
 menu and move on from its trigger (after a control in the menu's `header`). A
 navigation (`NavBar`, `SidebarNav`, `HeaderNav`, `TableOfContents`) is a set of
 links, so each item stays its own Tab stop.

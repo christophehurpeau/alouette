@@ -262,6 +262,18 @@ export type {
   ColorModePickerVariant,
 } from "./ui/inputs/ColorModePicker";
 export { ColorModePicker } from "./ui/inputs/ColorModePicker";
+export type { ColorSwatchPickerProps } from "./ui/inputs/ColorSwatchPicker";
+export { ColorSwatchPicker } from "./ui/inputs/ColorSwatchPicker";
+export type {
+  ColorSwatchAccentProps,
+  ColorSwatchColorProps,
+  ColorSwatchIconProps,
+  ColorSwatchPreviewProps,
+  ColorSwatchProps,
+} from "./ui/inputs/ColorSwatch";
+export { ColorSwatch } from "./ui/inputs/ColorSwatch";
+export type { CustomColorSwatchProps } from "./ui/inputs/CustomColorSwatch";
+export { CustomColorSwatch } from "./ui/inputs/CustomColorSwatch";
 export type { RadioCardGroupProps } from "./ui/inputs/RadioCardGroup";
 export { RadioCardGroup } from "./ui/inputs/RadioCardGroup";
 export type { RadioCardProps } from "./ui/inputs/RadioCard";

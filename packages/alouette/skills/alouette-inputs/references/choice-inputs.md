@@ -380,14 +380,89 @@ By default it has two chips, `system` being a lock on the one it resolves to;
 `variant="with-system"` gives `system` its own. Translate it with `lightLabel`,
 `darkLabel`, `systemLabel`, `followingSystemLabel` and `aria-label`.
 
+## ColorSwatchPicker
+
+One color among a fixed set: the color of a label, a calendar or a project, or the
+accent of the app. It has the API of the single-select groups, without `accent`,
+and is named with `aria-label` or `aria-labelledby`.
+
+```tsx
+import { ColorSwatch, ColorSwatchPicker } from "alouette";
+
+<ColorSwatchPicker
+  aria-label="Label color"
+  value={color}
+  onValueChange={setColor}
+>
+  <ColorSwatch value="info" accent="info" label="Blue" />
+  <ColorSwatch value="success" accent="success" label="Green" />
+  <ColorSwatch value="violet" color="#7c3aed" label="Violet" />
+</ColorSwatchPicker>;
+```
+
+A swatch takes one of:
+
+- `accent`: an accent of the theme, `neutral` included. It follows the color mode
+  and a custom palette, so store the accent's name and render what carries the color
+  with the `accent` prop or an `AccentScope`.
+- `color`: a color the app owns, the same in both modes. In hex (`#rgb` or
+  `#rrggbb`) only, or the check on it may be unreadable.
+- `preview`: an element filling the disc, when a hex does not tell the color: a
+  translucent one, an outline, a class of the app's theme. Display only. The check
+  takes the ink of the text, which follows the color mode; over an opaque preview
+  that does not, say which ink reads on it with `ink="light"` or `ink="dark"`.
+- `icon`: a glyph in place of a color, for "no color".
+
+`label` names the color, never its hex code: it is what a screen reader reads, and
+it is not shown. Show the name of the selected color beside the group when it
+matters to everyone. A choice that no disc tells ("Automatic", "Same as the page")
+shows it with `withLabel`, on a line of its own:
+
+```tsx
+<ColorSwatchPicker
+  aria-label="Background"
+  value={background}
+  onValueChange={setBackground}
+>
+  <ColorSwatch
+    withLabel
+    value="none"
+    icon={<ProhibitRegularIcon />}
+    label="No color"
+  />
+  <ColorSwatch
+    value="veil"
+    preview={<View className="flex-1 bg-[#7c3aed40]" />}
+    label="Pale violet"
+  />
+  <ColorSwatch
+    value="banner"
+    preview={<View className="flex-1 bg-banner" />}
+    ink="light"
+    label="Banner"
+  />
+  <CustomColorSwatch label="Other color" />
+</ColorSwatchPicker>
+```
+
+`CustomColorSwatch`, the last child, lets the user pick any other color. The value
+is then the color itself, in `#rrggbb`. It is selected, and shows the color,
+whenever the value is a hex color that no swatch has.
+
+- On web it opens the browser's color picker, on a press, Enter or Space: the arrow
+  keys only move the focus to it. `onValueChange` is called for every color the
+  user goes through while the picker is open, so debounce a save.
+- Native has no such picker: the swatch is rendered only while the value is a
+  custom color, to show it.
+
 ## In a form
 
 Render any group from a `FormField` `render` prop and wire `FormItem`'s state to
 the group, not to its options: `value={field.value}` +
 `onValueChange={field.onChange}` (`values` / `onValuesChange` for checkboxes) +
 `aria-labelledby={labelId}` + `aria-describedby={describedBy}` +
-`invalid={invalid}`, plus `aria-required={required}` on the three radio groups
-(not on checkboxes). No `ref`.
+`invalid={invalid}`, plus `aria-required={required}` on the radio groups and
+`ColorSwatchPicker` (not on checkboxes). No `ref`.
 
 A standalone `Checkbox` (accepting terms) and a `Switch` take the same
 `invalid`, `aria-describedby` and `aria-required` themselves. The checkbox keeps
