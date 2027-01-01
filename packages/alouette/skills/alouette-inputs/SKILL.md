@@ -61,6 +61,9 @@ sources:
   - packages/alouette/src/ui/inputs/ColorModePicker.stories.tsx
   - packages/alouette/src/ui/inputs/ColorSwatchPicker.tsx
   - packages/alouette/src/ui/inputs/ColorSwatch.tsx
+  - packages/alouette/src/ui/inputs/ColorSwatchItem.tsx
+  - packages/alouette/src/ui/inputs/CustomColorSwatch.tsx
+  - packages/alouette/src/ui/inputs/CustomColorSwatch.web.tsx
   - packages/alouette/src/ui/inputs/ColorSwatchPicker.stories.tsx
 ---
 
@@ -196,6 +199,7 @@ A `Switch` has no label of its own: name it with `aria-label`, or
 | turns a setting on, applied at once                   | `Switch`                               |
 | picks light, dark or system                           | `ColorModePicker`                      |
 | picks a color among a fixed set                       | `ColorSwatchPicker` + `ColorSwatch`    |
+| picks a color of the set, or any other one            | the same, ended by `CustomColorSwatch` |
 
 The two selects and the autocomplete take `options` as data; the groups compose
 their children, never an options array.

@@ -6,8 +6,14 @@ export type SwatchInk = "dark" | "light";
 const lightInk = "#ffffff";
 const darkInk = "#262626";
 
-/** `#rgb` as `#rrggbb`, the only form `getContrastRatio` reads. */
-function expandHex(color: string): string {
+export function isHexColor(value: string): boolean {
+  return /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value);
+}
+
+/**
+ * `#rgb` as `#rrggbb`, the only form `getContrastRatio` and a color input read.
+ */
+export function expandHex(color: string): string {
   return color.replace(/^#([\da-f])([\da-f])([\da-f])$/i, "#$1$1$2$2$3$3");
 }
 

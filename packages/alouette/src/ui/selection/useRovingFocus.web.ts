@@ -26,7 +26,8 @@ const selectedAttributeByRole: Record<RovingFocusItemRole, string> = {
  * one, else the first enabled one — and moves between its enabled items with
  * the arrow keys, wrapping. Moving selects, as native radios and automatic tabs
  * do: through a click, so an item's own `onPress` (which replaces the group's
- * `onValueChange`) runs as it would on a press.
+ * `onValueChange`) runs as it would on a press. An item whose press opens
+ * something (`data-opens-on-press`) only takes the focus.
  *
  * The tab stop is kept on the DOM rather than through props: whether an item
  * is the first enabled one is only known from the rendered order. A mutation
@@ -80,7 +81,9 @@ export function useRovingFocus(
       item.focus();
       // An item already selected is left alone: its own press may do
       // something else (ColorModePicker's chip toggles the system lock).
-      if (!isSelected(item)) item.click();
+      if (!isSelected(item) && item.dataset.opensOnPress === undefined) {
+        item.click();
+      }
     };
 
     applyTabStop();

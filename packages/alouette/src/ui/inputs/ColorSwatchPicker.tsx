@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback, useLayoutEffect, useState } from "react";
 import { twMerge } from "../../core/twMerge";
 import { StableAccentScope } from "../containers/StableAccentScope";
 import { View } from "../primitives/View";
@@ -8,7 +8,12 @@ import {
   useSelectionValue,
 } from "../selection/SelectionContext";
 import { useRovingFocus } from "../selection/useRovingFocus";
-import { ColorSwatchContextProvider } from "./ColorSwatchContext";
+import {
+  ColorSwatchContextProvider,
+  type RegisterSwatchValue,
+  RegisterSwatchValueContext,
+  SwatchValuesContext,
+} from "./ColorSwatchContext";
 
 /** No `accent`: the swatches are the only colors the group shows. */
 export interface ColorSwatchPickerProps
@@ -18,7 +23,10 @@ export interface ColorSwatchPickerProps
   className?: string;
 }
 
-/** Picks one color among a fixed set of `ColorSwatch` children. */
+/**
+ * Picks one color among a fixed set of `ColorSwatch` children, or any other one
+ * when the last child is a `CustomColorSwatch`.
+ */
 export function ColorSwatchPicker({
   value,
   defaultValue,
@@ -35,6 +43,19 @@ export function ColorSwatchPicker({
     onValueChange,
     disabled,
   });
+  const [swatchValues, setSwatchValues] = useState<readonly string[]>();
+  const registerValue = useCallback<RegisterSwatchValue>((swatchValue) => {
+    setSwatchValues((previous = []) => [...previous, swatchValue]);
+    return () => {
+      setSwatchValues((previous = []) =>
+        previous.toSpliced(previous.indexOf(swatchValue), 1),
+      );
+    };
+  }, []);
+  // After the effects of the swatches: a picker that has none knows it too.
+  useLayoutEffect(() => {
+    setSwatchValues((previous) => previous ?? []);
+  }, []);
   const rovingFocusRef = useRovingFocus("radio");
   const ariaInvalidProps = { "aria-invalid": invalid === true };
 
@@ -50,7 +71,11 @@ export function ColorSwatchPicker({
           {...ariaInvalidProps}
           {...props}
         >
-          {children}
+          <RegisterSwatchValueContext value={registerValue}>
+            <SwatchValuesContext value={swatchValues}>
+              {children}
+            </SwatchValuesContext>
+          </RegisterSwatchValueContext>
         </View>
       </ColorSwatchContextProvider>
     </StableAccentScope>

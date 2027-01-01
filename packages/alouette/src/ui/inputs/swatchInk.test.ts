@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getContrastRatio } from "../../config/utils/colorContrast.ts";
-import { getSwatchInk } from "./swatchInk.ts";
+import { expandHex, getSwatchInk, isHexColor } from "./swatchInk.ts";
 
 describe("getSwatchInk", () => {
   it("draws a dark ink on a light fill", () => {
@@ -27,5 +27,25 @@ describe("getSwatchInk", () => {
       const ink = getSwatchInk(gray) === "dark" ? "#262626" : "#ffffff";
       expect(getContrastRatio(ink, gray), gray).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe("isHexColor", () => {
+  it("accepts the two forms a swatch takes", () => {
+    expect(isHexColor("#fff")).toBe(true);
+    expect(isHexColor("#7C3aed")).toBe(true);
+  });
+
+  it("refuses a name, an empty value and the forms with an alpha", () => {
+    for (const value of ["", "auto", "7c3aed", "#ff", "#7c3aed80", "#ggg"]) {
+      expect(isHexColor(value), value).toBe(false);
+    }
+  });
+});
+
+describe("expandHex", () => {
+  it("doubles each digit of the short form only", () => {
+    expect(expandHex("#1aF")).toBe("#11aaFF");
+    expect(expandHex("#7c3aed")).toBe("#7c3aed");
   });
 });

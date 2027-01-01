@@ -614,7 +614,8 @@ A group that announces a composite role is one Tab stop and moves with the
 arrow keys, per WAI-ARIA, on web (native has no keyboard): `radiogroup`
 (`RadioGroup`, `RadioButtonGroup`, `RadioCardGroup`) and `tablist` (`Tabs`)
 through `selection/useRovingFocus.web.ts`, the arrows selecting what they land
-on; `menu` through `useMenuKeyboard.web.ts`, where Tab and Shift+Tab close the
+on, except an item whose press opens something (`data-opens-on-press`, as
+`CustomColorSwatch`), which only takes the focus; `menu` through `useMenuKeyboard.web.ts`, where Tab and Shift+Tab close the
 menu and move on from its trigger (after a control in the menu's `header`). A
 navigation (`NavBar`, `SidebarNav`, `HeaderNav`, `TableOfContents`) is a set of
 links, so each item stays its own Tab stop.
