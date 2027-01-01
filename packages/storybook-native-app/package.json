@@ -51,6 +51,7 @@
     "alouette-file-tree": "workspace:*",
     "alouette-files": "workspace:*",
     "alouette-icons": "workspace:*",
+    "alouette-markdown": "workspace:*",
     "expo": "58.1.5",
     "expo-constants": "58.0.16",
     "expo-document-picker": "58.0.5",

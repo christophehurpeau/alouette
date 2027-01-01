@@ -1,0 +1,103 @@
+{
+  "name": "alouette-markdown",
+  "version": "0.0.0",
+  "description": "Markdown rendered with alouette components, on web and native",
+  "keywords": [
+    "alouette",
+    "markdown",
+    "react-native",
+    "react-native-web",
+    "streaming"
+  ],
+  "homepage": "https://github.com/christophehurpeau/alouette",
+  "bugs": {
+    "url": "https://github.com/christophehurpeau/alouette/issues"
+  },
+  "license": "UNLICENSED",
+  "author": "Christophe Hurpeau <302891+christophehurpeau@users.noreply.github.com> (https://christophe.hurpeau.com)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/christophehurpeau/alouette.git",
+    "directory": "packages/alouette-markdown"
+  },
+  "files": [
+    "src",
+    "dist",
+    "!**/*.test.*",
+    "!**/*.stories.*",
+    "!**/stories"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index-node24.mjs",
+  "module": "./dist/index-browser.es.js",
+  "browser": "./dist/index-browser.es.js",
+  "types": "./dist/definitions/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/definitions/index.d.ts",
+      "node": {
+        "import": "./dist/index-node24.mjs"
+      },
+      "react-native": {
+        "import": "./dist/index-react-native.es.js"
+      },
+      "browser": {
+        "import": "./dist/index-browser.es.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
+    "build:definitions": "tsrs -p tsconfig.json",
+    "clean": "pnpm run clean:build",
+    "clean:build": "pob-esbuild-clean-out dist",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
+    "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/alouette-markdown'",
+    "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/alouette-markdown'",
+    "tsc": "tsrs",
+    "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
+  },
+  "dependencies": {
+    "@tanstack/markdown": "1.2.4"
+  },
+  "devDependencies": {
+    "@pob/rollup-esbuild": "13.1.0",
+    "@types/react": "19.3.0",
+    "alouette": "workspace:*",
+    "alouette-icons": "workspace:*",
+    "nativewind": "5.0.0-rc.2",
+    "oxfmt": "0.84.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-svg": "15.16.0",
+    "tailwindcss": "4.3.5",
+    "tsrs": "7.1.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "peerDependencies": {
+    "alouette": "workspace:*",
+    "alouette-icons": "workspace:*",
+    "nativewind": "5.0.0-rc.2",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-native": "*",
+    "react-native-svg": "*",
+    "tailwindcss": "^4.3.5"
+  },
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "browserslist": {
+    "production": [
+      "defaults"
+    ]
+  },
+  "engines": {
+    "node": "^24.24.0 || >=26.15.0"
+  }
+}
