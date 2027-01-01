@@ -10,6 +10,8 @@ import { settleMarkdown } from "./document/settleMarkdown";
 import { markdownVariants } from "./markdownVariants";
 
 export interface MarkdownPieceProps {
+  /** Its place in the text, for `onSourceChange`. */
+  index: number;
   source: string;
   /** Those of the link definitions of the whole text it uses. */
   definitions: string;
@@ -18,10 +20,11 @@ export interface MarkdownPieceProps {
   streaming?: boolean;
   startsText?: boolean;
   /** Absent, its tasks are only read. */
-  onSourceChange?: (nextSource: string) => void;
+  onSourceChange?: (index: number, nextSource: string) => void;
 }
 
 function MarkdownPieceBase({
+  index,
   source,
   definitions,
   joinLines,
@@ -40,23 +43,26 @@ function MarkdownPieceBase({
       }),
     [source, definitions, joinLines, streaming],
   );
-  const isEditable = onSourceChange !== undefined;
-  const tasks = useMemo(
-    () => (isEditable ? findTasks(source, definitions) : null),
-    [isEditable, source, definitions],
-  );
+  const getTaskToggle = useMemo(() => {
+    if (onSourceChange === undefined) return null;
+    const places = findTasks(source, { definitions, joinLines });
+    return (taskIndex: number) => {
+      const place = places[taskIndex];
+      return place === undefined
+        ? undefined
+        : () => {
+            onSourceChange(index, toggleTask(source, place));
+          };
+    };
+  }, [onSourceChange, index, source, definitions, joinLines]);
+
   if (nodes === null) {
     return <Paragraph className={styles.prose()}>{source}</Paragraph>;
   }
   if (nodes.length === 0) return null;
 
-  const toggleTaskAt = (index: number): void => {
-    const task = tasks?.[index];
-    if (task !== undefined) onSourceChange?.(toggleTask(source, task));
-  };
-
   return (
-    <TaskToggleContext value={tasks === null ? null : toggleTaskAt}>
+    <TaskToggleContext value={getTaskToggle}>
       <View className={styles.blocks()}>
         <MarkdownBlocks nodes={nodes} startsText={startsText} />
       </View>

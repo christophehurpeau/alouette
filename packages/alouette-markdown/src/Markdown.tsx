@@ -1,6 +1,6 @@
 import { View } from "alouette";
 import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   HighlightMarkdownCode,
   MarkdownCode,
@@ -30,7 +30,8 @@ export interface MarkdownProps {
   text: string;
   /**
    * More text is coming: what is not finished is drawn as what it is about to
-   * be, never as raw markers.
+   * be, rather than as raw markers. A link or a footnote defined further down
+   * is as it is written until then.
    */
   streaming?: boolean;
   /** `"sm"` for a secondary text: a side panel, a preview. */
@@ -47,7 +48,9 @@ export interface MarkdownProps {
   /**
    * What an address leads to, `null` to show its text only. Defaults to
    * `resolveWebLink`, which opens web pages outside the app and nothing else: a
-   * path, an anchor or a link of the app's own is the app's to open.
+   * path, an anchor or a link of the app's own is the app's to open. It is given
+   * any address but that of a script, as written in the text: give back as
+   * `href` only the kinds it knows.
    */
   resolveLink?: ResolveMarkdownLink;
   /**
@@ -58,7 +61,7 @@ export interface MarkdownProps {
   /**
    * Where an image is loaded from, `null` not to load it. Without it, none is
    * loaded and each one is a link: whoever wrote the text would know who reads
-   * it, and when.
+   * it, and when. In a heading or a table, an image is always a link.
    */
   resolveImage?: (src: string) => string | null;
   /** The colors of the code: `highlightCode` of `alouette-editor`. */
@@ -70,7 +73,7 @@ export interface MarkdownProps {
    * pressed checked or unchecked, to give back as `text`.
    */
   onTaskToggle?: (nextText: string) => void;
-  /** Translates the titles of the alerts. Defaults to English. */
+  /** Translates the titles of the alerts, and a task without a text. */
   labels?: Partial<MarkdownLabels>;
 }
 
@@ -95,7 +98,7 @@ export function Markdown({
 }: MarkdownProps): ReactNode {
   // oxlint-disable-next-line react/hook-use-state -- a cache made once, never replaced
   const [split] = useState(createMarkdownSplitter);
-  const { note, tip, important, warning, caution } = {
+  const { note, tip, important, warning, caution, task } = {
     ...defaultMarkdownLabels,
     ...labels,
   };
@@ -104,7 +107,7 @@ export function Markdown({
       size,
       fitWidth,
       headingLevel,
-      labels: { note, tip, important, warning, caution },
+      labels: { note, tip, important, warning, caution, task },
       resolveLink,
       findLinks,
       resolveImage,
@@ -120,6 +123,7 @@ export function Markdown({
       important,
       warning,
       caution,
+      task,
       resolveLink,
       findLinks,
       resolveImage,
@@ -134,12 +138,27 @@ export function Markdown({
   const sources = [...closed, tail];
   const definitions = collectLinkDefinitions(text);
 
+  // read at the press: a piece is not drawn again for a change in another one
+  const latestRef = useRef({ sources, onTaskToggle });
+  useEffect(() => {
+    latestRef.current = { sources, onTaskToggle };
+  });
+  const changeSource = useCallback((index: number, nextSource: string) => {
+    const latest = latestRef.current;
+    latest.onTaskToggle?.(
+      latest.sources
+        .map((source, at) => (at === index ? nextSource : source))
+        .join(""),
+    );
+  }, []);
+
   return (
     <MarkdownContext value={rendering}>
       <View className={markdownVariants({ size }).blocks()}>
         {sources.map((source, index) => (
           <MarkdownPiece
             key={`piece-${String(index)}`}
+            index={index}
             source={source}
             definitions={definitionsUsedIn(source, definitions)}
             joinLines={joinLines}
@@ -147,11 +166,7 @@ export function Markdown({
             startsText={index === 0}
             onSourceChange={
               // the text being written would take back the change
-              onTaskToggle === undefined || streaming
-                ? undefined
-                : (nextSource) => {
-                    onTaskToggle(sources.with(index, nextSource).join(""));
-                  }
+              onTaskToggle === undefined || streaming ? undefined : changeSource
             }
           />
         ))}

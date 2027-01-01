@@ -1,4 +1,11 @@
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  type Mock,
+  expect,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { StoryGridColProps } from "alouette";
 import { Box, Button, Story, StoryGrid, Text, View } from "alouette";
@@ -523,8 +530,9 @@ export const MarkdownTaskTestsStory: ThisStory = {
   name: "Markdown Task Tests",
   parameters: { chromatic: { disableSnapshot: true } },
   args: {
-    text: "# Tasks\n\n- [ ] first\n- [x] second\n\ntext\n\n1. [ ] third\n",
+    text: "# Tasks\n\n- [ ] first\n- [x] second\n\n```\ncode\n```\n\n1. [ ] third\n",
     onTaskToggle: fn(),
+    renderCodeBlock: fn((): ReactNode => undefined),
   },
   render: (args) => (
     <Story noDarkMode>
@@ -537,9 +545,12 @@ export const MarkdownTaskTestsStory: ThisStory = {
     const canvas = within(canvasElement);
     const first = canvas.getByRole("checkbox", { name: "first" });
     await expect(first).not.toBeChecked();
+    await expect(args.renderCodeBlock).toHaveBeenCalled();
+    const { renderCodeBlock } = args;
+    const callsBefore = (renderCodeBlock as Mock).mock.calls.length;
     await userEvent.click(first);
     await expect(args.onTaskToggle).toHaveBeenLastCalledWith(
-      "# Tasks\n\n- [x] first\n- [x] second\n\ntext\n\n1. [ ] third\n",
+      "# Tasks\n\n- [x] first\n- [x] second\n\n```\ncode\n```\n\n1. [ ] third\n",
     );
     await waitFor(() => expect(first).toBeChecked());
 
@@ -548,10 +559,13 @@ export const MarkdownTaskTestsStory: ThisStory = {
     third.focus();
     await userEvent.keyboard(" ");
     await expect(args.onTaskToggle).toHaveBeenLastCalledWith(
-      "# Tasks\n\n- [x] first\n- [x] second\n\ntext\n\n1. [x] third\n",
+      "# Tasks\n\n- [x] first\n- [x] second\n\n```\ncode\n```\n\n1. [x] third\n",
     );
     await waitFor(() => expect(third).toBeChecked());
     await expect(third).toHaveFocus();
+
+    // the blocks without a change are not drawn again
+    await expect(renderCodeBlock).toHaveBeenCalledTimes(callsBefore);
   },
 };
 

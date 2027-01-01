@@ -1,6 +1,6 @@
 import { scanLines } from "./scanLines";
 
-const definitionLine = /^ {0,3}\[(?!\^)([^\n\]]+)\]:[\t ]*\S/;
+const definitionLabel = /^ {0,3}\[(?!\^)([^\n\]]+)\]:/;
 
 const normalizeLabel = (label: string): string =>
   label.trim().replaceAll(/\s+/g, " ").toLowerCase();
@@ -11,11 +11,11 @@ export type LinkDefinitions = ReadonlyMap<string, string>;
 export const collectLinkDefinitions = (text: string): LinkDefinitions => {
   const definitions = new Map<string, string>();
   if (!text.includes("]:")) return definitions;
-  for (const line of scanLines(text).lines) {
-    const label = line.isCode ? undefined : definitionLine.exec(line.text)?.[1];
+  for (const { text: line, isDefinition } of scanLines(text).lines) {
+    const label = isDefinition ? definitionLabel.exec(line)?.[1] : undefined;
     if (label === undefined) continue;
     const key = normalizeLabel(label);
-    if (!definitions.has(key)) definitions.set(key, line.text.trim());
+    if (!definitions.has(key)) definitions.set(key, line.trim());
   }
   return definitions;
 };

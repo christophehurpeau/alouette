@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { findTasks, toggleTask } from "./findTasks.ts";
 
-const toggle = (source: string, index: number, definitions?: string) => {
-  const task = findTasks(source, definitions)?.[index];
-  return task === undefined ? null : toggleTask(source, task);
+const toggle = (source: string, index: number, joinLines = false) => {
+  const place = findTasks(source, { joinLines })[index];
+  return place === undefined ? null : toggleTask(source, place);
 };
 
 describe("findTasks", () => {
@@ -29,13 +29,25 @@ describe("findTasks", () => {
 
   it("finds them whatever their text is made of", () => {
     const source =
-      "- [ ] **bold\n  text** and `code`\n- [ ] [a link][guide]\n- [ ] see https://a.test\n- [ ] a note[^1]\n\n[^1]: here";
-    expect(findTasks(source, "[guide]: https://a.test")).toHaveLength(4);
+      "- [ ] **bold\n  text** and `code\n  on two lines`\n- [ ] [a link][guide]\n- [ ]\n- [ ] \n- - [x] in two lists\n- [ ] a note[^1]\n\n[^1]: here\n    - [ ] in it";
+    const places = findTasks(source, {
+      definitions: "[guide]: https://a.test",
+    });
+    expect(places).toHaveLength(6);
+    expect(
+      places.map((place) => place && source.slice(place, place + 3)),
+    ).toEqual(["[ ]", "[ ]", "[ ]", "[x]", "[ ]", "[ ]"]);
   });
 
-  it("gives none rather than the wrong one", () => {
-    // the parser reads a paragraph where the lines look like a task
-    expect(findTasks("text\n2. [ ] a\n\n- [ ] b")).toBeNull();
+  it("is not misled by what only looks like a task", () => {
+    expect(toggle("text\n2. [ ] a\n\n- [ ] b", 0)).toBe(
+      "text\n2. [ ] a\n\n- [x] b",
+    );
+    expect(toggle("- [ ] [x] a\n- [ ] b", 1)).toBe("- [ ] [x] a\n- [x] b");
+  });
+
+  it("toggles the same task when the lines are joined", () => {
+    expect(toggle("- [ ]  \n- [ ] real", 1, true)).toBe("- [ ]  \n- [x] real");
   });
 
   it("ends on a line of many markers", () => {

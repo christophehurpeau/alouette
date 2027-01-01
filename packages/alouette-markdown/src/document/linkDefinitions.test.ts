@@ -16,6 +16,14 @@ describe("linkDefinitions", () => {
     ]);
   });
 
+  it("leaves a text which looks like one where it is", () => {
+    expect(
+      collectLinkDefinitions(
+        "[WARN]: the disk is full\n[a]: not an address\n[a]: https://a.test",
+      ),
+    ).toEqual(new Map([["a", "[a]: https://a.test"]]));
+  });
+
   it("gives a block those it uses", () => {
     expect(
       definitionsUsedIn("[a][the guide], [a][The Guide]", definitions),

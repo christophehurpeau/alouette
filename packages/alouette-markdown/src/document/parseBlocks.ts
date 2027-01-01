@@ -3,6 +3,7 @@ import type {
   CalloutNode,
   InlineNode,
   ParseOptions,
+  UrlTransform,
 } from "@tanstack/markdown";
 import { autolinksExtension } from "@tanstack/markdown/extensions/autolinks";
 import { calloutsExtension } from "@tanstack/markdown/extensions/callouts";
@@ -26,7 +27,25 @@ export interface ParseBlocksOptions {
   streaming?: boolean;
 }
 
+const scriptAddress = /^(?:javascript|vbscript):/i;
+const embeddedAddress = /^data:/i;
+
+/**
+ * The app decides of every address but those which run or hold a page. Left to
+ * itself, the parser empties the ones it does not know (`obsidian://`,
+ * `queue.ts:12`).
+ */
+const refuseScripts: UrlTransform = (url, kind) => {
+  // a browser skips them
+  const address = url.replaceAll(/[\s\p{Cc}]/gu, "");
+  const isRefused =
+    scriptAddress.test(address) ||
+    (kind === "link" && embeddedAddress.test(address));
+  return isRefused ? null : withoutHardBreakMarks(url);
+};
+
 const parserOptions: ParseOptions = {
+  urlTransform: refuseScripts,
   headingIds: false,
   frontmatter: false,
   extensions: [autolinksExtension(), calloutsExtension()],
@@ -126,7 +145,7 @@ const createConverter = (joinLines: boolean) => {
           return [
             {
               type: "code",
-              text: node.value,
+              text: withoutHardBreakMarks(node.value),
               language: node.lang,
               title: node.title,
             },

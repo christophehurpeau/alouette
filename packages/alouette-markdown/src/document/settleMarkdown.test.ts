@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getBlocksText } from "./getMarkdownText.ts";
 import { parseBlocks } from "./parseBlocks.ts";
 import { settleMarkdown } from "./settleMarkdown.ts";
 
@@ -16,7 +17,7 @@ describe("settleMarkdown", () => {
     ["see [the doc](https://a.b) now", "see [the doc](https://a.b) now"],
     ["an image ![alt](https://a", "an image alt"],
     ["2 * 3 and a*b", "2 * 3 and a*b"],
-    ["**a *b", "**a *b***"],
+    ["**a *b", "__a *b*__"],
     ["a\\*b", "a\\*b"],
     ["- **one**\n- **tw", "- **one**\n- **tw**"],
   ])("closes the sentence of %j", (text, settled) => {
@@ -71,5 +72,34 @@ describe("settleMarkdown", () => {
       for (const { type } of parseBlocks(settled) ?? []) types.add(type);
     }
     expect([...types]).toEqual(["table"]);
+  });
+
+  it.each([
+    'see [a](https://x.test "title") now and [b](https://x.test/c_(d)) then',
+    "**Note: *this* is** and *a **b** c* and ***all*** of it",
+    "an _it_ and __bold__ and snake_case_name and __a _b_ c__ end",
+    "![alt](i.png) and [![alt](i.png)](https://x.test) and [a][a]\n\nend",
+    "> | a | b |\n> | - | - |\n> | 1 | 2 |\n\nend",
+    "| Name | What it does |\n|---|---|\n| a | b |\n\n|a|b|\n|-|-|\n|1|2|",
+    "1. one\n\n2. **two**\n\n3. three",
+    "> ```\n> a\n\nb\n\nThe **answer** is",
+    "> [!NOTE]\n> text **bold**\n\n- [ ] a\n- [x] b\n\n~~gone~~ for good",
+  ])("shows no marker at any length of %j", (text) => {
+    for (let end = 1; end <= text.length; end += 1) {
+      const blocks = parseBlocks(settleMarkdown(text.slice(0, end)), {
+        definitions: "[a]: https://x.test",
+        streaming: true,
+      });
+      const shown = getBlocksText(blocks ?? []);
+      expect(shown, text.slice(0, end)).not.toMatch(/[*`|~[\]]|\b_|_\b|\(http/);
+    }
+  });
+
+  it("shows a text which only looks like markup", () => {
+    expect(settleMarkdown("The answer:\n42")).toBe("The answer:\n42");
+    expect(settleMarkdown("|x| is the absolute value")).toBe(
+      "|x| is the absolute value",
+    );
+    expect(settleMarkdown("[a](not a link")).toBe("[a](not a link");
   });
 });

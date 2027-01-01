@@ -23,8 +23,8 @@ export function MarkdownListItem({
   index,
   children,
 }: MarkdownListItemProps): ReactNode {
-  const { size } = use(MarkdownContext);
-  const toggleTask = use(TaskToggleContext);
+  const { size, labels } = use(MarkdownContext);
+  const getTaskToggle = use(TaskToggleContext);
   const styles = markdownVariants({ size, loose });
   // the numbers of a long list are aligned on their last digit
   const digits = start === null ? 0 : String(start + items.length - 1).length;
@@ -44,14 +44,8 @@ export function MarkdownListItem({
         ) : (
           <TaskCheckbox
             checked={task.checked}
-            label={getBlocksText(blocks).split("\n")[0] ?? ""}
-            onToggle={
-              toggleTask === null
-                ? undefined
-                : () => {
-                    toggleTask(task.index);
-                  }
-            }
+            label={getBlocksText(blocks).split("\n")[0] || labels.task}
+            onToggle={getTaskToggle?.(task.index)}
           />
         )}
       </View>

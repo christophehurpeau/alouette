@@ -14,6 +14,12 @@ describe("measureColumns", () => {
     ]);
   });
 
+  it("measures a very long cell", () => {
+    expect(measureColumns([["a ".repeat(300_000)]])).toEqual([
+      { weight: 40, longestWord: 1 },
+    ]);
+  });
+
   it("caps a column of prose, and keeps an empty one", () => {
     expect(measureColumns([["a ".repeat(50), ""], ["b"]])).toEqual([
       { weight: 40, longestWord: 1 },

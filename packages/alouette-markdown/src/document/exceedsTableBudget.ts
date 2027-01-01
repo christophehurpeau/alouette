@@ -6,6 +6,8 @@ const maxTableCells = 20_000;
 
 const blankLine = /^[\s>]*$/;
 const delimiterLine = /^[\s:>|-]+$/;
+/** Link and footnote definitions, which may be taken out of the text first. */
+const removableLine = /^ {0,3}\[[^\n\]]+\]:|^(?: {4}|\t)/;
 
 /**
  * Whether the tables of a text may hold too many cells to be parsed. Never less
@@ -13,21 +15,26 @@ const delimiterLine = /^[\s:>|-]+$/;
  * and has as many columns as its header has pipes, plus one.
  */
 export const exceedsTableBudget = (text: string): boolean => {
-  const lines = text.split(/\r\n?|\n/);
   let cells = 0;
   let rows = 0;
   let columns = 0;
-  for (const [index, line] of lines.entries()) {
-    if (blankLine.test(line)) {
+  /** The pipes of the lines the next one can be the delimiter of. */
+  let headerPipes = 0;
+  for (const line of text.split(/\r\n?|\n/)) {
+    const isRemovable = removableLine.test(line);
+    if (blankLine.test(line) && !isRemovable) {
       cells += rows * columns;
       rows = 0;
       columns = 0;
+      headerPipes = 0;
       continue;
     }
     rows += 1;
-    if (line.includes("|") && delimiterLine.test(lines[index + 1] ?? "")) {
-      columns = Math.max(columns, line.split("|").length);
+    if (headerPipes > 0 && delimiterLine.test(line)) {
+      columns = Math.max(columns, headerPipes + 1);
     }
+    const pipes = line.split("|").length - 1;
+    headerPipes = isRemovable ? Math.max(headerPipes, pipes) : pipes;
   }
   return cells + rows * columns > maxTableCells;
 };

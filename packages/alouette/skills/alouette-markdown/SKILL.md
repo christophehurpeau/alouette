@@ -77,6 +77,10 @@ const resolveLink = (href: string): MarkdownLink | null =>
 `findLinks` adds those which are not written as links, such as `#12`: it returns
 their place in the text and an address, which goes through `resolveLink`.
 
+`resolveLink` receives every kind of address (`queue.ts:12`, `obsidian://…`), those
+of scripts aside. Return as `href` only the kinds the app knows: the text may come
+from anyone.
+
 ## Images
 
 None is loaded by default, each one is a link: an image tells its host who reads the

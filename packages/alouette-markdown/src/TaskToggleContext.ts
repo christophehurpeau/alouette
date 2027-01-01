@@ -1,6 +1,9 @@
 import { createContext } from "react";
 
-/** Checks or unchecks a task by its index, `null` where tasks are only read. */
+/**
+ * What toggles the task of an index, `undefined` when it is only read: its place
+ * in the text is not known. `null` where all of them are.
+ */
 export const TaskToggleContext = createContext<
-  ((taskIndex: number) => void) | null
+  ((taskIndex: number) => (() => void) | undefined) | null
 >(null);

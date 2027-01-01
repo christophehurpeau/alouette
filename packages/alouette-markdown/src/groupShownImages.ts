@@ -48,7 +48,7 @@ const trimEdge = (
   const node = nodes[index];
   if (node?.type !== "text") return nodes;
   const text = edge === "start" ? node.text.trimStart() : node.text.trimEnd();
-  return nodes.with(index, { type: "text", text });
+  return nodes.map((other) => (other === node ? { ...node, text } : other));
 };
 
 /**

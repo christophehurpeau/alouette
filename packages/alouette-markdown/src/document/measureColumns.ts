@@ -9,8 +9,12 @@ export interface ColumnMeasure {
 const minWeight = 3;
 const maxWeight = 40;
 
-const longestOf = (parts: readonly string[]): number =>
-  Math.max(0, ...parts.map((part) => part.length));
+/** A cell can have more words than a call has arguments. */
+const longestOf = (parts: readonly string[]): number => {
+  let longest = 0;
+  for (const { length } of parts) longest = Math.max(longest, length);
+  return longest;
+};
 
 /**
  * Rows are separate flex rows, so a measured width cannot be shared between
@@ -21,7 +25,7 @@ const longestOf = (parts: readonly string[]): number =>
 export const measureColumns = (
   rows: readonly (readonly string[])[],
 ): ColumnMeasure[] => {
-  const columnCount = Math.max(0, ...rows.map((row) => row.length));
+  const columnCount = rows[0]?.length ?? 0;
   return Array.from({ length: columnCount }, (_, column) => {
     const cells = rows.map((row) => row[column] ?? "");
     const longestLine = longestOf(cells.flatMap((cell) => cell.split("\n")));

@@ -58,11 +58,28 @@ describe("parseBlocks", () => {
     ]);
   });
 
-  it("drops the address of a script", () => {
-    expect(parseBlocks("[press](javascript:alert(1))")).toEqual([
-      paragraph(text("press")),
-    ]);
+  it.each([
+    "[press](javascript:alert(1))",
+    "[press](JavaScript:alert(1))",
+    "[press](<java\tscript:alert(1)>)",
+    "[press](vbscript:a)",
+    "[press](data:text/html,a)",
+  ])("drops the address of a script, %j", (source) => {
+    expect(parseBlocks(source)).toEqual([paragraph(text("press"))]);
   });
+
+  it.each(["queue.ts:12", "obsidian://open", "../a.md", "file:///a.png"])(
+    "leaves any other address to the app, %j",
+    (href) => {
+      expect(parseBlocks(`[a](${href}) ![b](${href})`)).toEqual([
+        paragraph({ type: "link", href, children: [text("a")] }, text(" "), {
+          type: "image",
+          src: href,
+          alt: "b",
+        }),
+      ]);
+    },
+  );
 
   it("finds the definitions given apart, in a code block not closed too", () => {
     const definitions = "[guide]: https://a.test";
@@ -82,6 +99,10 @@ describe("parseBlocks", () => {
     const row = `${"|a".repeat(500)}|\n`;
     const table = `${row}${"|-".repeat(500)}|\n${"|\n".repeat(100)}`;
     expect(parseBlocks(table)).toBeNull();
+
+    // the parser takes the definition out, which brings the two lines together
+    const hidden = `${"|a".repeat(500)}|\n[x]: y\n${"|-".repeat(500)}|\n${"a\n".repeat(100)}`;
+    expect(parseBlocks(hidden)).toBeNull();
   });
 
   it("does not throw on a text of markers", () => {
@@ -107,6 +128,24 @@ describe("parseBlocks", () => {
       ]);
     });
 
+    it("breaks the line after an address, and on a line with a pipe", () => {
+      expect(join("see https://a.test  \nb")).toEqual([
+        paragraph(
+          text("see "),
+          {
+            type: "link",
+            href: "https://a.test",
+            children: [text("https://a.test")],
+          },
+          { type: "lineBreak" },
+          text("b"),
+        ),
+      ]);
+      expect(join("a | b  \nc")).toEqual([
+        paragraph(text("a | b"), { type: "lineBreak" }, text("c")),
+      ]);
+    });
+
     it("leaves no trace of two spaces which break no line", () => {
       const sources = [
         "a  \n\nb",
@@ -116,10 +155,11 @@ describe("parseBlocks", () => {
         "| a | b |  \n| - | - |  \n| 1 | 2 |  \n",
         "```\na  \nb\n```",
         "- - -  \na",
+        "- [ ]  \n- [ ] a",
       ];
       for (const source of sources) {
         const joined = JSON.stringify(join(source));
-        expect(joined).not.toContain("\uFDD0");
+        expect(joined).not.toMatch(/\u007F|\\u007f/);
         expect(joined).not.toContain("lineBreak");
       }
       expect(join("```\na  \nb\n```")).toMatchObject([{ text: "a  \nb" }]);

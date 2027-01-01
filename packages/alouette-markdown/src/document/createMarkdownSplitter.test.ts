@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createMarkdownSplitter } from "./createMarkdownSplitter.ts";
+import {
+  collectLinkDefinitions,
+  definitionsUsedIn,
+} from "./linkDefinitions.ts";
 import { parseBlocks } from "./parseBlocks.ts";
 
 const sample = `# Title
@@ -39,7 +43,21 @@ still code
 > an alert
 
 1. first
+
 2. second
+
+3. third
+
+- a list
+\`\`\`\`\`\`
+
+a fence which is not in it
+\`\`\` >
+  \`\`\`
+> a fence which ends with its quote
+
+[x]: https://a.test
+[WARN]: no definition
 
 - - \`\`\`
     in two lists
@@ -58,6 +76,16 @@ Text directly:
 
 end`;
 
+/** Without the blank lines at the end of a code, which no one sees. */
+const readBlocks = (text: string, definitions?: string): unknown[] =>
+  JSON.parse(
+    JSON.stringify(parseBlocks(text, { definitions })),
+    (key, value: unknown) =>
+      key === "text" && typeof value === "string"
+        ? value.replace(/\n+$/, "")
+        : value,
+  ) as unknown[];
+
 describe("createMarkdownSplitter", () => {
   it("gives the blocks of the text parsed whole, at every length", () => {
     const split = createMarkdownSplitter();
@@ -65,9 +93,36 @@ describe("createMarkdownSplitter", () => {
       const text = sample.slice(0, end);
       const { closed, tail } = split(text);
       expect(closed.join("") + tail).toBe(text);
-      expect([...closed, tail].flatMap((part) => parseBlocks(part))).toEqual(
-        parseBlocks(text),
+      expect([...closed, tail].flatMap((part) => readBlocks(part))).toEqual(
+        readBlocks(text),
       );
+    }
+  });
+
+  it("gives them for any mix of lines, however it is received", () => {
+    const lines =
+      "|- a|* b|  c|    d|1. e|2. f|  - g|```|  ```|    ```|> h|> ```|text|# i|---|[x]: https://a.test|[x]: not one|- ```|> [!NOTE]".split(
+        "|",
+      );
+    let seed = 1;
+    const pick = (count: number): number => {
+      seed = (seed * 48_271) % 2_147_483_647;
+      return seed % count;
+    };
+    for (let round = 0; round < 1500; round += 1) {
+      const text = Array.from({ length: 8 }, () =>
+        pick(3) === 0 ? "" : lines[pick(lines.length)],
+      ).join("\n");
+      const split = createMarkdownSplitter();
+      for (let end = 1; end < text.length; end += 1) split(text.slice(0, end));
+      const { closed, tail } = split(text);
+      const definitions = collectLinkDefinitions(text);
+      expect(
+        [...closed, tail].flatMap((part) =>
+          readBlocks(part, definitionsUsedIn(part, definitions)),
+        ),
+        text,
+      ).toEqual(readBlocks(text));
     }
   });
 

@@ -1,104 +1,71 @@
-import { getBlocksText } from "./getMarkdownText";
 import type { MarkdownBlock } from "./nodes";
+import type { ParseBlocksOptions } from "./parseBlocks";
 import { parseBlocks } from "./parseBlocks";
-import { scanLines } from "./scanLines";
 
-export interface LocatedTask {
-  checked: boolean;
-  /** Where the character between its brackets is in the source. */
-  at: number;
-}
+/** The box of a task, or anything written as one. */
+const boxes = /\[[ x]\](?=\s)/gi;
 
-interface TaskContent {
-  checked: boolean;
-  /** The letters of its first line. */
-  text: string;
-}
+const toggleBox = (box: string): string => (box === "[ ]" ? "[x]" : "[ ]");
 
-const taskMarker =
-  /^([\s>]*(?:(?:[*+-]|\d{1,9}[).])[\t ]+)+\[)([ x])\](\s[\s\S]*)$/i;
-const footnoteReference = /\[\^[^\n\]]+\]/g;
-
-/** What is left of a line once parsed, whatever its markup was. */
-const getFirstLineLetters = (blocks: readonly MarkdownBlock[]): string =>
-  (getBlocksText(blocks).split("\n")[0] ?? "").replaceAll(
-    /[^\p{L}\p{N}]+/gu,
-    "",
-  );
-
-const collectTasks = (blocks: readonly MarkdownBlock[]): TaskContent[] =>
-  blocks.flatMap((block): TaskContent[] => {
-    switch (block.type) {
-      case "list":
-        return block.items.flatMap(({ task, children }) => [
-          ...(task === null
-            ? []
-            : [
-                {
-                  checked: task.checked,
-                  text: getFirstLineLetters(children),
-                },
-              ]),
-          ...collectTasks(children),
-        ]);
-      case "quote":
-      case "alert":
-        return collectTasks(block.children);
-      case "footnotes":
-        return block.items.flatMap(({ children }) => collectTasks(children));
-      case "paragraph":
-      case "heading":
-      case "code":
-      case "table":
-      case "separator":
-      default:
-        return [];
+/** Whether each task is checked, by index. */
+const readTasks = (blocks: readonly MarkdownBlock[]): boolean[] => {
+  const tasks: boolean[] = [];
+  const visit = (nodes: readonly MarkdownBlock[]): void => {
+    for (const node of nodes) {
+      if (node.type === "list" || node.type === "footnotes") {
+        for (const item of node.items) {
+          if ("task" in item && item.task !== null) {
+            tasks[item.task.index] = item.task.checked;
+          }
+          visit(item.children);
+        }
+      } else if (node.type === "quote" || node.type === "alert") {
+        visit(node.children);
+      }
     }
-  });
+  };
+  visit(blocks);
+  return tasks;
+};
 
 /**
- * Where the tasks of a source are, in the order they are drawn, or `null` when it
- * cannot be told.
+ * Where the box of each task is in the source, by the index of the task:
+ * `undefined` for one which cannot be told.
  *
- * The parser says which items are tasks, not where: their markers are found
- * again line by line. The two can disagree, and two disagreements can cancel out
- * in a count, so each marker has to match the parser's task of the same rank, its
- * state and its text. Checking the wrong box in someone's text is worse than
- * checking none.
+ * The parser does not say where its tasks are, and a source holds boxes which are
+ * no task (in a code). So they are toggled to see which task changes: box number
+ * 5 (`101`) in the first and the third parse, and so on. The parses in which a
+ * task changed spell the number of its box.
  */
 export const findTasks = (
   source: string,
-  definitions = "",
-): LocatedTask[] | null => {
-  const expected = collectTasks(parseBlocks(source, { definitions }) ?? []);
-  const found = scanLines(source).lines.flatMap(({ from, text, isCode }) => {
-    const match = isCode ? null : taskMarker.exec(text);
-    if (match === null) return [];
-    const [, before = "", state, content = ""] = match;
-    const blocks = parseBlocks(content.replaceAll(footnoteReference, ""), {
-      definitions,
-    });
-    return [
-      {
-        at: from + before.length,
-        checked: state !== " ",
-        text: getFirstLineLetters(blocks ?? []),
-      },
-    ];
-  });
+  options?: ParseBlocksOptions,
+): (number | undefined)[] => {
+  const tasks = readTasks(parseBlocks(source, options) ?? []);
+  if (tasks.length === 0) return [];
+  const places = [...source.matchAll(boxes)].map(({ index }) => index);
+  const numbers = tasks.map(() => 0);
 
-  const isSame =
-    found.length === expected.length &&
-    found.every(
-      ({ checked, text }, rank) =>
-        checked === expected[rank]?.checked && text === expected[rank].text,
-    );
-  return isSame ? found.map(({ at, checked }) => ({ at, checked })) : null;
+  for (let bit = 1; bit <= places.length; bit *= 2) {
+    let number = 0;
+    const toggled = source.replaceAll(boxes, (box) => {
+      number += 1;
+      return Math.floor(number / bit) % 2 === 0 ? box : toggleBox(box);
+    });
+    const toggledTasks = readTasks(parseBlocks(toggled, options) ?? []);
+    for (const [index, checked] of tasks.entries()) {
+      if (toggledTasks[index] !== checked) {
+        numbers[index] = (numbers[index] ?? 0) + bit;
+      }
+    }
+  }
+  return numbers.map((number) => places[number - 1]);
 };
 
-/** The source with a task checked, or unchecked when it was. */
-export const toggleTask = (
-  source: string,
-  { at, checked }: LocatedTask,
-): string =>
-  `${source.slice(0, at)}${checked ? " " : "x"}${source.slice(at + 1)}`;
+/** The source with the box of a place checked, or unchecked when it was. */
+export const toggleTask = (source: string, at: number): string => {
+  const end = at + "[ ]".length;
+  return (
+    source.slice(0, at) + toggleBox(source.slice(at, end)) + source.slice(end)
+  );
+};
