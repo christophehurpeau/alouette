@@ -65,7 +65,7 @@ const buttonSizeMetrics: Record<
 
 const buttonVariants = tv({
   slots: {
-    frame: "flex-row flex-center relative",
+    frame: "flex-row relative",
     text: "font-body-bold shrink transition-opacity duration-fade",
     glyph: "shrink-0 transition-opacity duration-fade",
     icon: "",
@@ -92,10 +92,11 @@ const buttonVariants = tv({
       soft: {},
     },
     disabled: { true: {}, false: {} },
-    // A label wrapping beside a checkbox starts at it, as `Checkbox`'s does.
+    // Starts at the edge, so the boxes of stretched buttons line up in a
+    // column, and the lines of a label that wraps start at the box.
     withIndicator: {
-      true: { text: "text-left" },
-      false: { text: "text-center" },
+      true: { frame: "items-center justify-start", text: "text-left" },
+      false: { frame: "flex-center", text: "text-center" },
     },
     // The state's spinner or icon takes the label's place, as IconButton's
     // takes its glyph's. The glyph's opacity sits on a View: Icon drops its
@@ -155,6 +156,13 @@ const buttonVariants = tv({
       variant: "outlined",
       disabled: true,
       class: { icon: "text-disabled-muted", text: "text-disabled-muted" },
+    },
+    {
+      variant: "outlined",
+      disabled: true,
+      withIndicator: true,
+      // The state has to be read while disabled, and muted ink hides it in dark.
+      class: { text: "text-disabled-sharp" },
     },
     {
       variant: "soft",

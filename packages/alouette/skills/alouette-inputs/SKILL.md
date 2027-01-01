@@ -196,7 +196,10 @@ need a label beside it:
 <CheckboxButton size="sm" label="Autosave" defaultChecked />
 ```
 
-Its `label` says what is on when checked, and never changes with the state.
+Its `label` says what is on when checked, and never changes with the state. Pass
+`variant="outlined"` on a white panel (a `Modal`, the `AppHeader`) and on an
+accented surface, where the `tonal` ground is the one behind it. A star, a heart
+or an emoji that tells the state itself is a `ToggleButton` (alouette-actions).
 
 ### Select, autocomplete and single-select groups
 

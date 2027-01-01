@@ -18,6 +18,11 @@ export interface CheckboxButtonProps {
    */
   accent?: Accent;
   size?: ButtonSize;
+  /**
+   * `outlined` where the `tonal` ground is the one behind it: unchecked on a
+   * white panel (a `Modal`, the `AppHeader`), checked on an accented surface.
+   */
+  variant?: "outlined" | "tonal";
   disabled?: boolean;
   /**
    * The button is in error: it takes the danger accent and it is
@@ -48,6 +53,7 @@ export function CheckboxButton({
   defaultChecked,
   onValueChange,
   accent: accentProp,
+  variant = "tonal",
   disabled,
   invalid = false,
   "aria-describedby": ariaDescribedby,
@@ -73,7 +79,7 @@ export function CheckboxButton({
       aria-checked={checked}
       aria-disabled={disabled === true}
       aria-label={label}
-      variant="tonal"
+      variant={variant}
       accent={checked ? accent : "neutral"}
       disabled={disabled}
       text={label}
@@ -81,8 +87,8 @@ export function CheckboxButton({
       indicator={
         <AccentScope accent={accent}>
           <CheckboxIndicator
-            tonalGround
             selected={checked}
+            disabledInk="sharp"
             disabled={disabled}
           />
         </AccentScope>

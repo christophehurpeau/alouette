@@ -39,7 +39,7 @@ const checkboxIndicatorVariants = tv({
       true: {},
       false: {},
     },
-    tonalGround: { true: {}, false: {} },
+    disabledInk: { muted: {}, sharp: {} },
   },
   compoundVariants: [
     {
@@ -51,26 +51,26 @@ const checkboxIndicatorVariants = tv({
     },
     {
       disabled: true,
-      tonalGround: false,
+      disabledInk: "muted",
       class: { box: "border-disabled-muted" },
     },
     {
       selected: true,
       disabled: true,
-      tonalGround: false,
+      disabledInk: "muted",
       class: { box: "bg-disabled-muted" },
     },
-    // In dark mode the disabled tonal ground is two steps from
-    // `disabled-muted`: the box takes the label's ink, or it vanishes.
+    // `disabled-muted` is lost on a button's grounds in dark mode: the box takes
+    // the ink of the label.
     {
       disabled: true,
-      tonalGround: true,
+      disabledInk: "sharp",
       class: { box: "border-disabled-sharp" },
     },
     {
       selected: true,
       disabled: true,
-      tonalGround: true,
+      disabledInk: "sharp",
       class: { box: "bg-disabled-sharp" },
     },
     {
@@ -82,7 +82,7 @@ const checkboxIndicatorVariants = tv({
   defaultVariants: {
     disabled: false,
     withPressEffect: false,
-    tonalGround: false,
+    disabledInk: "muted",
   },
 });
 
@@ -91,12 +91,16 @@ export interface CheckboxIndicatorProps {
   disabled?: boolean;
   /** Takes the row's press on the box alone, for a row that does not move. */
   withPressEffect?: boolean;
-  /** On a `tonal` pressable, whose disabled ground hides the default box. */
-  tonalGround?: boolean;
+  /**
+   * The ink of the disabled box, `muted` by default. `sharp` on the ground of a
+   * button, which hides a muted box in dark mode.
+   */
+  disabledInk?: "muted" | "sharp";
 }
 
 /**
- * Checked-box indicator shared by Checkbox and CheckboxCard. Prefer those:
+ * Checked-box indicator shared by Checkbox, CheckboxButton and CheckboxCard.
+ * Prefer those:
  * compose it only for a row they cannot render (a task list whose content
  * holds a link).
  * Display-only: its hover/focus/active colors are driven by the `group` on the
@@ -107,13 +111,13 @@ export function CheckboxIndicator({
   selected,
   disabled,
   withPressEffect,
-  tonalGround,
+  disabledInk,
 }: CheckboxIndicatorProps): ReactNode {
   const styles = checkboxIndicatorVariants({
     selected,
     disabled,
     withPressEffect,
-    tonalGround,
+    disabledInk,
   });
   return (
     <SelectionIndicatorAccentScope>
