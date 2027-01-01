@@ -13,6 +13,7 @@ import {
   type UseMarkReadingParams,
   findMarkIndex,
   findNearestMark,
+  findStartIndex,
   resolveTouchKind,
 } from "./markReading";
 
@@ -56,13 +57,15 @@ function createMarkSpans(): MarkSpans {
 export function useMarkReading({
   "aria-label": ariaLabel,
   marks,
+  startOn,
 }: UseMarkReadingParams): MarkReading {
   const [lastReadKey, setLastReadKey] = useState<string>();
   // oxlint-disable-next-line react/hook-use-state -- a store made once, never replaced
   const [markSpans] = useState(createMarkSpans);
   const touchRef = useRef<Touch>(undefined);
 
-  const readIndex = findMarkIndex(marks, lastReadKey) ?? 0;
+  const readIndex =
+    findMarkIndex(marks, lastReadKey) ?? findStartIndex({ marks, startOn });
   const text = marks[readIndex]?.text;
 
   const readAt = (event: GestureResponderEvent): void => {

@@ -17,6 +17,12 @@ export interface UseMarkReadingParams {
   "aria-label": string;
   /** In their order on screen, from the left. One at least. */
   marks: readonly ReadableMark[];
+  /**
+   * The mark read before any other: the Tab stop on web, the one under the chart
+   * on native. `last` for periods, the latest being what one looks for. Defaults
+   * to `first`.
+   */
+  startOn?: "first" | "last";
 }
 
 export interface MarkReadingOutputProps {
@@ -92,6 +98,14 @@ export function findNearestMark(
     }
   }
   return nearest;
+}
+
+/** Where the reading starts, and starts again once the mark read has left the data. */
+export function findStartIndex({
+  marks,
+  startOn = "first",
+}: Pick<UseMarkReadingParams, "marks" | "startOn">): number {
+  return startOn === "last" ? Math.max(0, marks.length - 1) : 0;
 }
 
 /** `undefined` once the mark has left the data. */

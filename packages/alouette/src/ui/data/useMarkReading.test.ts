@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { AccessibilityInfo, Platform } from "react-native";
-import type { MarkReading, ReadableMark } from "./markReading.ts";
+import type {
+  MarkReading,
+  ReadableMark,
+  UseMarkReadingParams,
+} from "./markReading.ts";
 // The native one: vitest resolves no `.web.ts` here.
 import { useMarkReading } from "./useMarkReading.ts";
 
@@ -26,10 +30,12 @@ function touchAt({ x, y }: Point): never {
   return eventOf({ locationX: x, pageX: x, pageY: y });
 }
 
-function renderReading() {
+function renderReading({
+  startOn,
+}: Pick<UseMarkReadingParams, "startOn"> = {}) {
   const hook = renderHook(
     (props: { marks: ReadableMark[] }): MarkReading =>
-      useMarkReading({ "aria-label": "Chart", marks: props.marks }),
+      useMarkReading({ "aria-label": "Chart", marks: props.marks, startOn }),
     { initialProps: { marks } },
   );
   // Each mark is 20px wide.
@@ -76,6 +82,18 @@ describe("useMarkReading on native", () => {
     const { result } = renderReading();
     expect(result.current.readIndex).toBe(0);
     expect(result.current.surfaceProps["aria-valuetext"]).toBe("A, 1");
+  });
+
+  it("starts on the last mark when asked, and again once the mark read is gone", () => {
+    const { result, rerender, gesture, readText } = renderReading({
+      startOn: "last",
+    });
+    expect(result.current.readIndex).toBe(2);
+    expect(readText()).toBe("C, 3");
+    gesture({ x: 5, y: 5 });
+    expect(readText()).toBe("A, 1");
+    rerender({ marks: marks.slice(1) });
+    expect(readText()).toBe("C, 3");
   });
 
   it("gives a mark the same listener at each render", () => {

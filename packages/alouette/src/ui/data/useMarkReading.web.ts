@@ -17,6 +17,7 @@ import {
   type UseMarkReadingParams,
   findMarkIndex,
   findNearestMark,
+  findStartIndex,
   resolveTouchKind,
 } from "./markReading";
 
@@ -55,6 +56,7 @@ function readMarkElements(surface: HTMLElement): HTMLElement[] {
 export function useMarkReading({
   "aria-label": ariaLabel,
   marks,
+  startOn,
 }: UseMarkReadingParams): MarkReading {
   const [surfaceNode, setSurfaceNode] = useState<ComponentRef<
     typeof RNView
@@ -79,7 +81,8 @@ export function useMarkReading({
 
   const readIndex =
     findMarkIndex(marks, pointedKey) ?? findMarkIndex(marks, focusedKey);
-  const tabStopIndex = findMarkIndex(marks, lastReadKey) ?? 0;
+  const tabStopIndex =
+    findMarkIndex(marks, lastReadKey) ?? findStartIndex({ marks, startOn });
   const readMark = readIndex === undefined ? undefined : marks[readIndex];
   const isReading = readMark !== undefined;
 
