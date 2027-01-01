@@ -2,11 +2,13 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/alouette-dnd/tsconfig.json" },
-    { "path": "packages/alouette-editor/tsconfig.json" },
-    { "path": "packages/alouette-files/tsconfig.json" },
     { "path": "packages/alouette-icons/tsconfig.json" },
     { "path": "packages/alouette/tsconfig.json" },
+    { "path": "packages/alouette-dnd/tsconfig.json" },
+    { "path": "packages/alouette-editor/tsconfig.json" },
+    { "path": "packages/alouette-file-tree/tsconfig.json" },
+    { "path": "packages/alouette-files/tsconfig.json" },
+    { "path": "packages/alouette-markdown/tsconfig.json" },
     { "path": "packages/expo-demo-app/tsconfig.json" },
     { "path": "packages/storybook-native-app/tsconfig.json" },
     { "path": "tsconfig.tools.json" }

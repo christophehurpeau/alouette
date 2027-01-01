@@ -109,6 +109,7 @@ export const ActionSplitButtonPreviewStory: ThisStory = {
 
 export const ActionSplitButtonVariantsStory: ThisStory = {
   name: "ActionSplitButton Variants",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <Story documentation="Press a main button below to see it in action: the spinner replaces the icon while pending, the caret is disabled while it is pending, and a rejection is rendered under the group.">
       <Story.Section title="Resolves">

@@ -114,6 +114,9 @@
     "CodeBlock": {
       "skip": ["alouette-data-codeblock--code-block-tests-story"]
     },
+    "EditableInline": {
+      "skip": ["alouette-data-editableinline--editable-inline-tests-story"]
+    },
     "EditableItem": {
       "skip": ["alouette-data-editableitem--editable-item-tests-story"]
     },
@@ -177,6 +180,9 @@
     },
     "RadioGroup": {
       "skip": ["alouette-inputs-radiogroup--tests-radio-group-story"]
+    },
+    "SearchList": {
+      "skip": ["alouette-inputs-searchlist--search-list-tests-story"]
     },
     "AppHeader": {
       "skip": ["alouette-layout-appheader--tests-app-header-story"],

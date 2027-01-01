@@ -43,13 +43,14 @@ layout.
 
 ## Pick the component
 
-| The user edits                                          | Use                          |
-| ------------------------------------------------------- | ---------------------------- |
-| a comment, a description                                | `MarkdownEditor compact`     |
-| a markdown document held in the app's own form or state | `MarkdownEditor`             |
-| code, a config, or raw markdown without the styling     | `CodeEditor`                 |
-| one file, saved on its own, that may change elsewhere   | `EditableFile`               |
-| nothing: a code block is shown                          | `CodeBlock`, `highlightCode` |
+| The user edits                                          | Use                                     |
+| ------------------------------------------------------- | --------------------------------------- |
+| a comment, a description                                | `MarkdownEditor compact`                |
+| a markdown document held in the app's own form or state | `MarkdownEditor`                        |
+| code, a config, or raw markdown without the styling     | `CodeEditor`                            |
+| one file, saved on its own, that may change elsewhere   | `EditableFile`                          |
+| nothing: a code block is shown                          | `CodeBlock`, `highlightCode`            |
+| nothing: a markdown text is shown                       | `Markdown` (alouette-markdown/SKILL.md) |
 
 ## Controlled value
 

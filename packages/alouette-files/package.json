@@ -1,6 +1,6 @@
 {
   "name": "alouette-files",
-  "version": "0.2.0",
+  "version": "0.6.0",
   "description": "File and image pickers for alouette, with a drop zone on web",
   "keywords": [
     "alouette",
@@ -71,14 +71,14 @@
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "13.0.0",
+    "@pob/rollup-esbuild": "13.1.0",
     "@types/react": "19.3.0",
     "alouette": "workspace:*",
     "alouette-icons": "workspace:*",
     "expo-document-picker": "58.0.5",
     "expo-image-picker": "58.0.10",
     "nativewind": "5.0.0-rc.2",
-    "oxfmt": "0.84.0",
+    "oxfmt": "0.85.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",

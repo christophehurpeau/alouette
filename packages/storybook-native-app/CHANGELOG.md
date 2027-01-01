@@ -3,6 +3,56 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [17.8.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.7.0...storybook-native-app%4017.8.0) (2027-01-01)
+
+### Features
+
+* **alouette-markdown:** add Markdown ([#709](https://github.com/christophehurpeau/alouette/issues/709))
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-dnd
+Version bump for dependency: alouette-editor
+Version bump for dependency: alouette-file-tree
+Version bump for dependency: alouette-files
+Version bump for dependency: alouette-markdown
+
+
+## [17.7.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.6.0...storybook-native-app%4017.7.0) (2026-12-31)
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-dnd
+Version bump for dependency: alouette-editor
+Version bump for dependency: alouette-file-tree
+Version bump for dependency: alouette-files
+
+
+## [17.6.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.5.0...storybook-native-app%4017.6.0) (2026-12-31)
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-dnd
+Version bump for dependency: alouette-editor
+Version bump for dependency: alouette-file-tree
+Version bump for dependency: alouette-files
+
+
+## [17.5.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.4.0...storybook-native-app%4017.5.0) (2026-12-31)
+
+### Features
+
+* **alouette-file-tree:** add FileTree and FileTypeIcon ([#690](https://github.com/christophehurpeau/alouette/issues/690))
+
+### Bug Fixes
+
+* **deps:** update expo to 58.1.5 to drop glob 13 ([#620](https://github.com/christophehurpeau/alouette/issues/620))
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-dnd
+Version bump for dependency: alouette-editor
+Version bump for dependency: alouette-file-tree
+Version bump for dependency: alouette-files
+Version bump for dependency: alouette-icons
+
+
 ## [17.4.0](https://github.com/christophehurpeau/alouette/compare/storybook-native-app%4017.3.0...storybook-native-app%4017.4.0) (2026-12-27)
 
 ### Features

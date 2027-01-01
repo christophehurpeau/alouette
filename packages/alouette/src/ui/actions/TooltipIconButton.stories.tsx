@@ -102,7 +102,10 @@ export const TooltipIconButtonVariantsStory: ThisStory = {
  */
 export const TooltipIconButtonSideStripStory: ThisStory = {
   name: "TooltipIconButton Side Strip",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="h-screen flex-row justify-end">
       <View className="gap-xs border-l border-muted p-xs">

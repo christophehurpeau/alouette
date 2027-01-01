@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.8.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%406.7.0...expo-demo-app%406.8.0) (2027-01-01)
+
+Version bump for dependency: alouette
+
+
+## [6.7.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%406.6.0...expo-demo-app%406.7.0) (2026-12-31)
+
+Version bump for dependency: alouette
+
+
+## [6.6.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%406.5.0...expo-demo-app%406.6.0) (2026-12-31)
+
+Version bump for dependency: alouette
+
+
+## [6.5.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%406.4.0...expo-demo-app%406.5.0) (2026-12-31)
+
+### Bug Fixes
+
+* **deps:** update expo to 58.1.5 to drop glob 13 ([#620](https://github.com/christophehurpeau/alouette/issues/620))
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette-icons
+
+
 ## [6.4.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%406.3.0...expo-demo-app%406.4.0) (2026-12-27)
 
 Version bump for dependency: alouette

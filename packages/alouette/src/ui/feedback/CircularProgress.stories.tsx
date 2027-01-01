@@ -170,7 +170,7 @@ function ancestorStyles(
 
 export const IndeterminateCircularProgressLifecycleStory: ThisStory = {
   name: "IndeterminateCircularProgress Lifecycle",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: () => <ExpectedDurationDemo expectedDurationMs={500} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -217,7 +217,7 @@ export const IndeterminateCircularProgressLifecycleStory: ThisStory = {
 
 export const IndeterminateCircularProgressCrawlStory: ThisStory = {
   name: "IndeterminateCircularProgress Crawl",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: () => (
     <View className="flex-row items-center gap-m">
       <IndeterminateCircularProgress loading expectedDurationMs={100} />

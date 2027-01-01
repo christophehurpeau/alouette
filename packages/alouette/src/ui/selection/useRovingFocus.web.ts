@@ -1,17 +1,16 @@
 import { type ComponentRef, useEffect, useState } from "react";
 import type { View as RNView } from "react-native";
+import { type RovingStep, resolveRovingIndex } from "./rovingStep";
 import type {
   RovingFocusGroupRef,
   RovingFocusItemRole,
 } from "./useRovingFocus";
 
-type Step = -1 | 1 | "first" | "last";
-
 // WAI-ARIA: a radio group moves on all four arrows; a horizontal tab list on
 // Left/Right, plus Home/End.
 const stepsByRole: Record<
   RovingFocusItemRole,
-  Partial<Record<string, Step>>
+  Partial<Record<string, RovingStep>>
 > = {
   radio: { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 },
   tab: { ArrowRight: 1, ArrowLeft: -1, Home: "first", End: "last" },
@@ -21,12 +20,6 @@ const selectedAttributeByRole: Record<RovingFocusItemRole, string> = {
   radio: "aria-checked",
   tab: "aria-selected",
 };
-
-function resolveIndex(step: Step, current: number, count: number): number {
-  if (step === "first") return 0;
-  if (step === "last") return count - 1;
-  return (current + step + count) % count;
-}
 
 /**
  * Makes the group one Tab stop — the item holding the focus, else the selected
@@ -82,7 +75,7 @@ export function useRovingFocus(
       const current = items.indexOf(event.target as HTMLElement);
       if (current === -1) return;
       event.preventDefault();
-      const item = items[resolveIndex(step, current, items.length)];
+      const item = items[resolveRovingIndex(step, current, items.length)];
       if (!item) return;
       item.focus();
       // An item already selected is left alone: its own press may do

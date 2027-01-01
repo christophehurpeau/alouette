@@ -269,7 +269,10 @@ async function expectCornerTooltip(
 
 export const TooltipBottomLeftStory: ThisStory = {
   name: "Tooltip Bottom Left",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => <BottomCornerTooltips />,
   play: async ({ canvasElement }) => {
     const button = await expectCornerTooltip(canvasElement, "Back");
@@ -282,7 +285,10 @@ export const TooltipBottomLeftStory: ThisStory = {
 
 export const TooltipBottomRightStory: ThisStory = {
   name: "Tooltip Bottom Right",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => <BottomCornerTooltips />,
   play: async ({ canvasElement }) => {
     const button = await expectCornerTooltip(canvasElement, "Next");
@@ -301,6 +307,7 @@ export const TooltipBottomRightStory: ThisStory = {
 export const TooltipPhoneCenterStory: ThisStory = {
   name: "Tooltip Phone Center",
   parameters: {
+    reviewtools: { modes: ["light", "dark"] },
     layout: "fullscreen",
     viewport: {
       options: {
@@ -369,6 +376,7 @@ function CopyLinkButton(): ReactNode {
 export const TooltipContentChangeStory: ThisStory = {
   name: "Tooltip Content Change",
   parameters: {
+    reviewtools: { modes: ["light", "dark"] },
     layout: "fullscreen",
     viewport: {
       options: {
@@ -552,7 +560,10 @@ async function expectOnTheRight(
  */
 export const TooltipSideLeftStory: ThisStory = {
   name: "Tooltip Side Left",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="h-screen flex-row justify-end">
       <View className="justify-between border-l border-muted p-xs">
@@ -642,7 +653,10 @@ export const TooltipSideLeftStory: ThisStory = {
 /** A rail pinned to the left edge: each panel opens on the right. */
 export const TooltipSideRightStory: ThisStory = {
   name: "Tooltip Side Right",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="h-screen flex-row">
       <View className="gap-xs border-r border-muted p-xs">
@@ -696,7 +710,10 @@ export const TooltipSideRightStory: ThisStory = {
  */
 export const TooltipSideFallbackStory: ThisStory = {
   name: "Tooltip Side Fallback",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="h-screen justify-between p-xs">
       <View className="flex-row justify-end">
@@ -769,6 +786,7 @@ export const TooltipSideFallbackStory: ThisStory = {
 export const TooltipSidePhoneStory: ThisStory = {
   name: "Tooltip Side Phone",
   parameters: {
+    reviewtools: { modes: ["light", "dark"] },
     layout: "fullscreen",
     viewport: {
       options: {

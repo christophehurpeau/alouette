@@ -15,8 +15,8 @@ This skill builds on alouette-theming. Read it first for the color token model.
 
 # alouette — Typography
 
-`Text` and `Paragraph` have no variant props: style them with `className`. `Text`
-defaults to `font-body` + `text-sharp`, so plain body text needs no class.
+`Text` and `Paragraph` have no variant props: style them with `className`. Both
+default to `font-body text-base text-sharp`, so plain body text needs no class.
 
 ## Setup
 
@@ -24,7 +24,7 @@ defaults to `font-body` + `text-sharp`, so plain body text needs no class.
 import { Text, Paragraph } from "alouette";
 
 <Text className="font-heading-extrabold text-4xl">Title</Text>
-<Paragraph className="text-base">Body copy.</Paragraph>
+<Paragraph>Body copy.</Paragraph>
 ```
 
 ## Core Patterns
@@ -68,7 +68,7 @@ Family and weight are a single utility — never a standalone `font-bold`:
 
 ### Size (standard Tailwind, font-size only)
 
-`text-xs` 12 · `text-sm` 14 · `text-base` 16 · `text-lg` 18 · `text-xl` 24 ·
+`text-xs` 12 · `text-sm` 14 · `text-base` 16 (default) · `text-lg` 18 · `text-xl` 24 ·
 `text-2xl` 32 · `text-3xl` 40 · `text-4xl` 48 · `text-5xl` 64 · `text-6xl` 80.
 
 Pair `font-heading*` with `text-xl` (24px) or larger — the heading family is
@@ -92,7 +92,7 @@ arbitrary text, nor in a box sized by its padding.
 ### Nested Text inherits
 
 A `Text` nested in another `Text` (or a `Paragraph`) drops the `font-body` /
-`text-sharp` defaults and inherits the family, weight, color and size it does
+`text-base` / `text-sharp` defaults and inherits the family, weight, color and size it does
 not set itself, so a run of a rich-text renderer is a plain `<Text>`:
 
 ```tsx

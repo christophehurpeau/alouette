@@ -12,7 +12,7 @@ export interface TextProps extends RNTextProps {
 }
 
 /**
- * Defaults to `font-body text-sharp`, except nested in another `Text`: it then
+ * Defaults to `font-body text-base text-sharp`, except nested in another `Text`: it then
  * inherits whatever its `className` does not set itself.
  */
 export function Text({ className, accent, ...props }: TextProps): ReactNode {
@@ -30,7 +30,7 @@ export function Text({ className, accent, ...props }: TextProps): ReactNode {
     <AccentScope accent={accent}>
       <TextAncestorScope>
         <RNText
-          className={twMerge("font-body text-sharp", className)}
+          className={twMerge("font-body text-base text-sharp", className)}
           {...props}
         />
       </TextAncestorScope>

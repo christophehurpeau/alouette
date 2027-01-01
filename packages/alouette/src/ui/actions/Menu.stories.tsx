@@ -69,6 +69,7 @@ export default {
 - \`render\` hands the trigger its \`ref\`, \`onPress\`, \`aria-haspopup\` and \`aria-expanded\` — spread them onto any pressable
 - Use it for actions that are secondary, rare or destructive; a primary action stays a \`Button\` in the bar
 - An item runs its \`onPress\` and closes the menu; with \`action\` (from \`useAction\`) the menu stays open while the promise runs and closes once it resolves, and the caller places the \`ActionErrorMessage\` under the trigger; \`accent\` colours its label and icon, \`href\` makes it a real link on web, \`activeIcon\` swaps the glyph while the row is hovered, focused or pressed
+- \`shortcut\` shows the keys of the action at the end of the row, on web and where the pointer hovers; the app binds them
 - \`header\` renders outside the \`menu\` element, because a menu owns menu items only
 - The first item takes focus on open; arrows and Home/End move between items, the pointer moves it as it goes over a row, Escape closes and returns focus to the trigger, Tab and Shift+Tab close and move on from the trigger`,
       },
@@ -171,6 +172,53 @@ function AsyncMenu(): ReactNode {
       <ActionErrorMessage action={publish} errorToMessage={toMessage} />
       <Text>Archived: {archiveCount}</Text>
     </View>
+  );
+}
+
+function ShortcutsMenu(): ReactNode {
+  return (
+    <Menu
+      label="Page"
+      align="start"
+      render={(trigger) => (
+        <Button size="sm" accent="neutral" text="Page" {...trigger} />
+      )}
+    >
+      <MenuItem
+        label="Rename"
+        icon={<PencilSimpleRegularIcon />}
+        shortcut={["F2"]}
+        onPress={fn()}
+      />
+      <MenuItem
+        label="Duplicate with its attachments"
+        icon={<CopyRegularIcon />}
+        shortcut={["Mod", "Shift", "D"]}
+        onPress={fn()}
+      />
+      <MenuItem
+        label="Settings"
+        icon={<GearRegularIcon />}
+        description="Who can see the page, and where it is published."
+        shortcut={["Mod", ","]}
+        onPress={fn()}
+      />
+      <MenuItem label="Profile" icon={<UserCircleRegularIcon />} />
+      <MenuItem
+        disabled
+        label="Archive"
+        icon={<ArchiveRegularIcon />}
+        shortcut={["Mod", "E"]}
+        onPress={fn()}
+      />
+      <MenuItem
+        label="Delete"
+        icon={<TrashRegularIcon />}
+        accent="danger"
+        shortcut={["Mod", "Enter"]}
+        onPress={fn()}
+      />
+    </Menu>
   );
 }
 
@@ -292,6 +340,10 @@ export const VariantsMenuStory: ThisStory = {
         </Menu>
       </Story.Section>
 
+      <Story.Section withSurface title="Shortcuts">
+        <ShortcutsMenu />
+      </Story.Section>
+
       <Story.Section withSurface title="Async action">
         <Text className="text-sm text-muted">
           `action` keeps the menu open while its promise runs, the spinner in
@@ -361,6 +413,63 @@ export const ActionMenuStory: ThisStory = {
     await expect(
       screen.getByRole("menu", { name: "Draft actions" }),
     ).toBeInTheDocument();
+  },
+};
+
+/** The keys line up at the end of the rows, and stay out of their names. */
+export const ShortcutsMenuStory: ThisStory = {
+  name: "Menu Shortcuts",
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="shortcut">
+        <View className="min-h-[360px] items-start">
+          <ShortcutsMenu />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Page" }),
+    );
+    const menu = await screen.findByRole("menu", { name: "Page" });
+    finishAnimations();
+
+    const duplicate = within(menu).getByRole("menuitem", {
+      name: "Duplicate with its attachments",
+    });
+    await expect(duplicate.getAttribute("aria-keyshortcuts")).toMatch(
+      /^(?:Meta|Control)\+Shift\+D$/,
+    );
+    await expect(
+      within(menu).getByRole("menuitem", { name: "Profile" }),
+    ).not.toHaveAttribute("aria-keyshortcuts");
+
+    // The longest label stays on one line where the panel has the room, and
+    // wraps before its keys on a narrow screen.
+    const label = within(duplicate).getByText("Duplicate with its attachments");
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    if (window.innerWidth >= 768) {
+      await expect(range.getClientRects()).toHaveLength(1);
+    }
+    const keysRights = [
+      ...menu.querySelectorAll('[role="menuitem"] > [aria-hidden="true"]'),
+    ].flatMap((keys) =>
+      keys.querySelector("kbd") ? [keys.getBoundingClientRect().right] : [],
+    );
+    await expect(keysRights).toHaveLength(5);
+    await expect(
+      Math.max(...keysRights) - Math.min(...keysRights),
+    ).toBeLessThan(1);
+    const duplicateKeys = duplicate.querySelector("kbd");
+    await expect(
+      (duplicateKeys?.getBoundingClientRect().left ?? 0) -
+        range.getBoundingClientRect().right,
+    ).toBeGreaterThanOrEqual(16);
+    await expect(Math.max(...keysRights)).toBeLessThanOrEqual(
+      duplicate.getBoundingClientRect().right,
+    );
   },
 };
 
@@ -449,6 +558,14 @@ export const TestsMenuStory: ThisStory = {
         44,
       );
     }
+    // The line between the items is the muted one, without a class for it.
+    const separator = within(menu).getByRole("separator");
+    await expect(getComputedStyle(separator).borderBottomColor).toBe(
+      toRgb(
+        getComputedStyle(separator).getPropertyValue("--color-border-muted"),
+        menu,
+      ),
+    );
     // The panel is wider than the trigger it hangs off, and right-aligned to it.
     const triggerBox = trigger.getBoundingClientRect();
     const menuBox = menu.getBoundingClientRect();
@@ -576,7 +693,10 @@ export const TabMenuStory: ThisStory = {
  */
 export const LeftEdgeMenuStory: ThisStory = {
   name: "Menu Left Edge",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="items-start p-xs">
       <MenuDemo />
@@ -639,7 +759,10 @@ function isWithin(inner: DOMRect, outer: DOMRect): boolean {
  */
 export const LongMenuStory: ThisStory = {
   name: "Menu Long",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="items-start p-xs">
       <LongMenu />
@@ -686,7 +809,10 @@ export const LongMenuStory: ThisStory = {
  */
 export const LongMenuNearEdgeStory: ThisStory = {
   name: "Menu Long Near Edge",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    reviewtools: { modes: ["light", "dark"] },
+    layout: "fullscreen",
+  },
   render: () => (
     <View className="h-screen items-start justify-end p-xs">
       <LongMenu />

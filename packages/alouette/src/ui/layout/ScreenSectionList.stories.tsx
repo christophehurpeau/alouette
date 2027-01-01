@@ -113,11 +113,20 @@ function DemoFooter(): ReactNode {
   );
 }
 
-function ContactScreenSectionListWithChrome(): ReactNode {
+interface ContactScreenSectionListWithChromeProps {
+  label: string;
+  sticky?: boolean;
+}
+
+function ContactScreenSectionListWithChrome({
+  label,
+  sticky,
+}: ContactScreenSectionListWithChromeProps): ReactNode {
   return (
     <View className="h-[300px]">
       <ScreenSectionList<Contact, ContactSection>
-        aria-label="Sectioned list"
+        aria-label={label}
+        stickySectionHeadersEnabled={sticky}
         header={<AppHeader brand={<AppHeaderBrand title="Alouette" />} />}
         footer={<DemoFooter />}
         sections={[
@@ -172,10 +181,22 @@ export const VariantsStory: StoryObj = {
       </Story.Section>
 
       <Story.Section title="With the app's header and footer">
-        <ContactScreenSectionListWithChrome />
+        <ContactScreenSectionListWithChrome label="Sectioned list" />
+      </Story.Section>
+
+      <Story.Section title="Sticky section headers under the app's header, scrolled">
+        <ContactScreenSectionListWithChrome sticky label="Sticky sections" />
       </Story.Section>
     </Story>
   ),
+  play: async ({ canvasElement }) => {
+    for (const list of within(canvasElement).getAllByLabelText(
+      "Sticky sections",
+    )) {
+      list.scrollTop = 130;
+      await expect(list.scrollTop).toBe(130);
+    }
+  },
 };
 
 export const TestsStory: StoryObj = {
@@ -183,11 +204,13 @@ export const TestsStory: StoryObj = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => (
     <Story noDarkMode>
-      <ContactScreenSectionListWithChrome />
+      <ContactScreenSectionListWithChrome label="Sectioned list" />
+      <ContactScreenSectionListWithChrome sticky label="Sticky sections" />
     </Story>
   ),
   play: async ({ canvasElement }) => {
-    const list = within(canvasElement).getByLabelText("Sectioned list");
+    const canvas = within(canvasElement);
+    const list = canvas.getByLabelText("Sectioned list");
     const listCanvas = within(list);
     const listBox = list.getBoundingClientRect();
     const headerBox = listCanvas.getByRole("banner").getBoundingClientRect();
@@ -203,5 +226,25 @@ export const TestsStory: StoryObj = {
     await expect(
       listCanvas.getByRole("contentinfo").getBoundingClientRect().bottom,
     ).toBeGreaterThan(listBox.bottom);
+
+    // The sections are the main landmark, beside the app's chrome.
+    const main = listCanvas.getByRole("main");
+    await expect(main).toContainElement(listCanvas.getByText("Aaron"));
+    await expect(main).not.toContainElement(listCanvas.getByRole("banner"));
+    await expect(main).not.toContainElement(
+      listCanvas.getByRole("contentinfo"),
+    );
+
+    // Asked to, a section header still sticks to the top of the frame.
+    const sticky = canvas.getByLabelText("Sticky sections");
+    const stickyCanvas = within(sticky);
+    const stickyTop = sticky.getBoundingClientRect().top;
+    sticky.scrollTop =
+      stickyCanvas.getByText("Aaron").getBoundingClientRect().bottom -
+      stickyTop;
+    await expect(sticky.scrollTop).toBeGreaterThan(100);
+    const sectionTop = stickyCanvas.getByText("A").getBoundingClientRect().top;
+    await expect(sectionTop).toBeGreaterThanOrEqual(stickyTop);
+    await expect(sectionTop).toBeLessThan(stickyTop + 20);
   },
 };

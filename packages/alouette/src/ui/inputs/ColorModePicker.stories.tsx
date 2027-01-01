@@ -113,6 +113,7 @@ function ColorModePickerVariants({ accent }: { accent?: Accent }): ReactNode {
 
 export const VariantsColorModePickerStory: ThisStory = {
   name: "ColorModePicker Variants",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <Story>
       <Story.Section title="Variants">

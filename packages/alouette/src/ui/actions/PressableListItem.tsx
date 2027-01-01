@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { View } from "react-native";
 import { tv } from "../../core/tv";
+import { twMerge } from "../../core/twMerge";
+import { boxBaseClasses } from "../containers/Box";
 import { Icon } from "../primitives/Icon";
 import { ActionStateSlot } from "./ButtonStateOverlay";
 import { PressableBox, type PressableBoxProps } from "./PressableBox";
@@ -18,6 +20,12 @@ const pressableListItemVariants = tv({
     caretContainer: "justify-center",
     caretSlot: "size-[18px]",
     caret: "",
+    // The room `trailing` takes in the row, which it is laid over rather than
+    // nested in: a button inside the row's own is invalid markup.
+    trailingSpace: "w-control-md mr-xxs shrink-0",
+    // From the row's end: its `px-m`, then the 18px caret and the 4px gap.
+    trailing:
+      "absolute inset-y-0 right-m mr-[22px] w-control-md items-center justify-center",
   },
   variants: {
     variant: {
@@ -37,6 +45,7 @@ export interface PressableListItemProps {
   variant?: Exclude<PressableBoxProps["variant"], "soft">;
   accent?: PressableBoxProps["accent"];
   role?: PressableBoxProps["role"];
+  /** With `trailing`, for the margins and the width only: the row's padding places the control. */
   className?: string;
   /**
    * Names the row. Without it the row is announced by its contents — every
@@ -68,6 +77,14 @@ export interface PressableListItemProps {
    */
   actions?: ReactNode;
   /**
+   * One icon-only control before the caret, an `IconButton` or the `Menu` it
+   * opens: `<IconButton accent="neutral" variant="soft">`. It is laid over the
+   * row and not nested in it, so it is its own Tab stop, takes its own press,
+   * and is valid beside an `href`. Several actions go in the `Menu`. Not on a
+   * `filled` row, whose ground the neutral glyph does not read on.
+   */
+  trailing?: ReactNode;
+  /**
    * A promise the row runs instead of `onPress`, from `useAction` or
    * `Action`: the spinner, then the outcome, take the caret's place, and a
    * press does nothing meanwhile. The row is not disabled, so it keeps the
@@ -81,6 +98,9 @@ export interface PressableListItemProps {
   disabled?: boolean;
   /** Required unless `action` is passed. */
   onPress?: (event: GestureResponderEvent) => void;
+  /** Set by a `ContextMenu` on native, where it replaces the row's press. */
+  onLongPress?: PressableBoxProps["onLongPress"];
+  ref?: PressableBoxProps["ref"];
 }
 
 export function PressableListItem({
@@ -92,9 +112,12 @@ export function PressableListItem({
   href,
   children,
   actions,
+  trailing,
   action,
   disabled = false,
   onPress: onPressProp,
+  onLongPress,
+  ref,
 }: PressableListItemProps): ReactNode {
   const { onPress, state, expectedDurationMs } = resolveActionProps({
     action,
@@ -108,8 +131,9 @@ export function PressableListItem({
       size={18}
     />
   );
-  return (
+  const row = (
     <PressableBox
+      ref={ref}
       variant={variant}
       // Still a link once disabled, its href dropped.
       role={role ?? (href === undefined ? undefined : "link")}
@@ -119,14 +143,16 @@ export function PressableListItem({
       // navigation, so the href has to go with it.
       href={disabled ? undefined : href}
       disabled={disabled}
-      className={styles.row({ className })}
+      className={styles.row(trailing ? undefined : { className })}
       aria-busy={state === "loading"}
       onPress={onPress}
+      onLongPress={onLongPress}
     >
       <View className={styles.content()}>
         {children}
         {actions ? <View className={styles.actions()}>{actions}</View> : null}
       </View>
+      {trailing ? <View className={styles.trailingSpace()} /> : null}
       <View className={styles.caretContainer()}>
         {action === undefined ? (
           caret
@@ -142,5 +168,14 @@ export function PressableListItem({
         )}
       </View>
     </PressableBox>
+  );
+  if (!trailing) return row;
+  return (
+    <View className={twMerge(boxBaseClasses, className)}>
+      {row}
+      <View className={styles.trailing()} pointerEvents="box-none">
+        {trailing}
+      </View>
+    </View>
   );
 }

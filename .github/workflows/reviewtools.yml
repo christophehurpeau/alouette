@@ -49,8 +49,11 @@ jobs:
       - name: Install the browser
         run: pnpm exec reviewtools install-browser --with-deps
 
+      # `Story` shows both themes in the light capture. A story whose dark one
+      # differs (a portal, no `Story`) asks for it: `parameters.reviewtools.modes`.
+      # The `play` tests run in the other job.
       - name: Stories
-        run: pnpm exec reviewtools visual --project alouette --storybook-dir packages/storybook-native-app/storybook-static --modes light,dark --dark-globals mode:dark
+        run: pnpm exec reviewtools visual --project alouette --storybook-dir packages/storybook-native-app/storybook-static --modes light --dark-globals mode:dark --captures-only
 
   numbers:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
@@ -86,13 +89,15 @@ jobs:
 
       - name: Size and public API
         run: |
-          for name in alouette alouette-dnd alouette-editor alouette-files; do
+          for name in alouette alouette-dnd alouette-editor alouette-file-tree alouette-files alouette-markdown; do
             pnpm exec reviewtools size --project "$name" --modules "packages/$name/dist/*-browser.es.js"
           done
           pnpm exec reviewtools api --project alouette packages/alouette/dist/definitions/index.d.ts
           pnpm exec reviewtools api --project alouette-dnd packages/alouette-dnd/dist/definitions/reorderable-list.d.ts
           pnpm exec reviewtools api --project alouette-editor packages/alouette-editor/dist/definitions/index.d.ts
+          pnpm exec reviewtools api --project alouette-file-tree packages/alouette-file-tree/dist/definitions/index.d.ts
           pnpm exec reviewtools api --project alouette-files packages/alouette-files/dist/definitions/{file-input,image-picker}.d.ts
+          pnpm exec reviewtools api --project alouette-markdown packages/alouette-markdown/dist/definitions/index.d.ts
 
       - name: Install Playwright chromium
         run: pnpm --dir packages/storybook-native-app exec playwright install --with-deps --only-shell chromium
@@ -106,11 +111,12 @@ jobs:
           TZ: UTC
 
       # Most components are only tested by the play functions of their stories.
+      # Without isolation, the preview is loaded once and not for each file.
       - name: Test the stories
         if: ${{ !cancelled() }}
         run: >-
           pnpm exec vitest run
-          --config packages/storybook-native-app/vite.config.ts --root .
+          --config packages/storybook-native-app/vite.config.ts --root . --no-isolate
           $COVERAGE_OPTIONS --coverage.reportsDirectory=coverage/stories
         env:
           TZ: UTC

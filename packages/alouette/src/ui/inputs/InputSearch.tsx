@@ -17,6 +17,7 @@ import { swallowNextEscapeKeyUp } from "../containers/swallowNextEscapeKeyUp";
 import { Icon } from "../primitives/Icon";
 import { View } from "../primitives/View";
 import { InputText, type InputTextProps } from "./InputText";
+import { isComposingKey } from "./isComposingKey";
 
 interface InputSearchBaseProps extends Omit<
   InputTextProps,
@@ -81,12 +82,9 @@ export type InputSearchProps =
   | InputSearchLabelledbyProps
   | InputSearchLabelProps;
 
-// While an input method composes, Escape is its own, to drop the composition.
-// Safari ends it before the key, which only its 229 key code then tells apart.
 function isEscapeKey(nativeEvent: object): boolean {
-  // oxlint-disable-next-line typescript/no-deprecated -- no other signal in Safari
-  const { key, isComposing, keyCode } = nativeEvent as KeyboardEvent;
-  return key === "Escape" && !isComposing && keyCode !== 229;
+  const { key } = nativeEvent as KeyboardEvent;
+  return key === "Escape" && !isComposingKey(nativeEvent);
 }
 
 /**

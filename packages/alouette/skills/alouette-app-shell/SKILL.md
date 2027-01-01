@@ -295,7 +295,9 @@ chrome's height): under a header the page then scrolls by the header's height.
 
 // the editor route
 <View className="flex-1 flex-row">
-  <FileTree className="w-[260px]" />
+  <View className="w-[260px]">
+    <FileTree aria-label="Files" paths={paths} onSelect={openFile} />
+  </View>
   <ScrollView className="flex-1">{lines}</ScrollView>
 </View>
 ```

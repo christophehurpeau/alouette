@@ -10,7 +10,8 @@ const sectionTitleVariants = tv({
   slots: {
     frame: "flex-row items-center gap-xs",
     icon: "text-muted",
-    title: "font-heading-bold text-lg",
+    // Focusable once a table of contents has moved the focus to it.
+    title: "font-heading-bold text-lg rounded-xs focus-visible:focus-ring",
   },
   variants: {
     accented: {
@@ -23,6 +24,8 @@ const sectionTitleVariants = tv({
 
 export interface SectionTitleProps {
   children: string;
+  /** Set on the heading: the target of a `TableOfContentsItem` or a `#` link. */
+  id?: string;
   /** Rendered before the title, in the accent's ink or muted without one. */
   icon?: SVGIconElement;
   /** Tints the icon and the title. */
@@ -39,6 +42,7 @@ export interface SectionTitleProps {
  */
 export function SectionTitle({
   children,
+  id,
   icon,
   accent,
   level = 2,
@@ -50,7 +54,12 @@ export function SectionTitle({
     <AccentScope accent={accent}>
       <View className={styles.frame({ className })}>
         {icon ? <Icon icon={icon} size={20} className={styles.icon()} /> : null}
-        <Text role="heading" aria-level={level} className={styles.title()}>
+        <Text
+          id={id}
+          role="heading"
+          aria-level={level}
+          className={styles.title()}
+        >
           {children}
         </Text>
       </View>

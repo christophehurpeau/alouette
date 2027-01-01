@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [14.0.1](https://github.com/christophehurpeau/alouette/compare/alouette-icons%4014.0.0...alouette-icons%4014.0.1) (2026-12-31)
+
+### Bug Fixes
+
+* **deps:** update expo to 58.1.5 to drop glob 13 ([#620](https://github.com/christophehurpeau/alouette/issues/620))
+
 ## [14.0.0](https://github.com/christophehurpeau/alouette/compare/alouette-icons%4013.0.2...alouette-icons%4014.0.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES

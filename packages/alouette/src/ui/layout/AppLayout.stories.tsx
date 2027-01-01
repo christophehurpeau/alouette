@@ -260,6 +260,7 @@ export const PreviewAppLayoutStory: ThisStory = {
 
 export const VariantsAppLayoutStory: ThisStory = {
   name: "AppLayout Variants",
+  parameters: { reviewtools: { modes: ["light", "dark"] } },
   render: () => (
     <Story>
       <Story.Section title="Full shell">

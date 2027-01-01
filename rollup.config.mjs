@@ -2,6 +2,15 @@
 import configs1 from "./packages/alouette/rollup.config.mjs";
 import configs2 from "./packages/alouette-dnd/rollup.config.mjs";
 import configs3 from "./packages/alouette-editor/rollup.config.mjs";
-import configs4 from "./packages/alouette-files/rollup.config.mjs";
+import configs4 from "./packages/alouette-file-tree/rollup.config.mjs";
+import configs5 from "./packages/alouette-files/rollup.config.mjs";
+import configs6 from "./packages/alouette-markdown/rollup.config.mjs";
 
-export default [...configs1, ...configs2, ...configs3, ...configs4];
+export default [
+  ...configs1,
+  ...configs2,
+  ...configs3,
+  ...configs4,
+  ...configs5,
+  ...configs6,
+];

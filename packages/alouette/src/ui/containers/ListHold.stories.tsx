@@ -432,7 +432,7 @@ export const HoverHoldsStory: ThisStory = {
 
 export const HeldWithPendingStory: ThisStory = {
   name: "ListHold Held With Pending",
-  parameters: { layout: "padded" },
+  parameters: { reviewtools: { modes: ["light", "dark"] }, layout: "padded" },
   render: (args) => <LiveListDemo onOpen={args.onOpen} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

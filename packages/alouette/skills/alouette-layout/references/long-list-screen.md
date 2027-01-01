@@ -41,6 +41,9 @@ For a conditional slot, make the condition the slot itself
 (`header={signedIn && <AppHeader />}`): an element whose component renders `null`
 still counts as a header, and the list then drops its top inset.
 
+The list is then the page's `main` landmark on web, chrome apart: never wrap it, its
+rows or its list header in a `role="main"`.
+
 ## Safe area and sticky headers
 
 The `header` owns the top inset (an `AppHeader` pads it), the list pads the other

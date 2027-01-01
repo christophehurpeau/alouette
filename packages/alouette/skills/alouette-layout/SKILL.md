@@ -19,7 +19,9 @@ sources:
   - packages/alouette/src/ui/layout/ScreenScrollView.tsx
   - packages/alouette/src/ui/layout/ScreenFlatList.tsx
   - packages/alouette/src/ui/layout/ScreenSectionList.tsx
+  - packages/alouette/src/ui/layout/screenListSlots.shared.tsx
   - packages/alouette/src/ui/layout/useScreenListSlots.tsx
+  - packages/alouette/src/ui/layout/useScreenListSlots.web.tsx
   - packages/alouette/src/ui/layout/screenChrome.ts
   - packages/alouette/src/core/SafeAreaEdgesContext.tsx
   - packages/alouette/src/core/resolveScreenSafeAreaPadding.ts
@@ -129,6 +131,9 @@ import { SectionTitle } from "alouette";
 </View>;
 ```
 
+Its `id` makes it the target of a `#` link or of a `TableOfContentsItem`
+(alouette-navigation/SKILL.md).
+
 ### Boxes
 
 `Box` is a themed `View` (accepts `accent`). `InteractiveBox` adds press/hover
@@ -150,6 +155,9 @@ import { Separator } from "alouette";
 <Separator />            {/* horizontal */}
 <Separator vertical />   {/* vertical */}
 ```
+
+Its color is `border-border-sharp`, and `border-border-muted` between the items of
+a `Menu` or a `ContextMenu`, with no class to add.
 
 ### Background gradient
 
