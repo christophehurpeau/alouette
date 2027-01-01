@@ -168,7 +168,8 @@ import { Box, Stat, StatTrend } from "alouette";
 - `sentiment` says whether the move is good news, whatever its `direction`. It
   defaults to `neutral`: set it, or a rising revenue stays gray.
 - A `value` passed as a number animates when it changes but is shown as is: pass
-  a formatted string for separators, a currency or a percentage. A long figure
+  the app's `locale` for its decimal separator (`2,5` with `fr-FR`), and a
+  formatted string for thousands, a currency or a percentage. A long figure
   in a narrow card wants a compact format (`48.3M`) or a smaller
   `valueClassName` (`"text-xl"`).
 - `loading` holds the height of the value, and of the trend only when one is

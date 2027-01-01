@@ -46,6 +46,7 @@ interface FilePickerFieldFrameProps extends Pick<
   | "disabled"
   | "invalid"
   | "labels"
+  | "locale"
   | "ref"
   | "testID"
 > {
@@ -93,6 +94,7 @@ export function FilePickerFieldFrame({
   invalid,
   accent,
   labels: customLabels,
+  locale,
   ref,
   className,
   "aria-label": ariaLabel,
@@ -102,7 +104,7 @@ export function FilePickerFieldFrame({
 }: FilePickerFieldFrameProps): ReactNode {
   const { files, full, refusals, rules, dropzoneRef, pickerParams } = field;
   const labels = {
-    ...defaultFilePickerLabels(kind, rules.maxFiles),
+    ...defaultFilePickerLabels(kind, rules.maxFiles, locale),
     ...customLabels,
   };
   const pending = full || picker.busy;

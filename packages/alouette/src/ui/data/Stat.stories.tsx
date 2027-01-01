@@ -37,7 +37,7 @@ export default {
 
 - \`Stat\` draws no surface: put it in a card, or straight in a header
 - \`sentiment\` is independent from \`direction\`: a churn going down is \`positive\`
-- The app formats the value. A number is shown as is and rises or drops when it changes
+- The app formats the value. A number is shown as is, with the decimal separator of \`locale\`, and rises or drops when it changes
 - \`valueClassName\` sizes the figure, its loading placeholder included
 - \`trendPlacement="end"\` puts the trend on the line of the figure, and the \`size\` of the \`StatTrend\` goes with it
 - Under a heading that already names the figure, \`aria-labelledby\` replaces \`label\``,
@@ -47,6 +47,10 @@ export default {
   argTypes: {
     label: { description: "What the figure measures", control: "text" },
     value: { description: "The figure", control: "text" },
+    locale: {
+      description: "Writes a number with its decimal separator",
+      control: "text",
+    },
     unit: { description: "Follows the value, smaller", control: "text" },
     trend: { description: "A StatTrend", control: false },
     trendPlacement: {
@@ -208,6 +212,14 @@ export const StatVariantsStory: ThisStory = {
 
       <Story.Section withSurface title="Unit">
         <Stat label="Response time" value={412} unit="ms" />
+      </Story.Section>
+
+      <Story.Section withSurface title="Locale">
+        <View className="flex-row flex-wrap gap-l">
+          <Stat label="Unset" value={2.5} unit="s" />
+          <Stat label="en-US" locale="en-US" value={2.5} unit="s" />
+          <Stat label="fr-FR" locale="fr-FR" value={2.5} unit="s" />
+        </View>
       </Story.Section>
 
       <Story.Section withSurface title="Icon">
@@ -461,6 +473,9 @@ export const StatTestsStory: ThisStory = {
         <HeadedStat title="Bundle size" />
         <HeadedStat loading title="Bundle size, loading" />
       </Story.Section>
+      <Story.Section withSurface title="Locale">
+        <Stat label="Durée" locale="fr-FR" value={2.5} unit="s" />
+      </Story.Section>
       <Story.Section withSurface title="Live value">
         <LiveStat />
       </Story.Section>
@@ -536,6 +551,11 @@ export const StatTestsStory: ThisStory = {
         stat.getBoundingClientRect().height,
         1,
       );
+    });
+
+    await step("a number takes the separator of the locale", async () => {
+      const stat = canvas.getByRole("group", { name: "Durée" });
+      await expect(within(stat).getByText("2,5")).toBeVisible();
     });
 
     await step("a number rises as it grows, drops as it shrinks", async () => {

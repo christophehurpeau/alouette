@@ -41,6 +41,7 @@ export default {
   argTypes: {
     maxFiles: { control: "number" },
     maxSizeBytes: { control: "number" },
+    locale: { control: "text" },
     disabled: { control: "boolean" },
     invalid: { control: "boolean" },
   },
@@ -147,6 +148,19 @@ export const FileInputVariantsStory: ThisStory = {
               </View>
             </DensityScope>
           </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
+      <Story.Section title="Locale">
+        <StoryGrid.Row flexWrap>
+          <FileInputCol
+            title="unset"
+            defaultValue={[{ id: "cv", name: "cv.pdf", size: 1_572_864 }]}
+          />
+          <FileInputCol
+            title="fr-FR"
+            locale="fr-FR"
+            defaultValue={[{ id: "cv", name: "cv.pdf", size: 1_572_864 }]}
+          />
         </StoryGrid.Row>
       </Story.Section>
       <Story.Section title="Narrow, translated">
@@ -263,6 +277,11 @@ export const FileInputTestsStory: ThisStory = {
         defaultValue={[{ id: "old", name: "old.pdf" }]}
       />
       <FileInput disabled aria-label="Locked" />
+      <FileInput
+        aria-label="Factures"
+        locale="fr-FR"
+        defaultValue={[{ id: "invoice", name: "mars.pdf", size: 1536 }]}
+      />
     </Story>
   ),
   play: async ({ canvasElement, args }) => {
@@ -369,6 +388,10 @@ export const FileInputTestsStory: ThisStory = {
     const drop = dragFiles("drop", lockedZone, [textFile("a.txt")]);
     await expect(drop.defaultPrevented).toBe(true);
     await expect(locked.queryAllByRole("listitem")).toHaveLength(0);
+
+    // The sizes take the separator of the locale.
+    const invoices = within(canvas.getByRole("group", { name: "Factures" }));
+    await expect(invoices.getByText("1,5 KB")).toBeVisible();
   },
 };
 

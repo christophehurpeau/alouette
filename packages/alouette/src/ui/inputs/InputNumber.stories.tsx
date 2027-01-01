@@ -84,6 +84,7 @@ export default {
       "Numeric field with minus and plus buttons, for a quantity, a count or an amount.",
   },
   argTypes: {
+    locale: { control: "text" },
     min: { control: "number" },
     max: { control: "number" },
     step: { control: "number" },
@@ -198,6 +199,29 @@ export const InputNumberVariantsStory: ThisStory = {
           </StoryGrid.Col>
         </StoryGrid.Row>
       </Story.Section>
+      <Story.Section title="Locale">
+        <StoryGrid.Row flexWrap>
+          <StoryGrid.Col title="Unset">
+            <InputNumber aria-label="No locale" step={0.5} defaultValue={2.5} />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="en-US">
+            <InputNumber
+              aria-label="English"
+              locale="en-US"
+              step={0.5}
+              defaultValue={2.5}
+            />
+          </StoryGrid.Col>
+          <StoryGrid.Col title="fr-FR">
+            <InputNumber
+              aria-label="French"
+              locale="fr-FR"
+              step={0.5}
+              defaultValue={2.5}
+            />
+          </StoryGrid.Col>
+        </StoryGrid.Row>
+      </Story.Section>
       <Story.Section title="Controlled">
         <ControlledDemo />
       </Story.Section>
@@ -264,6 +288,15 @@ export const InputNumberTypingTestsStory: ThisStory = {
         <InputNumber aria-label="Amount" step={0.5} />
         <InputNumber aria-label="Temperature" min={-20} />
       </Story.Section>
+      <Story.Section title="French">
+        <InputNumber
+          aria-label="Poids"
+          locale="fr-FR"
+          step={0.5}
+          defaultValue={2.5}
+          onValueChange={onValueChange}
+        />
+      </Story.Section>
     </Story>
   ),
   play: async ({ canvasElement, args }) => {
@@ -322,6 +355,18 @@ export const InputNumberTypingTestsStory: ThisStory = {
     await userEvent.type(amount, "12,75");
     await userEvent.tab();
     await expect(amount).toHaveValue("12.75");
+
+    // Written with the separator of the locale, and read with either.
+    const weight = canvas.getByRole("spinbutton", { name: "Poids" });
+    await expect(weight).toHaveValue("2,5");
+    await expect(weight).toHaveAttribute("aria-valuenow", "2.5");
+    await userEvent.click(weight);
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
+    await expect(weight).toHaveValue("4");
+    await userEvent.clear(weight);
+    await userEvent.type(weight, "3.75{Enter}");
+    await expect(weight).toHaveValue("3,75");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(3.75);
 
     // The number pads of a phone have no minus.
     await expect(

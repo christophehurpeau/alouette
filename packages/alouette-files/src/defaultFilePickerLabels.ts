@@ -8,10 +8,11 @@ const imageNames = {
   many: "images",
 };
 
-/** In English. A field of one file says so. */
+/** In English, but for the decimals of a size. A field of one file says so. */
 export function defaultFilePickerLabels(
   kind: "file" | "image",
   maxFiles: number | undefined,
+  locale?: string,
 ): FilePickerLabels {
   const { one, another, many } = kind === "file" ? fileNames : imageNames;
   const single = maxFiles === 1;
@@ -29,6 +30,6 @@ export function defaultFilePickerLabels(
       max === 1
         ? `Only ${one} can be added`
         : `Only ${max} ${many} can be added`,
-    fileSize: formatFileSize,
+    fileSize: (bytes) => formatFileSize(bytes, locale),
   };
 }

@@ -10,18 +10,6 @@ export function countDecimals(value: number): number {
   return Math.max(0, fraction.length - Number(exponent));
 }
 
-/** Plain decimal writing, never `1e-7`, which the field could not read back. */
-export function formatNumber(value: number): string {
-  const [mantissa = "", exponent] = String(value).split("e");
-  if (exponent === undefined) return mantissa;
-  const sign = value < 0 ? "-" : "";
-  const digits = mantissa.replace(/[-.]/g, "");
-  const shift = Number(exponent);
-  return shift < 0
-    ? `${sign}0.${"0".repeat(-shift - 1)}${digits}`
-    : `${sign}${digits.padEnd(shift + 1, "0")}`;
-}
-
 /**
  * Reads a typed number, `.` or `,` marking the decimals and the spaces of a
  * pasted `1 000` left out. `null` when the text is not a number.

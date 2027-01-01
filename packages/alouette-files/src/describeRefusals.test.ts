@@ -18,6 +18,16 @@ describe("describeRefusals", () => {
     );
   });
 
+  it("writes the maximum size in the locale", () => {
+    expect(
+      describeRefusals(
+        [{ reason: "size", names: ["photo.png"] }],
+        defaultFilePickerLabels("image", undefined, "fr-FR"),
+        { maxSizeBytes: 1.5 * 1024 * 1024 },
+      ),
+    ).toBe("Larger than 1,5 MB: photo.png");
+  });
+
   it("counts the files past the third", () => {
     expect(
       describeRefusals(
