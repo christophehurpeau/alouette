@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.10.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.9.0...alouette%4027.10.0) (2027-01-01)
+
+### Features
+
+* **alouette:** add `locale` to InputNumber, Stat and the file fields for the decimal separator ([#715](https://github.com/christophehurpeau/alouette/issues/715))
+
 ## [27.9.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.8.0...alouette%4027.9.0) (2027-01-01)
 
 ### Features
