@@ -479,6 +479,27 @@ function getFrame(swatch: HTMLElement): HTMLElement {
   return frame;
 }
 
+/** The disc, in the frame: what grows with the selection. */
+function getDiscWidth(swatch: HTMLElement): number {
+  const disc = getFrame(swatch).querySelector<HTMLElement>(":scope > div");
+  if (!disc) throw new Error("No disc in the swatch");
+  return disc.getBoundingClientRect().width;
+}
+
+/** The rings of a swatch: its outlines, and any border as wide as one. */
+function countRings(swatch: HTMLElement): number {
+  return [swatch, ...swatch.querySelectorAll<HTMLElement>("div")].filter(
+    (element) => {
+      const { outlineStyle, outlineWidth, borderTopWidth } =
+        getComputedStyle(element);
+      return (
+        (outlineStyle !== "none" && outlineWidth === "2px") ||
+        borderTopWidth === "2px"
+      );
+    },
+  ).length;
+}
+
 const onValueChange = fn();
 const onSubmit = fn();
 
@@ -521,9 +542,12 @@ export const TestsColorSwatchPickerStory: ThisStory = {
     // The check is on the selected swatch only.
     await expect(blue).toBeChecked();
     await expect(getCheckWidth(blue)).toBe(14);
+    await expect(getDiscWidth(blue)).toBe(32);
+    await expect(countRings(blue)).toBe(0);
     for (const swatch of [violet, pink, white]) {
       await expect(swatch).not.toBeChecked();
       await expect(getCheckWidth(swatch)).toBe(0);
+      await expect(getDiscWidth(swatch)).toBe(28);
     }
 
     await userEvent.click(violet);
@@ -531,6 +555,8 @@ export const TestsColorSwatchPickerStory: ThisStory = {
     await expect(blue).not.toBeChecked();
     await waitFor(() => expect(getCheckWidth(violet)).toBe(14));
     await waitFor(() => expect(getCheckWidth(blue)).toBe(0));
+    await waitFor(() => expect(getDiscWidth(violet)).toBe(32));
+    await waitFor(() => expect(getDiscWidth(blue)).toBe(28));
     await expect(onValueChange).toHaveBeenCalledExactlyOnceWith("violet");
 
     // `userEvent` refuses the disabled swatch's cursor: press it directly.
@@ -631,6 +657,9 @@ export const FocusColorSwatchPickerStory: ThisStory = {
 
     await userEvent.tab();
     await expect(cyan).toHaveFocus();
+    // Selected and focused, it shows the ring of the focus only.
+    await expect(cyan).toBeChecked();
+    await expect(countRings(cyan)).toBe(1);
 
     // 7 swatches of 44px a line in 320px: the lines follow without a gap of
     // their own, since each target already holds the space around its disc.
@@ -666,6 +695,9 @@ export const LabelFocusColorSwatchPickerStory: ThisStory = {
     await userEvent.tab();
     await expect(page).toHaveFocus();
     await expect(getComputedStyle(page).outlineWidth).toBe("2px");
+    // Selected and focused, it shows the ring of the focus only.
+    await expect(page).toBeChecked();
+    await expect(countRings(page)).toBe(1);
 
     // On a line of its own, as tall as a disc, its disc in the first column.
     const pageBox = page.getBoundingClientRect();

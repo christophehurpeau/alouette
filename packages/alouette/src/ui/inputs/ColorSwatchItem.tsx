@@ -11,8 +11,9 @@ import { View } from "../primitives/View";
 import { type SwatchInk, getSwatchInk } from "./swatchInk";
 
 // The frame is inset by the focus ring (2px offset + 2px width), which stays in
-// the swatch's own target where no neighbor cuts it. The frame holds the
-// selection ring at its edge, and the disc 2px inside that ring.
+// the swatch's own target where no neighbor cuts it. A ring is the focus and
+// nothing else: the selected disc grows in its frame (28 to 32px) under its
+// check, and so does one the pointer is on, without the check.
 const colorSwatchVariants = tv({
   slots: {
     // A labeled swatch has a line of its own: it is wider than a disc, and
@@ -20,9 +21,8 @@ const colorSwatchVariants = tv({
     line: "w-full flex-row",
     target: "group",
     frameBox: "size-control-md p-xxs",
-    frame: "h-full w-full rounded-full p-xxs",
-    ring: "absolute inset-0 rounded-full border-2 transition-[opacity,border-color] duration-fast ease-standard",
-    disc: "flex-1",
+    frame: "h-full w-full rounded-full",
+    disc: "absolute web:transition-[inset] duration-fast ease-standard",
     // Half a pixel inside the edge, so its antialiasing never shows around it.
     fill: "absolute inset-[0.5px] rounded-full items-center justify-center",
     preview: "absolute inset-0 rounded-full overflow-hidden",
@@ -37,12 +37,12 @@ const colorSwatchVariants = tv({
   variants: {
     selected: {
       true: {
-        ring: "border-accent opacity-100",
+        disc: "inset-[2px]",
         icon: "scale-0",
         check: "scale-100",
       },
       false: {
-        ring: "border-interactive-outlined-hover opacity-0",
+        disc: "inset-xxs",
         icon: "scale-100",
         check: "scale-0",
       },
@@ -81,7 +81,7 @@ const colorSwatchVariants = tv({
       selected: false,
       disabled: false,
       class: {
-        ring: "group-hover:opacity-100 group-active:opacity-100 group-active:border-interactive-outlined-active",
+        disc: "group-hover:inset-[2px] group-active:inset-[2px]",
       },
     },
     {
@@ -209,7 +209,6 @@ export function ColorSwatchItem({
 
   const frame = (
     <View className={styles.frame()}>
-      <View className={styles.ring()} />
       <View className={styles.disc()}>
         <ColorSwatchFill {...fill} styles={styles} />
         <View className={styles.edge()} />
