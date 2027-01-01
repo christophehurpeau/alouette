@@ -4,9 +4,10 @@ description: >
   The chrome around every screen of an app: AppLayout or a per-route AppShell
   for a header, an optional rail and a footer; AppSidebarLayout for an
   application (a dashboard, a back office) navigated from a fixed sidebar;
-  PeekRail for a side column that folds away; AppHeader with its brand,
-  navigation, actions and session slots. Load when building an app header or
-  top bar, a site or app shell, a sidebar layout, a collapsible side column, a
+  PeekRail for a side column that folds away; SheetWithTabs for the panels
+  beside a screen; AppHeader with its brand, navigation, actions and session
+  slots. Load when building an app header or top bar, a site or app shell, a
+  sidebar layout, a collapsible side column, side panels or an inspector, a
   brand logo, or the sign-in button or account menu of a header.
 sources:
   - packages/alouette/src/ui/layout/AppLayout.tsx
@@ -15,6 +16,8 @@ sources:
   - packages/alouette/src/ui/layout/AppSidebar.tsx
   - packages/alouette/src/ui/layout/AppSidebarAccount.tsx
   - packages/alouette/src/ui/layout/PeekRail.tsx
+  - packages/alouette/src/ui/layout/SheetWithTabs.tsx
+  - packages/alouette/src/ui/layout/SheetTab.tsx
   - packages/alouette/src/ui/layout/AppHeader.tsx
   - packages/alouette/src/ui/layout/AppHeaderBrand.tsx
   - packages/alouette/src/ui/navigation/HeaderNav.tsx
@@ -275,6 +278,46 @@ const [width, setWidth] = useState<number>();
   scroll position.
 - Not for a phone's navigation, where the strip costs too much width: that goes in
   the header (`AppSidebarLayout`).
+
+## SheetWithTabs — the panels beside a screen
+
+The last column of a row: what the user opens beside the screen without leaving it
+(the files, the history, the details of a selection). One panel shows at a time, in
+a raised sheet; pressing its tab again folds the sheet, and its tabs stay.
+
+```tsx
+const [panel, setPanel] = useState<string | null>(null);
+
+<View className="flex-1 flex-row">
+  <View className="min-w-0 flex-1">{screen}</View>
+  <SheetWithTabs
+    aria-label="Panels"
+    value={panel}
+    onValueChange={setPanel}
+    className="max-w-[420px]"
+    tabs={
+      <>
+        <SheetTab value="files" label="Files" icon={<FilesRegularIcon />} />
+        <SheetTab value="notes" label="Notes" icon={<NoteRegularIcon />} />
+      </>
+    }
+  >
+    {panel === "notes" ? <Notes /> : <Files />}
+  </SheetWithTabs>
+</View>;
+```
+
+- `null` is the folded sheet: start from it when the row has no room for a panel.
+- The open sheet fills its row, so cap it with a `max-w-*`, which it ignores once
+  folded. For a width known at runtime only (the user drags it), wrap the sheet in a
+  `flex-row` of that width while `panel` is not `null`.
+- Put `surface` cards straight in it, as on a screen: no `surface` around them all.
+- The content stays mounted while folded. To keep the state of a panel when
+  another one is shown, keep each of them mounted too, the others `hidden`.
+- Its tabs are icons only, a few of them. Views with a text label are `Tabs`
+  (alouette-navigation/SKILL.md).
+- Not for a phone, where the sheet leaves no room for the screen: show the panel as
+  a screen of its own.
 
 ## A screen that scrolls its own parts — `fill`
 
