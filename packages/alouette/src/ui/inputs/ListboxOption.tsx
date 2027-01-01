@@ -59,10 +59,10 @@ const optionVariants = tv({
       },
       false: {},
     },
-    // The look of a pending `PressableBox`. The busy row keeps its ink, so that
-    // it stands out of the ones it holds back.
+    // The look of a pending `PressableBox`. The row being selected keeps its
+    // ink, so that it stands out of the ones it holds back.
     blocked: {
-      busy: { row: "cursor-not-allowed" },
+      selecting: { row: "cursor-not-allowed" },
       dimmed: { row: "opacity-70" },
     },
     multiple: {
@@ -73,7 +73,7 @@ const optionVariants = tv({
   compoundVariants: [
     {
       cursor: "rest",
-      blocked: "busy",
+      blocked: "selecting",
       className: { row: "active:bg-transparent" },
     },
   ],
@@ -106,10 +106,10 @@ export interface ListboxOptionProps extends Omit<
    */
   highlightTone?: ListboxHighlightTone;
   /**
-   * A choice is under way, and no other can be made: on this row (`busy`), or
-   * on another one (`dimmed`), which ignores the pointer.
+   * A choice is under way, and no other can be made: on this row
+   * (`selecting`), or on another one (`dimmed`), which ignores the pointer.
    */
-  blocked?: "busy" | "dimmed";
+  blocked?: "selecting" | "dimmed";
   labelTruncation?: TextTruncation;
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
@@ -149,7 +149,7 @@ export function ListboxOption({
       // Custom content may hold more text than the label (an avatar's
       // initials), which would all run into the name.
       aria-label={children === undefined ? undefined : option.label}
-      aria-busy={blocked === "busy" ? true : undefined}
+      aria-busy={blocked === "selecting" ? true : undefined}
       {...props}
       // react-native-web's Pressable re-declares `aria-disabled` from its own
       // `disabled` prop, after the props it is spread, so it has to be

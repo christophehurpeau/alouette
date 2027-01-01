@@ -173,7 +173,7 @@ import { SearchList } from "alouette";
   placeholder="Search a project"
   options={projects.map(({ path, name }) => ({ value: path, label: name }))}
   onSelect={({ value }) => open(value)}
-  busyValue={openingPath}
+  selectingValue={openingPath}
   emptyLabel="No project"
 />;
 ```
@@ -189,7 +189,7 @@ import { SearchList } from "alouette";
 - `renderOption` draws a row, its `label` staying the accessible name.
 - `renderTrailing` draws the end of a row: a date, a count. Keep it out of
   `renderOption`, so that the spinner takes its place.
-- `busyValue` puts a spinner on the option being acted on, dims the others and
+- `selectingValue` puts a spinner on the option being acted on, dims the others and
   ignores them. Never pass them as `disabled` meanwhile.
 - `emptyContent` replaces `emptyLabel` with skeletons, an `EmptyState` or an error.
 - `children` go between the field and the list: filters, the current directory.

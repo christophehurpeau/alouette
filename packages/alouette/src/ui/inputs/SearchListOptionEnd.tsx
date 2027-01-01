@@ -4,7 +4,7 @@ import { View } from "../primitives/View";
 
 interface SearchListOptionEndProps {
   trailing: ReactNode;
-  busy: boolean;
+  selecting: boolean;
   /** Paces the spinner. */
   expectedDurationMs: number;
 }
@@ -16,13 +16,13 @@ interface SearchListOptionEndProps {
  */
 export function SearchListOptionEnd({
   trailing,
-  busy,
+  selecting,
   expectedDurationMs,
 }: SearchListOptionEndProps): ReactNode {
   return (
     <View className="min-h-[16px] min-w-[16px] shrink-0 items-end justify-center">
-      <View className={busy ? "opacity-0" : undefined}>{trailing}</View>
-      {busy ? (
+      <View className={selecting ? "opacity-0" : undefined}>{trailing}</View>
+      {selecting ? (
         <View className="absolute inset-y-0 right-0 justify-center">
           <IndeterminateCircularProgress
             loading

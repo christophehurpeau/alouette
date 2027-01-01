@@ -79,9 +79,9 @@ export interface SearchListProps<
    */
   renderOption?: (option: TOption) => ReactNode;
   /**
-   * Drawn at the end of an option: a date, a count. The spinner of `busyValue`
-   * takes its place without moving the row, where it would sit beside one drawn
-   * by `renderOption`. It is not part of the accessible name.
+   * Drawn at the end of an option: a date, a count. The spinner of
+   * `selectingValue` takes its place without moving the row, where it would sit
+   * beside one drawn by `renderOption`. It is not part of the accessible name.
    */
   renderTrailing?: (option: TOption) => ReactNode;
   /** Where a label too long for its line is cut. Defaults to its `end`. */
@@ -97,12 +97,12 @@ export interface SearchListProps<
    * nothing else can be chosen until it is `null` again, the other options
    * being dimmed.
    */
-  busyValue?: string | null;
+  selectingValue?: string | null;
   /**
-   * The order of magnitude, in ms, `busyValue` is expected to last on a fast
+   * The order of magnitude, in ms, `selectingValue` is expected to last on a fast
    * network, which paces its spinner. Defaults to 100, as on `Button`.
    */
-  busyExpectedDurationMs?: number;
+  selectingExpectedDurationMs?: number;
   /** Shown in place of the options when there are none. Defaults to "No result". */
   emptyLabel?: string;
   /** In place of `emptyLabel`: an `EmptyState`, skeletons, a failed load. */
@@ -154,8 +154,8 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
   renderTrailing,
   labelTruncation = "end",
   defaultHighlightedIndex = 0,
-  busyValue = null,
-  busyExpectedDurationMs = 100,
+  selectingValue = null,
+  selectingExpectedDurationMs = 100,
   emptyLabel = "No result",
   emptyContent,
   children,
@@ -198,9 +198,9 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
     revealInScroller(scroller, row);
   }, [highlightedId, highlightedOption?.value]);
 
-  const busy = busyValue !== null;
+  const selecting = selectingValue !== null;
   const choose = (option: TOption): void => {
-    if (!busy) onSelect(option);
+    if (!selecting) onSelect(option);
   };
 
   const submit = (submitted: string): void => {
@@ -211,7 +211,7 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
       ? highlightedOption
       : shownOptions.find(({ disabled }) => !disabled);
     if (option) choose(option);
-    else if (!hasOptions && !busy) onSubmit?.(submitted);
+    else if (!hasOptions && !selecting) onSubmit?.(submitted);
   };
 
   // react-native-web calls `onKeyPress` on keydown. Enter is `onSubmit`, which
@@ -247,8 +247,8 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
     const last = pointerRef.current;
     pointerRef.current = { x, y };
     if (last === null || (last.x === x && last.y === y)) return;
-    // The busy option cannot be chosen again.
-    if (busy) return;
+    // The option being selected cannot be chosen again.
+    if (selecting) return;
     if (!option.disabled && option.value !== highlightedOption?.value) {
       moveHighlight(option);
     }
@@ -277,16 +277,18 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
     },
   };
 
-  const blockedState = (option: TOption): "busy" | "dimmed" | undefined => {
-    if (!busy) return undefined;
-    return option.value === busyValue ? "busy" : "dimmed";
+  const blockedState = (
+    option: TOption,
+  ): "selecting" | "dimmed" | undefined => {
+    if (!selecting) return undefined;
+    return option.value === selectingValue ? "selecting" : "dimmed";
   };
 
   const renderContent = (option: TOption): ReactNode => {
-    const optionBusy = option.value === busyValue;
+    const optionSelecting = option.value === selectingValue;
     const content = renderOption?.(option);
     const trailing = renderTrailing?.(option);
-    if (!optionBusy && !trailing) return content;
+    if (!optionSelecting && !trailing) return content;
     return (
       <>
         {content ?? (
@@ -299,8 +301,8 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
         )}
         <SearchListOptionEnd
           trailing={trailing}
-          busy={optionBusy}
-          expectedDurationMs={busyExpectedDurationMs}
+          selecting={optionSelecting}
+          expectedDurationMs={selectingExpectedDurationMs}
         />
       </>
     );
@@ -331,7 +333,7 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
             nativeID={listId}
             aria-label={ariaLabel}
             // The dimmed options let the pointer through to it.
-            className={twMerge("gap-xxs", busy && "cursor-not-allowed")}
+            className={twMerge("gap-xxs", selecting && "cursor-not-allowed")}
             {...listWebProps}
           >
             <ListboxSections
