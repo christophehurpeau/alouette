@@ -231,10 +231,14 @@ Every component with an `accent` takes them, and `neutral` is the fifth:
 - Two colors: `brand` and `brand-opposed`. More: add `brand-near`, then `brand-far`, then
   `neutral` for the rest. There is no sixth: group, or rely on the label and an icon.
 - The name is stable, the color is the theme's: store `"brand-near"`, never a hex.
-- Always write the category. Around `brand`, one of them often has the hue of a state: with
-  the default palette `brand-far` is a green close to `success` and `brand-opposed` an
-  orange close to `danger`. Do not put a category badge beside a state badge with the color
-  as the only difference; a state has its icon and its word.
+- Always write the category: a color alone names nothing, and two of them are close to some
+  readers.
+- **One of them may be the color of a state.** There are four hues around the wheel and as
+  many states: with the default palette `brand-far` is a green close to `success` and
+  `brand-opposed` an orange close to `danger`, and a cyan `brand` has the very red of `danger`
+  for opposite. `writeTheme` names such a pair. Then start with another one
+  (`brand` and `brand-near`), or override it ([custom-palette](references/custom-palette.md)),
+  and never put a category badge beside a state badge with the color as the only difference.
 - A button keeps `brand` or a state, except the one that opens a category.
 
 ### Color a dot, a bar, a part: the marks

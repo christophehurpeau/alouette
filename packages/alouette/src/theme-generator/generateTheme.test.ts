@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import Color from "colorjs.io";
 import type { AlouetteTheme } from "../core/AlouetteConfig.ts";
 import { themeVariables as defaultThemeVariables } from "../defaultThemeVariablesSrgb.ts";
+import type { ThemeScales } from "./buildTheme.ts";
+import { buildPaletteCss, buildThemeVariables } from "./buildTheme.ts";
+import { createOklchScale } from "./createColorScale.ts";
 import { generateTheme } from "./generateTheme.ts";
+import { defaultPaletteSpecs } from "./paletteSpecs.ts";
 
 /** The marks of the brand family follow `brand` in every theme. */
 const withoutBrandMarks = (
@@ -177,6 +181,20 @@ describe("generateTheme", () => {
       expect(block).toContain("--color-mark:");
       expect(block).not.toContain("--color-mark-");
     }
+  });
+
+  it("takes scales built by hand without the derived accents", () => {
+    const scales = Object.fromEntries(
+      Object.entries(defaultPaletteSpecs).flatMap(([name, spec]) => [
+        [`${name}.light`, createOklchScale(spec, "light", "srgb")],
+        [`${name}.dark`, createOklchScale(spec, "dark", "srgb")],
+      ]),
+    ) as ThemeScales;
+    const css = buildPaletteCss(scales);
+
+    expect(css).toContain(".light_danger {");
+    expect(css).not.toContain("brand-near");
+    expect(Object.keys(buildThemeVariables(scales))).toHaveLength(12);
   });
 
   it("leaves grayscale base tokens untouched when an accent is overridden", () => {

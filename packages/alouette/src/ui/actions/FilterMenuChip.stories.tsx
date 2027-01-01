@@ -159,6 +159,7 @@ export const FilterMenuChipPreviewStory: ThisStory = {
 };
 
 interface StaticChipProps {
+  accent?: FilterMenuChipProps["accent"];
   value?: string;
   label?: string;
   forceStyle?: FilterMenuChipProps["forceStyle"];
@@ -168,6 +169,7 @@ interface StaticChipProps {
 }
 
 function StaticChip({
+  accent,
   value,
   label = "Author",
   forceStyle,
@@ -178,6 +180,7 @@ function StaticChip({
   return (
     <FilterMenuChip
       ref={null}
+      accent={accent}
       aria-haspopup="menu"
       aria-expanded={expanded}
       label={label}
@@ -232,6 +235,16 @@ export const FilterMenuChipVariantsStory: ThisStory = {
     <Story>
       <Story.Section withSurface title="States">
         <StatesRow />
+      </Story.Section>
+
+      <Story.Section withSurface title="Accents">
+        <View className="flex-row flex-wrap gap-xs">
+          <StaticChip accent="brand" value="alice" />
+          <StaticChip accent="brand-opposed" value="alice" />
+          <StaticChip accent="danger" value="alice" />
+          <StaticChip accent="neutral" value="alice" />
+          <StaticChip accent="neutral" />
+        </View>
       </Story.Section>
 
       <Story.Section withSurface title="Open">

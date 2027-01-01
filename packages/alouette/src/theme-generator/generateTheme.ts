@@ -7,7 +7,7 @@ import {
   buildPaletteCss,
   buildThemeVariables,
 } from "./buildTheme.ts";
-import { checkMarks } from "./checkMarks.ts";
+import { checkHues, checkMarks, findStateTwins } from "./checkMarks.ts";
 import type { Gamut } from "./createColorScale.ts";
 import { createOklchScale } from "./createColorScale.ts";
 import { createMarks } from "./markColors.ts";
@@ -49,12 +49,17 @@ export interface GenerateThemeResult {
    */
   oklchThemeVariables: ThemeVariables;
   /**
-   * What an override made hard to see: two marks that look alike, a mark too
-   * pale for the grounds. Each is a sentence naming the tokens; empty for an
+   * What an override made hard to see: two accents of the same hue, two marks
+   * that look alike, a mark too pale for the grounds. Each is a sentence naming the tokens; empty for an
    * ordinary `brand`. Not an error: the palette is complete, and a mark is used
    * with its name written beside it.
    */
   warnings: string[];
+  /**
+   * What is right but worth knowing: an accent derived from `brand` that came
+   * out as the color of a state.
+   */
+  notes: string[];
 }
 
 /** The scales of every accent in a gamut, each with its mark. */
@@ -98,6 +103,7 @@ export const generateTheme = (
     oklchCss: buildOklchPaletteCss(p3Scales),
     themeVariables,
     oklchThemeVariables: buildThemeVariables(p3Scales, "oklch"),
-    warnings: checkMarks(themeVariables),
+    warnings: [...checkHues(specs), ...checkMarks(themeVariables)],
+    notes: findStateTwins(themeVariables),
   };
 };

@@ -231,6 +231,7 @@ function Brand({ mode, name, hue }: BrandProps): ReactNode {
           </Text>
           <Badges />
           <StackedBar />
+          <Dots />
           <Cards />
         </View>
       </ScopedTheme>

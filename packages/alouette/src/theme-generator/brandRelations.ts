@@ -36,6 +36,17 @@ const balanceIntensity = (hue: number): number =>
     ),
   );
 
+/**
+ * A softer `brand` does not soften its relations further: their solid grounds
+ * would all be the same gray, and tell nothing apart.
+ */
+const minIntensity = 0.85;
+
+const getRelationIntensity = (brand: PaletteSpec): number =>
+  isGraySpec(brand)
+    ? minIntensity
+    : Math.max(minIntensity, brand.intensity ?? 1);
+
 // From `hue` alone: neither the hue ramp of `brand` (`hueHi`, `hueLo`) nor its
 // type is carried over.
 const deriveSpec = (brand: PaletteSpec, angle: number): PaletteSpec => {
@@ -44,8 +55,7 @@ const deriveSpec = (brand: PaletteSpec, angle: number): PaletteSpec => {
     // Never `brightAccent`, whose grounds are too light for a white text.
     type: "accent",
     hue,
-    intensity:
-      (isGraySpec(brand) ? 1 : (brand.intensity ?? 1)) * balanceIntensity(hue),
+    intensity: getRelationIntensity(brand) * balanceIntensity(hue),
   };
 };
 
@@ -54,8 +64,9 @@ export const isDerivedSpec = (
   specs: PaletteSpecs,
   relation: BrandRelation,
 ): boolean =>
+  !isGraySpec(specs[relation]) &&
   specs[relation].hue ===
-  normalizeHue(specs.brand.hue + relationAngles[relation]);
+    normalizeHue(specs.brand.hue + relationAngles[relation]);
 
 /**
  * The params of every accent: the overrides over the defaults, and the

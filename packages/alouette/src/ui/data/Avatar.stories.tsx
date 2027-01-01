@@ -6,7 +6,7 @@ import { type ReactNode, useState } from "react";
 import { Button } from "../actions/Button";
 import type { SVGIconElement } from "../primitives/Icon";
 import { View } from "../primitives/View";
-import { Story, accentsWithoutNeutral } from "../story-components/Story";
+import { Story, neutralAndAccents } from "../story-components/Story";
 import { Avatar, type AvatarProps } from "./Avatar";
 import { AvatarImage } from "./AvatarImage";
 
@@ -33,7 +33,7 @@ export default {
       options: ["solid", "enabled"],
       table: { defaultValue: { summary: "solid" } },
     },
-    accent: { control: "select", options: accentsWithoutNeutral },
+    accent: { control: "select", options: neutralAndAccents },
   },
 } satisfies Meta<typeof Avatar>;
 
@@ -106,7 +106,7 @@ interface AccentRowProps {
 function AccentRow({ variant }: AccentRowProps): ReactNode {
   return (
     <View className="flex-row gap-xs items-center flex-wrap">
-      {accentsWithoutNeutral.map((accent) => (
+      {neutralAndAccents.map((accent) => (
         <Avatar
           key={accent}
           accent={accent}

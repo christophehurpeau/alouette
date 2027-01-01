@@ -302,7 +302,7 @@ That writes three files, all marked `DO NOT EDIT` and already formatter-stable:
 and `src/palette-oklch.css`, the OKLCH / display-p3 overlay. Re-run it whenever
 the palette params change, and commit the output. Pass `srgbOnly: true` to skip
 the OKLCH file entirely. `generateTheme` returns the same content in memory
-(`{ css, oklchCss, themeVariables, oklchThemeVariables }`) if the app would
+(`{ css, oklchCss, themeVariables, oklchThemeVariables, warnings, notes }`) if the app would
 rather write the files itself.
 
 The OKLCH file is how the palette gets wide-gamut colors on web while staying

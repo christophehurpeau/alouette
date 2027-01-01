@@ -33,9 +33,13 @@ const marksOf = (
 };
 
 describe.each(modes)("marks of the brand family in %s", (mode) => {
+  const marksByHue = Array.from({ length: 360 }, (_, hue) =>
+    marksOf(hue, mode),
+  );
+
   it("are visible and apart for every hue of brand", () => {
     for (let hue = 0; hue < 360; hue++) {
-      const marks = Object.entries(marksOf(hue, mode));
+      const marks = Object.entries(marksByHue[hue]!);
       for (const [index, [first, color]] of marks.entries()) {
         if (first !== "grayscale") {
           expect(
@@ -58,8 +62,8 @@ describe.each(modes)("marks of the brand family in %s", (mode) => {
 
   it("move a little when brand moves a little", () => {
     for (let hue = 0; hue < 360; hue++) {
-      const marks = marksOf(hue, mode);
-      const nextMarks = marksOf(hue + 1, mode);
+      const marks = marksByHue[hue]!;
+      const nextMarks = marksByHue[(hue + 1) % 360]!;
       for (const name of brandFamily) {
         expect(
           getColorDistance(marks[name]!, nextMarks[name]!),
@@ -100,14 +104,33 @@ describe("relations to brand", () => {
     }
   });
 
-  it("take the intensity of brand", () => {
-    const vivid = resolvePaletteSpecs({ brand: { type: "accent", hue: 20 } });
-    const soft = resolvePaletteSpecs({
-      brand: { type: "accent", hue: 20, intensity: 0.5 },
-    });
-    expect(soft["brand-opposed"].intensity).toBeCloseTo(
-      vivid["brand-opposed"].intensity! / 2,
-    );
+  it("take the intensity of brand, down to where grounds turn gray", () => {
+    const intensityOf = (intensity: number): number =>
+      resolvePaletteSpecs({ brand: { type: "accent", hue: 20, intensity } })[
+        "brand-opposed"
+      ].intensity!;
+    expect(intensityOf(0.9)).toBeCloseTo(intensityOf(1) * 0.9);
+    expect(intensityOf(0.5)).toBe(intensityOf(0.85));
+    expect(intensityOf(0.1)).toBe(intensityOf(0.85));
+  });
+
+  it("keep the solid grounds of a soft brand apart", () => {
+    for (let hue = 0; hue < 360; hue += 30) {
+      const { themeVariables } = generateTheme({
+        brand: { type: "accent", hue, intensity: 0.4 },
+      });
+      const grounds = brandFamily.map(
+        (accent) => themeVariables[`light_${accent}`]["--color-emphasis"]!,
+      );
+      for (const [index, first] of grounds.entries()) {
+        for (const second of grounds.slice(index + 1)) {
+          expect(
+            getColorDistance(first, second),
+            `${first} and ${second} for a brand at ${hue}`,
+          ).toBeGreaterThan(5);
+        }
+      }
+    }
   });
 });
 
@@ -184,6 +207,41 @@ describe("marks a theme re-colors", () => {
     ["info", { type: "accent", hue: 298 }],
   ] as const)("keep %s apart from the others", (accent, spec) => {
     expect(generateTheme({ [accent]: spec }).warnings).toStrictEqual([]);
+  });
+
+  // The examples of the skills.
+  it.each([
+    {
+      brand: { type: "accent", hue: 300 },
+      "brand-far": { type: "accent", hue: 60 },
+    },
+    { "brand-near": { type: "accent", hue: 295 } },
+  ] as const)("have nothing to warn of in %o", (overrides) => {
+    expect(generateTheme(overrides).warnings).toStrictEqual([]);
+  });
+
+  it("are gray with their accent", () => {
+    const { themeVariables } = generateTheme({
+      "brand-far": { type: "grayscale", hue: 125, intensity: 0 },
+    });
+    expect(themeVariables.light["--color-mark-brand-far"]).toBe("#5D5D5D");
+  });
+
+  it("warn of two accents of one hue, even when their marks differ", () => {
+    const { warnings } = generateTheme({
+      "brand-far": { type: "accent", hue: 295 },
+    });
+    expect(warnings).toStrictEqual([
+      "brand-near and brand-far have nearly the same hue: 15 degrees apart, 35 wanted for their badges",
+    ]);
+  });
+
+  it("note a relation that came out as a state", () => {
+    const { notes, warnings } = generateTheme({
+      brand: { type: "accent", hue: 200 },
+    });
+    expect(notes.join("\n")).toContain("brand-opposed has the color of danger");
+    expect(warnings).toStrictEqual([]);
   });
 
   it("warn when no lightness keeps two hues apart", () => {

@@ -114,7 +114,7 @@ describe("writeTheme", () => {
   it("emits a themeVariables module typed against the public map type", () => {
     // The emitted file annotates the map as ThemeVariablesMap; that annotation
     // only holds if the generated value is assignable to it.
-    const map: ThemeVariablesMap = generateTheme().themeVariables;
+    const map: Required<ThemeVariablesMap> = generateTheme().themeVariables;
     expect(Object.keys(map)).toContain("light_brand");
 
     const { themeVariablesPath } = writeTheme({ outDir });
@@ -124,7 +124,8 @@ describe("writeTheme", () => {
       'import type { ThemeVariablesMap } from "alouette";',
     );
     expect(contents).toContain(
-      "export const themeVariables: ThemeVariablesMap = {",
+      // Every theme is there: only the map of an older palette lacks some.
+      "export const themeVariables: Required<ThemeVariablesMap> = {",
     );
     expect(contents).toContain("DO NOT EDIT");
   });

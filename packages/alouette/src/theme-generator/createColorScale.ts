@@ -62,12 +62,19 @@ interface MaxChromaParams {
   gamut: Gamut;
 }
 
+// The same colors are asked for many times: an accent has one scale per gamut,
+// and a mark tries the lightnesses around its own.
+const knownMaxChromas = new Map<string, number>();
+
 // Largest OKLCH chroma still inside the given gamut at this lightness/hue.
 export const maxChroma = ({
   lightness,
   hue,
   gamut,
 }: MaxChromaParams): number => {
+  const key = `${gamut} ${lightness} ${hue}`;
+  const known = knownMaxChromas.get(key);
+  if (known !== undefined) return known;
   const space = gamut === "p3" ? "p3" : "srgb";
   let low = 0;
   let high = 0.5;
@@ -79,6 +86,7 @@ export const maxChroma = ({
       high = mid;
     }
   }
+  knownMaxChromas.set(key, low);
   return low;
 };
 

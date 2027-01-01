@@ -37,7 +37,7 @@ import type { ThemeVariablesMap } from "alouette";
  * Resolved CSS-variable maps for every theme, paired with the generated palette
  * CSS. Pass to \`<AlouetteProvider themeVariables={...}>\`.
  */
-export const themeVariables: ThemeVariablesMap = ${serializeThemeVariables(themeVariables)};
+export const themeVariables: Required<ThemeVariablesMap> = ${serializeThemeVariables(themeVariables)};
 `;
 
 export interface WriteThemeParams {
@@ -65,8 +65,9 @@ export interface WriteThemeResult {
    */
   oklchCssPath: string | undefined;
   themeVariablesPath: string;
-  /** What was printed: see `generateTheme`'s `warnings`. */
+  /** What was printed: see `generateTheme`'s `warnings` and `notes`. */
   warnings: string[];
+  notes: string[];
 }
 
 /**
@@ -88,8 +89,10 @@ export const writeTheme = ({
   cssFileName = "palette.css",
   themeVariablesFileName = "themeVariables.ts",
 }: WriteThemeParams): WriteThemeResult => {
-  const { css, oklchCss, themeVariables, warnings } = generateTheme(overrides);
+  const { css, oklchCss, themeVariables, warnings, notes } =
+    generateTheme(overrides);
   for (const warning of warnings) console.warn(`alouette palette: ${warning}`);
+  for (const note of notes) console.info(`alouette palette: ${note}`);
 
   mkdirSync(outDir, { recursive: true });
 
@@ -106,7 +109,13 @@ ${css}`,
   writeFileSync(themeVariablesPath, themeVariablesModule(themeVariables));
 
   if (srgbOnly) {
-    return { cssPath, oklchCssPath: undefined, themeVariablesPath, warnings };
+    return {
+      cssPath,
+      oklchCssPath: undefined,
+      themeVariablesPath,
+      warnings,
+      notes,
+    };
   }
 
   const oklchCssPath = join(outDir, cssFileName.replace(/\.css$/, "-oklch$&"));
@@ -118,5 +127,5 @@ ${css}`,
 ${oklchCss}`,
   );
 
-  return { cssPath, oklchCssPath, themeVariablesPath, warnings };
+  return { cssPath, oklchCssPath, themeVariablesPath, warnings, notes };
 };

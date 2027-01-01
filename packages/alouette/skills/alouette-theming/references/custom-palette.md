@@ -25,7 +25,7 @@ configurable via `cssFileName` / `themeVariablesFileName`, headed `DO NOT EDIT`
 and already formatter-stable. Commit them and re-run the script when the params
 change. `srgbOnly: true` skips the OKLCH file. `generateTheme(overrides)` returns
 the same content in memory
-(`{ css, oklchCss, themeVariables, oklchThemeVariables }`) for an app that writes
+(`{ css, oklchCss, themeVariables, oklchThemeVariables, warnings, notes }`) for an app that writes
 the files itself. Both are node-only build-time APIs: never import
 `alouette/theme-generator` from app code.
 
@@ -60,23 +60,31 @@ beside a custom CSS type-checks but leaves native on the default colors.
 
 `brand-near`, `brand-far` and `brand-opposed` are derived from the `hue` and the `intensity`
 of `brand`, so re-coloring `brand` is enough. Its hue ramp and its type are not carried
-over. Override one to choose its color:
+over, and an intensity under 0.85 is taken as 0.85: softer, their grounds would all be the
+same gray. Override one to choose its color:
 
 ```ts
 writeTheme({
   outDir: "src",
   overrides: {
     brand: { type: "accent", hue: 300 },
-    "brand-far": { type: "accent", hue: 75 },
+    "brand-far": { type: "accent", hue: 60 },
   },
 });
 ```
 
+Keep an override 35 degrees at least from the three other hues, or their badges look alike.
+
 Each accent also gets a mark, the fill of a dot or a bar: its hue, at the lightness that
-keeps it visible and apart from the others. When no lightness does, as for two accents of
-the same hue, `writeTheme` prints a warning naming the two tokens, and returns it in
-`warnings`. The palette is written all the same: move the hue of the override, or keep the
-pair out of one chart. A gray `brand` (`intensity` under 0.3) has a strong gray for mark,
-and its relations keep a hue.
+keeps it visible and apart from the others when there is one. A `brand` without a hue
+(`intensity` under 0.3) has a strong gray for mark, and its relations keep a hue.
+
+`writeTheme` prints two kinds of messages, and returns them:
+
+- `warnings`: two accents of nearly the same hue, two marks that look alike, a mark too pale.
+  They come from an override. The palette is written all the same: move the hue, or keep the
+  two out of one chart.
+- `notes`: a derived accent that came out as the color of a state. Nothing is wrong, but do
+  not use it where that state shows, or override it.
 
 A palette generated before 27.13 has none of them: run the script again before using them.
