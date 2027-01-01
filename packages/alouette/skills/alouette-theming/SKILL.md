@@ -206,9 +206,9 @@ parameters: [references/custom-palette.md](references/custom-palette.md).
 
 ### Color the marks of a chart
 
-A mark that carries data (a bar, a part of a total, a line, its key in the legend)
-takes a `chart-*` color, never an accent, a border or a button token: those are inks
-and grounds, too pale or too dark for a mark in one of the modes.
+A mark that carries data (a bar, a part of a total, its key in the legend) takes a
+`chart-*` color, never an accent, a border or a button token (`bg-border-sharp`): those
+are inks and grounds, too pale or too dark for a mark in one of the modes.
 
 ```tsx
 <View className="h-[24px] flex-row gap-[2px]">
@@ -219,10 +219,11 @@ and grounds, too pale or too dark for a mark in one of the modes.
 ```
 
 - **Series** take `chart-1` to `chart-5` in that order, never cycled: from the sixth on,
-  they are added up in `chart-other`. A single series is `chart-1`. A color belongs to its
+  they are added up in `chart-other`. A single series is `chart-1`, whatever its hue was. A color belongs to its
   series, so a filter does not hand it to another.
 - **States** take `chart-success`, `chart-warning` and `chart-danger`, with `chart-1` for
-  what is neither good nor bad (open, running). Never beside `chart-2` to `chart-5`, which
+  what is neither good nor bad (open, running) and `chart-other` for what has no state
+  (skipped, unknown). Never beside `chart-2` to `chart-5`, which
   look like them: orange and red are one color to some readers, also in two charts side by
   side.
 - **Names and values are text beside the marks**, in `text-sharp` or `text-muted`: no text
@@ -231,17 +232,21 @@ and grounds, too pale or too dark for a mark in one of the modes.
 - Leave 2px of ground between two marks that touch.
 - The ground is a neutral one, or an accented card. In dark mode, not the card of a
   `brightAccent` palette (`warning`), which is as light as the marks.
-- To show which mark is being read, change the ground under it (`bg-highlight-accent` on a
-  `surface`), never its opacity: dimmed, a mark falls under 3:1.
+- To show which mark is being read, write its name and value, and put `bg-highlight-accent`
+  under it, never an opacity on it: dimmed, a mark falls under 3:1. The chart then sits on
+  a `surface`: on `screen` in light mode and on `highlight` in dark, that ground is the
+  same color and shows nothing.
 - Write the class in full: Tailwind does not find `` `bg-chart-${index}` ``.
 
 They are the same under every accent and in every custom palette, whatever its
 `overrides`. A palette generated before 27.11 does not have them, and the mark is
 invisible: run the app's `writeTheme` script again.
 
-One value in the color of its scope (a progress bar, a count) keeps its `accent`. In a
-DOM `<svg>` on web, the same colors are `fill-chart-1` and `stroke-chart-1`. On native,
-draw the marks as views: `react-native-svg` shapes take no class.
+One value in the color of its scope (a progress bar, a count) keeps its `accent`.
+
+A shape of a DOM `<svg>`, a line for instance, takes `fill-chart-1` or `stroke-chart-1`:
+on web only, in a `.web.tsx` if the app has a native build. `react-native-svg` shapes take
+no class, so these colors cover no line on native; bars and parts are views there.
 
 ### Color format: OKLCH on web, hex on native
 
@@ -271,20 +276,6 @@ Correct:
 
 Raw palette classes and hardcoded colors ignore the mode and the accent, and break
 dark mode.
-
-### HIGH Coloring data with an accent, a border or a button token
-
-Wrong:
-
-```tsx
-<Box accent="info" className="bg-border-sharp" style={{ height }} />
-```
-
-Correct:
-
-```tsx
-<View className="bg-chart-1" style={{ height }} />
-```
 
 ### MEDIUM Wrapping an accent-capable component in AccentScope
 

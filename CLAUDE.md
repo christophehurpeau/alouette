@@ -159,7 +159,7 @@ The web Storybook has a `colorFormat` toolbar global (sRGB / OKLCH, default sRGB
 
 `chart-1` to `chart-5`, `chart-other` and `chart-{success,warning,danger}` (`tokenScaleMap.ts`) are the fills of marks that carry data. Unlike the accents they are values of their own, not steps of a scale, and no override of an app reaches them: each was chosen against the others, in both modes, and `chartColors.test.ts` checks every pair under simulated protanopia and deuteranopia as well as the 3:1 on the grounds. The OKLCH overlay writes the same colors, without the display-p3 chroma the accents get.
 
-A component of the library takes such a class from the app and never names one itself: a palette generated before 27.11 does not have them, so its marks would be invisible until the app regenerates it, a breaking change. A component showing one value keeps the `accent` of its scope.
+A component of the library never names one of them itself: a palette generated before 27.11 does not have them, so its marks would be invisible until the app regenerates it, a breaking change. A component showing one value keeps the `accent` of its scope.
 
 ### Component organization
 

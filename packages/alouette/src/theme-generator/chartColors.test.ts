@@ -40,7 +40,7 @@ const seenWith = (hex: string, vision: string): Color => {
 const distance = (first: Color, second: Color): number =>
   first.deltaE(second, "OK") * 100;
 
-const { themeVariables } = generateTheme();
+const { themeVariables, oklchThemeVariables } = generateTheme();
 
 const colorOf = (theme: AlouetteTheme, token: string): string =>
   themeVariables[theme][`--color-${token}`]!;
@@ -102,6 +102,27 @@ describe.each(["light", "dark"] as const)("chart colors in %s", (mode) => {
       }
     },
   );
+
+  it.each([
+    ["chart-success", 120, 160],
+    ["chart-warning", 65, 95],
+    ["chart-danger", 10, 35],
+  ] as const)("keeps %s in the hue of its meaning", (token, from, to) => {
+    const hue = new Color(colorOf(mode, token)).to("oklch").coords[2];
+    expect(hue).toBeGreaterThan(from);
+    expect(hue).toBeLessThan(to);
+  });
+
+  it("is the same color in the OKLCH overlay", () => {
+    for (const token of new Set([...series, ...states, "chart-other"])) {
+      const overlay = oklchThemeVariables[mode][`--color-${token}`]!;
+      expect(overlay, token).toMatch(/^oklch\(/);
+      expect(
+        distance(new Color(colorOf(mode, token)), new Color(overlay)),
+        token,
+      ).toBeLessThan(0.1);
+    }
+  });
 
   it("keeps chart-other paler than every series, and visible", () => {
     for (const ground of grounds) {

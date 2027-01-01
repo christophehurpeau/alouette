@@ -101,15 +101,15 @@ export const tokenScaleMap: Record<string, TokenResolver> = {
   "bar-dark-shadow": perMode({ dark: "#00000066", light: "#00000020" }),
   "bar-soft-shadow": perMode({ dark: "#0000004d", light: "#00000018" }),
 
-  /* grayscale-only chart colors: the fills of marks that carry data: five
-     series in this order, the rest folded together (`other`), and three states
-     that go with `chart-1` alone. Values of their own rather than steps of a
-     scale, and the same whatever the overrides: no step of the accents is at
-     once 3:1 on the grounds and apart from the others with protanopia or
-     deuteranopia, and a hue changed by an app would undo it. Any two of a set may touch.
-     `other` stays under 3:1 on purpose: a gray that is not paler than the
-     series is either confused with one of them or heavier than all. After a
-     change of value, `chartColors.test.ts` names the pair it breaks. */
+  /* grayscale-only chart colors: the fills of marks that carry data. Five
+     series, in this order, then the rest folded together (`other`), and three
+     states that go with `chart-1` alone. Values of their own rather than steps
+     of a scale, and the same whatever the overrides: no step of the accents is
+     at once 3:1 on the grounds and apart from the others with protanopia or
+     deuteranopia, and a hue changed by an app would undo it. Any two of a set
+     may touch. `other` stays under 3:1 on purpose: a gray that is not paler
+     than the series is either confused with one of them or heavier than most.
+     After a change of value, `chartColors.test.ts` names the pair it breaks. */
   "chart-1": perMode({ dark: "#45A1F8", light: "#2684ED" }),
   "chart-2": perMode({ dark: "#E57129", light: "#B8520C" }),
   "chart-3": perMode({ dark: "#15957B", light: "#118F73" }),

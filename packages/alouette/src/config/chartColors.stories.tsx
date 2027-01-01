@@ -1,6 +1,7 @@
 import { expect, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
+import { twMerge } from "../core/twMerge";
 import { AccentScope } from "../ui/containers/AccentScope";
 import { Box } from "../ui/containers/Box";
 import { ScopedTheme } from "../ui/containers/ScopedTheme";
@@ -18,7 +19,7 @@ interface ChartKeyProps {
 function ChartKey({ className, name, value }: ChartKeyProps): ReactNode {
   return (
     <View className="flex-row items-center gap-xs">
-      <View className={`size-[12px] rounded-[2px] ${className}`} />
+      <View className={twMerge("size-[12px] rounded-[2px]", className)} />
       <Text className="text-sm">
         {name} <Text className="text-muted">{value}</Text>
       </Text>
@@ -136,6 +137,31 @@ function OtherPairs(): ReactNode {
   );
 }
 
+/** The second bar is being read: its ground changes, and its value is written. */
+function ReadSample(): ReactNode {
+  return (
+    <View className="gap-xs">
+      <Text className="text-sm">
+        Tuesday <Text className="text-muted">82 reviews</Text>
+      </Text>
+      <View aria-hidden className="h-[120px] w-[200px] flex-row">
+        <View className="flex-1 items-center justify-end">
+          <View className="h-[45%] w-[24px] rounded-t-[4px] bg-chart-1" />
+        </View>
+        <View className="flex-1 items-center justify-end bg-highlight-accent">
+          <View className="h-[80%] w-[24px] rounded-t-[4px] bg-chart-1" />
+        </View>
+        <View className="flex-1 items-center justify-end">
+          <View className="h-[60%] w-[24px] rounded-t-[4px] bg-chart-1" />
+        </View>
+        <View className="flex-1 items-center justify-end">
+          <View className="h-[30%] w-[24px] rounded-t-[4px] bg-chart-1" />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 export default {
   title: "alouette/Config/Chart colors",
   parameters: {
@@ -158,6 +184,10 @@ export const ChartColorsVariantsStory: StoryObj = {
 
       <Story.Section withSurface title="Any two may touch">
         <OtherPairs />
+      </Story.Section>
+
+      <Story.Section withSurface title="The mark being read">
+        <ReadSample />
       </Story.Section>
 
       <Story.Section title="On each ground">
