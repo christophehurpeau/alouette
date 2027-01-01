@@ -187,9 +187,7 @@ Files and images are `FileInput` and `ImagePicker`, from the separate
 A `Switch` has no label of its own: name it with `aria-label`, or
 `aria-labelledby` pointing at the visible text beside it.
 
-`CheckboxButton` is the same boolean as a button holding its label and a box,
-empty then ticked, for a toolbar, a filter bar or a place where a `Switch` would
-need a label beside it:
+`CheckboxButton` is the same boolean as a button holding its own label and a box:
 
 ```tsx
 <CheckboxButton label="Show archived" checked={shown} onValueChange={setShown} />
@@ -198,8 +196,23 @@ need a label beside it:
 
 Its `label` says what is on when checked, and never changes with the state. Pass
 `variant="outlined"` on a white panel (a `Modal`, the `AppHeader`) and on an
-accented surface, where the `tonal` ground is the one behind it. A star, a heart
-or an emoji that tells the state itself is a `ToggleButton` (alouette-actions).
+accented surface, where the `tonal` ground is the one behind it.
+
+### On or off: which component
+
+Ask when it takes effect, then what stands around it:
+
+| The user turns on or off                                                                           | Use                                                                   |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| a setting applied at once, in a list of settings: label and help on one side, control on the other | `Switch`                                                              |
+| a setting applied at once, among buttons: a toolbar, a filter bar, a header ("Show archived")      | `CheckboxButton`                                                      |
+| a mark on one item, told by its own glyph: a star, a heart, a pin, an emoji with its count         | `ToggleButton` (alouette-actions)                                     |
+| an answer sent with a form: accepting terms, "Remember me"                                         | `Checkbox`                                                            |
+| several options of one question                                                                    | `CheckboxGroup`, or `CheckboxCardGroup` when each needs a description |
+| a value between two that both have a name: list or grid, monthly or yearly                         | `RadioButtonGroup`: nothing is "off"                                  |
+| a filter whose value is picked in a list                                                           | `FilterMenuChip` (alouette-menus)                                     |
+
+A press that does something once ("Archive") is a `Button`, never one of these.
 
 ### Select, autocomplete and single-select groups
 
@@ -214,9 +227,7 @@ or an emoji that tells the state itself is a `ToggleButton` (alouette-actions).
 | picks one of 2-4 compact choices (a view, a range)    | `RadioButtonGroup` + `RadioButton`     |
 | picks one of a few options that need explaining       | `RadioCardGroup` + `RadioCard`         |
 | picks several visible options                         | `CheckboxGroup` or `CheckboxCardGroup` |
-| opts in, in a form                                    | a standalone `Checkbox`                |
-| turns a setting on, applied at once                   | `Switch`                               |
-| the same, as a button among other controls            | `CheckboxButton`                       |
+| turns one thing on or off                             | see "On or off" above                  |
 | picks light, dark or system                           | `ColorModePicker`                      |
 | picks a color among a fixed set                       | `ColorSwatchPicker` + `ColorSwatch`    |
 | picks a color of the set, or any other one            | the same, ended by `CustomColorSwatch` |

@@ -17,7 +17,8 @@ export default {
   title: "alouette/Inputs/CheckboxButton",
   component: CheckboxButton,
   parameters: {
-    componentSubtitle: "A Switch in the shape of a button, with a box to check",
+    componentSubtitle:
+      "A setting turned on or off from among other buttons, with a box to check",
     docs: {
       description: {
         component: `### Material
@@ -33,7 +34,16 @@ A \`checkbox\` named by its \`label\`, toggled with Space or Enter on web.
 
 Pass \`variant="outlined"\` on a white panel or an accented surface, where the \`tonal\` ground is the one behind it.
 
-The \`label\` says what is on when checked, and never changes with the state. A reaction or a favorite, told by its own glyph, is a \`ToggleButton\`.`,
+The \`label\` says what is on when checked, and never changes with the state.
+
+### When to use which
+| Where | Component |
+| --- | --- |
+| among buttons (a toolbar, a filter bar, a header), applied at once | \`CheckboxButton\` |
+| a row of a settings screen, its label on the other side, applied at once | \`Switch\` |
+| on an item, its own glyph telling the state (a star, a heart, an emoji) | \`ToggleButton\` |
+| in a form, sent with it | \`Checkbox\` |
+| several options of one question | \`CheckboxGroup\`, \`CheckboxCardGroup\` |`,
       },
     },
   },
@@ -65,7 +75,7 @@ function StatesRow({ accent, invalid, variant }: StatesRowProps): ReactNode {
       {([undefined, "hover", "focus", "press", "disabled"] as const).map(
         (state) => (
           <StoryGrid.Col key={state ?? "default"} title={stateTitle(state)}>
-            <View className="gap-xs p-xxs">
+            <View className="items-start gap-xs p-xxs">
               {[false, true].map((checked) => (
                 <CheckboxButton
                   key={String(checked)}
@@ -91,7 +101,7 @@ function SizesRow(): ReactNode {
     <StoryGrid.Row flexWrap>
       {(["sm", "md", "lg"] as const).map((size) => (
         <StoryGrid.Col key={size} title={size}>
-          <View className="gap-xs">
+          <View className="items-start gap-xs">
             <CheckboxButton label="Autosave" size={size} />
             <CheckboxButton defaultChecked label="Autosave" size={size} />
           </View>
@@ -156,10 +166,17 @@ export const CheckboxButtonVariantsStory: ThisStory = {
       </Story.Section>
 
       <Story.Section withSurface title="Column">
-        <View className="w-[320px] gap-xs">
+        <View className="items-start gap-xs">
           <CheckboxButton defaultChecked label="Autosave" />
           <CheckboxButton label="Show archived conversations" />
           <CheckboxButton label="Wrap" />
+        </View>
+      </Story.Section>
+
+      <Story.Section withSurface title="Stretched">
+        <View className="w-[320px] gap-xs">
+          <CheckboxButton label="Autosave" />
+          <CheckboxButton defaultChecked label="Autosave" />
         </View>
       </Story.Section>
 

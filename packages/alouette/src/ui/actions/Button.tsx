@@ -65,7 +65,7 @@ const buttonSizeMetrics: Record<
 
 const buttonVariants = tv({
   slots: {
-    frame: "flex-row relative",
+    frame: "flex-row flex-center relative",
     text: "font-body-bold shrink transition-opacity duration-fade",
     glyph: "shrink-0 transition-opacity duration-fade",
     icon: "",
@@ -92,11 +92,12 @@ const buttonVariants = tv({
       soft: {},
     },
     disabled: { true: {}, false: {} },
-    // Starts at the edge, so the boxes of stretched buttons line up in a
-    // column, and the lines of a label that wraps start at the box.
+    // The lines of a label that wraps start at the box. A browser rounds the
+    // half-leading, which lifts the label 1px above the center: lost beside an
+    // icon, it shows beside the straight edges of a box.
     withIndicator: {
-      true: { frame: "items-center justify-start", text: "text-left" },
-      false: { frame: "flex-center", text: "text-center" },
+      true: { text: "text-left web:translate-y-px" },
+      false: { text: "text-center" },
     },
     // The state's spinner or icon takes the label's place, as IconButton's
     // takes its glyph's. The glyph's opacity sits on a View: Icon drops its

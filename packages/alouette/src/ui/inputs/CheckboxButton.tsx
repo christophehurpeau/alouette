@@ -43,9 +43,13 @@ export interface CheckboxButtonProps {
 }
 
 /**
- * A `Switch` in the shape of a button: a boolean with its own label. The box is
- * there in both states, empty then ticked, so it reads as something to check
- * before it is ever pressed, and the state is not told by color alone.
+ * A setting turned on or off from among other buttons (a toolbar, a filter bar,
+ * a header), applied at once and named by its own label. The box is there in
+ * both states, empty then ticked, so it reads as something to check before it
+ * is ever pressed, and the state is not told by color alone.
+ *
+ * A row of settings with the label on the other side is a `Switch`, a glyph that
+ * tells its own state a `ToggleButton`, an answer sent with a form a `Checkbox`.
  */
 export function CheckboxButton({
   label,
