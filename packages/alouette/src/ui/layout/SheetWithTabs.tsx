@@ -3,7 +3,7 @@ import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { AccentScope } from "../containers/AccentScope";
 import { View } from "../primitives/View";
-import { LeavingChipContext } from "../selection/LeavingChipContext";
+import { sheetLightClassName } from "./SheetTabShape";
 import {
   type SheetTabsSide,
   type SheetTabsVariant,
@@ -11,16 +11,14 @@ import {
   type SheetWithTabsContextValue,
 } from "./SheetWithTabsContext";
 
-// The sheet and its shown tab are one shape, so the light and the shadow of
-// `shadow-s` go around both: on each of them, they would draw a line at the
-// joint. It is a layer under the content, which would otherwise be painted
-// again with the shadow at each of its changes. React Native has no such filter
-// on iOS: there the sheet alone casts the shadow. A filter draws the light
-// outside the edge, where `shadow-s` has it inside: it is opaque, and a sheet
+// The sheet and its shown tab look like one shape: the light and the shadow go
+// around both, without a line at the joint (`SheetTabShape`). They are a layer
+// under the content, which would otherwise be painted again with the shadow at
+// each of its changes. Drawn outside the edge, the light is opaque: a sheet
 // with its tabs down a side leaves it its 1px, to stay level with the panel
-// beside it.
-// On web it is over the bodies of the tabs at rest, tucked behind the sheet, and
-// under their labels (`SheetTab`).
+// beside it. On native, the sheet alone casts a shadow.
+// On web the layer is over the bodies of the tabs at rest, tucked behind the
+// sheet, and under their labels (`SheetTab`).
 // The ground is the row's: painted here, it would cut the shadow of that panel.
 // The first tab starts where the round corner of the sheet and the tab's own
 // curve both end.
@@ -31,9 +29,8 @@ const sheetWithTabsVariants = tv({
   slots: {
     frame: "min-h-0",
     body: "min-h-0 flex-1",
-    shape:
-      "pointer-events-none absolute inset-0 web:z-1 web:[filter:drop-shadow(0_-1px_0_color-mix(in_srgb,white_20%,var(--color-screen)))_drop-shadow(0_1px_1px_var(--color-dark-shadow))_drop-shadow(0_2px_2px_var(--color-soft-shadow))]",
-    sheet: "flex-1 rounded-sm bg-screen native:shadow-s",
+    shape: "pointer-events-none absolute inset-0 web:z-1",
+    sheet: `flex-1 rounded-sm bg-screen native:shadow-s ${sheetLightClassName}`,
     content: "web:z-1",
     tabs: "shrink-0 web:z-auto",
   },
@@ -185,7 +182,6 @@ export function SheetWithTabs({
 }: SheetWithTabsProps): ReactNode {
   const contentId = useId();
   const shownTabId = useId();
-  const leavingShapeRef = useRef<HTMLElement | undefined>(undefined);
   const folded = value === null;
   // The app picks the children from `value`: folded, they are no longer those
   // of the tab that was shown, which would unmount and lose its state.
@@ -251,11 +247,9 @@ export function SheetWithTabs({
           <View aria-hidden className={styles.shape()}>
             <View className={styles.sheet()} />
             <View className={tabsClasses}>
-              <LeavingChipContext value={leavingShapeRef}>
-                <SheetWithTabsContextProvider value={shapeContext}>
-                  {tabs}
-                </SheetWithTabsContextProvider>
-              </LeavingChipContext>
+              <SheetWithTabsContextProvider value={shapeContext}>
+                {tabs}
+              </SheetWithTabsContextProvider>
             </View>
           </View>
         )}

@@ -30,8 +30,8 @@ import { useSheetWithTabsContext } from "./SheetWithTabsContext";
 // button, which no longer melts in the sheet; pressed, it goes back to the
 // place the shown tab takes. On web it is painted under the shape of the sheet
 // (`z-0`, the shape being `z-1`), whose shadow falls on it and which covers it
-// once shown: the shape slides there from another tab, and until it arrives the
-// body turns to the ground of the sheet under the label. So nothing between the body and the sheet may
+// once shown. The body turns to the ground of the sheet meanwhile, for the shape
+// to appear over the same color. So nothing between the body and the sheet may
 // make a stacking context: the strip and the pressable are `z-auto`, and a
 // disabled tab fades its content rather than itself. Native has one: the body
 // stops at the sheet, and goes once shown.

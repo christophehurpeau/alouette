@@ -574,6 +574,15 @@ export const VariantsSheetWithTabsStory: ThisStory = {
   ),
 };
 
+/** The outline of the shown tab, in the layer under the strip. */
+function shownShape(strip: HTMLElement): Element {
+  const outline = strip.parentElement?.querySelector(
+    ':scope > [aria-hidden="true"] .opacity-100.overflow-hidden > * > :last-child',
+  );
+  if (!outline) throw new Error("expected a tab joined to the sheet");
+  return outline;
+}
+
 export const TestsSheetWithTabsStory: ThisStory = {
   name: "SheetWithTabs Tests",
   parameters: { chromatic: { disableSnapshot: true } },
@@ -641,14 +650,11 @@ export const TestsSheetWithTabsStory: ThisStory = {
 
     await step("the shape is joined to the shown tab", async () => {
       finishAnimations();
-      const shapes = [
-        ...canvasElement.querySelectorAll<HTMLElement>(
-          '[aria-hidden="true"] .opacity-100',
-        ),
-      ];
-      await expect(shapes[0]!.getBoundingClientRect()).toEqual(
-        places.getBoundingClientRect(),
-      );
+      await expect(
+        shownShape(
+          canvas.getByRole("group", { name: "Panels" }),
+        ).getBoundingClientRect(),
+      ).toEqual(places.getBoundingClientRect());
     });
 
     await step("pressed again, it folds the sheet", async () => {
@@ -700,15 +706,6 @@ export const TestsSheetWithTabsStory: ThisStory = {
     });
   },
 };
-
-/** The outline of the shown tab: it holds the only ground at full opacity. */
-function shownShape(strip: HTMLElement): HTMLElement {
-  const shape = strip.parentElement?.querySelector<HTMLElement>(
-    ':scope > [aria-hidden="true"] .opacity-100:not(:has(svg))',
-  );
-  if (!shape) throw new Error("expected a tab joined to the sheet");
-  return shape;
-}
 
 const navigateSpy = fn();
 
