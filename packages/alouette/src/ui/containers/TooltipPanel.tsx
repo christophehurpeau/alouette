@@ -11,8 +11,8 @@ const tooltipPanelVariants = tv({
     side: {
       top: "mb-xxs",
       bottom: "mt-xxs",
-      left: "mr-xxs",
-      right: "ml-xxs",
+      left: "mr-xs",
+      right: "ml-xs",
     },
   },
 });

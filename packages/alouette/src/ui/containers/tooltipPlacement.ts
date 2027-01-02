@@ -11,7 +11,7 @@ export type TooltipSide = NonNullable<TooltipProps["side"]>;
 
 export interface TooltipPlacement {
   side: TooltipSide;
-  align: "end" | "start";
+  align: "center" | "end" | "start";
 }
 
 function verticalSideFor(
@@ -52,7 +52,7 @@ export function tooltipPlacementFor(
   const rect = trigger.getBoundingClientRect();
   if (asked === "left" || asked === "right") {
     const lateralSide = lateralSideFor(rect, asked);
-    if (lateralSide) return { side: lateralSide, align: "start" };
+    if (lateralSide) return { side: lateralSide, align: "center" };
   }
   return {
     side: verticalSideFor(rect, asked === "bottom" ? "bottom" : "top"),

@@ -16,7 +16,20 @@ describe("getMarkdownText", () => {
       getMarkdownText(
         "```ts\nconst a = 1;\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |",
       ),
-    ).toBe("const a = 1;\na\tb\n1\t2");
+    ).toBe("ts\nconst a = 1;\na\tb\n1\t2");
+  });
+
+  it("keeps the title of a code rather than its language", () => {
+    expect(getMarkdownText('```ts title="src/a.ts"\nconst a = 1;\n```')).toBe(
+      "src/a.ts\nconst a = 1;",
+    );
+    expect(getMarkdownText("```\nconst a = 1;\n```")).toBe("const a = 1;");
+  });
+
+  it("names an image by its text, or else by its address", () => {
+    expect(getMarkdownText("![a queue](a.png) ![](b.png)")).toBe(
+      "a queue b.png",
+    );
   });
 });
 

@@ -84,7 +84,7 @@ export default {
       control: "inline-radio",
       options: ["bottom", "top", "left", "right"],
     },
-    align: { control: "inline-radio", options: ["start", "end"] },
+    align: { control: "inline-radio", options: ["start", "center", "end"] },
     width: {
       control: "inline-radio",
       options: ["anchor", "content", "atLeastAnchor"],
@@ -173,6 +173,18 @@ export const PopoverVariantsStory: ThisStory = {
                 triggerLabel="Aligned to the start"
               >
                 <Text>Start</Text>
+              </PopoverDemo>
+            </PopoverStage>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="center">
+            <PopoverStage>
+              <PopoverDemo
+                defaultOpen
+                align="center"
+                width="content"
+                triggerLabel="Aligned to the center"
+              >
+                <Text>Center</Text>
               </PopoverDemo>
             </PopoverStage>
           </StoryGrid.Col>
