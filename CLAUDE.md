@@ -161,7 +161,7 @@ The web Storybook has a `colorFormat` toolbar global (sRGB / OKLCH, default sRGB
 
 Each accent has a **mark** (`theme-generator/markColors.ts`), the fill of a small shape without text: `bg-mark` in its scope, `bg-mark-<accent>` by name in the base themes (`bg-mark-neutral` for the grayscale). A mark is no step of a scale: it clears 3:1 on the neutral grounds and stays apart from the marks of its set, with protanopia and deuteranopia too. The angles being exact, lightness does it: from a table indexed by the hue of `brand`, found by `scripts/search-mark-lightness.ts` (run it again after changing an angle, the chroma or the neutral mark), or for a hue the theme chose, from the closest lightness that works. `markColors.test.ts` checks the 360 hues. `generateTheme` returns as `warnings`, which `writeTheme` prints, what an override left too close, and as `notes` a derived accent that came out as the color of a state: never an error, a brand is not negotiable. The OKLCH overlay writes the same marks, without the display-p3 chroma of the accents.
 
-A palette generated before 27.13 has neither: its themes are optional in `ThemeVariablesMap`, and `ScopedTheme` keeps the accent around and warns (`useMissingAccentWarning`). So a component of the library never uses a mark or a derived accent by itself: every app would have to regenerate its palette, a breaking change.
+A palette generated before 27.14 has neither: its themes are optional in `ThemeVariablesMap`, and `ScopedTheme` keeps the accent around and warns (`useMissingAccentWarning`). So a component of the library never uses a mark or a derived accent by itself: every app would have to regenerate its palette, a breaking change.
 
 ### Component organization
 

@@ -106,6 +106,7 @@ export default {
     placeholder: { control: "text" },
     emptyLabel: { control: "text" },
     pending: { control: "boolean" },
+    pendingMore: { control: "boolean" },
   },
 } satisfies Meta<typeof SearchList>;
 
@@ -208,6 +209,11 @@ export const SearchListVariantsStory: ThisStory = {
           <StoryGrid.Col title="without options">
             <View className="w-[320px]">
               <ProjectList pending defaultQuery="penguin" options={[]} />
+            </View>
+          </StoryGrid.Col>
+          <StoryGrid.Col title="pendingMore">
+            <View className="w-[320px]">
+              <ProjectList pendingMore defaultQuery="lark" />
             </View>
           </StoryGrid.Col>
         </StoryGrid.Row>
@@ -373,6 +379,29 @@ function ServerSearchDemo(): ReactNode {
   );
 }
 
+function MoreDemo(): ReactNode {
+  const [options, setOptions] = useState<SelectOption[]>(projects.slice(1));
+  const [pendingMore, setPendingMore] = useState(true);
+  return (
+    <>
+      <SearchList
+        aria-label="More"
+        options={options}
+        pendingMore={pendingMore}
+        onSelect={onSelect}
+        onSubmit={onSubmit}
+      />
+      <Button
+        text="Add the rest"
+        onPress={() => {
+          setOptions(projects);
+          setPendingMore(false);
+        }}
+      />
+    </>
+  );
+}
+
 function SelectingDemo(): ReactNode {
   const [selectingValue, setSelectingValue] = useState<string | null>(
     "/work/lark",
@@ -427,6 +456,9 @@ export const SearchListTestsStory: ThisStory = {
       </Story.Section>
       <Story.Section title="Server search">
         <ServerSearchDemo />
+      </Story.Section>
+      <Story.Section title="More to come">
+        <MoreDemo />
       </Story.Section>
       <Story.Section title="Scrolls">
         <View className="h-[240px]">
@@ -661,6 +693,32 @@ export const SearchListTestsStory: ThisStory = {
       );
       await userEvent.type(server, "{Enter}");
       await expect(onSubmit).toHaveBeenCalledExactlyOnceWith("ark");
+    });
+
+    await step("what is shown can be chosen before the rest", async () => {
+      const more = canvas.getByRole("combobox", { name: "More" });
+      onSelect.mockClear();
+      onSubmit.mockClear();
+      await expect(more).toHaveAttribute("aria-busy", "true");
+      await userEvent.type(more, "a{Enter}");
+      await expect(onSelect).toHaveBeenCalledExactlyOnceWith(projects[1]);
+      // the rest may hold what nothing matches yet
+      await userEvent.type(more, "louette{Enter}");
+      await expect(onSubmit).not.toHaveBeenCalled();
+      await userEvent.type(more, "{Escape}");
+      await expectHighlighted(more, "lark");
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Add the rest" }),
+      );
+      await expect(more).toHaveAttribute("aria-busy", "false");
+      await expect(
+        within(canvas.getByRole("listbox", { name: "More" })).getAllByRole(
+          "option",
+        )[0],
+      ).toHaveTextContent("alouette");
+      await expectHighlighted(more, "lark");
+      await userEvent.type(more, "penguin{Enter}");
+      await expect(onSubmit).toHaveBeenCalledExactlyOnceWith("penguin");
     });
 
     await step("the highlighted option is scrolled into view", async () => {

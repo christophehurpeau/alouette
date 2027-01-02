@@ -36,8 +36,8 @@ const tooltipPanelVariants = tv({
     side: {
       top: "mb-xxs",
       bottom: "mt-xxs",
-      left: "mr-xxs",
-      right: "ml-xxs",
+      left: "mr-xs",
+      right: "ml-xs",
     },
   },
 });
@@ -46,7 +46,7 @@ type TooltipSide = NonNullable<TooltipProps["side"]>;
 
 interface Placement {
   side: TooltipSide;
-  align: "end" | "start";
+  align: "center" | "end" | "start";
 }
 
 function verticalSideFor(
@@ -83,7 +83,7 @@ function placementFor(trigger: HTMLElement, asked: TooltipSide): Placement {
   const rect = trigger.getBoundingClientRect();
   if (asked === "left" || asked === "right") {
     const lateralSide = lateralSideFor(rect, asked);
-    if (lateralSide) return { side: lateralSide, align: "start" };
+    if (lateralSide) return { side: lateralSide, align: "center" };
   }
   return {
     side: verticalSideFor(rect, asked === "bottom" ? "bottom" : "top"),

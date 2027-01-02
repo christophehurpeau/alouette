@@ -293,7 +293,7 @@ A shape of a DOM `<svg>`, a line for instance, takes `fill-mark-brand` or
 `stroke-mark-brand`: on web only, in a `.web.tsx` if the app has a native build.
 `react-native-svg` shapes take no class, so these colors cover no line on native.
 
-A palette generated before 27.13 has neither these accents nor the marks: the accent around
+A palette generated before 27.14 has neither these accents nor the marks: the accent around
 is kept, with a warning in development, and a mark is invisible. Run the app's
 `writeTheme` script again.
 
