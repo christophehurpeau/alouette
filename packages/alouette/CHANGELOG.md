@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.13.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.12.0...alouette%4027.13.0) (2027-01-02)
+
+### Features
+
+* choose in a SearchList while more options load, search all the words of a markdown ([#728](https://github.com/christophehurpeau/alouette/issues/728))
+
 ## [27.12.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.11.0...alouette%4027.12.0) (2027-01-01)
 
 ### Features
