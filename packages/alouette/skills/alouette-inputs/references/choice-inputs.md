@@ -186,6 +186,9 @@ import { SearchList } from "alouette";
   next are there. `pending` is what tells them apart: without it, the highlight
   stays on an option of the previous results and Enter opens it. Set it as soon as
   the query changes, a debounce included.
+- `pendingMore` is for options already of this query, more of them being on their
+  way: what the app has loaded, filtered at once, before what its server finds. The
+  spinner is the same, and Enter chooses without waiting.
 - `renderOption` draws a row, its `label` staying the accessible name.
 - `renderTrailing` draws the end of a row: a date, a count. Keep it out of
   `renderOption`, so that the spinner takes its place.
