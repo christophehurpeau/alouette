@@ -54,6 +54,14 @@ They look the same: pick by what the press does.
 | ------- | ----------------------- | --------------------------- |
 | use for | routes, destinations    | views on the current screen |
 
+`NavBar` is deprecated. In new code, where the navigation stands picks the component:
+
+| the navigation               | component                                                       |
+| ---------------------------- | --------------------------------------------------------------- |
+| around the page it navigates | `SheetWithTabs` with `navigation` (alouette-app-shell/SKILL.md) |
+| on the bar of an `AppHeader` | `HeaderNav` ([below](#navigation-on-an-application-bar))        |
+| in a sidebar                 | `SidebarNav` ([below](#sidebar-navigation-in-sections))         |
+
 ## Setup
 
 ```tsx

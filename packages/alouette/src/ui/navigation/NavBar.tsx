@@ -8,6 +8,7 @@ import {
 } from "../selection/SelectionContext";
 import { NavBarContextProvider } from "./NavBarContext";
 
+/** @deprecated With `NavBar`. */
 export interface NavBarProps extends SelectionGroupProps {
   "aria-label"?: string;
   /**
@@ -35,6 +36,10 @@ export interface NavBarProps extends SelectionGroupProps {
  * Segmented navigation between destinations. `value` is the current
  * destination — it matches an item's `href`, and is usually owned by the app's
  * router, so pass it controlled.
+ *
+ * @deprecated Around the page it navigates, write a `SheetWithTabs` with
+ * `navigation` and a `SheetTab` per destination. Apart from the page, write a
+ * `HeaderNav` in an `AppHeader` and a `SidebarNav` in a sidebar.
  */
 export function NavBar({
   value,
@@ -47,6 +52,7 @@ export function NavBar({
   variant,
   children,
   ...props
+  // oxlint-disable-next-line typescript/no-deprecated
 }: NavBarProps): ReactNode {
   const context = useSelectionValue({
     value,
