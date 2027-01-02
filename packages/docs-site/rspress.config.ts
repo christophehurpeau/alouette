@@ -11,7 +11,7 @@ const repositoryUrl = "https://github.com/christophehurpeau/alouette";
 
 export default defineConfig({
   root: "website",
-  outDir: "generated-docs",
+  outDir: "build",
   base: "/alouette/",
   siteOrigin: "https://christophehurpeau.github.io",
   title: "alouette",

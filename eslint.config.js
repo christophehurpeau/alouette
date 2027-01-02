@@ -13,7 +13,6 @@ export default [
       "**/.design-sync/**",
       "**/.ds-sync/**",
       "**/ds-bundle/**",
-      "**/generated-docs/**",
     ],
   },
   ...pobTypescriptReactConfigs.node,

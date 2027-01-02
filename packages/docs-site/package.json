@@ -17,7 +17,7 @@
     "dev": "pnpm run generate && rspress dev",
     "generate": "node scripts/generate.ts",
     "preview": "rspress preview",
-    "tsc": "pnpm run generate && tsrs"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@babel/core": "7.29.21",

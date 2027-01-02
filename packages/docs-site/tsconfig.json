@@ -24,5 +24,6 @@
       "alouette": ["../../packages/alouette/src"],
       "alouette/*": ["../../packages/alouette/src/*"]
     }
-  }
+  },
+  "references": [{ "path": "../../packages/alouette/tsconfig.json" }]
 }

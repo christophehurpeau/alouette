@@ -3,8 +3,9 @@ permissions:
   contents: read
 on: [push]
 
+# pob's push.yml has a `build` job, which the branch protection requires.
 jobs:
-  build:
+  docs-site:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,18 +25,15 @@ jobs:
       - name: Build the site
         run: pnpm --filter docs-site build
 
-      - name: Typescript
-        run: pnpm --filter docs-site tsc
-
       - name: Upload the site
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: packages/docs-site/generated-docs
+          path: packages/docs-site/build
 
-  deploy:
+  docs-site-deploy:
     if: github.ref == 'refs/heads/main'
-    needs: build
+    needs: docs-site
     runs-on: ubuntu-latest
     permissions:
       pages: write

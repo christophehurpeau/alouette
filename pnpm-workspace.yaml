@@ -28,8 +28,8 @@ overrides:
   # Rspress asks for a later patch of React than the one React Native pins: a
   # second copy would be bundled in the documentation site.
   "@rspress/core>@types/react": 19.3.0
-  "@rspress/core>react": 19.3.0
-  "@rspress/core>react-dom": 19.3.0
+  "@rspress/core>react": $react
+  "@rspress/core>react-dom": $react-dom
   # Rspress > unhead asks for parse5 7, which has an advisory fixed in 8.
   unhead>parse5: ^8.1.1
 packages:
