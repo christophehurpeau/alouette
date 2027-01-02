@@ -120,7 +120,8 @@ and returns `undefined` for the others.
 ## Without rendering
 
 - `getMarkdownText(text)`: the words alone, for a search, a notification, a preview
-  on one line.
+  on one line. They are those `Markdown` shows: the title of a code block or its
+  language, the address of an image without a text.
 - `getMarkdownAddresses(text)`: its `links`, `images` and `codes`, for the files a
   note uses or the pages that lead to it.
 
