@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-deprecated -- NavBar has no settled replacement in this layout yet */
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {

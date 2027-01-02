@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-deprecated -- NavBar has no settled replacement in this layout yet */
 import {
   NavBar,
   NavBarItem,

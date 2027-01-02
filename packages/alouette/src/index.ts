@@ -297,9 +297,13 @@ export type {
   SegmentedOrientation,
   SegmentedVariant,
 } from "./ui/selection/SelectionContext";
+// oxlint-disable-next-line typescript/no-deprecated
 export type { NavBarProps } from "./ui/navigation/NavBar";
+// oxlint-disable-next-line typescript/no-deprecated
 export { NavBar } from "./ui/navigation/NavBar";
+// oxlint-disable-next-line typescript/no-deprecated
 export type { NavBarItemProps } from "./ui/navigation/NavBarItem";
+// oxlint-disable-next-line typescript/no-deprecated
 export { NavBarItem } from "./ui/navigation/NavBarItem";
 export type { HeaderNavProps } from "./ui/navigation/HeaderNav";
 export { HeaderNav } from "./ui/navigation/HeaderNav";

@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-deprecated -- the stories of the deprecated component */
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
@@ -34,7 +35,7 @@ export default {
   component: NavBar,
   parameters: {
     componentSubtitle:
-      "Segmented navigation between destinations. NavBar holds the current value; NavBarItem children match it against their href and mark themselves aria-current.",
+      "Deprecated: use SheetWithTabs with `navigation`, HeaderNav or SidebarNav. Segmented navigation between destinations. NavBar holds the current value; NavBarItem children match it against their href and mark themselves aria-current.",
   },
   argTypes: {
     disabled: { control: "boolean" },

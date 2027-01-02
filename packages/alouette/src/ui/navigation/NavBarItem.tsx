@@ -14,6 +14,7 @@ import {
   useVisibleNavItemCount,
 } from "./NavItemCount";
 
+/** @deprecated With `NavBarItem`. */
 export interface NavBarItemProps extends NavItemCountProps {
   /**
    * Destination, matched against the NavBar's value to mark the item current.
@@ -40,6 +41,10 @@ export interface NavBarItemProps extends NavItemCountProps {
   onPress?: SegmentedItemProps["onPress"];
 }
 
+/**
+ * @deprecated With `NavBar`: a `SheetTab`, a `HeaderNavItem` or a
+ * `SidebarNavItem`, which all take the same `href`.
+ */
 export function NavBarItem({
   href,
   label,
@@ -51,6 +56,7 @@ export function NavBarItem({
   countLabel,
   disabled,
   onPress,
+  // oxlint-disable-next-line typescript/no-deprecated
 }: NavBarItemProps): ReactNode {
   const {
     value: currentValue,
