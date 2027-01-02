@@ -9,7 +9,9 @@
 export type {
   AccentName,
   PaletteSpec,
+  PaletteSpecs,
 } from "./theme-generator/paletteSpecs.ts";
+export { resolvePaletteSpecs } from "./theme-generator/brandRelations.ts";
 export { defaultPaletteSpecs } from "./theme-generator/paletteSpecs.ts";
 export type {
   ColorScale,
@@ -32,7 +34,10 @@ export {
   buildThemeVariables,
 } from "./theme-generator/buildTheme.ts";
 export type { GenerateThemeResult } from "./theme-generator/generateTheme.ts";
-export { generateTheme } from "./theme-generator/generateTheme.ts";
+export {
+  createThemeScales,
+  generateTheme,
+} from "./theme-generator/generateTheme.ts";
 export type {
   WriteThemeParams,
   WriteThemeResult,

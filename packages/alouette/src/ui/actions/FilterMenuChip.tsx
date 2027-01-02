@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Accent } from "../../core/AlouetteConfig";
+import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { useDensity } from "../../core/DensityContext";
 import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
@@ -82,7 +82,7 @@ export interface FilterMenuChipProps extends MenuTriggerParams {
    * The accent of the active state; released, the chip is neutral. Defaults to
    * the inherited accent, or `brand` outside an accent scope.
    */
-  accent?: Accent;
+  accent?: AccentOrNeutral;
   disabled?: boolean;
   /**
    * Why the chip is disabled. A non-empty reason disables it, describes it

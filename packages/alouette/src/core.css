@@ -713,6 +713,14 @@
   @apply animate-pulse rounded-sm bg-lowered;
 }
 
+/* keep-color — a shape whose fill is the information: a dot, a bar, a part, the
+   key of a legend. Forced colors and print drop the grounds, and with them
+   every mark. */
+@utility keep-color {
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
 /* page-container — the boxed column of a page: the width and the horizontal
    padding of AppHeader's boxed row at its default size, so the content lines up
    with the header at every width. `self-center` rather than `mx-auto`, like
