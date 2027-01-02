@@ -299,8 +299,18 @@ const [panel, setPanel] = useState<string | null>(null);
     className="max-w-[420px]"
     tabs={
       <>
-        <SheetTab value="files" label="Files" icon={<FilesRegularIcon />} />
-        <SheetTab value="notes" label="Notes" icon={<NoteRegularIcon />} />
+        <SheetTab
+          value="files"
+          label="Files"
+          icon={<FilesRegularIcon />}
+          activeIcon={<FilesDuotoneIcon />}
+        />
+        <SheetTab
+          value="notes"
+          label="Notes"
+          icon={<NoteRegularIcon />}
+          activeIcon={<NoteDuotoneIcon />}
+        />
       </>
     }
   >
@@ -315,6 +325,8 @@ const [panel, setPanel] = useState<string | null>(null);
 - The open sheet fills its row, so cap it with a `max-w-*`, which it ignores once
   folded. For a width known at runtime only (the user drags it), wrap the sheet in a
   `flex-row` of that width while `panel` is not `null`.
+- Give each tab its duotone `activeIcon`: it fills as the tab comes out on hover, and
+  stays while the tab is shown.
 - Put `surface` cards straight in it, as on a screen: no `surface` around them all.
 - The content stays mounted while folded, as it was when last open: `children`
   passed meanwhile show once it opens again. To keep the state of a panel when

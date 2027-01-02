@@ -19,6 +19,8 @@ import {
 // outside the edge, where `shadow-s` has it inside: it is opaque, and a sheet
 // with its tabs down a side leaves it its 1px, to stay level with the panel
 // beside it.
+// On web it is over the bodies of the tabs at rest, tucked behind the sheet, and
+// under their labels (`SheetTab`).
 // The ground is the row's: painted here, it would cut the shadow of that panel.
 // The first tab starts where the round corner of the sheet and the tab's own
 // curve both end.
@@ -30,10 +32,10 @@ const sheetWithTabsVariants = tv({
     frame: "min-h-0",
     body: "min-h-0 flex-1",
     shape:
-      "pointer-events-none absolute inset-0 web:[filter:drop-shadow(0_-1px_0_color-mix(in_srgb,white_20%,var(--color-screen)))_drop-shadow(0_1px_1px_var(--color-dark-shadow))_drop-shadow(0_2px_2px_var(--color-soft-shadow))]",
+      "pointer-events-none absolute inset-0 web:z-1 web:[filter:drop-shadow(0_-1px_0_color-mix(in_srgb,white_20%,var(--color-screen)))_drop-shadow(0_1px_1px_var(--color-dark-shadow))_drop-shadow(0_2px_2px_var(--color-soft-shadow))]",
     sheet: "flex-1 rounded-sm bg-screen native:shadow-s",
-    content: "",
-    tabs: "shrink-0",
+    content: "web:z-1",
+    tabs: "shrink-0 web:z-auto",
   },
   variants: {
     side: {

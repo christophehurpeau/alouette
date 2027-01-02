@@ -20,31 +20,41 @@ import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
-import { SheetTabOutline, SheetTabShape } from "./SheetTabShape";
+import { SheetTabShape } from "./SheetTabShape";
 import { useSheetWithTabsContext } from "./SheetWithTabsContext";
 
 // frame — the place of the tab, the same box in both layers, so the shape falls
 // under the pressable without being measured.
-// preview — on hover, the tab starts to come out of the sheet: its own outline,
-// flat, of the sheet's ground where they join and fading away from it, filled
-// while pressed. A ground of another shape, or cut off from the sheet by its
-// edge, would read as a button laid over the tab. Folded, there is no sheet to
-// come out of. It takes no pointer: its curves reach over the neighbors. It is
-// as large as the outline with its curves, which the mask would cut otherwise.
+// body — the tab at rest is a divider tucked behind the sheet, a tone of ink on
+// the ground of the row. Hovered, it comes out, `raised` in the material of a
+// button, which no longer melts in the sheet; pressed, it goes back to the
+// place the shown tab takes. On web it is painted under the shape of the sheet
+// (`z-0`, the shape being `z-1`), whose shadow falls on it and which covers it
+// once shown: the shape slides there from another tab, and until it arrives the
+// body turns to the ground of the sheet under the label. So nothing between the body and the sheet may
+// make a stacking context: the strip and the pressable are `z-auto`, and a
+// disabled tab fades its content rather than itself. Native has one: the body
+// stops at the sheet, and goes once shown.
+// It moves by a translate, off the layout, and the content with it, by less:
+// it stays in the middle of what shows of the body. It comes out on the longer
+// `ease-enter`, and goes back on the shorter `ease-standard`.
+// ring — the focus ring, over the shape.
 // gutter — the padding of a label in a row, as an element for it to give way
 // before the label is cut, in a row short of room.
 // labelFit — in less than 24px, a letter and its ellipsis, the browser paints a
 // piece of a letter: the label goes instead. The factor makes the maximum width
 // either none or far over the label's.
-// content — takes the press instead of the pressable, whose preview would
-// come off the sheet by 1px.
 const sheetTabVariants = tv({
   slots: {
-    frame: "relative h-control-md flex-row items-center rounded-sm",
-    preview:
-      "pointer-events-none absolute opacity-0 transition-opacity duration-fast ease-standard web:group-active:[mask-image:none]",
-    outline: "absolute",
-    content: "flex-row items-center",
+    frame:
+      "relative h-control-md flex-row items-center disabled:opacity-100 aria-disabled:opacity-100 web:z-auto",
+    body: "pointer-events-none absolute z-0 web:transition-transform duration-fast ease-standard",
+    tone: "absolute inset-0 bg-sharp opacity-[0.06]",
+    raised:
+      "absolute inset-0 bg-interactive-tonal-pressable opacity-0 shadow-m transition-[opacity,background-color,box-shadow] duration-fast ease-standard",
+    content:
+      "z-2 flex-row items-center web:transition-transform duration-fast ease-standard",
+    ring: "pointer-events-none absolute inset-0 z-2 rounded-sm group-focus-visible:focus-ring-inset",
     glyph: "shrink-0",
     foreground: "transition-[color] duration-fast ease-standard",
     labelBox: "min-w-0 shrink",
@@ -58,21 +68,24 @@ const sheetTabVariants = tv({
       icon: { frame: "min-w-control-md shrink-0 justify-center" },
       label: { content: "min-w-0 shrink gap-xs" },
     },
-    side: {
-      left: { outline: "inset-y-[12px] left-0 right-px" },
-      right: { outline: "inset-y-[12px] left-px right-0" },
-      top: { outline: "inset-x-[12px] top-0 bottom-px" },
-    },
+    side: { left: {}, right: {}, top: {} },
     stretch: { true: {}, false: {} },
     folded: {
-      true: { preview: "inset-0 rounded-sm bg-screen" },
+      true: {
+        body: "inset-px",
+        tone: "rounded-[13px]",
+        raised: "rounded-[13px]",
+      },
       false: {},
     },
-    shown: { true: {}, false: {} },
-    disabled: {
-      true: {},
-      false: { content: "group-active:translate-y-px" },
+    shown: {
+      true: {
+        body: "native:opacity-0",
+        raised: "bg-screen opacity-100 shadow-none",
+      },
+      false: {},
     },
+    disabled: { true: { content: "opacity-70" }, false: {} },
     // The shape layer repeats the label for its width alone.
     placeholder: {
       true: { content: "native:opacity-0 web:invisible" },
@@ -82,26 +95,107 @@ const sheetTabVariants = tv({
   compoundVariants: [
     {
       folded: false,
-      side: "left",
+      side: "right",
       class: {
-        preview:
-          "-inset-y-[12px] left-0 -right-px web:[mask-image:linear-gradient(to_left,black_15%,rgb(0_0_0/0.4))]",
+        body: "inset-y-px native:left-0 native:right-[7px] web:-left-[16px] web:right-0",
+        tone: "rounded-r-[13px]",
+        raised: "rounded-r-[13px]",
       },
     },
     {
       folded: false,
       side: "right",
+      shown: false,
       class: {
-        preview:
-          "-inset-y-[12px] -left-px right-0 web:[mask-image:linear-gradient(to_right,black_15%,rgb(0_0_0/0.4))]",
+        body: "web:-translate-x-[7px]",
+        content: "web:-translate-x-[4px]",
+      },
+    },
+    {
+      folded: false,
+      side: "right",
+      shown: true,
+      class: { body: "web:-translate-x-[2px]" },
+    },
+    {
+      folded: false,
+      side: "right",
+      shown: false,
+      disabled: false,
+      class: {
+        body: "web:group-hover:translate-x-[3px] web:group-focus-visible:translate-x-0 web:group-active:translate-x-0",
+        content:
+          "web:group-hover:translate-x-px web:group-focus-visible:translate-x-0 web:group-active:translate-x-0",
+      },
+    },
+    {
+      folded: false,
+      side: "left",
+      class: {
+        body: "inset-y-px native:left-[7px] native:right-0 web:left-0 web:-right-[16px]",
+        tone: "rounded-l-[13px]",
+        raised: "rounded-l-[13px]",
+      },
+    },
+    {
+      folded: false,
+      side: "left",
+      shown: false,
+      class: {
+        body: "web:translate-x-[7px]",
+        content: "web:translate-x-[4px]",
+      },
+    },
+    {
+      folded: false,
+      side: "left",
+      shown: true,
+      class: { body: "web:translate-x-[2px]" },
+    },
+    {
+      folded: false,
+      side: "left",
+      shown: false,
+      disabled: false,
+      class: {
+        body: "web:group-hover:-translate-x-[3px] web:group-focus-visible:translate-x-0 web:group-active:translate-x-0",
+        content:
+          "web:group-hover:-translate-x-px web:group-focus-visible:translate-x-0 web:group-active:translate-x-0",
       },
     },
     {
       folded: false,
       side: "top",
       class: {
-        preview:
-          "-inset-x-[12px] top-0 -bottom-px web:[mask-image:linear-gradient(to_top,black_15%,rgb(0_0_0/0.4))]",
+        body: "inset-x-px native:top-[7px] native:bottom-0 web:top-0 web:-bottom-[16px]",
+        tone: "rounded-t-[13px]",
+        raised: "rounded-t-[13px]",
+      },
+    },
+    {
+      folded: false,
+      side: "top",
+      shown: false,
+      class: {
+        body: "web:translate-y-[7px]",
+        content: "web:translate-y-[4px]",
+      },
+    },
+    {
+      folded: false,
+      side: "top",
+      shown: true,
+      class: { body: "web:translate-y-[2px]" },
+    },
+    {
+      folded: false,
+      side: "top",
+      shown: false,
+      disabled: false,
+      class: {
+        body: "web:group-hover:-translate-y-[3px] web:group-focus-visible:translate-y-0 web:group-active:translate-y-0",
+        content:
+          "web:group-hover:-translate-y-px web:group-focus-visible:translate-y-0 web:group-active:translate-y-0",
       },
     },
     {
@@ -124,16 +218,13 @@ const sheetTabVariants = tv({
       shown: false,
       disabled: false,
       class: {
-        preview: "group-hover:opacity-100 group-active:opacity-100",
+        body: "web:group-hover:duration-fade web:group-hover:ease-enter",
+        raised:
+          "group-hover:opacity-100 group-active:bg-interactive-tonal-active group-active:opacity-100",
+        content: "web:group-hover:duration-fade web:group-hover:ease-enter",
         foreground:
-          "text-muted group-hover:text-sharp group-focus-visible:text-sharp group-active:text-sharp",
+          "text-muted group-hover:text-on-tonal group-focus-visible:text-sharp group-active:text-on-tonal",
       },
-    },
-    {
-      folded: true,
-      shown: false,
-      disabled: false,
-      class: { preview: "group-hover:opacity-60" },
     },
     { shown: true, disabled: false, class: { foreground: "text-accent" } },
     {
@@ -171,7 +262,8 @@ export interface SheetTabProps extends NavItemCountProps {
   icon?: SVGIconElement;
   /**
    * Replaces `icon` while the tab is hovered, focused or pressed, and for as
-   * long as it is shown: a duotone twin of `icon`, usually.
+   * long as it is shown: the duotone twin of `icon`, which fills as the tab
+   * comes out.
    */
   activeIcon?: SVGIconElement;
   /** Accent tinting `activeIcon`, so the glyph changes color as well as weight. */
@@ -330,7 +422,7 @@ export function SheetTab({
     "aria-label": navItemAccessibleName(label, count, countLabel),
     "aria-disabled": isDisabled,
     disabled: isDisabled,
-    withFocusVisibleOutline: "inset",
+    withFocusVisibleOutline: false,
     withPressEffect: false,
     className: styles.frame({ class: "group" }),
     onPress: onPress ?? pressTab,
@@ -345,16 +437,14 @@ export function SheetTab({
         <InteractiveBox
           {...mergeTooltipTriggerProps(pressableProps, triggerProps)}
         >
-          <View className={styles.preview()}>
-            {folded ? null : (
-              <View className={styles.outline()}>
-                <SheetTabOutline side={side} />
-              </View>
-            )}
+          <View className={styles.body()}>
+            <View className={styles.tone()} />
+            <View className={styles.raised()} />
           </View>
           {gutter}
           {content}
           {gutter}
+          <View className={styles.ring()} />
         </InteractiveBox>
       )}
     />

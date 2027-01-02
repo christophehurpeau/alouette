@@ -9,13 +9,19 @@ import type { SheetTabsSide } from "./SheetWithTabsContext";
 // A curve is the quarter of the hole of a thick ring, cut out by a square: the
 // one way to draw a concave corner that native has too. The hole is centered
 // on the corner of the square away from both the tab and the sheet.
-const sheetTabOutlineVariants = tv({
+const sheetTabShapeVariants = tv({
   slots: {
+    shape:
+      "absolute inset-0 native:transition-opacity web:transition-[inset,opacity] duration-fast ease-standard",
     ground: "absolute bg-screen",
     curve: "absolute size-[13px] overflow-hidden",
     ring: "absolute size-[48px] rounded-full border-[12px] border-screen",
   },
   variants: {
+    shown: {
+      true: { shape: "opacity-100" },
+      false: { shape: "opacity-0" },
+    },
     side: {
       right: {
         ground: "inset-y-0 right-0 -left-px rounded-r-sm",
@@ -59,35 +65,9 @@ const sheetTabOutlineVariants = tv({
   ],
 });
 
-export interface SheetTabOutlineProps {
-  side: SheetTabsSide;
-}
-
-/** A tab joined to the sheet on its `side`, filling the element it is in. */
-export function SheetTabOutline({ side }: SheetTabOutlineProps): ReactNode {
-  const styles = sheetTabOutlineVariants({ side });
-  return (
-    <>
-      <View className={styles.ground()} />
-      <View className={styles.curve({ edge: "start" })}>
-        <View className={styles.ring({ edge: "start" })} />
-      </View>
-      <View className={styles.curve({ edge: "end" })}>
-        <View className={styles.ring({ edge: "end" })} />
-      </View>
-    </>
-  );
-}
-
-const sheetTabShapeVariants = tv({
-  base: "absolute inset-0 native:transition-opacity web:transition-[inset,opacity] duration-fast ease-standard",
-  variants: {
-    shown: { true: "opacity-100", false: "opacity-0" },
-  },
-});
-
-export interface SheetTabShapeProps extends SheetTabOutlineProps {
+export interface SheetTabShapeProps {
   shown: boolean;
+  side: SheetTabsSide;
 }
 
 /**
@@ -96,9 +76,16 @@ export interface SheetTabShapeProps extends SheetTabOutlineProps {
  */
 export function SheetTabShape({ shown, side }: SheetTabShapeProps): ReactNode {
   const shapeRef = useSlidingChip(shown);
+  const styles = sheetTabShapeVariants({ shown, side });
   return (
-    <View ref={shapeRef} className={sheetTabShapeVariants({ shown })}>
-      <SheetTabOutline side={side} />
+    <View ref={shapeRef} className={styles.shape()}>
+      <View className={styles.ground()} />
+      <View className={styles.curve({ edge: "start" })}>
+        <View className={styles.ring({ edge: "start" })} />
+      </View>
+      <View className={styles.curve({ edge: "end" })}>
+        <View className={styles.ring({ edge: "end" })} />
+      </View>
     </View>
   );
 }

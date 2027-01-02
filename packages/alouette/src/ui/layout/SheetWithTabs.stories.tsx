@@ -89,6 +89,7 @@ With \`navigation\`, the tabs are links between destinations and the sheet holds
 - \`side\` is where the tabs stand: down the \`right\` or the \`left\`, or along the \`top\`; \`variant="label"\` shows their text
 - Pressing the shown tab again folds the sheet: \`onValueChange\` is called with \`null\`
 - The sheet has the ground of a screen, so a \`surface\` in it is raised
+- At rest, a tab is tucked behind the sheet; hovered, it comes out of it. Give it its duotone \`activeIcon\`, which fills on the way
 - The content stays mounted while the sheet is folded, so its state and its scroll position survive`,
       },
     },
@@ -112,12 +113,19 @@ function DemoTabs(): ReactNode {
         value="sightings"
         label="Sightings"
         icon={<BinocularsRegularIcon />}
+        activeIcon={<BinocularsDuotoneIcon />}
       />
-      <SheetTab value="places" label="Places" icon={<MapPinRegularIcon />} />
+      <SheetTab
+        value="places"
+        label="Places"
+        icon={<MapPinRegularIcon />}
+        activeIcon={<MapPinDuotoneIcon />}
+      />
       <SheetTab
         value="reports"
         label="Reports"
         icon={<ChartBarRegularIcon />}
+        activeIcon={<ChartBarDuotoneIcon />}
       />
     </>
   );
@@ -595,6 +603,18 @@ export const TestsSheetWithTabsStory: ThisStory = {
         await expect(width).toBeGreaterThanOrEqual(44);
         await expect(height).toBeGreaterThanOrEqual(44);
       }
+    });
+
+    await step("at rest, a tab is tucked behind the sheet", async () => {
+      const bodyOf = (tab: HTMLElement): DOMRect =>
+        tab.firstElementChild!.getBoundingClientRect();
+      const tab = places.getBoundingClientRect();
+      await expect(bodyOf(places).right).toBe(tab.right - 7);
+      await expect(bodyOf(places).left).toBeLessThan(tab.left);
+      // Under the shown one, for the sheet to cover it whole.
+      await expect(bodyOf(sightings).right).toBe(
+        sightings.getBoundingClientRect().right - 2,
+      );
     });
 
     await step("the shown tab names the content", async () => {
