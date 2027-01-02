@@ -3,17 +3,22 @@ name: alouette-dialogs
 description: >
   Content above the screen: Modal for a general dialog, AlertDialog and its
   presets for a confirmation or an acknowledgement, async ones included,
-  Popover for content that must escape a clipping ancestor. Load when adding a
-  modal, a confirmation, an alert dialog, or a custom dropdown panel. A list
-  of actions off a trigger is alouette-menus.
+  Lightbox to view one image or step through a few full screen, Popover for
+  content that must escape a clipping ancestor. Load when adding a modal, a
+  confirmation, an alert dialog, an image viewer, a photo opened from its
+  thumbnail, or a custom dropdown panel. A list of actions off a trigger is
+  alouette-menus.
 sources:
   - packages/alouette/src/ui/containers/Modal.tsx
   - packages/alouette/src/ui/containers/AlertDialog.tsx
+  - packages/alouette/src/ui/containers/Lightbox.tsx
+  - packages/alouette/src/ui/containers/LightboxImage.tsx
   - packages/alouette/src/ui/containers/Popover.tsx
   - packages/alouette/src/ui/containers/Popover.web.tsx
   - packages/alouette/src/ui/containers/PortalAccentScope.tsx
   - packages/alouette/src/ui/containers/Modal.stories.tsx
   - packages/alouette/src/ui/containers/AlertDialog.stories.tsx
+  - packages/alouette/src/ui/containers/Lightbox.stories.tsx
   - packages/alouette/src/ui/containers/Popover.stories.tsx
   - packages/alouette/src/ui/containers/useDocumentScrollLock.web.ts
 ---
@@ -258,6 +263,47 @@ The dialog never closes itself on success: close it once the promise resolves.
   This permanently removes the project and its data.
 </WarningAlertDialog>
 ```
+
+### Lightbox: images over the whole screen
+
+One `LightboxImage` per image, as direct children (a fragment counts as one).
+With several, it adds the previous and next buttons and the position; the Left and
+Right keys on web and a swipe on native step too, stopping at the ends.
+
+```tsx
+import { Lightbox, LightboxImage } from "alouette";
+
+const [openIndex, setOpenIndex] = useState<number>();
+
+<Lightbox
+  aria-label="Trip photos"
+  visible={openIndex !== undefined}
+  index={openIndex}
+  onIndexChange={setOpenIndex}
+  onClose={() => setOpenIndex(undefined)}
+>
+  {photos.map((photo) => (
+    <LightboxImage
+      key={photo.id}
+      source={{ uri: photo.url }}
+      alt={photo.description}
+      caption={photo.caption}
+    />
+  ))}
+</Lightbox>;
+```
+
+- Uncontrolled, each opening starts from `defaultIndex`.
+- The thumbnail that opens it is a pressable with an accessible name (a
+  `PressableBox`, a `Button`); it takes the focus back on close.
+- The stage is dark in both color modes, and takes no `accent`.
+- An image is shown whole, never above its natural size. `caption` is cut after two
+  lines: a longer text belongs on the page.
+- Translate `closeButtonAriaLabel`, `previousLabel`, `nextLabel`,
+  `positionLabel(position, count)` and `failedLabel` on `LightboxImage`.
+- On native it needs the app's `SafeAreaProvider`.
+- Zoom, pan, drag to dismiss, video, download and a strip of thumbnails are out of
+  its scope. A video or a document goes in a `Modal` of `size="full"`.
 
 ### Popover — content above a clipping ancestor
 
