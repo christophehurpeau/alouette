@@ -1,6 +1,6 @@
 ---
 title: Button
-description: A press that runs an action, with its hover, press, focus, disabled and loading states.
+description: Run an action on press. Variants, accents and props of the alouette Button.
 ---
 
 import * as ButtonStories from "../../../alouette/src/ui/actions/Button.stories.tsx";
@@ -12,14 +12,12 @@ import { DecisionActions } from "../../src/examples/DecisionActions.tsx";
 
 # Button
 
-A press that runs an action. It carries its hover, press, focus and disabled
-states, and takes the accent of the nearest accent scope. For an action that
-takes time, see `ActionButton` in [Actions](../guides/actions.md).
+Runs an action on press. For an async action, use `ActionButton`:
+[Actions](../guides/actions.md).
 
-## Beside a primary action
+## Secondary action
 
-The other action is `accent="neutral" variant="soft"`: a text button with no
-ground to compete with the primary one.
+Beside a primary button, use `accent="neutral" variant="soft"`.
 
 <Example>
   <DecisionActions />
@@ -31,8 +29,8 @@ ground to compete with the primary one.
 
 ## Neutral
 
-`accent="neutral"` alone is for a lone action that must not carry the accent, or
-a button on an accented surface.
+Use `accent="neutral"` for a button on an accented surface, or a lone action
+without accent.
 
 <StoryExample stories={ButtonStories} name="NeutralAccent" />
 

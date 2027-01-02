@@ -34,12 +34,11 @@ npm install nativewind@5.0.0-rc.2 tailwindcss@^4 \
 npm install @expo-google-fonts/sora
 ```
 
-`alouette-icons` comes with `alouette`. The version of `nativewind` is exact: it
-is the one alouette is built against. Add `react-dom` for web, and
-`expo-web-browser` for the external links.
+Keep this exact version of `nativewind`. Add `react-dom` for web, and
+`expo-web-browser` for external links.
 
-An AI agent working in the project gets the guides of the installed version as
-skills: `pnpm approve alouette` with pnpm 12, or the command alouette ships.
+For AI agents, link the skills of the installed version, with the line of the
+package manager in use (pnpm 12 also has `pnpm approve alouette`):
 
 ```bash
 pnpm exec alouette-install-skills
