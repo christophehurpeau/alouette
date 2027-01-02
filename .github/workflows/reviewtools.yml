@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: reviewtools-${{ github.ref }}
+  group: reviewtools-${{ github.event_name == 'push' && github.sha || github.ref }}
   # Every commit of main is what a pull request may be compared with.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
