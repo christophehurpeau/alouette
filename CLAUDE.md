@@ -167,7 +167,9 @@ A palette generated before 27.14 has neither: its themes are optional in `ThemeV
 
 Charts are plain views in `ui/data/`, in the core: a package of its own is for a dependency to keep out of apps. They take `ChartSeries` (`chartSeries.ts`), the array the app also gives to `ChartLegend`, so that a name, a color and an order are written once; the first series is nearest to the baseline, and first in the legend. The app names the color, as a `bg-mark-*` class; the key and the mark add `keep-color`.
 
-A chart has a name that says its result, or is `aria-hidden` beside a text that says it. Its marks are read one at a time through `useMarkReading`, never with a `Tooltip` or a Tab stop each: a `grid` of one row on web, one `adjustable` element on native, whose mark read is written under the chart by `MarkReadingOutput`. The mark read keeps its color (no opacity, no ring): `BreakdownBar` makes it grow.
+A chart has a name that says its result, or is `aria-hidden` beside a text that says it. Its marks are read one at a time through `useMarkReading`, never with a `Tooltip` or a Tab stop each: a `grid` of one row on web, one `adjustable` element on native, whose mark read is written under the chart by `MarkReadingOutput`. The mark read keeps its color (no opacity, no ring): `BreakdownBar` makes it grow, `BarChart` gives it a ground over the full height, since a missing bar has nothing else to show.
+
+Nothing of `BarChart` is measured, so its first render and a prerendered page are right: bars are in percent, and the texts are placed by flexbox. Which labels fit is computed for five widths of the plot from an estimated width per character (`axisLabels.ts`), and container queries show one of the sets (`BarChartLabel.tsx`, whose classes hold the same widths in rem). Only the gestures read positions, when they happen.
 
 ### Component organization
 
