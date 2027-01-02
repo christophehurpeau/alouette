@@ -1,0 +1,31 @@
+---
+title: ContextMenu
+description: "The actions of an element, opened by a right click on web and a long press on native."
+---
+
+import contextMenuProps from "../../../generated/props/alouette/ui/actions/ContextMenu.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ContextMenuExample } from "../../../src/examples/actions/ContextMenuExample.tsx";
+
+# ContextMenu
+
+Opens the actions of a row or a card with a right click on web and a long press
+on native. Nothing on screen shows it: put the same items in a
+[Menu](./menu.mdx) behind a visible button.
+
+<Example bare>
+  <ContextMenuExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ContextMenuExample.tsx"
+
+```
+
+On a row with an `href`, it replaces the menu of the browser, "Open in a new tab"
+included: leave it out where that matters more. More rules:
+[Menus](../../guides/menus.md).
+
+## Props
+
+<PropsTable components={contextMenuProps} name="ContextMenu" />

@@ -9,7 +9,6 @@ import {
 import { NavBarContextProvider } from "./NavBarContext";
 
 export interface NavBarProps extends SelectionGroupProps {
-  "aria-label"?: string;
   /**
    * `vertical` stacks the destinations as a sidebar rail, each item spanning
    * the bar's width. The bar is content-width; give it a `className` width to
@@ -18,8 +17,8 @@ export interface NavBarProps extends SelectionGroupProps {
   orientation?: SegmentedOrientation;
   /**
    * The bar fills the width it is given instead of hugging its destinations,
-   * which grow into it — what a stacked `AppHeader` wants for the line it
-   * hands to the navigation.
+   * which grow into it: what a stacked `AppHeader` wants for the line it hands
+   * to the navigation.
    */
   stretch?: boolean;
   /**
@@ -33,7 +32,7 @@ export interface NavBarProps extends SelectionGroupProps {
 
 /**
  * Segmented navigation between destinations. `value` is the current
- * destination — it matches an item's `href`, and is usually owned by the app's
+ * destination: it matches an item's `href`, and is usually owned by the app's
  * router, so pass it controlled.
  */
 export function NavBar({

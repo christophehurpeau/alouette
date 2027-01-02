@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -7,7 +8,9 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { withCustomConfig } from "react-docgen-typescript";
+import { type FileParser, withCustomConfig } from "react-docgen-typescript";
+// eslint-disable-next-line import-x/no-relative-packages -- run by Node from the sources
+import { generateTheme } from "../../alouette/src/theme-generator.ts";
 
 // react-native-web names its classes otherwise in development.
 process.env.NODE_ENV = "production";
@@ -111,6 +114,10 @@ for (const skillFile of skillFiles) {
 /** Replaces the links and the mentions of other skill files by links to pages. */
 function linkPages({ skill, file }: SkillFile, body: string): string {
   const page = pageOf(skill, file);
+  // A skill named alone (`alouette-theming`), unless a package has its name.
+  const isOtherSkill = (name: string): boolean =>
+    titles.has(pageOf(name, "SKILL.md")) &&
+    !existsSync(path.join(root, "..", name));
 
   function linkTo(target: string, hash: string, label?: string): string {
     // `alouette-x/SKILL.md` from the skills directory, or relative to the file.
@@ -137,22 +144,30 @@ function linkPages({ skill, file }: SkillFile, body: string): string {
       // The odd parts are the code blocks.
       index % 2 === 1
         ? part
-        : part.replaceAll(
-            /\[([^\]]*)\]\((?!https?:)([^)#\s]+\.md)(#[^)]*)?\)|`?((?:alouette-[a-z-]+|references)\/[\w/-]+\.md)`?/g,
-            (
-              _match,
-              label: string | undefined,
-              target: string | undefined,
-              hash: string | undefined,
-              mention: string | undefined,
-            ) =>
-              linkTo(
-                target ?? mention ?? "",
-                hash ?? "",
-                // A label naming the file says nothing to a reader.
-                label?.endsWith(".md") ? undefined : label,
-              ),
-          ),
+        : part
+            .replaceAll(
+              /(?<![\w/[`-])(`?)(alouette-[a-z-]+[a-z])\1(?![\w/`-])/g,
+              (match, _quote, name: string) =>
+                isOtherSkill(name) ? `${name}/SKILL.md` : match,
+            )
+            .replaceAll(
+              /\[([^\]]*)\]\((?!https?:)([^)#\s]+\.md)(#[^)]*)?\)|`?((?:alouette-[a-z-]+|references)\/[\w/-]+\.md)`?/g,
+              (
+                _match,
+                label: string | undefined,
+                target: string | undefined,
+                hash: string | undefined,
+                mention: string | undefined,
+              ) =>
+                linkTo(
+                  target ?? mention ?? "",
+                  hash ?? "",
+                  // A label naming the skill or the file says nothing to a reader.
+                  label === undefined || /^alouette-|\.md$/.test(label)
+                    ? undefined
+                    : label,
+                ),
+            ),
     )
     .join("");
 }
@@ -191,6 +206,12 @@ for (const skillFile of skillFiles) {
   );
 }
 
+/** For a title which does not fit in the sidebar. */
+const shortLabels: Partial<Record<string, string>> = {
+  editor: "Editors",
+  theming: "Theming",
+};
+
 // Only the guides are in the navigation: a reference is opened from its guide.
 write(
   path.join(guides, "_meta.json"),
@@ -201,34 +222,104 @@ write(
       )
       .map(({ skill, file }) => {
         const name = path.basename(pageOf(skill, file), ".md");
-        // Its title does not fit in the sidebar.
-        return name === "editor"
-          ? { type: "file", name, label: "Editors" }
-          : name;
+        const label = shortLabels[name];
+        return label === undefined ? name : { type: "file", name, label };
       }),
   ),
 );
 
 // --- Props: read from the types of the components the pages document ---
 
-const parser = withCustomConfig(path.join(alouette, "tsconfig.json"), {
-  shouldExtractLiteralValuesFromEnum: true,
-  shouldRemoveUndefinedFromOptional: true,
-  // Declared by alouette: a component extending a react-native one lists
-  // hundreds of props otherwise.
-  propFilter: (prop) =>
-    prop.declarations?.some(
-      ({ fileName }) => !fileName.includes("node_modules"),
-    ) ?? false,
-});
-
-/** The name of a generic type whose arguments TypeScript spelled out. */
-function readableType(type: string): string {
-  return type.length > 100
-    ? type.replace(/<.*>/s, "").replace(" | undefined", "")
-    : type;
+/** The end of the `<…>` opened at `start`: the `>` of an arrow closes none. */
+function closingIndex(type: string, start: number): number {
+  let depth = 0;
+  for (let index = start; index < type.length; index++) {
+    if (type[index] === "<") depth++;
+    else if (type[index] === ">" && type[index - 1] !== "=") {
+      depth--;
+      if (depth === 0) return index;
+    }
+  }
+  return -1;
 }
 
+/** A type without the long arguments TypeScript spells out for an alias. */
+function withoutLongArguments(type: string): string {
+  const start = type.indexOf("<");
+  const end = start === -1 ? -1 : closingIndex(type, start);
+  if (end === -1) return type;
+  const before = type.slice(0, start);
+  const argument = type.slice(start, end + 1);
+  const after = withoutLongArguments(type.slice(end + 1));
+  if (argument.length <= 60) return `${before}${argument}${after}`;
+  return argument.includes("touchHistory") && before.endsWith("Readonly")
+    ? `${before.replace(/\w+$/, "")}GestureResponderEvent${after}`
+    : // `Readonly` alone would say nothing.
+      `${before}${/(?:Partial|Readonly|Record)$/.test(before) ? "<…>" : ""}${after}`;
+}
+
+interface PropType {
+  name: string;
+  raw?: string;
+  value?: unknown;
+}
+
+function readableType({ name, raw, value }: PropType): string {
+  const type = raw ?? name;
+  // The values of an alias (`BadgeSize`), when they are few enough to read.
+  const values =
+    name === "enum" && Array.isArray(value)
+      ? (value as { value: string }[]).map((item) => item.value)
+      : [];
+  if (
+    /^\w+$/.test(type) &&
+    values.length > 1 &&
+    values.length <= 7 &&
+    values.every((item) => item.startsWith('"'))
+  ) {
+    return values.join(" | ");
+  }
+  return withoutLongArguments(type)
+    .replace(/ \| undefined$/, "")
+    // An optional function: its union with undefined took parentheses.
+    .replace(/^\((\(.*\) => .*)\)$/s, "$1");
+}
+
+const packages = path.join(root, "..");
+/** Those a component of react-native is not used without. */
+const essentialNativeProps = new Set([
+  "aria-label",
+  "className",
+  "defaultValue",
+  "disabled",
+  "onChangeText",
+  "onPress",
+  "placeholder",
+  "value",
+]);
+
+function createParser(packageName: string): FileParser {
+  return withCustomConfig(path.join(packages, packageName, "tsconfig.json"), {
+    shouldExtractLiteralValuesFromEnum: true,
+    shouldRemoveUndefinedFromOptional: true,
+    shouldIncludePropTagMap: true,
+    skipChildrenPropWithoutDoc: false,
+    // Declared by alouette: a component extending a react-native one lists
+    // hundreds of props otherwise. The variants of a `tv()` are declared
+    // nowhere.
+    propFilter: (prop) =>
+      // `forceStyle` is for a Storybook.
+      prop.name !== "forceStyle" &&
+      !("internal" in (prop.tags ?? {})) &&
+      (essentialNativeProps.has(prop.name) ||
+        (prop.declarations?.some(
+          ({ fileName }) => !fileName.includes("node_modules"),
+        ) ??
+          true)),
+  });
+}
+
+// `generated/props/<package>/<file>.json` is asked by importing it.
 const documentedFiles = new Set(
   readdirSync(website, { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".mdx"))
@@ -240,23 +331,43 @@ const documentedFiles = new Set(
     .map(([, component = ""]) => component),
 );
 
-for (const component of documentedFiles) {
-  write(
-    path.join(generated, "props", `${component}.json`),
-    JSON.stringify(
-      parser
-        .parse(path.join(alouette, "src", `${component}.tsx`))
-        .map(({ displayName, props }) => ({
+// One call per package: the parser builds a TypeScript program for each.
+const documentedPackages = Map.groupBy(
+  documentedFiles,
+  (documentedFile) => documentedFile.split("/", 1)[0] ?? "",
+);
+for (const [packageName, packageFiles] of documentedPackages) {
+  const source = path.join(packages, packageName, "src");
+  const components = createParser(packageName).parse(
+    packageFiles.map((file) =>
+      path.join(source, `${file.slice(packageName.length + 1)}.tsx`),
+    ),
+  );
+  const componentsByFile = Map.groupBy(components, ({ filePath }) =>
+    path.relative(source, path.resolve(root, "../..", filePath)),
+  );
+  for (const file of packageFiles) {
+    const name = `${file.slice(packageName.length + 1)}.tsx`;
+    const fileComponents = componentsByFile.get(name);
+    if (!fileComponents) throw new Error(`No component read in ${file}`);
+    write(
+      path.join(generated, "props", `${file}.json`),
+      JSON.stringify(
+        fileComponents.map(({ displayName, props }) => ({
           name: displayName,
           props: Object.values(props).map((prop) => ({
             name: prop.name,
-            type: readableType(prop.type.raw ?? prop.type.name),
+            type: readableType(prop.type),
             required: prop.required,
-            description: prop.description,
+            description: prop.description
+              .replaceAll(/\{@link (\S+?)\}/g, "`$1`")
+              // What react-native says of every `aria-*`.
+              .replace(/^Alias for accessibility[\s\S]*$/, ""),
           })),
         })),
-    ),
-  );
+      ),
+    );
+  }
 }
 
 // --- The base styles of react-native-web, for the prerendered pages ---
@@ -269,4 +380,25 @@ const { StyleSheet } = createRequire(import.meta.url)("react-native-web") as {
 write(
   path.join(generated, "react-native-web.css"),
   StyleSheet.getSheet().textContent,
+);
+
+// --- The palette of the root, when the reader chose a color mode ---
+
+const { themeVariables } = generateTheme();
+
+// The root follows the `system` scope of the provider, and holds what Rspress
+// draws out of the page (the search panel): it takes the chosen mode instead.
+write(
+  path.join(generated, "chosen-color-mode.css"),
+  (["light", "dark"] as const)
+    .map((mode) =>
+      [
+        `:root:has(.system > .${mode}) {`,
+        ...Object.entries(themeVariables[mode]).map(
+          ([name, value]) => `  ${name}: ${value};`,
+        ),
+        "}",
+      ].join("\n"),
+    )
+    .join("\n\n"),
 );

@@ -1,0 +1,42 @@
+---
+title: EditableInline
+description: A short value which is its own edit button.
+---
+
+import * as EditableInlineStories from "../../../../alouette/src/ui/data/EditableInline.stories.tsx";
+import editableInlineProps from "../../../generated/props/alouette/ui/data/EditableInline.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { EditableInlineExample } from "../../../src/examples/data/EditableInlineExample.tsx";
+
+# EditableInline
+
+A short value edited where it stands: a page title, a name, a date. For a value
+with a label, or in a list of settings, use
+[`EditableItem`](./editable-item.mdx).
+
+It has no editor: `onEdit` replaces it with a field, or opens an editor of your
+own.
+
+<Example>
+  <EditableInlineExample />
+</Example>
+
+```tsx file="../../../src/examples/data/EditableInlineExample.tsx"
+
+```
+
+When the value is a heading:
+[Editable displays](../../details/data-editable-displays.md).
+
+## Variants
+
+<StoryExample
+  stories={EditableInlineStories}
+  name="EditableInlineVariantsStory"
+/>
+
+## Props
+
+<PropsTable components={editableInlineProps} name="EditableInline" />

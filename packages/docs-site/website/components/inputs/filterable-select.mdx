@@ -1,0 +1,48 @@
+---
+title: FilterableSelect
+description: Pick one or several values from a long list, with a filter above it.
+---
+
+import filterableSelectProps from "../../../generated/props/alouette/ui/inputs/FilterableSelect.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { FilterableSelectExample } from "../../../src/examples/inputs/FilterableSelectExample.tsx";
+
+# FilterableSelect
+
+For a list too long to scan, or several values. For a short list, use
+[Select](../inputs/select.mdx). For a list always in view, use
+[SearchList](../inputs/search-list.mdx).
+
+<Example>
+  <FilterableSelectExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/FilterableSelectExample.tsx"
+
+```
+
+## Several values
+
+`multiple` replaces `value` by `values`, and `onValueChange` by `onValuesChange`.
+With `applyOn="close"`, `onValuesChange` is called once, when the panel closes:
+use it when the selection is saved in one request.
+
+```tsx
+<FilterableSelect
+  multiple
+  applyOn="close"
+  aria-label="Reviewers"
+  placeholder="No reviewer"
+  options={people}
+  values={reviewers}
+  onValuesChange={saveReviewers}
+/>
+```
+
+Groups, rows with an avatar, a trigger of your own and an action creating the
+missing option: [Choice inputs](../../details/inputs-choice-inputs.md).
+
+## Props
+
+<PropsTable components={filterableSelectProps} name="FilterableSelect" />

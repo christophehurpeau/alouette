@@ -41,8 +41,11 @@ export interface EditableInlineProps {
    * value: "Edit due date, 12 August".
    */
   editAriaLabel: string;
+  /** Glyph shown beside the value. Defaults to a pencil. */
   editIcon?: SVGIconElement;
+  /** Pins an interaction state. In a Storybook only. */
   forceStyle?: PressableBoxProps["forceStyle"];
+  /** The value was pressed: open the editor. */
   onEdit: () => void;
 }
 

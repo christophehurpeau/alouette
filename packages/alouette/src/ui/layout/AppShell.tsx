@@ -17,14 +17,14 @@ import {
 
 export interface AppShellProps extends Omit<ScrollViewProps, "children"> {
   /**
-   * Top chrome — typically an `AppHeader`. It owns its safe-area top inset
+   * Top chrome, typically an `AppHeader`. It owns its safe-area top inset
    * (unless a `SafeAreaScope` declares a native header over the screen, which
    * the shell then clears), and the shell takes the `bar` header's ground for
    * its own, so a pull past the top of the scroll goes on showing the bar
    * rather than baring the screen.
    */
   header?: ReactNode;
-  /** Bottom chrome — a `contentinfo` bar closing the scrolled page. */
+  /** Bottom chrome: a `contentinfo` bar closing the scrolled page. */
   footer?: ReactNode;
   /**
    * The screen gets exactly the room the chrome leaves and the shell does not
@@ -44,7 +44,7 @@ export interface AppShellProps extends Omit<ScrollViewProps, "children"> {
 /**
  * Application shell without the body: the scroll container, the header, the
  * footer and the row the body sits in. A route composes that row itself, with
- * `AppShellSidebar` and `AppShellMain` — which is how a shell rendered once, in
+ * `AppShellSidebar` and `AppShellMain`, which is how a shell rendered once, in
  * an app's root layout, gets a rail that belongs to one section only. When the
  * whole shell is decided in one place, use `AppLayout` instead: it takes the
  * `sidebar` and the screen as props and composes these three for you.
@@ -99,11 +99,10 @@ export function AppShell({
 
 export interface AppShellSidebarProps {
   /**
-   * The rail itself, composed by the caller — typically a
-   * `<NavBar orientation="vertical" className="w-[220px] grow">`: the width
-   * fixes the rail and `grow` fills the height the slot is stretched to. The
-   * slot carries no landmark of its own, the composed navigation is the
-   * landmark.
+   * The rail itself, composed by the caller, typically a `<NavBar
+   * orientation="vertical" className="w-[220px] grow">`: the width fixes the
+   * rail and `grow` fills the height the slot is stretched to. The slot carries
+   * no landmark of its own, the composed navigation is the landmark.
    */
   children?: ReactNode;
   className?: string;
@@ -133,7 +132,7 @@ export interface AppShellMainProps {
 
 /**
  * The `main` landmark inside an `AppShell` body, sized to whatever the rail and
- * the chrome leave. One per rendered shell — a route composing the body owns it.
+ * the chrome leave. One per rendered shell: a route composing the body owns it.
  */
 export function AppShellMain({
   children,

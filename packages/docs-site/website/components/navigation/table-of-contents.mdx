@@ -1,0 +1,41 @@
+---
+title: TableOfContents
+description: Links to the sections of a long page, marking the one being read.
+---
+
+import tableOfContentsProps from "../../../generated/props/alouette/ui/navigation/TableOfContents.json";
+import tableOfContentsItemProps from "../../../generated/props/alouette/ui/navigation/TableOfContentsItem.json";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+
+# TableOfContents
+
+Links to the sections of a long page and marks the one being read. For routes,
+use [SidebarNav](../navigation/sidebar-nav.mdx).
+
+The `value` of an item is the `id` of the heading of its section. The list at the
+right of this page, on a wide screen, is one.
+
+```tsx file="../../../src/examples/navigation/TableOfContentsExample.tsx"
+
+```
+
+## Native
+
+On native, a press scrolls nothing: scroll from `onNavigate`, never from
+`onValueChange`. Web does not call `onNavigate`:
+[Table of contents](../../details/navigation-table-of-contents.md#native).
+
+## On a narrow screen
+
+`collapsed` replaces the column by a strip of marks:
+[Table of contents](../../details/navigation-table-of-contents.md).
+
+## Props
+
+### TableOfContents
+
+<PropsTable components={tableOfContentsProps} name="TableOfContents" />
+
+### TableOfContentsItem
+
+<PropsTable components={tableOfContentsItemProps} name="TableOfContentsItem" />

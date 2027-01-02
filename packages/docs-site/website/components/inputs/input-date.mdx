@@ -1,0 +1,45 @@
+---
+title: InputDate
+description: A form field for one date, picked in a calendar or typed on web.
+---
+
+import * as InputDateStories from "../../../../alouette/src/ui/inputs/date-time/InputDate.stories.tsx";
+import inputDateProps from "../../../generated/props/alouette/ui/inputs/date-time/InputDate.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { InputDateExample } from "../../../src/examples/inputs/InputDateExample.tsx";
+
+# InputDate
+
+A field for one date, picked in a calendar or, on web, typed in the order of the
+locale. For a period, use one [InputDateRange](../inputs/input-date-range.mdx),
+never two `InputDate`. To keep the month in view, use
+[Calendar](../inputs/calendar.mdx).
+
+The value is a `YYYY-MM-DD` string, never a `Date`:
+[Dates and times](../../guides/date-time.md#values).
+
+<Example>
+  <InputDateExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/InputDateExample.tsx"
+
+```
+
+Set `clearable` on an optional field: native has no text to erase.
+
+## In a form
+
+On web, a text that is not a date, or one out of bounds, stays in the field over a
+`null` value. Refuse it with `onTextErrorChange`, or the form submits an empty date:
+[Dates and times](../../guides/date-time.md#in-a-form).
+
+## Variants
+
+<StoryExample stories={InputDateStories} name="InputDateVariantsStory" />
+
+## Props
+
+<PropsTable components={inputDateProps} name="InputDate" />

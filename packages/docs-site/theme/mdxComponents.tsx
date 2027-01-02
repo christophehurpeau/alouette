@@ -11,10 +11,10 @@ import {
   Separator,
   Text,
 } from "alouette";
-import type { ReactNode } from "react";
+import { Children, Fragment, type ReactNode } from "react";
 import { PageActions } from "./PageActions.tsx";
 import { hrefOf } from "./hrefOf.ts";
-import { usePageNavigation } from "./usePageNavigation.ts";
+import { useLinkPress } from "./usePageNavigation.ts";
 
 interface ElementProps {
   children?: ReactNode;
@@ -29,6 +29,20 @@ interface LinkProps extends ElementProps {
   href?: string;
 }
 
+/** Lets a long component name wrap between its words rather than in one. */
+function withWordBreaks(children: ReactNode): ReactNode {
+  return Children.map(children, (child) =>
+    typeof child === "string"
+      ? child.split(/(?<=[a-z])(?=[A-Z])/).map((word, index) => (
+          <Fragment key={`${index}-${word}`}>
+            {index === 0 ? null : <wbr />}
+            {word}
+          </Fragment>
+        ))
+      : child,
+  );
+}
+
 // Plain elements where the document has a structure of its own (lists, tables),
 // their text in a `Text`. A `Text` keeps the line breaks of its
 // string, where markdown wraps its lines freely: `whitespace-normal`.
@@ -41,7 +55,7 @@ function H1({ id, children }: HeadingProps): ReactNode {
         id={id}
         className="select-auto whitespace-normal font-heading-extrabold text-3xl"
       >
-        {children}
+        {withWordBreaks(children)}
       </Text>
       <PageActions />
     </>
@@ -67,7 +81,7 @@ function H3({ id, children }: HeadingProps): ReactNode {
       role="heading"
       aria-level={3}
       id={id}
-      className="mt-xs select-auto scroll-mt-m whitespace-normal font-heading-bold text-lg"
+      className="mt-xs select-auto scroll-mt-m whitespace-normal font-body-bold text-lg"
     >
       {children}
     </Text>
@@ -158,7 +172,7 @@ function InlineCode({ children, ...props }: ElementProps): ReactNode {
 }
 
 function A({ href = "", className, children }: LinkProps): ReactNode {
-  const navigate = usePageNavigation();
+  const pressLink = useLinkPress();
   if (className?.includes("rp-header-anchor")) {
     return (
       <RspressLink aria-hidden tabIndex={-1} href={href} className={className}>
@@ -173,10 +187,7 @@ function A({ href = "", className, children }: LinkProps): ReactNode {
     <LinkText
       href={href.startsWith("#") ? href : hrefOf(href)}
       text={children}
-      onPress={(event) => {
-        event.preventDefault();
-        navigate(href);
-      }}
+      onPress={pressLink(href)}
     />
   );
 }

@@ -1,0 +1,73 @@
+---
+title: Button
+description: Run an action on press. Variants, accents, links and props of the alouette Button.
+---
+
+import buttonProps from "../../../generated/props/alouette/ui/actions/Button.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ButtonExample } from "../../../src/examples/actions/ButtonExample.tsx";
+import { ButtonVariantsExample } from "../../../src/examples/actions/ButtonVariantsExample.tsx";
+
+# Button
+
+Runs an action on press. For an async action, use
+[ActionButton](./action-button.mdx).
+
+<Example>
+  <ButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ButtonExample.tsx"
+
+```
+
+## Variants
+
+<Example>
+  <ButtonVariantsExample />
+</Example>
+
+- `tonal`, the default: an action.
+- `filled`: the one action which must dominate.
+- `soft` with `accent="neutral"`: the secondary action beside another one. For a
+  Cancel and a Save, use [DecisionBar](./decision-bar.mdx), which draws it.
+- `outlined`: actions of equal weight in a dense toolbar, at most.
+
+On an accented surface, a `tonal` button is `accent="neutral"`, and an accented
+one is `filled` or `soft`.
+
+## Link
+
+Use `InternalLinkButton` for a screen of the app and `ExternalLinkButton` for a URL
+outside it. In a text, use [LinkText](./link-text.mdx) or
+[ExternalLinkText](./external-link-text.mdx).
+
+```tsx
+import { ExternalLinkButton, InternalLinkButton } from "alouette";
+import { Link } from "expo-router";
+
+<Link asChild href="/settings">
+  <InternalLinkButton href="/settings" text="Settings" />
+</Link>;
+
+<ExternalLinkButton href="https://docs.expo.dev" text="Read the docs" />;
+```
+
+Native ignores the `href` of an `InternalLinkButton`: the `Link` of Expo Router
+passes the `onPress` which routes.
+
+## Props
+
+### Button
+
+<PropsTable components={buttonProps} name="Button" />
+
+### InternalLinkButton
+
+The props of `Button`, without `action`, and a required `href`.
+
+### ExternalLinkButton
+
+The props of `Button`, without `action`, a required `href`, and
+`openLinkBehavior`: [ExternalLink](./external-link.mdx).

@@ -64,9 +64,13 @@ function FormItemError({ error, errorId }: FormItemErrorProps): ReactNode {
 }
 
 export interface FormItemProps {
+  /** Shown over the input, which takes its name from it through `labelId`. */
   label: string;
   /** Muted helper text shown between the label and the input. */
   details?: ReactNode;
+  /**
+   * Message under the input, announced as an alert. It puts the field in error.
+   */
   error?: ReactNode;
   /**
    * The field is in error even without an `error` to show (a rule with no
@@ -75,9 +79,9 @@ export interface FormItemProps {
    */
   invalid?: boolean;
   /**
-   * True when `error` is caused by the field being left empty, as opposed
-   * to some other validation failure. An empty required field just needs
-   * its star recolored — a second warning icon would be a redundant cue.
+   * True when `error` is caused by the field being left empty, as opposed to
+   * some other validation failure. An empty required field just needs its star
+   * recolored: a second warning icon would be a redundant cue.
    */
   isRequiredError?: boolean;
   /** true shows the default marker; any other ReactNode replaces it. */
@@ -89,6 +93,10 @@ export interface FormItemProps {
   indented?: boolean;
   /** Called when the label is pressed, so it can focus the input. */
   onLabelPress?: () => void;
+  /**
+   * Renders the input, which wires the params to its ARIA attributes and its
+   * `invalid` prop.
+   */
   render: (params: FormItemRenderParams) => ReactNode;
 }
 
@@ -112,7 +120,7 @@ export interface FormItemRenderParams {
 
 /**
  * Label, error message and layout for a single form field. Form-library
- * agnostic — pass the input as a render prop so it can wire aria-labelledby,
+ * agnostic: pass the input as a render prop so it can wire aria-labelledby,
  * aria-describedby, invalid and aria-required to the generated state, and
  * onLabelPress so the label can focus it, matching a native <label for> click.
  */

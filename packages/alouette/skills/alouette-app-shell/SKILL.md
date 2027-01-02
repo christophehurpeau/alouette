@@ -114,7 +114,7 @@ bar itself, beside the brand (the default `navAlign="start"`). `NavBar`
 </AppHeader>
 ```
 
-A `badge` is not part of the accessible name, so name the item with `aria-label`.
+A `badge` is read after the label ("Inbox 3"): say what it counts with `aria-label`.
 The rest of `HeaderNav`: alouette-navigation/SKILL.md.
 
 The slot components:
@@ -244,8 +244,8 @@ hidden and `header` takes over. Crossing the breakpoint keeps the screen mounted
 </AppSidebarLayout>;
 ```
 
-The `AppSidebar` column and its account row, the color mode picker in each tree and
-the breakpoint choice:
+The `AppSidebar` column and its account row, the light/dark choice with or without an
+account, a long navigation under the breakpoint, and the breakpoint choice:
 [references/app-sidebar-layout.md](references/app-sidebar-layout.md).
 
 ## PeekRail — a side column that folds away

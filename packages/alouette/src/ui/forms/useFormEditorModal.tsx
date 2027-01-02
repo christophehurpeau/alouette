@@ -16,13 +16,24 @@ export interface FormEditorProps<TFieldValues extends FieldValues> extends Omit<
 > {
   /** Heading of the editor modal. Defaults to the display's own heading. */
   title?: string;
+  /** Size of the editor modal, as on `Modal`. Defaults to `md`. */
   size?: ModalProps["size"];
+  /** Accessible name of the modal's close button. Defaults to "Close". */
   closeButtonAriaLabel?: string;
+  /** Label of the button that closes the modal and drops the edit. */
   cancelLabel: string;
+  /** Label of the submit button. The modal closes once `onSubmit` resolves. */
   submitLabel: string;
-  /** Forwarded to FormSubmitButton — see its errorToMessage doc. */
+  /**
+   * Words the failure shown under the submit button. `error instanceof
+   * FormValidationError` tells invalid fields from a rejected `onSubmit`.
+   */
   submitErrorToMessage: (error: unknown) => string;
-  /** Forwarded to FormSubmitButton as its expectedDurationMs. */
+  /**
+   * The order of magnitude, in ms, the submission is expected to take on a fast
+   * network (`100`, `1_000`, `10_000`…), which paces the submit button's
+   * spinner.
+   */
   submitExpectedDurationMs: number;
   /**
    * The fields, rendered as the modal body, bound to the modal Form's own

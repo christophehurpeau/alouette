@@ -1,0 +1,37 @@
+---
+title: Skeleton
+description: A class for the placeholders of content loading for the first time.
+---
+
+import { Example } from "../../../src/components/Example.tsx";
+import { SkeletonExample } from "../../../src/examples/feedback/SkeletonExample.tsx";
+
+# Skeleton
+
+`skeleton` is a class, not a component: a placeholder for content whose shape is
+known, on its first load. To refresh content already on screen, keep it and use an
+[`IndeterminateLinearProgress`](./linear-progress.mdx).
+
+Size each block to the content it stands for. Give the region around them
+`role="status"` and an `aria-label`: the blocks announce nothing.
+
+<Example bare>
+  <SkeletonExample />
+</Example>
+
+```tsx file="../../../src/examples/feedback/SkeletonExample.tsx"
+
+```
+
+## Place
+
+Put the blocks where the content will be: on the ground of the screen for
+pressable rows, inside the `surface` for the lines of a card. A `rounded-*`
+written after `skeleton` replaces its radius.
+
+```tsx
+<Box role="status" aria-label="Loading profile" className="surface gap-m">
+  <View className="skeleton size-[48px] rounded-full" />
+  <View className="skeleton h-[16px] w-3/5" />
+</Box>
+```

@@ -1,0 +1,41 @@
+---
+title: FormFieldArray
+description: A list of fields the user adds to and removes from, bound to an array of the form.
+---
+
+import * as FormFieldArrayStories from "../../../../alouette/src/ui/forms/FormFieldArray.stories.tsx";
+import formFieldArrayProps from "../../../generated/props/alouette/ui/forms/FormFieldArray.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { FormFieldArrayExample } from "../../../src/examples/forms/FormFieldArrayExample.tsx";
+
+# FormFieldArray
+
+A list of fields the user adds to and removes from, bound to an array of the
+[Form](../forms/form.mdx) around it.
+
+<Example>
+  <FormFieldArrayExample />
+</Example>
+
+```tsx file="../../../src/examples/forms/FormFieldArrayExample.tsx"
+
+```
+
+## The items
+
+`render` receives the path of its item as `name`. Append a key for an array of
+objects, as above, or pass it as it is for an array of strings:
+[Field arrays and editable rows](../../details/forms-field-arrays-and-editable-rows.md#repeatable-item-lists-with-formfieldarray).
+
+## Variants
+
+<StoryExample
+  stories={FormFieldArrayStories}
+  name="FormFieldArrayVariantsStory"
+/>
+
+## Props
+
+<PropsTable components={formFieldArrayProps} name="FormFieldArray" />

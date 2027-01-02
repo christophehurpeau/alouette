@@ -1,0 +1,27 @@
+---
+title: EmptyState
+description: What a list or a section shows when it has no content.
+---
+
+import emptyStateProps from "../../../generated/props/alouette/ui/feedback/EmptyState.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { EmptyStateExample } from "../../../src/examples/feedback/EmptyStateExample.tsx";
+
+# EmptyState
+
+Takes the place of a list or a section which has loaded and has nothing to show,
+on the ground of the screen, not in a card. For a failure, use [`ErrorMessage`](./message.mdx). For a whole
+screen with a single purpose, use `ScreenCenterLayout`.
+
+<Example bare>
+  <EmptyStateExample />
+</Example>
+
+```tsx file="../../../src/examples/feedback/EmptyStateExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={emptyStateProps} name="EmptyState" />

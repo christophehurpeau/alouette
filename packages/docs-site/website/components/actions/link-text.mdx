@@ -1,0 +1,40 @@
+---
+title: LinkText
+description: "A text link to a screen of the app, inside a sentence or alone."
+---
+
+import linkTextProps from "../../../generated/props/alouette/ui/actions/LinkText.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { LinkTextExample } from "../../../src/examples/actions/LinkTextExample.tsx";
+
+# LinkText
+
+A link to a screen of the app, in a text. For a URL outside the app, use
+[ExternalLinkText](./external-link-text.mdx). For the navigation between the main
+screens, use `NavBar`.
+
+<Example>
+  <LinkTextExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/LinkTextExample.tsx"
+
+```
+
+## With Expo Router
+
+Native ignores `href` and routes from `onPress`. `Link` passes both:
+
+```tsx
+import { LinkText } from "alouette";
+import { Link } from "expo-router";
+
+<Link asChild href="/settings">
+  <LinkText text="account settings" />
+</Link>;
+```
+
+## Props
+
+<PropsTable components={linkTextProps} name="LinkText" />

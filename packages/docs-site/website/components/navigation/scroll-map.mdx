@@ -1,0 +1,44 @@
+---
+title: ScrollMap
+description: A thin bar beside a long content, marking where something is worth seeing.
+---
+
+import scrollMapProps from "../../../generated/props/alouette/ui/navigation/ScrollMap.json";
+import scrollMapMarkProps from "../../../generated/props/alouette/ui/navigation/ScrollMapMark.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScrollMapExample } from "../../../src/examples/navigation/ScrollMapExample.tsx";
+
+# ScrollMap
+
+Shows where things are in a long content: one `ScrollMapMark` per place, and a
+thumb over the part in view. A press or a drag scrolls there. For the titled
+sections of a page, use [TableOfContents](../navigation/table-of-contents.mdx).
+
+<Example>
+  <ScrollMapExample />
+</Example>
+
+```tsx file="../../../src/examples/navigation/ScrollMapExample.tsx"
+
+```
+
+Give the row a height, which the map fills.
+
+`total`, `start` and `size` count the same thing, here lines of the same height. For
+lines of uneven height, a page that scrolls, and native:
+[Scroll map](../../details/navigation-scroll-map.md).
+
+## Two kinds of marks
+
+Give each kind a `lane`: color alone does not tell red from green for everyone.
+
+## Props
+
+### ScrollMap
+
+<PropsTable components={scrollMapProps} name="ScrollMap" />
+
+### ScrollMapMark
+
+<PropsTable components={scrollMapMarkProps} name="ScrollMapMark" />

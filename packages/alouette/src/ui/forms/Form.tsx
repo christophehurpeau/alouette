@@ -30,10 +30,32 @@ export interface FormSubmission {
 }
 
 export interface FormProps<TFieldValues extends FieldValues> {
+  /**
+   * Initial value of each field. Read when the form mounts: a later change does
+   * not reach the fields.
+   */
   defaultValues: DefaultValues<TFieldValues>;
+  /**
+   * When the fields are validated, as react-hook-form's `mode`. Defaults to
+   * `onTouched`: at the first blur, then on every change.
+   */
   mode?: UseFormProps<TFieldValues>["mode"];
+  /**
+   * Called with the values once every field is valid. The submission is pending
+   * until the promise it returns settles, and failed if it rejects.
+   */
   onSubmit: SubmitHandler<TFieldValues>;
+  /**
+   * Also called with each rejection of a submission, `FormValidationError`
+   * included (invalid fields, nothing submitted). `submission.error` holds it
+   * with or without this handler.
+   */
   onSubmitError?: (error: unknown) => void;
+  /**
+   * Renders the fields and the submit button. `control` goes to each
+   * `FormField`; `submit` and `submission` to the `FormSubmitButton`, as its
+   * `onPress` and `submission`.
+   */
   render: (params: {
     control: Control<TFieldValues>;
     /** Starts a submission and returns it, for a caller acting on its outcome. */
@@ -51,17 +73,17 @@ const noSubmission = Promise.resolve();
 
 /**
  * Owns the react-hook-form instance and hands its `control` to `render`, so
- * every field below infers TFieldValues from the control it is given and its
- * own value type from `name` — no type argument per field.
+ * every field below infers the form type from the control it is given and its
+ * own value type from `name`, with no type argument per field.
  *
- * A submission starts from submit() or requestSubmit(), whether the
- * FormSubmitButton or a gesture of the app's own calls it. The form follows
+ * A submission starts from `submit()` or `requestSubmit()`, whether the
+ * `FormSubmitButton` or a gesture of the app's own calls it. The form follows
  * each one and hands where it stands as `submission`, which the
- * FormSubmitButton shows. While one is pending, neither calls `onSubmit`
- * again, and submit() returns the pending one. It rejects with
- * FormValidationError when fields are invalid (nothing was submitted), so
- * `errorToMessage` can tell that apart from a genuine onSubmit failure. A
- * rejection reaches the caller of submit(), `submission.error`, and
+ * `FormSubmitButton` shows. While one is pending, neither calls `onSubmit`
+ * again, and `submit()` returns the pending one. It rejects with
+ * `FormValidationError` when fields are invalid (nothing was submitted), so
+ * `errorToMessage` can tell that apart from a genuine `onSubmit` failure. A
+ * rejection reaches the caller of `submit()`, `submission.error`, and
  * `onSubmitError` when given.
  */
 export function Form<TFieldValues extends FieldValues>({

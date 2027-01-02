@@ -7,8 +7,13 @@ import {
 import { useTabsContext } from "./TabsContext";
 
 export interface TabProps {
+  /** The group's `value` while this tab is selected. */
   value: string;
+  /**
+   * The visible text, and the accessible name. In an icon group, the name only.
+   */
   label: string;
+  /** Before the label. Required in an icon group, which shows it alone. */
   icon?: SVGIconElement;
   /**
    * Replaces `icon` while the tab is hovered, focused or pressed, and for as
@@ -18,7 +23,9 @@ export interface TabProps {
   /** Accent tinting `activeIcon`, so the glyph changes color as well as weight. */
   activeAccent?: SegmentedItemProps["activeAccent"];
   disabled?: boolean;
+  /** Id of the panel this tab shows. Web only. */
   "aria-controls"?: string;
+  /** For the `aria-labelledby` of that panel. */
   id?: string;
   /**
    * Runs instead of the group's `onValueChange`. Tabs whose items carry

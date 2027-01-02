@@ -61,7 +61,7 @@ export function SwitchBreakpointsUsingDisplayNone({
 
 /**
  * Display based on current breakpoint via conditional rendering. Only the
- * matching slot is in the tree — heavier components stay unmounted.
+ * matching slot is in the tree: heavier components stay unmounted.
  */
 export function SwitchBreakpointsUsingNull({
   children,

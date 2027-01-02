@@ -35,6 +35,7 @@ export interface InputTextAutocompleteHandle {
 
 export interface InputTextAutocompleteProps {
   ref?: Ref<InputTextAutocompleteHandle>;
+  /** The suggestions. The text typed is free: it does not have to match one. */
   options: AutocompleteOption[];
   /** Controlled selected value. */
   value?: string;
@@ -46,6 +47,7 @@ export interface InputTextAutocompleteProps {
   inputValue?: string;
   /** Initial input text; defaults to the label of `defaultValue`. */
   defaultInputValue?: string;
+  /** Called with the text as it is typed, and when an option fills it. */
   onInputValueChange?: (inputValue: string) => void;
   /**
    * Called with the text on Enter while no option is highlighted, or on the
@@ -72,14 +74,24 @@ export interface InputTextAutocompleteProps {
   disabled?: boolean;
   /** As on `InputText`: danger border and `aria-invalid` on the field. */
   invalid?: boolean;
+  /**
+   * Accent of the field; the list is neutral. Defaults to the inherited one.
+   */
   accent?: AccentOrNeutral;
+  /** The kind of value, as on `InputText`. */
   mode?: InputTextMode;
   className?: string;
   testID?: string;
+  /** Accessible name, for a field no visible label names. */
   "aria-label"?: string;
+  /** Id of the visible label naming the field, `FormItem`'s `labelId`. */
   "aria-labelledby"?: string;
-  /** Web only in effect, like on `InputText`. */
+  /**
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
+   */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
 }
 

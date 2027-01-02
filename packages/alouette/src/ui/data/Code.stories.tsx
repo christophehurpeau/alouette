@@ -67,7 +67,7 @@ export const CodeVariantsStory: ThisStory = {
       <Story.Section title="On a raised surface">
         <Box className="surface">
           <Text>
-            The highlight layer keeps the fragment readable on a Surface:{" "}
+            The highlight layer keeps the fragment readable on a card:{" "}
             <Code>useCurrentTheme()</Code>
           </Text>
         </Box>

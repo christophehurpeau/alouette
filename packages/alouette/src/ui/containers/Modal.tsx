@@ -138,9 +138,12 @@ const modalVariants = tv({
 type ModalVariantProps = VariantProps<typeof modalVariants>;
 
 export interface ModalProps {
+  /**
+   * Controlled: the modal never closes by itself, it asks to through `onClose`.
+   */
   visible: boolean;
   /**
-   * Called when the user dismisses the modal — backdrop press, close button, the
+   * Called when the user dismisses the modal: backdrop press, close button, the
    * Android back button, or the Escape key (web).
    */
   onClose: () => void;
@@ -160,6 +163,10 @@ export interface ModalProps {
   headerActions?: ReactNode;
   /** Actions row rendered below the body (e.g. Cancel/Confirm buttons). */
   footer?: ReactNode;
+  /**
+   * Accent of the icon, the body and the footer. Defaults to the one around the
+   * modal.
+   */
   accent?: Accent;
   /**
    * `sm`, `md` and `lg` cap the width and follow the content's height. `full`

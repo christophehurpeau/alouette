@@ -1,0 +1,45 @@
+---
+title: HeaderNav
+description: The destinations of an app as text links, on the line of its header.
+---
+
+import headerNavProps from "../../../generated/props/alouette/ui/navigation/HeaderNav.json";
+import headerNavItemProps from "../../../generated/props/alouette/ui/navigation/HeaderNavItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { HeaderNavExample } from "../../../src/examples/navigation/HeaderNavExample.tsx";
+
+# HeaderNav
+
+The destinations of an app as text links, on the line of an
+[AppHeader](../layout/app-header.mdx) which holds the brand and the
+actions. When the navigation has a line of its own, use [NavBar](../navigation/nav-bar.mdx).
+
+<Example>
+  <HeaderNavExample />
+</Example>
+
+```tsx file="../../../src/examples/navigation/HeaderNavExample.tsx"
+
+```
+
+## Badge
+
+Give an item with a `badge` an `aria-label` which says what it counts: a screen
+reader would read "Inbox 3".
+
+## With a router
+
+Pass the current path as `value`. To navigate, pass the function of the router as
+`onValueChange`, or wrap each item in the `<Link asChild>` of Expo Router:
+[Navigation](../../guides/navigation.md#per-item-onpress-and-expo-router-links).
+
+## Props
+
+### HeaderNav
+
+<PropsTable components={headerNavProps} name="HeaderNav" />
+
+### HeaderNavItem
+
+<PropsTable components={headerNavItemProps} name="HeaderNavItem" />

@@ -1,0 +1,46 @@
+---
+title: Blockquote
+description: A quoted excerpt behind an accent rule, with its attribution.
+---
+
+import blockquoteProps from "../../../generated/props/alouette/ui/data/Blockquote.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { BlockquoteExample } from "../../../src/examples/data/BlockquoteExample.tsx";
+
+# Blockquote
+
+Quotes a text. Its children are inline: for several paragraphs, a list or a
+`CodeBlock`, use `BlockquoteFrame`.
+
+The attribution is a [`Citation`](./citation.mdx).
+
+<Example>
+  <BlockquoteExample />
+</Example>
+
+```tsx file="../../../src/examples/data/BlockquoteExample.tsx"
+
+```
+
+## Block content
+
+`BlockquoteFrame` renders its children as they are: put the text in a
+`Paragraph`, as a bare string throws on native.
+
+```tsx
+<BlockquoteFrame citation={<Citation>Project brief</Citation>}>
+  <Paragraph>Install the dependencies:</Paragraph>
+  <CodeBlock>pnpm install</CodeBlock>
+</BlockquoteFrame>
+```
+
+## Props
+
+### Blockquote
+
+<PropsTable components={blockquoteProps} name="Blockquote" />
+
+### BlockquoteFrame
+
+<PropsTable components={blockquoteProps} name="BlockquoteFrame" />

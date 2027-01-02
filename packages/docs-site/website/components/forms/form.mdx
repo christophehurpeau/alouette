@@ -1,0 +1,43 @@
+---
+title: Form
+description: Own a validated form and give its fields their control, in a layout of your own.
+---
+
+import formProps from "../../../generated/props/alouette/ui/forms/Form.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { FormExample } from "../../../src/examples/forms/FormExample.tsx";
+
+# Form
+
+Owns a validated form and gives `control` to its fields, in the layout you
+render. For a column of fields over a submit button, use
+[SimpleVForm](../forms/simple-v-form.mdx).
+
+Write the type of the values once, on `Form`:
+[FormField](../forms/form-field.mdx) infers the rest from `control`. A component of
+your own holding some fields takes `control: Control<Values>` as a prop, never
+`useFormContext`, which loses the type of each value.
+
+<Example>
+  <FormExample />
+</Example>
+
+```tsx file="../../../src/examples/forms/FormExample.tsx"
+
+```
+
+## The error message
+
+The `errorToMessage` of the submit button receives a `FormValidationError` when a
+field is invalid, and whatever `onSubmit` rejected with otherwise. Return the promise of the request from
+`onSubmit`, or its failure is not shown.
+
+## Submit without the button
+
+For the return key or a menu item, call `requestSubmit`, as in
+[FormSubmitButton](../forms/form-submit-button.mdx).
+
+## Props
+
+<PropsTable components={formProps} name="Form" />

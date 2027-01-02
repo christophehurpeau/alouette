@@ -55,10 +55,10 @@ heading, level 2 by default: pass `titleLevel` under a deeper heading.
 ```
 
 The section brings no material of its own, so the caller picks it with
-`className` (alouette-layout/SKILL.md): `surface` for a card, `surface lowered`,
-an outline (`border border-muted rounded-sm p-m`), or nothing inside a container
-that already has one. The edit button's own `tonal` / `filled` / `soft`
-goes through `editIconVariant`:
+`className` (alouette-layout/SKILL.md): `surface` for a card, `surface lowered`
+on the screen ground only, an outline (`border border-muted rounded-sm p-m`), or
+nothing inside a container that already has one. The edit button's own `tonal` /
+`filled` / `soft` goes through `editIconVariant`:
 
 ```tsx
 // Wrong — the section has no variant prop

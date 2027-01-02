@@ -1,0 +1,52 @@
+---
+title: CodeEditor
+description: Edit code with syntax highlighting, on web. A plain text area on native.
+---
+
+import codeEditorProps from "../../../generated/props/alouette-editor/CodeEditor.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { CodeEditorExample } from "../../../src/examples/packages/CodeEditorExample.tsx";
+import { HighlightCodeExample } from "../../../src/examples/packages/HighlightCodeExample.tsx";
+
+# CodeEditor
+
+Edits code or a config: highlighted on web, a plain `TextArea` on native.
+For a file with its own save, use
+[EditableFile](./editable-file.mdx). For markdown, use
+[MarkdownEditor](./markdown-editor.mdx).
+
+```bash
+npm install alouette-editor
+```
+
+Then add its stylesheet and its `@source` to the CSS of the app:
+[Setup](../../guides/editor.md#setup).
+
+<Example bare>
+  <CodeEditorExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/CodeEditorExample.tsx"
+
+```
+
+An editor which fills its screen, two versions compared, or comments on passages:
+[Markdown and code editors](../../guides/editor.md#height).
+
+## Code nobody edits
+
+`highlightCode` splits code into tokens, to show in a `CodeBlock` with the colors of
+the editor. It returns `null` for a language it does not know, and on native.
+
+<Example bare>
+  <HighlightCodeExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/HighlightCodeExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={codeEditorProps} name="CodeEditor" />

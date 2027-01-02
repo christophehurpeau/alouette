@@ -1,0 +1,50 @@
+---
+title: Toolbar
+description: "The controls acting on one thing: the format of a text, the selected rows of a table."
+---
+
+import toolbarProps from "../../../generated/props/alouette/ui/actions/Toolbar.json";
+import toolbarGroupProps from "../../../generated/props/alouette/ui/actions/ToolbarGroup.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ToolbarExample } from "../../../src/examples/actions/ToolbarExample.tsx";
+
+# Toolbar
+
+Groups the controls acting on one text, table or selection. On web it is one Tab
+stop, with the arrow keys between its controls. For the actions ending a dialog or
+a form, use [DecisionBar](./decision-bar.mdx). For a single choice, use
+`RadioButtonGroup`.
+
+<Example>
+  <ToolbarExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ToolbarExample.tsx"
+
+```
+
+It has no ground of its own: put it in the card of what it acts on. Its icon
+buttons are `soft`.
+
+## Layout
+
+- Beside a title, give it `className="flex-1"`: it scrolls when the row is too
+  narrow.
+- `className="ml-auto"` on a `ToolbarGroup` sends it to the end of the bar.
+- With `orientation="vertical"`, set `tooltipSide` on the buttons, and do not put
+  a text field or a select in it.
+
+## Props
+
+### Toolbar
+
+<PropsTable components={toolbarProps} name="Toolbar" />
+
+### ToolbarGroup
+
+<PropsTable components={toolbarGroupProps} name="ToolbarGroup" />
+
+### ToolbarSeparator
+
+The props of `Separator`, without `vertical`, which follows the bar.

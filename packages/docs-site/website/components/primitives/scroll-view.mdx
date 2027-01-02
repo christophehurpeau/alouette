@@ -1,0 +1,29 @@
+---
+title: ScrollView
+description: A scrollable region, styled with classes.
+---
+
+import { Example } from "../../../src/components/Example.tsx";
+import { ScrollViewExample } from "../../../src/examples/primitives/ScrollViewExample.tsx";
+
+# ScrollView
+
+The `ScrollView` of React Native with classes. For the body of a screen, use
+[ScreenScrollView](../layout/screen-scroll-view.mdx), which adds the safe areas.
+For a long list, use [FlatList](./flat-list.mdx).
+
+<Example>
+  <ScrollViewExample />
+</Example>
+
+```tsx file="../../../src/examples/primitives/ScrollViewExample.tsx"
+
+```
+
+## Classes
+
+- `className`: the frame, for its size.
+- `contentContainerClassName`: the content, for its padding, `gap-*` and
+  alignment.
+
+The other props are those of React Native.

@@ -27,6 +27,8 @@ type SeparatorVariantProps = Pick<
 >;
 
 export interface SeparatorProps extends RNViewProps, SeparatorVariantProps {
+  /** A vertical line, between contents of a row. */
+  vertical?: SeparatorVariantProps["vertical"];
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
 

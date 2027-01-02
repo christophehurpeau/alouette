@@ -10,6 +10,7 @@ import type { VariantProps } from "tailwind-variants";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { tv } from "../../core/tv";
 import { twMerge } from "../../core/twMerge";
+import { useGroundWarningRef } from "../../core/useGroundWarningRef";
 import { useSafeAreaInsets } from "../../core/useSafeAreaInsets";
 import { AccentScope } from "./AccentScope";
 import { withSpaceKeyPress } from "./withSpaceKeyPress";
@@ -19,14 +20,26 @@ import { withSpaceKeyPress } from "./withSpaceKeyPress";
 export const boxBaseClasses = "shrink";
 
 export interface BoxProps extends RNViewProps {
+  /**
+   * Themes the box and its content. Unset, the inherited accent stays;
+   * `neutral` drops it.
+   */
   accent?: AccentOrNeutral;
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
 
-export function Box({ className, accent, ...props }: BoxProps): ReactNode {
+export function Box({ ref, className, accent, ...props }: BoxProps): ReactNode {
+  const warningRef = useGroundWarningRef(
+    ref,
+    className?.includes("lowered") ? "loweredPanel" : undefined,
+  );
   return (
     <AccentScope accent={accent}>
-      <RNView className={twMerge(boxBaseClasses, className)} {...props} />
+      <RNView
+        ref={warningRef}
+        className={twMerge(boxBaseClasses, className)}
+        {...props}
+      />
     </AccentScope>
   );
 }
@@ -72,6 +85,15 @@ export const interactiveBoxVariants = tv({
 
 export interface InteractiveBoxProps
   extends VariantProps<typeof interactiveBoxVariants>, PressableProps {
+  /**
+   * The ring of the keyboard focus: `true` outside the edge, `"inset"` inside
+   * it, for a parent which clips, `false` for none.
+   */
+  withFocusVisibleOutline?: VariantProps<
+    typeof interactiveBoxVariants
+  >["withFocusVisibleOutline"];
+  /** `false` keeps the box still while pressed, instead of moving it 1px down. */
+  withPressEffect?: boolean;
   ref?: Ref<ComponentRef<typeof RNView>>;
 }
 

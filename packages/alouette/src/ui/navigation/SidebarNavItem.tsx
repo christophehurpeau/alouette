@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { tv } from "../../core/tv";
+import { useGroundWarningRef } from "../../core/useGroundWarningRef";
 import { PressableBox } from "../actions/PressableBox";
 import type { AccentScopeProps } from "../containers/AccentScope";
 import type { SVGIconElement } from "../primitives/Icon";
@@ -14,6 +15,7 @@ import {
   useVisibleNavItemCount,
 } from "./NavItemCount";
 import { useSidebarNavContext } from "./SidebarNavContext";
+import { isModifiedPress } from "./isModifiedPress";
 
 // The rows are `PressableBox`'s `soft` material — no ground at rest, a surface
 // tone on hover — with its inset focus ring, like every soft pressable. The
@@ -84,18 +86,20 @@ export interface SidebarNavItemProps extends NavItemCountProps {
    * twice.
    */
   href?: string;
+  /** The visible text, and the accessible name. */
   label: string;
+  /** Before the label. */
   icon?: SVGIconElement;
   /**
    * Replaces `icon` while the item is hovered, focused or pressed, and for as
-   * long as it is the current destination — a duotone twin of `icon`, usually.
+   * long as it is the current destination: a duotone twin of `icon`, usually.
    */
   activeIcon?: SVGIconElement;
   /** Accent tinting `activeIcon`, so the glyph changes color as well as weight. */
   activeAccent?: AccentScopeProps["accent"];
   disabled?: boolean;
   /**
-   * Handles the press instead of the group's `onValueChange` — this is what
+   * Handles the press instead of the group's `onValueChange`: this is what
    * `<Link asChild>` injects. A SidebarNav whose items carry `onPress` must be
    * controlled: its internal value never updates. A handler that navigates on
    * web must call `event.preventDefault()`, as routers do.
@@ -125,12 +129,19 @@ export function SidebarNavItem({
   const isDisabled = disabled === true || navDisabled === true;
   const styles = sidebarNavItemVariants({ selected, disabled: isDisabled });
 
+  const chipRef = useGroundWarningRef(
+    undefined,
+    "selectedRow",
+    selected && !isDisabled,
+  );
+
   // Routing is the app's job, through the group's onValueChange or an item
   // onPress, so the anchor must not navigate on its own.
   const selectHref =
     href === undefined
       ? undefined
       : (event: GestureResponderEvent) => {
+          if (isModifiedPress(event)) return;
           event.preventDefault();
           onSelect(href);
         };
@@ -149,7 +160,7 @@ export function SidebarNavItem({
       className={styles.pressable()}
       onPress={onPress ?? selectHref}
     >
-      <View className={styles.chip()} />
+      <View ref={chipRef} className={styles.chip()} />
       {icon ? (
         <InteractiveIcon
           icon={icon}

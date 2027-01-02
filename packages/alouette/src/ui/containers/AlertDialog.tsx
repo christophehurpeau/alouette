@@ -21,49 +21,52 @@ function noop(): void {
 interface AsyncActionProps {
   /**
    * Called when the user takes the action. Returning a promise puts the button
-   * in its loading state and locks the dialog until it settles — the cancel
+   * in its loading state and locks the dialog until it settles: the cancel
    * button is disabled and backdrop / Escape / Android back stop dismissing, so
    * the action can't be cut short and a failure can't be scrolled away.
    */
   onConfirm: () => unknown;
   /**
-   * Formats a rejection from {@link onConfirm} into the message shown in the
-   * footer. Without it a failure only flips the button to its failed state —
-   * the library can't provide a default without hardcoding an English string.
+   * Formats a rejection from `onConfirm` into the message shown in the footer.
+   * Without it a failure only flips the button to its failed state: the library
+   * can't provide a default without hardcoding an English string.
    */
   errorToMessage?: (error: unknown) => string;
   /**
-   * The order of magnitude, in ms, {@link onConfirm}'s promise is expected to
-   * take (`100`, `1_000`, `10_000`, `60_000`…), which paces the button's
-   * spinner.
+   * The order of magnitude, in ms, `onConfirm`'s promise is expected to take
+   * (`100`, `1_000`, `10_000`, `60_000`…), which paces the button's spinner.
    */
   expectedDurationMs: number;
 }
 
 interface AlertDialogBaseProps extends Pick<ModalProps, "testID"> {
+  /**
+   * Controlled: the dialog never closes by itself, set it to `false` from the
+   * handlers.
+   */
   visible: boolean;
+  /** Width of the panel, as on `Modal`. */
   size?: Exclude<ModalProps["size"], "full">;
   /** Heading; also labels the dialog for assistive tech. */
   title: string;
   /** Body copy describing the situation or the consequence of confirming. */
   children?: ReactNode;
   /**
-   * What the decision needs besides its description — the fields completing
-   * what is confirmed (a commit message), a list of the items affected.
-   * Rendered under the description, outside it: `children` is wrapped in a
-   * `Paragraph` and announced as the dialog's description, which a field must not
-   * be.
+   * What the decision needs besides its description: the fields completing what
+   * is confirmed (a commit message), a list of the items affected. Rendered
+   * under the description, outside it: `children` is wrapped in a `Paragraph`
+   * and announced as the dialog's description, which a field must not be.
    */
   content?: ReactNode;
   /**
    * Themes the icon and the primary button. Defaults to "danger"; the presets
-   * default to their own meaning ("warning" for {@link WarningAlertDialog}…).
+   * default to their own meaning ("warning" for `WarningAlertDialog`…).
    */
   accent?: Accent;
   /**
    * Icon shown in the header, signalling the nature of the dialog. Prefer a
-   * usage component ({@link QuestionAlertDialog}, {@link WarningAlertDialog},
-   * {@link InfoAlertDialog}, {@link SuccessAlertDialog}) which supplies it.
+   * usage component (`QuestionAlertDialog`, `WarningAlertDialog`,
+   * `InfoAlertDialog`, `SuccessAlertDialog`) which supplies it.
    */
   icon: SVGIconElement;
 }
@@ -71,12 +74,12 @@ interface AlertDialogBaseProps extends Pick<ModalProps, "testID"> {
 interface ConfirmAlertDialogProps
   extends AlertDialogBaseProps, AsyncActionProps {
   /**
-   * "confirm" (default) offers a cancel and a confirm action — for decisions,
+   * "confirm" (default) offers a cancel and a confirm action, for decisions,
    * typically destructive ones.
    */
   variant?: "confirm";
   /**
-   * Called when the user rejects the action — cancel button, backdrop, Escape,
+   * Called when the user rejects the action: cancel button, backdrop, Escape,
    * or the Android back button.
    */
   onCancel: () => void;
@@ -84,11 +87,15 @@ interface ConfirmAlertDialogProps
   confirmText?: ReactNode;
   /** Cancel button label. Defaults to "Cancel". */
   cancelText?: ReactNode;
+  /**
+   * Disables the confirm button, while the fields of `content` are not filled
+   * for instance.
+   */
   confirmDisabled?: boolean;
   /**
    * Which action carries the button material. "confirm" (default) is an
    * accented tonal confirm beside a soft Cancel. "cancel" is a neutral filled
-   * Cancel beside a soft confirm — for an irreversible action where backing out
+   * Cancel beside a soft confirm, for an irreversible action where backing out
    * is the expected answer. Filled, not tonal: a neutral tonal ground is the
    * white of the panel and would dissolve into it. The order stays Cancel then
    * confirm, so the buttons never trade places.
@@ -98,12 +105,12 @@ interface ConfirmAlertDialogProps
 
 interface AcknowledgeAlertDialogProps extends AlertDialogBaseProps {
   /**
-   * "alert" offers a single acknowledge action — for interruptions that only
+   * "alert" offers a single acknowledge action, for interruptions that only
    * need to be read and dismissed.
    */
   variant: "alert";
   /**
-   * Called when the user dismisses the dialog — acknowledge button, backdrop,
+   * Called when the user dismisses the dialog: acknowledge button, backdrop,
    * Escape, or the Android back button.
    */
   onClose: () => void;
@@ -115,12 +122,16 @@ interface RequiredAlertDialogProps
   extends AlertDialogBaseProps, AsyncActionProps {
   /**
    * "required" offers a single action and cannot be dismissed by the backdrop,
-   * Escape, or the Android back button — the user must respond (e.g. accept
+   * Escape, or the Android back button: the user must respond (e.g. accept
    * updated terms, a forced sign-out).
    */
   variant: "required";
   /** Action button label. Defaults to "OK". */
   confirmText?: ReactNode;
+  /**
+   * Disables the action button, while the fields of `content` are not filled
+   * for instance.
+   */
   confirmDisabled?: boolean;
 }
 

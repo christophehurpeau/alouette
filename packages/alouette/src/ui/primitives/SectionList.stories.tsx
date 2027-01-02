@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
-import { Box } from "../containers/Box";
 import { Story } from "../story-components/Story";
 import { SectionList } from "./SectionList";
 import { Text } from "./Text";
@@ -110,13 +109,11 @@ export const VariantsStory: StoryObj = {
         <ContactSectionList />
       </Story.Section>
 
-      <Story.Section title="Sticky headers in a Surface">
-        <Box className="surface">
-          <ContactSectionList
-            stickySectionHeadersEnabled
-            contentContainerClassName="gap-xxs"
-          />
-        </Box>
+      <Story.Section title="Sticky headers">
+        <ContactSectionList
+          stickySectionHeadersEnabled
+          contentContainerClassName="gap-xxs"
+        />
       </Story.Section>
     </Story>
   ),

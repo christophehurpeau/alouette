@@ -25,6 +25,7 @@ export interface ScrollMapMarkProps {
   start: number;
   /** How much of the content it covers, in the same unit. */
   size?: number;
+  /** Color of the mark. Defaults to the inherited accent. */
   accent?: AccentOrNeutral;
   /**
    * Half of the bar it is drawn on, all of it by default. Two kinds of marks

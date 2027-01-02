@@ -1,0 +1,69 @@
+---
+title: AccentScope
+description: Set the accent or the color mode of a group of components. AccentScope, StableAccentScope and PortalAccentScope.
+---
+
+import accentScopeProps from "../../../generated/props/alouette/ui/containers/AccentScope.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { AccentScopeExample } from "../../../src/examples/foundations/AccentScopeExample.tsx";
+import { StableAccentScopeExample } from "../../../src/examples/foundations/StableAccentScopeExample.tsx";
+
+# AccentScope
+
+Sets the accent of everything inside. Most components take an `accent` prop: use
+it for one component, and `AccentScope` for a group.
+
+<Example>
+  <AccentScopeExample />
+</Example>
+
+```tsx file="../../../src/examples/foundations/AccentScopeExample.tsx"
+
+```
+
+`accent="neutral"` drops an inherited accent. `mode` forces light or dark. On
+`AccentScope`, it does nothing without an `accent`: to set the mode alone, use
+[ScopedTheme](./scoped-theme.mdx).
+
+## StableAccentScope
+
+For an accent set or removed while the content is on screen. `AccentScope` would
+remount the content, and a field would lose its focus.
+
+<Example>
+  <StableAccentScopeExample />
+</Example>
+
+```tsx file="../../../src/examples/foundations/StableAccentScopeExample.tsx"
+
+```
+
+## PortalAccentScope
+
+For content you render through a portal or the `Modal` of react-native, which is
+outside the theme of the page on web. The `Modal` and the `Popover` of alouette
+already do it.
+
+```tsx
+import { Box, PortalAccentScope, Text } from "alouette";
+import { Modal } from "react-native";
+
+export function PaymentError({ visible }: { visible: boolean }) {
+  return (
+    <Modal transparent visible={visible}>
+      <PortalAccentScope accent="danger">
+        <Box className="surface m-m">
+          <Text className="text-accent">The payment failed</Text>
+        </Box>
+      </PortalAccentScope>
+    </Modal>
+  );
+}
+```
+
+## Props
+
+The three take the same props.
+
+<PropsTable components={accentScopeProps} name="AccentScope" />

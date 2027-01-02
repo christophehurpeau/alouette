@@ -160,7 +160,7 @@ export default {
     accent: { control: "select", options: accentsWithoutNeutral },
     editIconVariant: {
       control: "select",
-      options: ["tonal", "filled", "outlined", "soft"],
+      options: ["tonal", "filled", "soft"],
     },
     disabled: { control: "boolean" },
   },
@@ -206,9 +206,9 @@ export const FormEditableSectionVariantsStory: ThisStory = {
           editAriaLabel="Edit lowered"
         />
         <EventSection
-          className="border border-muted rounded-sm p-m"
-          title="outlined"
-          editAriaLabel="Edit outlined"
+          className="surface-flat"
+          title="surface-flat"
+          editAriaLabel="Edit surface-flat"
         />
         <EventSection
           className=""

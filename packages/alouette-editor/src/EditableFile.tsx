@@ -50,6 +50,7 @@ export interface EditableFileProps {
   expectedSaveDurationMs: number;
   /** `markdown` opens `MarkdownEditor`, any other `CodeEditor` (see `codeLanguageOfPath`). */
   language: CodeLanguage;
+  /** Accessible name of the editor. */
   "aria-label": string;
   /** Shown above the editor. */
   path?: string;

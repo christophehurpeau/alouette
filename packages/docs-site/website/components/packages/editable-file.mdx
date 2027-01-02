@@ -1,0 +1,52 @@
+---
+title: EditableFile
+description: Edit one file and save it, without overwriting a change made elsewhere.
+---
+
+import editableFileProps from "../../../generated/props/alouette-editor/EditableFile.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { EditableFileExample } from "../../../src/examples/packages/EditableFileExample.tsx";
+
+# EditableFile
+
+One file edited as text, with its Save button. When the text is a field of a form
+or in the state of the app, use [CodeEditor](./code-editor.mdx) or
+[MarkdownEditor](./markdown-editor.mdx).
+
+```bash
+npm install alouette-editor
+```
+
+Then add its stylesheet and its `@source` to the CSS of the app:
+[Setup](../../guides/editor.md#setup).
+
+<Example bare>
+  <EditableFileExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/EditableFileExample.tsx"
+
+```
+
+## What onSave returns
+
+`onSave` receives the new text and the expected one. On the server, compare the
+expected text with the stored one before writing: [A file and its save](../../guides/editor.md#a-file-and-its-save).
+
+| `status`   | When                                       | What the user sees                          |
+| ---------- | ------------------------------------------ | ------------------------------------------- |
+| `saved`    | the file is written                        | its `warnings`, if any                      |
+| `invalid`  | the text is refused, nothing is written    | the `error`                                 |
+| `conflict` | the file no longer holds the expected text | both versions, to keep or discard the edits |
+
+Throw when the save fails: `errorToMessage` words the error.
+
+## Several files
+
+Give each file its own `key`. Without it, a new `source` keeps the draft of the
+previous file.
+
+## Props
+
+<PropsTable components={editableFileProps} name="EditableFile" />

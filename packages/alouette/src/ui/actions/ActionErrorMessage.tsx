@@ -4,7 +4,9 @@ import { CollapsibleErrorMessage } from "./CollapsibleErrorMessage";
 import type { ActionHandle } from "./useAction";
 
 export interface ActionErrorMessageProps {
+  /** From `useAction`: its `error` is shown until the next press. */
   action: ActionHandle<never>;
+  /** Words the rejection of the `action`. */
   errorToMessage: (error: unknown) => string;
   /**
    * Elevation of the failure message. Defaults to the raised "surface"; pass

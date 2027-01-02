@@ -220,8 +220,9 @@ for (const skill of skills) {
   if (files.length === 0) continue;
   changedSkillCount++;
   console.log(`  ${skill.name}`);
-  for (const file of files)
+  for (const file of files) {
     console.log(`    ${changed.get(file) ?? ""} ${file}`);
+  }
   console.log(`    git diff ${shortBase} -- ${files.join(" ")}`);
 }
 if (changedSkillCount === 0) console.log("  none");
@@ -234,8 +235,9 @@ const uncovered = [...changed.keys()].filter(
 );
 if (uncovered.length > 0) {
   console.log("\nchanged but sourced by no skill");
-  for (const file of uncovered)
+  for (const file of uncovered) {
     console.log(`  ${changed.get(file) ?? ""} ${file}`);
+  }
 }
 
 const baseIndex = gitOrUndefined(["show", `${base.commit}:${indexPath}`]);

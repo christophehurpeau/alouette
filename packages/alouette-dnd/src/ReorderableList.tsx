@@ -12,13 +12,17 @@ import { getNeighborIndex, moveItem } from "./reorder";
 import type { ReorderableListLabels } from "./reorderableList.shared";
 
 export interface ReorderableListProps<Item> {
+  /** The items, in their current order. */
   items: readonly Item[];
   /** Stable, and unique in the list. */
   getKey: (item: Item) => string;
   /** Names the row, and what its controls act on. */
   getLabel: (item: Item) => string;
+  /** Names the list, unless a visible title does (`aria-labelledby`). */
   "aria-label"?: string;
+  /** Id of the visible title naming the list. */
   "aria-labelledby"?: string;
+  /** Renders the content of a row, between its controls. */
   render: (params: { item: Item; index: number }) => ReactNode;
   /** Under the row and its controls, on the whole width. */
   renderBelow?: (params: { item: Item; index: number }) => ReactNode;

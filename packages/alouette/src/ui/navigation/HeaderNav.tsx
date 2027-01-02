@@ -16,15 +16,14 @@ const headerNavVariants = tv({
 });
 
 export interface HeaderNavProps extends SelectionGroupProps {
-  "aria-label"?: string;
   className?: string;
 }
 
 /**
  * Text navigation for an `AppHeader`: the same `link` + `aria-current="page"`
- * semantics as `NavBar`, without its lowered track — the destinations sit
- * directly on the bar, next to the brand. `value` is the current destination, it
- * matches an item's `href`, and it is usually the app router's, so pass it
+ * semantics as `NavBar`, without its lowered track: the destinations sit
+ * directly on the bar, next to the brand. `value` is the current destination,
+ * it matches an item's `href`, and it is usually the app router's, so pass it
  * controlled.
  *
  * `NavBar` is the alternative, not the parent: reach for it when the navigation

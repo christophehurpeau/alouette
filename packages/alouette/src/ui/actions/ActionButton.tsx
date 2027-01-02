@@ -9,6 +9,10 @@ export interface ActionButtonProps<TResult = unknown>
   extends
     Omit<ButtonProps, "action" | "expectedDurationMs" | "onPress" | "state">,
     UsePressAsyncOptions<TResult> {
+  /**
+   * Run on each press. The promise it returns drives the spinner and the
+   * outcome icon, and the presses made while it is pending are ignored.
+   */
   onPress: (event: GestureResponderEvent) => TResult;
   /**
    * The order of magnitude, in ms, `onPress`'s promise is expected to take
@@ -18,6 +22,7 @@ export interface ActionButtonProps<TResult = unknown>
    * the lowest.
    */
   expectedDurationMs: number;
+  /** Words a rejection of `onPress` for the message under the button. */
   errorToMessage: (error: unknown) => string;
   /**
    * Elevation of the failure message. Defaults to the raised "surface"; pass

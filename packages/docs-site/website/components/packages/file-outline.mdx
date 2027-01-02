@@ -1,0 +1,45 @@
+---
+title: FileOutline
+description: Files in the order you give, under groups that fold.
+---
+
+import * as FileOutlineStories from "../../../../alouette-file-tree/src/FileOutline.stories.tsx";
+import fileOutlineProps from "../../../generated/props/alouette-file-tree/FileOutline.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { FileOutlineExample } from "../../../src/examples/packages/FileOutlineExample.tsx";
+
+# FileOutline
+
+Files in the order you give, under groups that fold: the files of a change in
+reading order, the results of a search by relevance. For files sorted by folder, or
+thousands of them, use [FileTree](./file-tree.mdx).
+
+It is as high as its rows: put it in a `ScrollView`.
+
+```bash
+npm install alouette-file-tree
+```
+
+Then add its `@source` to the CSS of the app:
+[Setup](../../guides/file-tree.md#setup).
+
+<Example bare>
+  <FileOutlineExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/FileOutlineExample.tsx"
+
+```
+
+## States and decorations
+
+Git states, a word at the end of a row, files in bold or disabled:
+[An order of the app's own](../../guides/file-tree.md#an-order-of-the-apps-own).
+
+<StoryExample stories={FileOutlineStories} name="FileOutlinePreviewStory" />
+
+## Props
+
+<PropsTable components={fileOutlineProps} name="FileOutline" />

@@ -28,7 +28,7 @@ Everything targets ios/android/web from the same code.
 ## Install
 
 ```bash
-npm install alouette
+npm install alouette alouette-icons
 npm install nativewind@5.0.0-rc.2 tailwindcss@^4 \
   react-native-reanimated react-native-svg
 npm install @expo-google-fonts/sora

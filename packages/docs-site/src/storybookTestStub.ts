@@ -1,4 +1,4 @@
-// Stands in for `storybook/test` (see vite.config.ts): the stories shown as
+// Stands in for `storybook/test` (see rspress.config.ts): the stories shown as
 // examples import it for their `play`, which the site never runs.
 function unavailable(): never {
   throw new Error("storybook/test is not available in the documentation site");
@@ -10,6 +10,7 @@ export function fn(): () => void {
 }
 
 export const expect = unavailable;
+export const mocked = unavailable;
 export const fireEvent = unavailable;
 export const screen = unavailable;
 export const spyOn = unavailable;

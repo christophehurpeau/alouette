@@ -1,0 +1,35 @@
+---
+title: DecisionBar
+description: "The row of actions ending a decision: the footer of a dialog, the Cancel and Save of a form."
+---
+
+import * as DecisionBarStories from "../../../../alouette/src/ui/actions/DecisionBar.stories.tsx";
+import decisionBarProps from "../../../generated/props/alouette/ui/actions/DecisionBar.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { DecisionBarExample } from "../../../src/examples/actions/DecisionBarExample.tsx";
+
+# DecisionBar
+
+Orders and aligns the actions which end a dialog, a form or an inline edit. For
+the tools of an editor or the actions on a selection, use
+[Toolbar](./toolbar.mdx).
+
+<Example>
+  <DecisionBarExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/DecisionBarExample.tsx"
+
+```
+
+## Variants
+
+A lone "Close" is a `DecisionBar` with only a `primary`.
+
+<StoryExample stories={DecisionBarStories} name="DecisionBarVariantsStory" />
+
+## Props
+
+<PropsTable components={decisionBarProps} name="DecisionBar" />

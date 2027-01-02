@@ -83,13 +83,17 @@ every class takes a breakpoint prefix:
 
 ```tsx
 <Box className="surface shadow-m surface-sm md:surface-lg">Elevated</Box>
-<Box className="surface lowered surface-sm">Sunken</Box>
+<Box className="surface lowered surface-sm">Sunken, on the screen ground</Box>
 <Box accent="info" className="surface">Info card</Box>
 <Box className="surface">
   <Box className="surface-flat surface-sm">Card inside a card</Box>
 </Box>
 <Box className="surface-popover">{menuRows}</Box>
 ```
+
+`lowered` stands on the screen ground, never inside a raised panel (a `surface`, a
+`Modal`, a popover): there, use `surface-flat`. The inset track of a control
+(`Switch`, `Tabs`) is its own material, and goes on either.
 
 Never write `shadow-none border border-border-muted` by hand: that is
 `surface-flat`.
@@ -108,7 +112,8 @@ scope.
 ```
 
 Size a surface with a `surface-*` class, not a hand-picked `p-*` + `rounded-*`.
-Override one side after it when a layout needs it (`surface-sm py-0`).
+Override one side after it when a layout needs it (`surface-sm py-0`), or write
+`p-0` around content with insets of its own (an editor, an image).
 
 A read-only section behind one edit button is `EditableSection`
 (alouette-data/SKILL.md), not a hand-built heading row on a bare surface.

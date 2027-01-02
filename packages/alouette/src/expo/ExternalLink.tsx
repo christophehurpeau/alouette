@@ -47,9 +47,22 @@ const useOpenExternalLink = () => {
 };
 
 export interface ExternalLinkProps<C extends FunctionComponent<any>> {
+  /**
+   * The component to render as the link. It receives `onPress` and, on web,
+   * `href` and `hrefAttrs`, beside its own props.
+   */
   as: C;
+  /** URL outside the app. An empty one renders the component without a link. */
   href: string;
+  /**
+   * Called before the link opens. `event.preventDefault()` cancels the opening.
+   */
   onPress?: (event: GestureResponderEvent) => void;
+  /**
+   * How the link opens, by platform: an in-app browser (`webBrowser`) or the
+   * system's (`linking`) on native, a new tab (`targetBlank`) or the same one
+   * (`targetSelf`) on web.
+   */
   openLinkBehavior: ExternalOpenLinkBehavior;
 }
 

@@ -71,8 +71,11 @@ export interface LinearProgressProps extends ProgressLabelProps {
   /** Known completion percentage, 0-100. For an unknown percentage (e.g.
    * reconnecting, page transitions), use `IndeterminateLinearProgress` instead. */
   progress: number;
+  /** Fades the bar out, and hides it from assistive tech. */
   hidden?: boolean;
+  /** Defaults to the inherited accent, or `brand` outside an accent scope. */
   accent?: Accent;
+  /** Thickness: `xs` 2px, `sm` 4px, `md` 6px (the default), `lg` 8px. */
   size?: LinearProgressSize;
 }
 
@@ -100,7 +103,9 @@ export interface IndeterminateLinearProgressProps extends ProgressLabelProps {
   /** Whether an operation is in progress. The bar creeps toward 100% while
    * `true`, then completes and fades out once `false`. */
   loading: boolean;
+  /** Defaults to the inherited accent, or `brand` outside an accent scope. */
   accent?: Accent;
+  /** Thickness: `xs` 2px, `sm` 4px, `md` 6px (the default), `lg` 8px. */
   size?: LinearProgressSize;
 }
 

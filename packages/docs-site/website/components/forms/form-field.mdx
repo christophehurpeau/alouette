@@ -1,0 +1,38 @@
+---
+title: FormField
+description: Bind an input to a form, with its label, its validation and its error.
+---
+
+import formFieldProps from "../../../generated/props/alouette/ui/forms/FormField.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { FormFieldExample } from "../../../src/examples/forms/FormFieldExample.tsx";
+
+# FormField
+
+Binds one input to the [Form](../forms/form.mdx) around it, with its label and
+its error. Outside a `Form`, use [FormItem](../forms/form-item.mdx).
+
+<Example>
+  <FormFieldExample />
+</Example>
+
+```tsx file="../../../src/examples/forms/FormFieldExample.tsx"
+
+```
+
+## The input
+
+Wire every parameter of `render`, as above: without them the input has no name
+for a screen reader and keeps its neutral border when in error. For a select, a
+checkbox, a switch or a radio, see
+[Choice inputs](../../details/inputs-choice-inputs.md#in-a-form).
+
+## When it is validated
+
+Once the user has left the field, then at each change, and on submit. `mode` on
+`Form` changes it.
+
+## Props
+
+<PropsTable components={formFieldProps} name="FormField" />

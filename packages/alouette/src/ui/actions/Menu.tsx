@@ -13,8 +13,10 @@ import { MenuPopover } from "./MenuPopover";
 
 export interface MenuTriggerParams {
   ref: Ref<ComponentRef<typeof RNView>>;
+  /** Opens the menu, or closes it. */
   onPress: () => void;
   "aria-haspopup": "menu";
+  /** Whether the menu is open. */
   "aria-expanded": boolean;
 }
 
@@ -24,14 +26,18 @@ export interface MenuProps {
   /** Names the menu for assistive tech. */
   label: string;
   /**
-   * Rendered above the items, outside the `menu` element — an identity row, a
+   * Rendered above the items, outside the `menu` element: an identity row, a
    * section title. A menu owns menu items only, so a loose text node inside it
    * is announced as one.
    */
   header?: ReactNode;
+  /**
+   * Accent of the panel. Neutral by default, whatever the accent around the
+   * trigger.
+   */
   accent?: Accent;
   /**
-   * Which edge of the trigger the panel lines up with — `end` (the default)
+   * Which edge of the trigger the panel lines up with: `end` (the default)
    * suits a small trigger at the end of a row, `start` a full-width one.
    * Anchored web only.
    */
@@ -47,6 +53,7 @@ export interface MenuProps {
    * trigger. Anchored web only.
    */
   width?: PopoverProps["width"];
+  /** The menu opened or closed. */
   onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }

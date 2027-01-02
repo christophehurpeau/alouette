@@ -19,6 +19,7 @@ export interface InputPasswordProps extends Omit<
   visible?: boolean;
   /** Initial state for uncontrolled usage. Defaults to hidden. */
   defaultVisible?: boolean;
+  /** The eye toggle was pressed. */
   onVisibleChange?: (visible: boolean) => void;
   /**
    * Accessible name of the eye toggle. It never changes: the toggle is

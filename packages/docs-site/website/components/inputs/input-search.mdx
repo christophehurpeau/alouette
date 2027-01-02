@@ -1,0 +1,30 @@
+---
+title: InputSearch
+description: Type a query to search, or to filter a visible list.
+---
+
+import inputSearchProps from "../../../generated/props/alouette/ui/inputs/InputSearch.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { InputSearchExample } from "../../../src/examples/inputs/InputSearchExample.tsx";
+
+# InputSearch
+
+For a search field. To suggest values under the field, use
+[InputTextAutocomplete](../inputs/input-text-autocomplete.mdx). To choose in the
+list with the arrow keys, use [SearchList](../inputs/search-list.mdx).
+
+<Example>
+  <InputSearchExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/InputSearchExample.tsx"
+
+```
+
+`onValueChange` is called at each keystroke: debounce the request, not the
+`value`. Clearing the field does not call `onSubmit`.
+
+## Props
+
+<PropsTable components={inputSearchProps} name="InputSearch" />

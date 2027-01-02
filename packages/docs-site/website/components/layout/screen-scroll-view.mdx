@@ -1,0 +1,41 @@
+---
+title: ScreenScrollView
+description: The scrollable body of a screen, clear of the notch and the system bars.
+---
+
+import screenScrollViewProps from "../../../generated/props/alouette/ui/layout/ScreenScrollView.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScreenFrame } from "../../../src/components/ScreenFrame.tsx";
+import { ScreenScrollViewExample } from "../../../src/examples/layout/ScreenScrollViewExample.tsx";
+
+# ScreenScrollView
+
+The scrollable body of a screen. It pads its content with the safe area.
+
+Under the header of the app, use [AppLayout](./app-layout.mdx), which
+scrolls by itself. For a long list, use
+[ScreenFlatList](./screen-flat-list.mdx).
+
+<Example bare>
+  <ScreenFrame>
+    <ScreenScrollViewExample />
+  </ScreenFrame>
+</Example>
+
+```tsx file="../../../src/examples/layout/ScreenScrollViewExample.tsx"
+
+```
+
+## Under a bar of your own
+
+When a bar of the app already applies an inset, declare it with
+[SafeAreaScope](../foundations/safe-area.mdx), and the screen no longer pads it. For a
+transparent native header, declare its height:
+[Screen scroll containers](../../guides/layout.md#screen-scroll-containers).
+
+## Props
+
+The props of `ScrollView`, and:
+
+<PropsTable components={screenScrollViewProps} name="ScreenScrollView" />

@@ -1,0 +1,32 @@
+---
+title: Separator
+description: A line between two contents, horizontal or vertical.
+---
+
+import * as SeparatorStories from "../../../../alouette/src/ui/stacks/Separator.stories.tsx";
+import separatorProps from "../../../generated/props/alouette/ui/stacks/Separator.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { SeparatorExample } from "../../../src/examples/layout/SeparatorExample.tsx";
+
+# Separator
+
+A line between two contents. In a [Menu](../actions/menu.mdx), it takes a muted
+color by itself.
+
+<Example bare>
+  <SeparatorExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/SeparatorExample.tsx"
+
+```
+
+## Variants
+
+<StoryExample stories={SeparatorStories} name="Variants" />
+
+## Props
+
+<PropsTable components={separatorProps} name="Separator" />

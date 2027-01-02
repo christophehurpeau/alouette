@@ -2,12 +2,12 @@ import { usePrevNextPage } from "@rspress/core/theme-original";
 import { InternalLinkButton, Separator, View } from "alouette";
 import type { ReactNode } from "react";
 import { hrefOf } from "./hrefOf.ts";
-import { usePageNavigation } from "./usePageNavigation.ts";
+import { useLinkPress } from "./usePageNavigation.ts";
 
 /** The pages before and after this one, in the order of the navigation. */
 export function PageFooter(): ReactNode {
   const { prevPage, nextPage } = usePrevNextPage();
-  const navigate = usePageNavigation();
+  const pressLink = useLinkPress();
   if (!prevPage && !nextPage) return null;
 
   return (
@@ -23,10 +23,7 @@ export function PageFooter(): ReactNode {
             accent="neutral"
             text={`Previous: ${prevPage.text}`}
             href={hrefOf(prevPage.link)}
-            onPress={(event) => {
-              event.preventDefault();
-              navigate(prevPage.link);
-            }}
+            onPress={pressLink(prevPage.link)}
           />
         ) : null}
         {nextPage ? (
@@ -35,10 +32,7 @@ export function PageFooter(): ReactNode {
             className="ml-auto"
             text={`Next: ${nextPage.text}`}
             href={hrefOf(nextPage.link)}
-            onPress={(event) => {
-              event.preventDefault();
-              navigate(nextPage.link);
-            }}
+            onPress={pressLink(nextPage.link)}
           />
         ) : null}
       </View>

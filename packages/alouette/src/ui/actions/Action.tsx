@@ -12,9 +12,14 @@ import type { UsePressAsyncOptions } from "./usePressAsync";
 
 export interface ActionProps<T, TResult = unknown>
   extends UseActionOptions, UsePressAsyncOptions<TResult> {
+  /**
+   * Run on each press. The promise it returns drives the `action`'s state, and
+   * the presses made while it is pending are ignored.
+   */
   onPress: (arg: T) => TResult;
   /** Renders the pressable; pass it the `action` as its `action` prop. */
   render: (action: ActionHandle<T>) => ReactNode;
+  /** Words a rejection of `onPress` for the message under the pressable. */
   errorToMessage: (error: unknown) => string;
   /**
    * Elevation of the failure message. Defaults to the raised "surface"; pass
@@ -25,7 +30,7 @@ export interface ActionProps<T, TResult = unknown>
 
 /**
  * Runs `onPress`'s promise for the pressable `render` returns and renders a
- * rejection under it — `useAction` and `ActionErrorMessage` at one call site,
+ * rejection under it: `useAction` and `ActionErrorMessage` at one call site,
  * for a row of a list where a hook cannot be called. Where the failure must
  * read elsewhere than under the pressable, use those two directly.
  */

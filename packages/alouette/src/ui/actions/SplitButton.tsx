@@ -105,12 +105,14 @@ interface SplitButtonBaseProps {
   icon?: SVGIconElement;
   /** Defaults to `tonal`. No `soft`: a text button has no ground to split. */
   variant?: SplitButtonVariant;
+  /** Height of both segments, as on `Button`. Defaults to `md`. */
   size?: ButtonSize;
   /**
    * Defaults to `neutral` in the `actions` of a `Message`, else to the
    * inherited accent, or `brand` outside an accent scope.
    */
   accent?: AccentOrNeutral;
+  /** Disables both segments. */
   disabled?: boolean;
   /**
    * The main button's state; the caret is disabled while the button ignores
@@ -118,7 +120,7 @@ interface SplitButtonBaseProps {
    * cannot be swapped.
    */
   state?: ButtonState;
-  /** Paces the main button's spinner — see Button's. */
+  /** Paces the main button's spinner, as on `Button`. */
   expectedDurationMs?: number;
   /**
    * A promise run with the selected option's value (`useAction`, `Action`),
@@ -132,12 +134,17 @@ interface SplitButtonBaseProps {
 // The main button's label is the selected option's, so there is always one,
 // and it must name one of the options.
 export interface SplitButtonControlledProps extends SplitButtonBaseProps {
+  /** Controlled: the `value` of the option the main button shows and runs. */
   value: string;
   defaultValue?: never;
 }
 
 export interface SplitButtonUncontrolledProps extends SplitButtonBaseProps {
   value?: never;
+  /**
+   * The option selected at first, for uncontrolled usage. One of `value` and
+   * `defaultValue` is required: the main button always shows an option.
+   */
   defaultValue: string;
 }
 

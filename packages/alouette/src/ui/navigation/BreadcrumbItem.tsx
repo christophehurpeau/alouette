@@ -7,6 +7,7 @@ import { Icon, type SVGIconElement } from "../primitives/Icon";
 import { Text, type TextProps } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { useBreadcrumbItemContext } from "./BreadcrumbsContext";
+import { isModifiedPress } from "./isModifiedPress";
 
 // An ancestor is a LinkText, so a crumb is styled like every other link in the
 // system; the row around it only holds the 44px tap target. The current page is
@@ -40,25 +41,26 @@ export interface BreadcrumbItemProps {
   /**
    * Destination of the crumb. Renders a real `<a href>` on web (native ignores
    * it); expo Router's `<Link asChild>` injects it, so it does not have to be
-   * written twice. The last crumb is the current page — give it its own href
+   * written twice. The last crumb is the current page: give it its own href
    * anyway, it is rendered as plain text.
    */
   href?: string;
+  /** The visible text, and the accessible name of the link. */
   label: string;
   /** Leading icon, typically on the root crumb. */
   icon?: SVGIconElement;
   disabled?: boolean;
   /**
-   * Handles the press instead of the trail's `onNavigate` — this is what
-   * `<Link asChild>` injects. A handler that navigates on web must call
+   * Handles the press instead of the trail's `onNavigate`: this is what `<Link
+   * asChild>` injects. A handler that navigates on web must call
    * `event.preventDefault()`, as routers do.
    */
   onPress?: LinkTextProps["onPress"];
 }
 
 /**
- * One crumb of a `Breadcrumbs` trail: a link to an ancestor. The last one is the
- * current page instead — plain text carrying `aria-current="page"`.
+ * One crumb of a `Breadcrumbs` trail: a link to an ancestor. The last one is
+ * the current page instead, plain text carrying `aria-current="page"`.
  */
 export function BreadcrumbItem({
   href,
@@ -98,6 +100,7 @@ export function BreadcrumbItem({
     onNavigate === undefined || href === undefined
       ? undefined
       : (event: GestureResponderEvent) => {
+          if (isModifiedPress(event)) return;
           event.preventDefault();
           onNavigate(href);
         };

@@ -1,0 +1,36 @@
+---
+title: Icon
+description: An icon, sized in pixels and tinted with a text color class.
+---
+
+import * as IconStories from "../../../../alouette/src/ui/primitives/Icon.stories.tsx";
+import iconProps from "../../../generated/props/alouette/ui/primitives/Icon.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { IconExample } from "../../../src/examples/primitives/IconExample.tsx";
+
+# Icon
+
+Draws an icon of `alouette-icons`: [Icons](../../guides/icons.md). A component
+with an `icon` prop sizes and tints it itself: pass it the glyph, without `Icon`.
+
+Tint it with a `text-*` class and size it with `size`, never with `w-*` and `h-*`.
+`text-accent` takes the accent of the
+[AccentScope](../foundations/accent-scope.mdx) around it.
+
+<Example>
+  <IconExample />
+</Example>
+
+```tsx file="../../../src/examples/primitives/IconExample.tsx"
+
+```
+
+## Tints and sizes
+
+<StoryExample stories={IconStories} name="VariantsStory" />
+
+## Props
+
+<PropsTable components={iconProps} name="Icon" />

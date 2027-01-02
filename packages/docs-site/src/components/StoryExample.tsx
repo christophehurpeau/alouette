@@ -1,5 +1,6 @@
 import { ExternalLinkText, View } from "alouette";
 import type { ComponentType, ReactNode } from "react";
+import { DemoArea } from "./DemoArea.tsx";
 
 // The Storybook of main, published by Chromatic.
 const storybookUrl = "https://main--679f9e8df3edc5f07975b64a.chromatic.com";
@@ -61,8 +62,10 @@ export function StoryExample({ stories, name }: StoryExampleProps): ReactNode {
   // No card around it: a story lays out its own.
   return (
     <View className="gap-xs">
-      <StoryRender key={name} meta={meta} story={story} />
-      <View className="items-end">
+      <DemoArea>
+        <StoryRender key={name} meta={meta} story={story} />
+      </DemoArea>
+      <View className="flex-row justify-end">
         <ExternalLinkText href={url} text="Open in Storybook" />
       </View>
     </View>

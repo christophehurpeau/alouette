@@ -36,6 +36,7 @@ interface FileOutlineBaseProps extends Pick<
   FileTreeProps,
   "decorations" | "statusColors" | "statuses"
 > {
+  /** The groups of files, in the order to show them. */
   groups: readonly FileOutlineGroup[];
   /**
    * The file shown elsewhere, `null` for none: its row is selected, its group
@@ -55,12 +56,14 @@ interface FileOutlineBaseProps extends Pick<
 }
 
 export interface FileOutlineLabelProps extends FileOutlineBaseProps {
+  /** Accessible name. Required without an `aria-labelledby`. */
   "aria-label": string;
   "aria-labelledby"?: never;
 }
 
 export interface FileOutlineLabelledbyProps extends FileOutlineBaseProps {
   "aria-label"?: never;
+  /** Id of a visible title, in place of `aria-label`. */
   "aria-labelledby": string;
 }
 

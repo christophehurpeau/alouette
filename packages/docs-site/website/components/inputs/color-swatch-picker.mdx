@@ -1,0 +1,57 @@
+---
+title: ColorSwatchPicker
+description: Pick one color among a fixed set, or any other with CustomColorSwatch.
+---
+
+import colorSwatchPickerProps from "../../../generated/props/alouette/ui/inputs/ColorSwatchPicker.json";
+import colorSwatchProps from "../../../generated/props/alouette/ui/inputs/ColorSwatch.json";
+import customColorSwatchProps from "../../../generated/props/alouette/ui/inputs/CustomColorSwatch.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ColorSwatchPickerExample } from "../../../src/examples/inputs/ColorSwatchPickerExample.tsx";
+
+# ColorSwatchPicker
+
+For the color of a label, a calendar or a project, or the accent of the app.
+
+<Example>
+  <ColorSwatchPickerExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/ColorSwatchPickerExample.tsx"
+
+```
+
+## The color of a swatch
+
+A `ColorSwatch` takes one of:
+
+- `accent` follows the color mode and the palette of the app. Store its name.
+- `color` is the same in both modes, in hex only.
+- `preview` draws an element in the disc, for a translucent color or an outline.
+- `icon` stands for "no color".
+
+`label` is the accessible name: write the name of the color, not its code. Add
+`withLabel` to show it when the disc does not tell the choice ("Automatic").
+Examples: [Choice inputs](../../details/inputs-choice-inputs.md).
+
+## Any other color
+
+End the group with a `CustomColorSwatch`. The value is then the color, in
+`#rrggbb`. `onValueChange` is called for every color the user goes through, so
+debounce a save. Native has no color picker: the swatch only shows a custom color
+already chosen.
+
+## Props
+
+### ColorSwatchPicker
+
+<PropsTable components={colorSwatchPickerProps} name="ColorSwatchPicker" />
+
+### ColorSwatch
+
+<PropsTable components={colorSwatchProps} name="ColorSwatch" />
+
+### CustomColorSwatch
+
+<PropsTable components={customColorSwatchProps} name="CustomColorSwatch" />

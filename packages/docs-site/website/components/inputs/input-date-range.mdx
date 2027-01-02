@@ -1,0 +1,38 @@
+---
+title: InputDateRange
+description: A form field for a first and a last day, picked in one calendar.
+---
+
+import * as InputDateRangeStories from "../../../../alouette/src/ui/inputs/date-time/InputDateRange.stories.tsx";
+import inputDateRangeProps from "../../../generated/props/alouette/ui/inputs/date-time/InputDateRange.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { InputDateRangeExample } from "../../../src/examples/inputs/InputDateRangeExample.tsx";
+
+# InputDateRange
+
+A field for a first and a last day, both picked in the calendar it opens. To keep
+the month in view, use [RangeCalendar](../inputs/range-calendar.mdx). For one
+date, use [InputDate](../inputs/input-date.mdx).
+
+Set `clearable` on an optional field: there is no text to erase.
+
+<Example>
+  <InputDateRangeExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/InputDateRangeExample.tsx"
+
+```
+
+## Variants
+
+<StoryExample
+  stories={InputDateRangeStories}
+  name="InputDateRangeVariantsStory"
+/>
+
+## Props
+
+<PropsTable components={inputDateRangeProps} name="InputDateRange" />

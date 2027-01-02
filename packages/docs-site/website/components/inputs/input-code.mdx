@@ -1,0 +1,29 @@
+---
+title: InputCode
+description: Type or paste a one-time code received by SMS, e-mail or an authenticator.
+---
+
+import inputCodeProps from "../../../generated/props/alouette/ui/inputs/InputCode.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { InputCodeExample } from "../../../src/examples/inputs/InputCodeExample.tsx";
+
+# InputCode
+
+For a one-time code, never a row of `InputText`. Any other short text is an
+[InputText](../inputs/input-text.mdx).
+
+<Example>
+  <InputCodeExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/InputCodeExample.tsx"
+
+```
+
+Send the code from `onComplete`, not from `onValueChange`. In a form, wire it as in
+[InputCode in a form](../../details/inputs-input-code.md#in-a-form).
+
+## Props
+
+<PropsTable components={inputCodeProps} name="InputCode" />

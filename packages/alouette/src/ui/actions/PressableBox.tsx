@@ -9,13 +9,13 @@ import type { VariantProps } from "tailwind-variants";
 import type { AccentOrNeutral } from "../../core/AlouetteConfig";
 import { reportListGesture } from "../../core/listGesture";
 import { tv } from "../../core/tv";
+import { useGroundWarningRef } from "../../core/useGroundWarningRef";
 import { AccentScope } from "../containers/AccentScope";
 import {
   InteractiveBox,
   type InteractiveBoxProps,
   interactiveBoxVariants,
 } from "../containers/Box";
-import { useTonalGroundWarningRef } from "./useTonalGroundWarningRef";
 
 // Last in the compound variants, so tailwind-merge drops the grounds they
 // replace, modifier by modifier.
@@ -240,13 +240,19 @@ export type PressableBoxVariant = NonNullable<
 
 export interface PressableBoxProps
   extends RNPressableProps, PressableBoxVariantProps {
+  /**
+   * `tonal` (default) is raised on a tone of the accent, `filled` is the
+   * accent's own fill, `outlined` a border alone, `soft` nothing until it is
+   * hovered or pressed.
+   */
+  variant?: PressableBoxVariantProps["variant"];
   /** `"neutral"` drops an accent inherited from an ancestor and renders the
-   * neutral interactive tokens — the secondary action beside an accented one. */
+   * neutral interactive tokens, as the secondary action beside an accented one. */
   accent?: AccentOrNeutral;
   className?: string;
   /**
    * Destination. react-native-web renders a real `<a>` for it; native ignores
-   * it, so a native app routes from `onPress` — expo Router's `<Link asChild>`
+   * it, so a native app routes from `onPress`: expo Router's `<Link asChild>`
    * injects both. Giving one turns the default `role` into `"link"`; a
    * component that needs another one (a `menuitem`) still passes its own.
    */
@@ -255,6 +261,7 @@ export interface PressableBoxProps
    * Defaults to `"link"` when `href` is set and `"button"` otherwise.
    */
   role?: RNPressableProps["role"];
+  /** Pins an interaction state. In a Storybook only. */
   forceStyle?: "focus" | "hover" | "press";
   /**
    * The keyboard focus ring. Unset, a `tonal` pressable rings inside its edge
@@ -333,11 +340,11 @@ export function PressableBox({
   const isPopupTrigger =
     props["aria-expanded"] !== undefined ||
     (props as { "aria-haspopup"?: unknown })["aria-haspopup"] !== undefined;
-  const warningRef = useTonalGroundWarningRef(ref, {
-    variant,
-    disabled: props.disabled === true || pending || settled,
-    forced: forceStyle !== undefined,
-  });
+  const warningRef = useGroundWarningRef(
+    ref,
+    variant === "tonal" ? "tonalPressable" : undefined,
+    props.disabled !== true && !pending && !settled && forceStyle === undefined,
+  );
   // Spread, not written as a prop: react-native's Pressable types have no
   // href, while react-native-web renders it as a real anchor.
   const linkProps: Pick<WebPressableProps, "href"> = { href };

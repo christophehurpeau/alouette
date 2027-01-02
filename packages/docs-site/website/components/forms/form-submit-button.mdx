@@ -1,0 +1,35 @@
+---
+title: FormSubmitButton
+description: Submit a form and show its submission, pending, done or failed with a message.
+---
+
+import formSubmitButtonProps from "../../../generated/props/alouette/ui/forms/FormSubmitButton.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { FormSubmitButtonExample } from "../../../src/examples/forms/FormSubmitButtonExample.tsx";
+
+# FormSubmitButton
+
+Submits a [Form](../forms/form.mdx) and shows the submission: pending, done, or
+failed with its message. [SimpleVForm](../forms/simple-v-form.mdx) renders it for
+you.
+
+<Example>
+  <FormSubmitButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/forms/FormSubmitButtonExample.tsx"
+
+```
+
+Always pass `submission`: without it, the button shows nothing of a submission
+started by the return key. See
+[Submitting from another gesture](../../guides/forms.md#submitting-from-another-gesture).
+
+## Beside a Cancel
+
+Pass it as the `primary` of a [DecisionBar](../actions/decision-bar.mdx).
+
+## Props
+
+<PropsTable components={formSubmitButtonProps} name="FormSubmitButton" />

@@ -1,0 +1,32 @@
+---
+title: SectionTitle
+description: The heading of a section of a screen, with an optional icon and accent.
+---
+
+import * as SectionTitleStories from "../../../../alouette/src/ui/layout/SectionTitle.stories.tsx";
+import sectionTitleProps from "../../../generated/props/alouette/ui/layout/SectionTitle.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { SectionTitleExample } from "../../../src/examples/layout/SectionTitleExample.tsx";
+
+# SectionTitle
+
+The heading of a section of a screen, above its rows or its cards. In a card, use
+a `Text`.
+
+<Example bare>
+  <SectionTitleExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/SectionTitleExample.tsx"
+
+```
+
+## Variants
+
+<StoryExample stories={SectionTitleStories} name="VariantsSectionTitleStory" />
+
+## Props
+
+<PropsTable components={sectionTitleProps} name="SectionTitle" />

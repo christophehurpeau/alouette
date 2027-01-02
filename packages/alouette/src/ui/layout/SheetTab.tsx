@@ -8,6 +8,7 @@ export interface SheetTabProps extends Pick<
   IconButtonProps,
   "disabled" | "disabledReason" | "icon"
 > {
+  /** The sheet's `value` while this tab is the one shown. */
   value: string;
   /** Accessible name, shown in a tooltip on web. */
   label: string;

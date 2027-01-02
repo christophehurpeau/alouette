@@ -4,6 +4,7 @@ import { Box } from "../containers/Box";
 import { Icon, type SVGIconElement } from "../primitives/Icon";
 
 export interface BrandLogoProps {
+  /** The mark of the product, tinted for the disc. */
   icon: SVGIconElement;
   /**
    * Accent of the disc. Defaults to `brand`. Over a ground of the same accent

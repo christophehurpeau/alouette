@@ -1,0 +1,67 @@
+---
+title: Safe area
+description: Keep the content off the notch, the status bar and the home indicator. SafeAreaProvider, SafeAreaScope and hooks.
+---
+
+import safeAreaScopeProps from "../../../generated/props/alouette/core/SafeAreaEdgesContext.json";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+
+# Safe area
+
+Keeps the content off the notch, the status bar and the home indicator. The
+containers of a screen (`ScreenScrollView`, `ScreenFlatList`,
+`ScreenSectionList`) already do it. Use what follows when your own header or
+bottom bar applies an inset, or in a container of your own.
+
+A header which applies the top inset declares it, and the screen below does not
+add it again. The insets are 0 on web, so nothing runs here.
+
+```tsx
+import {
+  SafeAreaScope,
+  ScreenScrollView,
+  Text,
+  View,
+  useSafeAreaInsets,
+} from "alouette";
+
+export function ProjectScreen() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View className="flex-1">
+      <View style={{ paddingTop: insets.top }}>
+        <Text className="p-m font-heading-bold text-xl">Project</Text>
+      </View>
+      <SafeAreaScope consumedEdges={["top"]}>
+        <ScreenScrollView contentContainerClassName="p-m">
+          <Text>The content of the screen</Text>
+        </ScreenScrollView>
+      </SafeAreaScope>
+    </View>
+  );
+}
+```
+
+A transparent navigation header: [Layout](../../guides/layout.md).
+
+## SafeAreaProvider
+
+Measures the insets on native. Expo Router already renders it. Without Expo
+Router, add it at the root, around [AlouetteProvider](./alouette-provider.mdx).
+
+## Hooks
+
+- `useSafeAreaInsets()`: `top`, `bottom`, `left` and `right`, in px. For a header
+  or a bottom bar which applies an inset.
+- `useScreenSafeAreaPadding(edges?)`: the padding of the edges no scope has
+  consumed, or `undefined` when there is none. For the `contentContainerStyle` of
+  a scroll container of your own.
+- `useConsumedSafeAreaEdges()`: the edges the scopes above have consumed. For a
+  container which does not apply the insets as a padding.
+
+## Props
+
+### SafeAreaScope
+
+<PropsTable components={safeAreaScopeProps} name="SafeAreaScope" />

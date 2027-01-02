@@ -8,6 +8,7 @@ import {
 import { ColorSwatchItem } from "./ColorSwatchItem";
 
 interface ColorSwatchBaseProps {
+  /** The picker's `value` once this color is selected. */
   value: string;
   /** The name of the color, or of what it stands for: the accessible name. */
   label: string;

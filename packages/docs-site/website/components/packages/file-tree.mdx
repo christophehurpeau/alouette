@@ -1,0 +1,44 @@
+---
+title: FileTree
+description: Files by folder with a search field, on web. A flat list on native.
+---
+
+import * as FileTreeStories from "../../../../alouette-file-tree/src/FileTree.stories.tsx";
+import fileTreeProps from "../../../generated/props/alouette-file-tree/FileTree.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { FileTreeExample } from "../../../src/examples/packages/FileTreeExample.tsx";
+
+# FileTree
+
+Files by folder, with a search field. On native, a flat list. For files in an order of
+your own, use [FileOutline](./file-outline.mdx).
+
+It scrolls by itself: without a height on its parent, nothing shows.
+
+```bash
+npm install alouette-file-tree
+```
+
+Then add its `@source` to the CSS of the app:
+[Setup](../../guides/file-tree.md#setup).
+
+<Example bare>
+  <FileTreeExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/FileTreeExample.tsx"
+
+```
+
+## Git states and line counts
+
+`statuses` and `decorations` are records by path:
+[Git states and line counts](../../guides/file-tree.md#git-states-and-line-counts).
+
+<StoryExample stories={FileTreeStories} name="FileTreePreviewStory" />
+
+## Props
+
+<PropsTable components={fileTreeProps} name="FileTree" />

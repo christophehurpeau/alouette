@@ -1,0 +1,53 @@
+---
+title: CircularProgress
+description: A progress ring, for a known or an unknown percentage.
+---
+
+import * as CircularProgressStories from "../../../../alouette/src/ui/feedback/CircularProgress.stories.tsx";
+import circularProgressProps from "../../../generated/props/alouette/ui/feedback/CircularProgress.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { CircularProgressExample } from "../../../src/examples/feedback/CircularProgressExample.tsx";
+
+# CircularProgress
+
+A ring showing a percentage. When the percentage is unknown, use
+`IndeterminateCircularProgress`. For a bar at the top of a card, use
+[`LinearProgress`](./linear-progress.mdx).
+
+`ActionButton` already shows the progress of its own press. For content loading
+for the first time, use a [skeleton](./skeleton.mdx).
+
+<Example>
+  <CircularProgressExample />
+</Example>
+
+```tsx file="../../../src/examples/feedback/CircularProgressExample.tsx"
+
+```
+
+## Unknown percentage
+
+Keep `IndeterminateCircularProgress` mounted and toggle `loading`: unmounting it
+cuts its exit animation off.
+
+## Variants
+
+<StoryExample
+  stories={CircularProgressStories}
+  name="CircularProgressVariantsStory"
+/>
+
+## Props
+
+### CircularProgress
+
+<PropsTable components={circularProgressProps} name="CircularProgress" />
+
+### IndeterminateCircularProgress
+
+<PropsTable
+  components={circularProgressProps}
+  name="IndeterminateCircularProgress"
+/>

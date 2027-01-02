@@ -17,14 +17,17 @@ export interface FormSubmitButtonProps {
    */
   submission?: FormSubmission;
   /**
-   * Maps a submit failure to displayed text. Required rather than
-   * defaulted, since a library-provided default could only ever be a
-   * hardcoded English string — not translatable. Check
-   * `error instanceof FormValidationError` to render a "fix the errors
-   * above" case distinctly from a genuine onSubmit failure.
+   * Maps a submit failure to displayed text. Required rather than defaulted,
+   * since a library-provided default could only ever be a hardcoded English
+   * string, not translatable. Check `error instanceof FormValidationError` to
+   * render a "fix the errors above" case distinctly from a genuine onSubmit
+   * failure.
    */
   errorToMessage: (error: unknown) => string;
-  /** How long the submission is expected to take — see ActionButton's. */
+  /**
+   * The order of magnitude, in ms, the submission is expected to take on a fast
+   * network (`100`, `1_000`, `10_000`…), which paces the spinner.
+   */
   expectedDurationMs: number;
 }
 

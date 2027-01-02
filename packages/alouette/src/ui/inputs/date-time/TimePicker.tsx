@@ -50,8 +50,14 @@ export interface TimePickerProps extends TimePickerOptions {
   defaultValue?: string | null;
   /** Called at each press, an hour picked first being on the hour. */
   onValueChange?: (value: string | null) => void;
+  /**
+   * Accent of what is selected. Defaults to the inherited accent, or `brand`
+   * outside an accent scope.
+   */
   accent?: AccentOrNeutral;
+  /** Accessible name, unless a visible title gives it (`aria-labelledby`). */
   "aria-label"?: string;
+  /** Id of the visible title naming it. */
   "aria-labelledby"?: string;
   /** Focuses the selected hour on mount, for a picker in a popover. Web only. */
   focusOnMount?: boolean;

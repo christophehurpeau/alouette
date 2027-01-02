@@ -1,0 +1,30 @@
+---
+title: EditableItem
+description: A labelled value with its edit button.
+---
+
+import editableItemProps from "../../../generated/props/alouette/ui/data/EditableItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { EditableItemExample } from "../../../src/examples/data/EditableItemExample.tsx";
+
+# EditableItem
+
+A label, its value and an edit button. For a titled section of several blocks,
+use [EditableSection](../containers/editable-section.mdx). For a value without a label, use
+[`EditableInline`](./editable-inline.mdx).
+
+It has no editor: `onEdit` opens a picker or a screen. When the editor is a
+form, use `FormEditableItem`.
+
+<Example bare>
+  <EditableItemExample />
+</Example>
+
+```tsx file="../../../src/examples/data/EditableItemExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={editableItemProps} name="EditableItem" />

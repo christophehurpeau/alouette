@@ -1,0 +1,46 @@
+---
+title: Message
+description: A banner for an information, a confirmation, a warning or an error.
+---
+
+import messageProps from "../../../generated/props/alouette/ui/feedback/Message.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { MessageExample } from "../../../src/examples/feedback/MessageExample.tsx";
+
+# Message
+
+Tells what happened, beside what it is about: alouette has no toast. Use
+`InfoMessage`, `ConfirmationMessage`, `WarningMessage` or `ErrorMessage`, and
+`Message` for another accent or icon.
+
+`ActionButton` and the forms already show their own failure.
+
+<Example bare>
+  <MessageExample />
+</Example>
+
+```tsx file="../../../src/examples/feedback/MessageExample.tsx"
+
+```
+
+In a card or a `Modal`, use `variant="flat"`.
+
+## In response to an action
+
+Pass `role="alert"` to a failure appearing after a press, so that a screen reader
+announces it: [Feedback messages](../../guides/feedback.md).
+
+```tsx
+<View className="gap-xs">
+  <Button text="Save" onPress={save} />
+  {failed ? <ErrorMessage role="alert">Saving failed.</ErrorMessage> : null}
+</View>
+```
+
+## Props
+
+The four presets take the props of `Message`, except `accent` and `icon`.
+`onDismiss` and `dismissIconAriaLabel` go together.
+
+<PropsTable components={messageProps} name="Message" />

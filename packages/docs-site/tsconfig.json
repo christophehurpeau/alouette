@@ -22,8 +22,25 @@
       "alouette-icons": ["../../packages/alouette-icons/lib"],
       "alouette-icons/*": ["../../packages/alouette-icons/lib/*"],
       "alouette": ["../../packages/alouette/src"],
-      "alouette/*": ["../../packages/alouette/src/*"]
+      "alouette/*": ["../../packages/alouette/src/*"],
+      "alouette-dnd": ["../../packages/alouette-dnd/src"],
+      "alouette-dnd/*": ["../../packages/alouette-dnd/src/*"],
+      "alouette-editor": ["../../packages/alouette-editor/src"],
+      "alouette-editor/*": ["../../packages/alouette-editor/src/*"],
+      "alouette-file-tree": ["../../packages/alouette-file-tree/src"],
+      "alouette-file-tree/*": ["../../packages/alouette-file-tree/src/*"],
+      "alouette-files": ["../../packages/alouette-files/src"],
+      "alouette-files/*": ["../../packages/alouette-files/src/*"],
+      "alouette-markdown": ["../../packages/alouette-markdown/src"],
+      "alouette-markdown/*": ["../../packages/alouette-markdown/src/*"]
     }
   },
-  "references": [{ "path": "../../packages/alouette/tsconfig.json" }]
+  "references": [
+    { "path": "../../packages/alouette/tsconfig.json" },
+    { "path": "../../packages/alouette-dnd/tsconfig.json" },
+    { "path": "../../packages/alouette-editor/tsconfig.json" },
+    { "path": "../../packages/alouette-file-tree/tsconfig.json" },
+    { "path": "../../packages/alouette-files/tsconfig.json" },
+    { "path": "../../packages/alouette-markdown/tsconfig.json" }
+  ]
 }

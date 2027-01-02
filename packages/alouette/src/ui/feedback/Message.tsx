@@ -50,13 +50,20 @@ export type MessageVariant = NonNullable<MessageVariantProps["variant"]>;
 const ICON_SIZE: Record<MessageSize, number> = { sm: 20, md: 24, lg: 28 };
 
 interface MessageBaseProps {
+  /**
+   * Accent of the banner. `InfoMessage`, `ConfirmationMessage`,
+   * `WarningMessage` and `ErrorMessage` set it with the `icon` of their
+   * meaning.
+   */
   accent: Accent;
+  /** Padding and size of the icon; the text keeps its own. Defaults to `md`. */
   size?: MessageSize;
   /**
    * "surface" (default) is a raised banner. Use "flat" only when the message
    * already sits inside a raised surface (a Modal footer, a `surface` card).
    */
   variant?: MessageVariant;
+  /** Before the text, in the accent's color. */
   icon: SVGIconElement;
   children?: ReactNode;
   /**
@@ -77,7 +84,12 @@ interface MessageBaseProps {
   role?: "alert" | "status";
 }
 interface MessagePropsWithDismiss extends MessageBaseProps {
+  /**
+   * Shows a dismiss button, and is called when it is pressed: the app removes
+   * the message.
+   */
   onDismiss: () => void;
+  /** Accessible name of the dismiss button, required with `onDismiss`. */
   dismissIconAriaLabel: string;
 }
 interface MessagePropsWithoutDismiss extends MessageBaseProps {

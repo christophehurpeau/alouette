@@ -1,0 +1,42 @@
+---
+title: RadioCard
+description: Pick one option shown as a card, with an icon and a description.
+---
+
+import * as RadioCardGroupStories from "../../../../alouette/src/ui/inputs/RadioCardGroup.stories.tsx";
+import radioCardGroupProps from "../../../generated/props/alouette/ui/inputs/RadioCardGroup.json";
+import radioCardProps from "../../../generated/props/alouette/ui/inputs/RadioCard.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { RadioCardExample } from "../../../src/examples/inputs/RadioCardExample.tsx";
+
+# RadioCard
+
+For a few options that need explaining. Without a description, use
+[Radio](../inputs/radio.mdx). For several choices, use
+[CheckboxCard](../inputs/checkbox-card.mdx).
+
+<Example bare>
+  <RadioCardExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/RadioCardExample.tsx"
+
+```
+
+## Side by side
+
+With `layout="stack"`:
+
+<StoryExample stories={RadioCardGroupStories} name="StackRadioCardGroupStory" />
+
+## Props
+
+### RadioCardGroup
+
+<PropsTable components={radioCardGroupProps} name="RadioCardGroup" />
+
+### RadioCard
+
+<PropsTable components={radioCardProps} name="RadioCard" />

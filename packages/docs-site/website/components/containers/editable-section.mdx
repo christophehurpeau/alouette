@@ -1,0 +1,31 @@
+---
+title: EditableSection
+description: A titled block of read-only content behind one edit button. Usage and props of the alouette EditableSection.
+---
+
+import editableSectionProps from "../../../generated/props/alouette/ui/containers/EditableSection.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { EditableSectionExample } from "../../../src/examples/containers/EditableSectionExample.tsx";
+
+# EditableSection
+
+A titled block of read-only content behind one edit button. For a value which
+fits beside its label, use [EditableItem](../data/editable-item.mdx). When the
+editor is a form in a modal, use `FormEditableSection`: here, `onEdit` opens an
+editor of your own.
+
+<Example bare>
+  <EditableSectionExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/EditableSectionExample.tsx"
+
+```
+
+It has no ground of its own. Pass `className="surface"` for a card, and nothing
+inside a container which already is one.
+
+## Props
+
+<PropsTable components={editableSectionProps} name="EditableSection" />

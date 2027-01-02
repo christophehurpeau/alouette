@@ -8,6 +8,7 @@ export interface CalendarProps extends CalendarBaseProps {
   value?: string | null;
   /** Initial date for uncontrolled usage. */
   defaultValue?: string | null;
+  /** Called with the day picked, when it is another one. */
   onValueChange?: (value: string | null) => void;
 }
 

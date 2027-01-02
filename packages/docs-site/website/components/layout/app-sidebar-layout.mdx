@@ -1,0 +1,43 @@
+---
+title: AppSidebarLayout
+description: An application navigated from a fixed sidebar, replaced by a header on small screens.
+---
+
+import appSidebarLayoutProps from "../../../generated/props/alouette/ui/layout/AppSidebarLayout.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScreenFrame } from "../../../src/components/ScreenFrame.tsx";
+import { AppSidebarLayoutExample } from "../../../src/examples/layout/AppSidebarLayoutExample.tsx";
+
+# AppSidebarLayout
+
+For an application, such as a dashboard or a back office: a fixed sidebar with the
+screen scrolling beside it. For a site, use
+[AppLayout](./app-layout.mdx).
+
+Under `sidebarBreakpoint` the sidebar is hidden: put the navigation in `header`
+too.
+
+<Example bare>
+  <ScreenFrame>
+    <AppSidebarLayoutExample />
+  </ScreenFrame>
+</Example>
+
+```tsx file="../../../src/examples/layout/AppSidebarLayoutExample.tsx"
+
+```
+
+## Height
+
+It fills its parent. On web, when the root has no height of its own, pass
+`className="h-screen"`.
+
+## Small screens
+
+A navigation too long for the header, and the choice of the breakpoint:
+[An application with a sidebar](../../details/app-shell-app-sidebar-layout.md).
+
+## Props
+
+<PropsTable components={appSidebarLayoutProps} name="AppSidebarLayout" />

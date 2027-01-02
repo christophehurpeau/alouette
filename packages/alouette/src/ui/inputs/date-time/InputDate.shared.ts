@@ -10,6 +10,10 @@ export interface InputDateProps
   value?: string | null;
   /** Initial date for uncontrolled usage. */
   defaultValue?: string | null;
+  /**
+   * Called with the date picked or typed; `null` when the field is emptied, or
+   * holds a text that is not a date.
+   */
   onValueChange?: (value: string | null) => void;
   /** Defaults to the order of the locale, `DD/MM/YYYY`. */
   placeholder?: string;

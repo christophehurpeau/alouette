@@ -1,0 +1,57 @@
+---
+title: Tooltip
+description: Describe an element on hover and keyboard focus. Usage and props of the alouette Tooltip.
+---
+
+import tooltipProps from "../../../generated/props/alouette/ui/containers/Tooltip.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { TooltipExample } from "../../../src/examples/containers/TooltipExample.tsx";
+
+# Tooltip
+
+Describes an element, in a panel shown on hover and keyboard focus on web. On
+native there is no panel: only a screen reader reads the content.
+
+<Example>
+  <TooltipExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/TooltipExample.tsx"
+
+```
+
+`content` never repeats the label. To show the label of an icon-only button, use
+[TooltipIconButton](../actions/icon-button.mdx). To tell why a button is disabled,
+pass it `disabledReason`, without a `Tooltip`.
+[How to choose the side](../../details/actions-tooltip.md).
+
+## Keep the handlers of the element
+
+`triggerProps` holds `aria-describedby` and the hover and focus handlers. When
+the element has its own, merge them with `mergeTooltipTriggerProps`: both
+handlers run, and the descriptions are joined.
+
+```tsx
+import {
+  Button,
+  type ButtonProps,
+  Tooltip,
+  mergeTooltipTriggerProps,
+} from "alouette";
+
+export function ArchiveButton(props: ButtonProps) {
+  return (
+    <Tooltip
+      content="The project becomes read-only. It can be restored."
+      render={(triggerProps) => (
+        <Button {...mergeTooltipTriggerProps(props, triggerProps)} />
+      )}
+    />
+  );
+}
+```
+
+## Props
+
+<PropsTable components={tooltipProps} name="Tooltip" />

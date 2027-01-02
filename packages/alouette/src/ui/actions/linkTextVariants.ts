@@ -8,11 +8,10 @@ import { tv } from "../../core/tv";
 // web-only.
 //
 // `inline` (web only, a link inside a Text): react-native-web renders the frame
-// `inline-flex`, whose baseline comes from its first item — the icon, whose
-// baseline is its bottom edge — so the label would sit above the surrounding
-// line. `self-baseline` on the label hands the frame its baseline instead. Only
-// inline: a lone baseline item is pinned to the top of a frame taller than its
-// line (a crumb's tap target). Native renders an inline link as a nested Text.
+// `inline-flex`, one block the line can break around: a long link would not wrap
+// between its words, and the full stop after it would start a line alone. It is
+// `inline` instead, over react-native-web's own style, and so is the icon, which
+// a reset makes a block. Native renders an inline link as a nested Text.
 //
 // `span`: the frame of an inline link without an href on web, a nested Text
 // rather than a Pressable, whose <div> is invalid inside a text.
@@ -31,7 +30,7 @@ export const linkTextVariants = tv({
       md: { text: "text-base" },
     },
     inline: {
-      true: { text: "self-baseline" },
+      true: { frame: "web:inline!", icon: "web:inline web:align-middle" },
       false: {},
     },
     disabled: {

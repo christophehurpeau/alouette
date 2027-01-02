@@ -106,15 +106,15 @@ export type AppSidebarLayoutBreakpoint = keyof typeof sidebarBreakpointWidths;
 
 export interface AppSidebarLayoutProps {
   /**
-   * Left column from `sidebarBreakpoint` — typically an `AppSidebar`. Below it
+   * Left column from `sidebarBreakpoint`, typically an `AppSidebar`. Below it
    * it is not rendered visibly: the `header` takes over.
    */
   sidebar: ReactNode;
   /**
-   * Top chrome below `sidebarBreakpoint` only — typically an `AppHeader`. It
+   * Top chrome below `sidebarBreakpoint` only, typically an `AppHeader`. It
    * scrolls with the screen, as in an `AppShell`. What it holds depends on the
-   * navigation: a few destinations fit in a `NavBar` or an `HeaderNav`; a long
-   * one belongs behind a menu button opening a drawer.
+   * navigation: a few destinations fit in a `NavBar` or a `HeaderNav`; a long
+   * one belongs behind a menu button showing the sidebar over the screen.
    */
   header?: ReactNode;
   /**

@@ -21,7 +21,7 @@ export interface AppHeaderAccountProps {
   /** Accent of the disc. Defaults to the inherited accent, or `brand` outside
    * an accent scope. */
   accent?: Accent;
-  /** Rendered above the items — typically the signed-in identity. */
+  /** Rendered above the items, typically the signed-in identity. */
   header?: ReactNode;
   /** `MenuItem`s, and `Separator`s between groups. */
   children: ReactNode;
@@ -29,12 +29,12 @@ export interface AppHeaderAccountProps {
 
 /**
  * End slot of an `AppHeader`: the signed-in account, as one avatar trigger
- * opening a menu. Session actions belong in there rather than in the bar —
+ * opening a menu. Session actions belong in there rather than in the bar:
  * logging out is the rarest thing a header offers and the only destructive one.
  *
  * Signed in only. A signed-out header has a single action, so it stays in the
- * bar as an `AppHeaderSignIn` — never a "Guest" avatar wrapping a one-item
- * menu, which trades the one press the visitor came for against two.
+ * bar as an `AppHeaderSignIn`, never a "Guest" avatar wrapping a one-item menu,
+ * which trades the one press the visitor came for against two.
  */
 export function AppHeaderAccount({
   name,

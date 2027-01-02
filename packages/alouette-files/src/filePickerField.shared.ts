@@ -29,6 +29,10 @@ export interface FilePickerFieldProps extends FileRules {
   value?: readonly PickedFile[];
   /** Initial files for uncontrolled usage. */
   defaultValue?: readonly PickedFile[];
+  /**
+   * Called with all the files the field holds, after files were added or one
+   * removed.
+   */
   onValueChange?: (files: PickedFile[]) => void;
   /**
    * MIME types, wildcards (`image/*`) or extensions (`.md`). A file of another
@@ -49,6 +53,10 @@ export interface FilePickerFieldProps extends FileRules {
    * on a group nor on a button, FormItem's marker carries it.
    */
   invalid?: boolean;
+  /**
+   * Accent of the field. Defaults to the inherited one; `invalid` takes danger
+   * over it.
+   */
   accent?: AccentOrNeutral;
   /**
    * BCP 47 tag whose decimal separator the file sizes are written with
@@ -67,9 +75,14 @@ export interface FilePickerFieldProps extends FileRules {
   onPickError?: (error: unknown) => void;
   ref?: Ref<{ focus: () => void }>;
   className?: string;
+  /** Accessible name, for a field no visible label names. */
   "aria-label"?: string;
+  /** Id of the visible label naming the field, `FormItem`'s `labelId`. */
   "aria-labelledby"?: string;
-  /** Web only in effect, like on `InputText`. */
+  /**
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Web only
+   * in effect.
+   */
   "aria-describedby"?: string;
   testID?: string;
 }

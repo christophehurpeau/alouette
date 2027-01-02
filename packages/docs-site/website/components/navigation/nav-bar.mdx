@@ -1,0 +1,53 @@
+---
+title: NavBar
+description: Move between the main destinations of an app, in a bar or a vertical rail.
+---
+
+import navBarProps from "../../../generated/props/alouette/ui/navigation/NavBar.json";
+import navBarItemProps from "../../../generated/props/alouette/ui/navigation/NavBarItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { NavBarExample } from "../../../src/examples/navigation/NavBarExample.tsx";
+
+# NavBar
+
+Moves between the main destinations of an app. For views of the same screen, use
+[Tabs](../navigation/tabs.mdx). For a longer list in titled sections, use
+[SidebarNav](../navigation/sidebar-nav.mdx). On the line of a header which
+holds the brand, use [HeaderNav](../navigation/header-nav.mdx).
+
+<Example>
+  <NavBarExample />
+</Example>
+
+```tsx file="../../../src/examples/navigation/NavBarExample.tsx"
+
+```
+
+## With a router
+
+Pass the current path as `value`. To navigate, pass the function of the router as
+`onValueChange`, or wrap each item in the `<Link asChild>` of Expo Router:
+[Navigation](../../guides/navigation.md#per-item-onpress-and-expo-router-links).
+
+## Vertical or icon only
+
+`orientation="vertical"` is a rail:
+[Vertical rail](../../guides/navigation.md#vertical-rail). `variant="icon"` shows the
+icons alone: [Icon-only pill](../../guides/navigation.md#icon-only-pill).
+
+## On a lowered ground
+
+Its track vanishes there. In the sidebar of an
+[AppSidebarLayout](../layout/app-sidebar-layout.mdx), use
+[SidebarNav](../navigation/sidebar-nav.mdx).
+
+## Props
+
+### NavBar
+
+<PropsTable components={navBarProps} name="NavBar" />
+
+### NavBarItem
+
+<PropsTable components={navBarItemProps} name="NavBarItem" />

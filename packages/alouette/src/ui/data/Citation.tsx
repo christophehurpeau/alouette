@@ -27,12 +27,15 @@ const citationVariants = tv({
 type CitationVariantProps = VariantProps<typeof citationVariants>;
 
 export interface CitationProps extends CitationVariantProps {
-  /** The source being credited — an author, a work, a publication. */
+  /** Size of the text: `md` (the default) is 14px, `sm` 12px. */
+  size?: CitationVariantProps["size"];
+  /** The source being credited: an author, a work, a publication. */
   children?: ReactNode;
   /** When set, the source is rendered as a link to it. */
   href?: string;
   /** How the link opens. Defaults to an in-app browser sheet / a new tab. */
   openLinkBehavior?: ExternalOpenLinkBehavior;
+  /** Accent of the link, when there is one. Defaults to the inherited one. */
   accent?: Accent;
   className?: string;
 }

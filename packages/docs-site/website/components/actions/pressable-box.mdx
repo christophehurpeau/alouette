@@ -1,0 +1,43 @@
+---
+title: PressableBox
+description: "The container of a custom pressable: a card, a tile, with its hover, press, focus and disabled states."
+---
+
+import pressableBoxProps from "../../../generated/props/alouette/ui/actions/PressableBox.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { PressableBoxExample } from "../../../src/examples/actions/PressableBoxExample.tsx";
+
+# PressableBox
+
+Makes a card or a tile of your own pressable. For a row of a list, use
+[PressableListItem](./pressable-list-item.mdx); for a label or an icon,
+[Button](./button.mdx) or [IconButton](./icon-button.mdx).
+
+<Example bare>
+  <PressableBoxExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/PressableBoxExample.tsx"
+
+```
+
+The default `tonal` variant is raised: put it on the ground of the screen, not in
+a `surface`.
+
+## Text color
+
+Give each text and icon the color of the `variant`:
+
+- `tonal` with an `accent`: `text-on-tonal`
+- `filled`, with or without an `accent`: `text-on-accent`
+- the others: the default color
+
+## Link
+
+`href` makes it a link on web. Native routes from `onPress`: wrap it in the
+`<Link asChild>` of Expo Router, which passes both.
+
+## Props
+
+<PropsTable components={pressableBoxProps} name="PressableBox" />

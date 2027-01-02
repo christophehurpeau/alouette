@@ -84,7 +84,7 @@ export default {
   component: EditableSection,
   parameters: {
     componentSubtitle:
-      "A Surface holding a block of read-only content behind a single edit affordance — the multi-line counterpart of EditableItem.",
+      "A titled section holding a block of read-only content behind a single edit button: the multi-line counterpart of EditableItem.",
   },
   argTypes: {
     title: { control: "text" },
@@ -92,7 +92,7 @@ export default {
     className: { control: "text" },
     editIconVariant: {
       control: "select",
-      options: ["tonal", "filled", "outlined", "soft"],
+      options: ["tonal", "filled", "soft"],
     },
     accent: { control: "select", options: accentsWithoutNeutral },
     disabled: { control: "boolean" },
@@ -151,10 +151,9 @@ export const EditableSectionVariantsStory: ThisStory = {
           editAriaLabel="Edit lowered"
         />
         <EventSection
-          className="bg-highlight border border-muted rounded-sm p-m"
-          editIconVariant="soft"
-          title="outlined"
-          editAriaLabel="Edit outlined"
+          className="surface-flat"
+          title="surface-flat"
+          editAriaLabel="Edit surface-flat"
         />
         <EventSection
           className=""
@@ -163,7 +162,7 @@ export const EditableSectionVariantsStory: ThisStory = {
         />
       </Story.Section>
 
-      <Story.Section title="Surface sizes">
+      <Story.Section title="Sizes">
         <EventSection
           className="surface surface-xxs"
           title="surface-xxs"
@@ -187,9 +186,9 @@ export const EditableSectionVariantsStory: ThisStory = {
         />
       </Story.Section>
 
-      {/* The tightest case for the edit button's negative margin: a
-          single-line title, so the row is shorter than the 38px button. */}
-      <Story.Section title="Surface sizes, single-line title">
+      {/* The tightest case for the header: a single-line title, so the
+          title is shorter than the 38px button. */}
+      <Story.Section title="Sizes, single-line title">
         <EventSection
           className="surface surface-xxs"
           title="Smallest"

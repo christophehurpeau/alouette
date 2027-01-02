@@ -7,6 +7,7 @@ import { Icon } from "../primitives/Icon";
 import { View } from "../primitives/View";
 
 export interface AvatarImageProps {
+  /** URL of the picture. */
   src: string;
 }
 

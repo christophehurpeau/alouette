@@ -13,7 +13,9 @@ export interface SectionListProps<
   ItemT,
   SectionT = DefaultSectionT,
 > extends RNSectionListProps<ItemT, SectionT> {
+  /** Classes of the view around `ListHeaderComponent`. */
   ListHeaderComponentClassName?: string;
+  /** Classes of the view around `ListFooterComponent`. */
   ListFooterComponentClassName?: string;
 }
 

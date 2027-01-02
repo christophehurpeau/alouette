@@ -8,6 +8,7 @@ import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { useHeaderNavContext } from "./HeaderNavContext";
+import { isModifiedPress } from "./isModifiedPress";
 
 // The affordance is `PressableBox`'s `soft` fill, the same one every other
 // pressable of the bar carries — `rounded-sm`, like the brand and the account
@@ -65,32 +66,34 @@ const headerNavItemVariants = tv({
 
 export interface HeaderNavItemProps {
   /**
-   * Destination, matched against the HeaderNav's value to mark the item
-   * current. Renders a real `<a href>` on web (native ignores it); expo Router's
-   * `<Link asChild>` injects it, so it does not have to be written twice.
+   * Destination, matched against the `HeaderNav`'s value to mark the item
+   * current. Renders a real `<a href>` on web (native ignores it); expo
+   * Router's `<Link asChild>` injects it, so it does not have to be written
+   * twice.
    */
   href?: string;
   label: string;
+  /** Before the label. */
   icon?: SVGIconElement;
   /**
    * Replaces `icon` while the item is hovered, focused or pressed, and for as
-   * long as it is the current destination — a duotone twin of `icon`, usually.
+   * long as it is the current destination: a duotone twin of `icon`, usually.
    */
   activeIcon?: SVGIconElement;
   /** Accent tinting `activeIcon`, so the glyph changes color as well as weight. */
   activeAccent?: AccentScopeProps["accent"];
   /**
    * Trailing count or status rendered after the label, inside the same
-   * pressable — typically a `Badge`.
+   * pressable, typically a `Badge`.
    */
   badge?: ReactNode;
   /** Names the destination when a `badge` leaves the visible label incomplete. */
   "aria-label"?: string;
   disabled?: boolean;
   /**
-   * Handles the press instead of the group's `onValueChange` — this is what
-   * `<Link asChild>` injects. An HeaderNav whose items carry `onPress` must
-   * be controlled: its internal value never updates. A handler that navigates on
+   * Handles the press instead of the group's `onValueChange`: this is what
+   * `<Link asChild>` injects. A `HeaderNav` whose items carry `onPress` must be
+   * controlled, its internal value never updates. A handler that navigates on
    * web must call `event.preventDefault()`, as routers do.
    */
   onPress?: (event: GestureResponderEvent) => void;
@@ -122,6 +125,7 @@ export function HeaderNavItem({
     href === undefined
       ? undefined
       : (event: GestureResponderEvent) => {
+          if (isModifiedPress(event)) return;
           event.preventDefault();
           onSelect(href);
         };

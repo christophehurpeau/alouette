@@ -1,0 +1,55 @@
+---
+title: AlertDialog
+description: Ask for a confirmation or an acknowledgement. Presets, variants and props of the alouette AlertDialog.
+---
+
+import alertDialogProps from "../../../generated/props/alouette/ui/containers/AlertDialog.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { AlertDialogExample } from "../../../src/examples/containers/AlertDialogExample.tsx";
+
+# AlertDialog
+
+Interrupts the user for a decision, or for a message to acknowledge. Use a
+preset rather than `AlertDialog`: it sets the icon and the accent. For any other
+content, use [Modal](./modal.mdx).
+
+<Example>
+  <AlertDialogExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/AlertDialogExample.tsx"
+
+```
+
+The dialog does not close by itself: close it at the end of `onConfirm`. To show
+why `onConfirm` failed, pass `errorToMessage`. To add a field, use `content`,
+never the children, which are the description:
+[Dialogs](../../guides/dialogs.md).
+
+## Presets
+
+| Component             | Accent    | For                                                  |
+| --------------------- | --------- | ---------------------------------------------------- |
+| `QuestionAlertDialog` | `danger`  | Asking before an action, typically a destructive one |
+| `WarningAlertDialog`  | `warning` | Warning of a consequence                             |
+| `InfoAlertDialog`     | `info`    | Informing                                            |
+| `SuccessAlertDialog`  | `success` | Reporting a success                                  |
+
+Pass another `accent` to `QuestionAlertDialog` for a question that risks nothing:
+`success` for a merge, `brand` for a choice.
+
+## Variants
+
+| `variant`             | Buttons            | Handlers                | Escape and a press outside |
+| --------------------- | ------------------ | ----------------------- | -------------------------- |
+| `"confirm"` (default) | Cancel and Confirm | `onCancel`, `onConfirm` | Call `onCancel`            |
+| `"alert"`             | OK                 | `onClose`               | Call `onClose`             |
+| `"required"`          | OK                 | `onConfirm`             | Do nothing                 |
+
+## Props
+
+The presets take the same props, without `icon`. A handler is required in the
+variants which call it, and `expectedDurationMs` in those with `onConfirm`.
+
+<PropsTable components={alertDialogProps} name="AlertDialog" />

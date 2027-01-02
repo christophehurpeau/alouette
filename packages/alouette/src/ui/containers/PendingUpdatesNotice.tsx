@@ -10,9 +10,11 @@ export interface PendingUpdatesNoticeProps {
   count: number;
   /** the part of `count` the app flagged urgent */
   urgent: number;
+  /** Text of the button: the app words `count` and `urgent` in it. */
   label: string;
   /** taken while `urgent > 0` (neutral otherwise); `"warning"` by default */
   accent?: Accent;
+  /** The button was pressed: apply the waiting changes. */
   onApply: () => void;
   className?: string;
 }

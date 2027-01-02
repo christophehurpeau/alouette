@@ -1,0 +1,30 @@
+---
+title: ActionButton
+description: "A button which runs a promise and shows its pending, success and failure states, with the error under it."
+---
+
+import actionButtonProps from "../../../generated/props/alouette/ui/actions/ActionButton.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ActionButtonExample } from "../../../src/examples/actions/ActionButtonExample.tsx";
+
+# ActionButton
+
+A [Button](./button.mdx) whose `onPress` returns a promise: delete, retry,
+publish. To submit a form, use `FormSubmitButton`. For another pressable, use
+[Action](./action.mdx).
+
+<Example>
+  <ActionButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ActionButtonExample.tsx"
+
+```
+
+How to choose `expectedDurationMs`, and how to show a refusal the server answers
+without an error: [Async actions](../../details/actions-async-actions.md).
+
+## Props
+
+<PropsTable components={actionButtonProps} name="ActionButton" />

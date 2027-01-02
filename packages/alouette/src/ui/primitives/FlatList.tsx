@@ -8,7 +8,9 @@ import {
 } from "react-native";
 
 export interface FlatListProps<ItemT> extends RNFlatListProps<ItemT> {
+  /** Classes of the view around `ListHeaderComponent`. */
   ListHeaderComponentClassName?: string;
+  /** Classes of the view around `ListFooterComponent`. */
   ListFooterComponentClassName?: string;
 }
 

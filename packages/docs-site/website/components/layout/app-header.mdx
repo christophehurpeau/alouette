@@ -1,0 +1,68 @@
+---
+title: AppHeader
+description: "The top bar of an app: its brand, its navigation and the session."
+---
+
+import appHeaderProps from "../../../generated/props/alouette/ui/layout/AppHeader.json";
+import appHeaderBrandProps from "../../../generated/props/alouette/ui/layout/AppHeaderBrand.json";
+import brandLogoProps from "../../../generated/props/alouette/ui/layout/BrandLogo.json";
+import appHeaderAccountProps from "../../../generated/props/alouette/ui/layout/AppHeaderAccount.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { AppHeaderExample } from "../../../src/examples/layout/AppHeaderExample.tsx";
+
+# AppHeader
+
+The top bar of an app. It goes in the `header` of an
+[AppLayout](./app-layout.mdx), an [AppShell](./app-shell.mdx) or
+an [AppSidebarLayout](./app-sidebar-layout.mdx).
+
+<Example bare>
+  <AppHeaderExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/AppHeaderExample.tsx"
+
+```
+
+To link the brand, give `AppHeaderBrand` an `href` or an `onPress`, never a link
+around it. What each slot takes, and what leaves the bar on a phone:
+[AppHeader and its slots](../../guides/app-shell.md#appheader-and-its-slots).
+
+## Signed out
+
+`AppHeaderSignIn` takes the place of `AppHeaderAccount`.
+
+```tsx
+<AppHeader
+  brand={<AppHeaderBrand title="Notebook" href="/" />}
+  actions={<AppHeaderSignIn label="Log in" href="/login" />}
+/>
+```
+
+## Props
+
+### AppHeader
+
+<PropsTable components={appHeaderProps} name="AppHeader" />
+
+### AppHeaderBrand
+
+<PropsTable components={appHeaderBrandProps} name="AppHeaderBrand" />
+
+### BrandLogo
+
+<PropsTable components={brandLogoProps} name="BrandLogo" />
+
+### AppHeaderActions
+
+The props of a `View`.
+
+### AppHeaderAccount
+
+<PropsTable components={appHeaderAccountProps} name="AppHeaderAccount" />
+
+### AppHeaderSignIn
+
+The props of `Button`, with `label` in place of `text`. Its `size` is `sm` by
+default.

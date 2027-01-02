@@ -1,0 +1,46 @@
+---
+title: Radio
+description: Pick one option of a visible list, with RadioGroup and Radio.
+---
+
+import radioGroupProps from "../../../generated/props/alouette/ui/inputs/RadioGroup.json";
+import radioProps from "../../../generated/props/alouette/ui/inputs/Radio.json";
+import radioIndicatorProps from "../../../generated/props/alouette/ui/selection/RadioIndicator.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { RadioExample } from "../../../src/examples/inputs/RadioExample.tsx";
+
+# Radio
+
+For a single choice in a list. For 2 to 4 short options, use
+[RadioButton](../inputs/radio-button.mdx). For options that need a description, use
+[RadioCard](../inputs/radio-card.mdx). For a longer list, use
+[Select](../inputs/select.mdx).
+
+<Example>
+  <RadioExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/RadioExample.tsx"
+
+```
+
+## Content a label cannot hold
+
+`RadioIndicator` draws the ring alone, for a row whose content holds a link or
+formatted text. You write the pressable around it:
+[Choice inputs](../../details/inputs-choice-inputs.md).
+
+## Props
+
+### RadioGroup
+
+<PropsTable components={radioGroupProps} name="RadioGroup" />
+
+### Radio
+
+<PropsTable components={radioProps} name="Radio" />
+
+### RadioIndicator
+
+<PropsTable components={radioIndicatorProps} name="RadioIndicator" />

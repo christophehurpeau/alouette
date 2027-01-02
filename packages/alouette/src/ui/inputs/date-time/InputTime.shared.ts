@@ -13,6 +13,10 @@ export interface InputTimeProps
   value?: string | null;
   /** Initial time for uncontrolled usage. */
   defaultValue?: string | null;
+  /**
+   * Called with the time picked or typed; `null` when the field is emptied, or
+   * holds a text that is not a time.
+   */
   onValueChange?: (value: string | null) => void;
   /** Defaults to `HH:MM`, with the locale's AM where it counts twelve hours. */
   placeholder?: string;

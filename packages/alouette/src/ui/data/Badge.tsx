@@ -47,8 +47,14 @@ const ICON_SIZE: Record<BadgeSize, number> = { sm: 12, md: 16 };
 export interface BadgeProps {
   /** Defaults to the inherited accent, or `brand` outside an accent scope. */
   accent?: AccentOrNeutral;
+  /** Sizes the text and the icon. Defaults to `md`. */
   size?: BadgeSize;
+  /**
+   * `solid` (the default), `solid.enabled` for what must read as switched on,
+   * `outlined` for the quietest.
+   */
   variant?: BadgeVariantProps["variant"];
+  /** Before the text, sized with it. */
   icon?: SVGIconElement;
   children?: ReactNode;
 }

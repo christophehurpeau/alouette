@@ -36,7 +36,7 @@ interface RowProps {
 
 function Row({ label }: RowProps): ReactNode {
   return (
-    <Box className="surface p-sm">
+    <Box className="surface surface-xs">
       <Text className="text-base">{label}</Text>
     </Box>
   );

@@ -52,7 +52,7 @@ export default {
 - The affordance is \`PressableBox\`'s \`soft\` fill, the same one the brand and the actions carry, so the whole bar reacts alike. The underline is the *state* on top of it: it takes the group's accent, marks the current destination only, and never reacts to hover
 - Each item is a 44px tap target; the underline is inset by the item's own padding, so it spans the label rather than the hover fill
 - \`icon\` / \`activeIcon\` / \`activeAccent\` behave as on \`NavBarItem\`: the duotone twin swaps in on hover, focus, press, and permanently on the current destination
-- \`badge\` renders after the label inside the same pressable — a count or a status. It is not part of the accessible name, so give the item an \`aria-label\` when the label alone no longer names it
+- \`badge\` renders after the label inside the same pressable , a count or a status. It is read after the label ("Inbox 3"): say what it counts with an \`aria-label\`
 - Routing stays the app's job: the anchor cancels its own navigation and calls \`onValueChange\`. An item \`onPress\` replaces it for that item — which is what expo Router's \`<Link asChild>\` injects, and it requires a controlled group`,
       },
     },

@@ -49,6 +49,11 @@ export function useCheckboxCardGroupAppearance(): CheckboxCardGroupAppearance {
 
 export interface CheckboxCardGroupProps
   extends MultiSelectionGroupProps, CheckboxCardGroupVariantProps {
+  /**
+   * `list` (the default) is one card per line, `stack` lays the cards side by
+   * side over as many lines as they need.
+   */
+  layout?: CheckboxCardGroupVariantProps["layout"];
   /** The material every card shares: a checked card takes the accent, the
    * others the neutral theme. */
   variant?: CheckboxCardGroupVariant;

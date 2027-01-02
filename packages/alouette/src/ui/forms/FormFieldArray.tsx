@@ -70,7 +70,9 @@ export interface FormFieldArrayProps<
 > {
   /** From <Form>'s render params. Infers the form type for `name`. */
   control: Control<TFieldValues>;
+  /** Path of the array in the form. Its items are objects or raw values. */
   name: TName;
+  /** Shown over the list. Numbered, it names each item ("Guests 1"). */
   label: string;
   /** Muted helper text shown under the label (e.g. a minimum-count hint). */
   details?: ReactNode;
@@ -87,6 +89,7 @@ export interface FormFieldArrayProps<
   disableAdd?: boolean;
   /** aria-label for each remove button, given the item's own label. */
   removeLabel?: (itemLabel: string) => string;
+  /** Renders the fields of one item, bound to paths under its `name`. */
   render: (params: {
     control: Control<TFieldValues>;
     /** Path prefix for this item, e.g. "guests.0". Build sub-paths as `${name}.value`. */
@@ -200,10 +203,12 @@ function FormFieldArrayItem<
 /**
  * A repeatable list of fields backed by react-hook-form's useFieldArray, taking
  * `control` from <Form>'s render params. FormFieldArray owns only the array
- * label and the add/remove buttons — it is agnostic about what an item contains,
- * including any per-item framing (a caller can wrap multi-field items in a
- * `<Box className="surface">`). Each item's inputs (their values, labels and error messages) are the
- * caller's job: `render` receives `control` and the item's path prefix, typed as
+ * label and the add/remove buttons: it is agnostic about what an item contains,
+ * its framing included. Multi-field items can each be a card: `<Box
+ * className="surface">` on the ground of the screen, `<Box
+ * className="surface-flat">` when the form is itself in a card. Each item's
+ * inputs (their values, labels and error messages) are the caller's job:
+ * `render` receives `control` and the item's path prefix, typed as
  * `${name}.${number}` so `${name}.value` / `${name}.firstName` compose into a
  * real field path for an object item, or `name` binds a raw value directly.
  */

@@ -74,33 +74,37 @@ export function PropsTable({ components, name }: PropsTableProps): ReactNode {
   const Header = isMarkdown ? "th" : PropHeader;
 
   return (
-    <table className="w-full border-collapse">
-      <thead className="hidden md:table-header-group">
-        <tr>
-          <Header>Prop</Header>
-          <Header>Type</Header>
-          <Header>Description</Header>
-        </tr>
-      </thead>
-      <tbody>
-        {component.props.map((prop) => (
-          <tr
-            key={prop.name}
-            className="block border-b border-border-muted py-xs md:table-row md:border-0"
-          >
-            <Cell>
-              <Code>{prop.name}</Code>
-              {prop.required ? " (required)" : null}
-            </Cell>
-            <Cell>
-              <Code>{prop.type}</Code>
-            </Cell>
-            <Cell>
-              <PropDescription code={Code}>{prop.description}</PropDescription>
-            </Cell>
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse">
+        <thead className="hidden md:table-header-group">
+          <tr>
+            <Header>Prop</Header>
+            <Header>Type</Header>
+            <Header>Description</Header>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {component.props.map((prop) => (
+            <tr
+              key={prop.name}
+              className="block border-b border-border-muted py-xs md:table-row md:border-0"
+            >
+              <Cell>
+                <Code>{prop.name}</Code>
+                {prop.required ? " (required)" : null}
+              </Cell>
+              <Cell>
+                <Code>{prop.type}</Code>
+              </Cell>
+              <Cell>
+                <PropDescription code={Code}>
+                  {prop.description}
+                </PropDescription>
+              </Cell>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

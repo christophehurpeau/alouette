@@ -12,7 +12,12 @@ import {
 import { ScopedTheme } from "./ScopedTheme";
 
 export interface StableAccentScopeProps {
+  /**
+   * Forces light or dark on the subtree, with or without an `accent`. Defaults
+   * to the inherited mode.
+   */
   mode?: "dark" | "light";
+  /** Unset, the inherited accent is kept. `neutral` drops it. */
   accent?: AccentOrNeutral;
   children?: ReactNode;
 }
@@ -35,11 +40,11 @@ export function resolveStableTheme({
 }
 
 /**
- * Like AccentScope, but always keeps a ScopedTheme mounted — when `accent` is
- * unset it re-applies the inherited theme instead of dropping the wrapper.
- * Toggling `accent` (e.g. on hover) therefore only changes the theme prop, so
- * the subtree — and any focused input inside it — is never remounted. Prefer
- * AccentScope when the accent is fixed; reach for this only when it toggles.
+ * Like `AccentScope`, but always keeps a `ScopedTheme` mounted: when `accent`
+ * is unset it re-applies the inherited theme instead of dropping the wrapper.
+ * Toggling `accent` (on hover, for instance) therefore only changes the theme,
+ * and the subtree, with any focused input inside it, is never remounted. Prefer
+ * `AccentScope` when the accent is fixed; reach for this only when it toggles.
  */
 export function StableAccentScope({
   mode: forcedMode,

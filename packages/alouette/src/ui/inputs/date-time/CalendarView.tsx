@@ -44,8 +44,14 @@ export interface CalendarOptions extends DateRules {
 }
 
 export interface CalendarBaseProps extends CalendarOptions {
+  /**
+   * Accent of what is selected. Defaults to the inherited accent, or `brand`
+   * outside an accent scope.
+   */
   accent?: AccentOrNeutral;
+  /** Accessible name, unless a visible title gives it (`aria-labelledby`). */
   "aria-label"?: string;
+  /** Id of the visible title naming it. */
   "aria-labelledby"?: string;
   /** Focuses the selected day on mount, for a calendar in a popover. Web only. */
   focusOnMount?: boolean;

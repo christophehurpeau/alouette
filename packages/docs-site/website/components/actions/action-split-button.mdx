@@ -1,0 +1,28 @@
+---
+title: ActionSplitButton
+description: "A split button which runs the promise of the selected option and shows its state and its error."
+---
+
+import actionSplitButtonProps from "../../../generated/props/alouette/ui/actions/ActionSplitButton.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ActionSplitButtonExample } from "../../../src/examples/actions/ActionSplitButtonExample.tsx";
+
+# ActionSplitButton
+
+A [SplitButton](./split-button.mdx) whose `onPress` returns a promise. With a
+single action, use [ActionButton](./action-button.mdx).
+
+<Example>
+  <ActionSplitButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ActionSplitButtonExample.tsx"
+
+```
+
+Here the PDF export fails.
+
+## Props
+
+<PropsTable components={actionSplitButtonProps} name="ActionSplitButton" />

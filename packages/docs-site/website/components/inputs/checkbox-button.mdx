@@ -1,0 +1,44 @@
+---
+title: CheckboxButton
+description: Turn a setting on or off from a toolbar, a filter bar or a header.
+---
+
+import checkboxButtonProps from "../../../generated/props/alouette/ui/inputs/CheckboxButton.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { CheckboxButtonExample } from "../../../src/examples/inputs/CheckboxButtonExample.tsx";
+import { CheckboxButtonOutlinedExample } from "../../../src/examples/inputs/CheckboxButtonOutlinedExample.tsx";
+
+# CheckboxButton
+
+For a setting applied at once, among buttons. In a list of settings, use
+[Switch](../inputs/switch.mdx). For an answer sent with a form, use
+[Checkbox](../inputs/checkbox.mdx). For a star or a pin on an item, use
+[ToggleButton](../actions/toggle-button.mdx).
+
+<Example>
+  <CheckboxButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/CheckboxButtonExample.tsx"
+
+```
+
+The `label` says what is on when checked, and stays the same in both states.
+
+## Outlined
+
+Use `variant="outlined"` on a white panel (a `Modal`, the `AppHeader`) and on an
+accented surface.
+
+<Example bare>
+  <CheckboxButtonOutlinedExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/CheckboxButtonOutlinedExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={checkboxButtonProps} name="CheckboxButton" />

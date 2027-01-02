@@ -151,23 +151,35 @@ export interface ColorModePickerProps {
   value?: ColorModePreference;
   /** Initial preference for uncontrolled usage. Defaults to `system`. */
   defaultValue?: ColorModePreference;
+  /** Called with the preference to store, and to give to a `ScopedTheme`. */
   onValueChange?: (value: ColorModePreference) => void;
+  /**
+   * `system-lock` (the default) has two chips, light and dark: pressing again
+   * the one the system supplies locks it, or follows the system again.
+   * `with-system` has a third chip for the system.
+   */
   variant?: ColorModePickerVariant;
+  /** Accent of the selected chip. Defaults to the inherited one. */
   accent?: Accent;
   disabled?: boolean;
-  /** Accessible name of the group. */
+  /** Accessible name of the group. Defaults to "Color mode". */
   "aria-label"?: string;
+  /** Name of the light chip. Defaults to "Light". */
   lightLabel?: string;
+  /** Name of the dark chip. Defaults to "Dark". */
   darkLabel?: string;
-  /** Name of the system chip, in `with-system`. */
+  /** Name of the system chip, in `with-system`. Defaults to "System". */
   systemLabel?: string;
-  /** Name of the chip the system currently supplies, in `system-lock`. */
+  /**
+   * Name of the chip the system currently supplies, in `system-lock`. Defaults
+   * to its own name followed by "(system)".
+   */
   followingSystemLabel?: (modeLabel: string) => string;
 }
 
 /**
  * Light/dark picker: a pill of icon-only chips over the stored
- * `ColorModePreference`. It only reports the choice — the app applies it, by
+ * `ColorModePreference`. It only reports the choice: the app applies it, by
  * passing the preference to a `ScopedTheme`.
  */
 export function ColorModePicker({

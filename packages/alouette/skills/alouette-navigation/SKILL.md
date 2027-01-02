@@ -156,8 +156,10 @@ import { SidebarNav, SidebarNavItem, SidebarNavSection } from "alouette";
 </SidebarNav>;
 ```
 
-Put it in an `AppSidebar` (alouette-app-shell/SKILL.md), which scrolls it; a short,
-flat list of destinations is a vertical `NavBar` instead.
+Put it in the `AppSidebar` of an `AppSidebarLayout` (alouette-app-shell/SKILL.md),
+which scrolls it on a `lowered` ground. Anywhere else, give it that ground: its
+current row is a raised chip, which vanishes on a white panel such as a `Modal`. A
+short, flat list of destinations is a vertical `NavBar` instead.
 
 ### Navigation on an application bar
 

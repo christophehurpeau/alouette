@@ -1,0 +1,30 @@
+---
+title: Code
+description: A code fragment inside a text.
+---
+
+import codeProps from "../../../generated/props/alouette/ui/data/Code.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { CodeExample } from "../../../src/examples/data/CodeExample.tsx";
+
+# Code
+
+A code fragment inside a text. For lines of code, use
+[`CodeBlock`](./code-block.mdx).
+
+It takes the size of the text around it: give it no `text-*` size.
+
+<Example>
+  <CodeExample />
+</Example>
+
+```tsx file="../../../src/examples/data/CodeExample.tsx"
+
+```
+
+## Props
+
+It takes the props of `Text`, `className` included.
+
+<PropsTable components={codeProps} name="Code" />

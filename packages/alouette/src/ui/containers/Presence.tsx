@@ -21,11 +21,14 @@ export interface PresenceBaseProps {
   /**
    * Identity of the current child. When it changes, the previous child is kept
    * mounted (with `exitClassName`) for `exitDurationMs` so it can animate out
-   * while the new child animates in — an AnimatePresence-style swap done with
+   * while the new child animates in, an AnimatePresence-style swap done with
    * pure CSS animations, no animation library.
    */
   activeKey: Key;
-  /** How long to keep the exiting child mounted — match the exit animation. */
+  /**
+   * How long to keep the exiting child mounted: the duration of the exit
+   * animation, from `animationDurationsMs`.
+   */
   exitDurationMs: number;
   /** Animation class applied to the entering (current) child. */
   enterClassName?: string;
@@ -219,7 +222,10 @@ function usePresenceList(
 }
 
 export interface PresenceListProps {
-  /** How long to keep a removed child mounted — match the exit animation. */
+  /**
+   * How long to keep a removed child mounted: the duration of the exit
+   * animation, from `animationDurationsMs`.
+   */
   exitDurationMs: number;
   /** Animation class applied to entering children. */
   enterClassName?: string;
@@ -228,9 +234,9 @@ export interface PresenceListProps {
   /** Class applied to every item's wrapper `<View>`. */
   className?: string;
   /**
-   * A list of keyed elements — each child must have a stable `key`. Adding a key
-   * animates that item in while the others stay put; removing a key animates only
-   * that item out.
+   * A list of keyed elements: each child must have a stable `key`. Adding a key
+   * animates that item in while the others stay put; removing a key animates
+   * only that item out.
    */
   children: ReactNode;
 }
@@ -240,7 +246,7 @@ export interface PresenceListProps {
  * each wrapped in its own `<View>`, and animates individual add/remove: added
  * keys mount with `enterClassName`, removed keys stay mounted with `exitClassName`
  * for `exitDurationMs` before unmounting. For swapping a single child, use
- * {@link PresenceOne}. Under reduced motion the animation classes are dropped
+ * `PresenceOne`. Under reduced motion the animation classes are dropped
  * and a removed child unmounts at once.
  */
 export function PresenceList({
@@ -286,9 +292,10 @@ export interface PresenceOneProps extends PresenceBaseProps {
 
 /**
  * Keyed-swap presence that merges the animation classes onto the child element
- * itself via `cloneElement` — no wrapper `<View>`. Requires a single element
- * that forwards `className`; for anything else use {@link PresenceList}. Under
- * reduced motion the animation classes are dropped and the swap is immediate.
+ * itself via `cloneElement`, without a wrapper `<View>`. Requires a single
+ * element that forwards `className`; for anything else use `PresenceList`.
+ * Under reduced motion the animation classes are dropped and the swap is
+ * immediate.
  */
 export function PresenceOne({
   activeKey,

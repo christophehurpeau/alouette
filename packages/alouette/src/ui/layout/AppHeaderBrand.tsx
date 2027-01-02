@@ -47,18 +47,23 @@ export const AppHeaderBrandPlacementContext =
   createContext<AppHeaderBrandPlacement>("header");
 
 export interface AppHeaderBrandProps {
+  /** Name of the product, cut to one line. */
   title: ReactNode;
+  /** Muted line under the title, cut to one line. */
   subtitle?: ReactNode;
-  /** Rendered before the title — typically a `BrandLogo`. */
+  /** Rendered before the title, typically a `BrandLogo`. */
   brandLogo?: ReactNode;
   /**
    * Home destination. Renders a real `<a href>` on web (native ignores it);
    * expo Router's `<Link asChild>` injects it together with `onPress`.
-   *
-   * react-native's types have no `href`, but react-native-web forwards it.
    */
   href?: string;
+  /**
+   * Makes the brand a pressable, as `href` does. With an `href` on web, call
+   * `event.preventDefault()` to navigate from it.
+   */
   onPress?: (event: GestureResponderEvent) => void;
+  /** Names the pressable in place of its texts: "Back to the home page". */
   "aria-label"?: string;
 }
 

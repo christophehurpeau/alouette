@@ -10,6 +10,9 @@ import { useColorToken } from "../../core/useColorToken";
 export type SVGIconElement = ReactElement<SVGProps<SVGSVGElement>>;
 
 export interface IconProps {
+  /**
+   * A glyph of `alouette-icons`, or an SVG element drawn with `currentColor`.
+   */
   icon: SVGIconElement;
   /** Square size in px. Defaults to 20. */
   size?: number;

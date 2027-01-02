@@ -1,0 +1,40 @@
+---
+title: Menu
+description: "Actions behind one trigger: a panel under it on web, an overlay on native."
+---
+
+import menuProps from "../../../generated/props/alouette/ui/actions/Menu.json";
+import menuItemProps from "../../../generated/props/alouette/ui/actions/MenuItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { MenuExample } from "../../../src/examples/actions/MenuExample.tsx";
+
+# Menu
+
+Holds the secondary, rare or destructive actions of a screen or an element. For a
+button with a choice of what it runs, use [SplitButton](./split-button.mdx). To
+pick a value in a form, use `Select`.
+
+<Example>
+  <MenuExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/MenuExample.tsx"
+
+```
+
+## Async item
+
+Pass `action`, from `useAction`, instead of `onPress`. Render its
+`ActionErrorMessage` under the trigger, not in the menu:
+[Action](./action.mdx).
+
+## Props
+
+### Menu
+
+<PropsTable components={menuProps} name="Menu" />
+
+### MenuItem
+
+<PropsTable components={menuItemProps} name="MenuItem" />

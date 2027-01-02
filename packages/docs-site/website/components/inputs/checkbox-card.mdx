@@ -1,0 +1,34 @@
+---
+title: CheckboxCard
+description: Check several options shown as cards, each with an icon and a description.
+---
+
+import checkboxCardGroupProps from "../../../generated/props/alouette/ui/inputs/CheckboxCardGroup.json";
+import checkboxCardProps from "../../../generated/props/alouette/ui/inputs/CheckboxCard.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { CheckboxCardExample } from "../../../src/examples/inputs/CheckboxCardExample.tsx";
+
+# CheckboxCard
+
+For several options that need explaining. Without a description, use
+[Checkbox](../inputs/checkbox.mdx). For a single choice, use
+[RadioCard](../inputs/radio-card.mdx).
+
+<Example bare>
+  <CheckboxCardExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/CheckboxCardExample.tsx"
+
+```
+
+## Props
+
+### CheckboxCardGroup
+
+<PropsTable components={checkboxCardGroupProps} name="CheckboxCardGroup" />
+
+### CheckboxCard
+
+<PropsTable components={checkboxCardProps} name="CheckboxCard" />

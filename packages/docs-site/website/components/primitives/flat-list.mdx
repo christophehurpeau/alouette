@@ -1,0 +1,32 @@
+---
+title: FlatList
+description: A virtualized list, styled with classes.
+---
+
+import { Example } from "../../../src/components/Example.tsx";
+import { FlatListExample } from "../../../src/examples/primitives/FlatListExample.tsx";
+
+# FlatList
+
+The `FlatList` of React Native with classes. For a list which is the whole screen,
+use [ScreenFlatList](../layout/screen-flat-list.mdx), which adds the safe areas.
+
+Never put it in a vertical `ScrollView`, `AppLayout` or `AppShell`: it stops
+virtualizing.
+
+<Example>
+  <FlatListExample />
+</Example>
+
+```tsx file="../../../src/examples/primitives/FlatListExample.tsx"
+
+```
+
+## Classes
+
+- `className`: the list. Give it a height, or `flex-1`.
+- `contentContainerClassName`: the content, for its padding and `gap-*`.
+- `columnWrapperClassName`: a row, with `numColumns`.
+- `ListHeaderComponentClassName` and `ListFooterComponentClassName`.
+
+The other props are those of React Native.

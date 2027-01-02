@@ -1,0 +1,43 @@
+---
+title: Stat
+description: One key figure of a dashboard, with its label and how it moved.
+---
+
+import statProps from "../../../generated/props/alouette/ui/data/Stat.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StatExample } from "../../../src/examples/data/StatExample.tsx";
+
+# Stat
+
+One key figure of a dashboard. It draws no surface: put it in a card or in a
+header. Its `trend` is a [`StatTrend`](./stat-trend.mdx).
+
+A number animates when it changes, but is shown as it is: pass a formatted string
+for thousands, a currency or a percentage.
+
+<Example bare>
+  <StatExample />
+</Example>
+
+```tsx file="../../../src/examples/data/StatExample.tsx"
+
+```
+
+## Loading
+
+`value` is required unless `loading` is `true`. Pass a `trend` with an empty label,
+or the card grows when the trend arrives. To refresh a figure already on screen,
+leave `loading` off.
+
+```tsx
+<Stat
+  label="Active users"
+  trend={<StatTrend direction="flat" label="" />}
+  {...(data ? { value: data.count } : { loading: true })}
+/>
+```
+
+## Props
+
+<PropsTable components={statProps} name="Stat" />

@@ -1,0 +1,34 @@
+---
+title: FormEditableItem
+description: A row showing a value, with a button that edits it in a dialog.
+---
+
+import formEditableItemProps from "../../../generated/props/alouette/ui/forms/FormEditableItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { FormEditableItemExample } from "../../../src/examples/forms/FormEditableItemExample.tsx";
+
+# FormEditableItem
+
+A row showing a value, with a button that edits it in a dialog holding its own
+form. For a value of several lines, use
+[FormEditableSection](../forms/form-editable-section.mdx). To open an editor of your
+own, use [EditableItem](../data/editable-item.mdx).
+
+<Example>
+  <FormEditableItemExample />
+</Example>
+
+```tsx file="../../../src/examples/forms/FormEditableItemExample.tsx"
+
+```
+
+## Saving
+
+Return the promise of the request from `onSubmit`: the dialog closes once it
+resolves, and stays open on the error if it rejects. See
+[Field arrays and editable rows](../../details/forms-field-arrays-and-editable-rows.md#edit-in-a-modal-rows-with-formeditableitem).
+
+## Props
+
+<PropsTable components={formEditableItemProps} name="FormEditableItem" />

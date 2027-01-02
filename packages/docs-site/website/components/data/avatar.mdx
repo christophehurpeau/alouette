@@ -1,0 +1,54 @@
+---
+title: Avatar
+description: Picture, initials or icon standing for a person, an account or a team.
+---
+
+import * as AvatarStories from "../../../../alouette/src/ui/data/Avatar.stories.tsx";
+import avatarProps from "../../../generated/props/alouette/ui/data/Avatar.json";
+import avatarImageProps from "../../../generated/props/alouette/ui/data/AvatarImage.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { AvatarExample } from "../../../src/examples/data/AvatarExample.tsx";
+
+# Avatar
+
+Stands for a person or an account. Among people, `shape="square"` stands for a
+group: a team, an organisation.
+
+It is display only. Wrap it in a `PressableBox` to make it pressable.
+
+<Example>
+  <AvatarExample />
+</Example>
+
+```tsx file="../../../src/examples/data/AvatarExample.tsx"
+
+```
+
+## Picture
+
+Pass an `AvatarImage` as `image`, and keep `name`. Leave `image` out when there
+is no picture: an `AvatarImage` which fails to load shows a broken picture, not
+the initials.
+
+```tsx
+<Avatar
+  name={person.name}
+  image={person.avatarUrl ? <AvatarImage src={person.avatarUrl} /> : undefined}
+/>
+```
+
+## Variants
+
+<StoryExample stories={AvatarStories} name="VariantsAvatarStory" />
+
+## Props
+
+### Avatar
+
+<PropsTable components={avatarProps} name="Avatar" />
+
+### AvatarImage
+
+<PropsTable components={avatarImageProps} name="AvatarImage" />

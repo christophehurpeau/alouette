@@ -47,11 +47,15 @@ export function LinkTextBox({
       {...pressableProps}
     >
       {icon ? (
-        <Icon
-          icon={icon}
-          size={linkTextIconSize(size)}
-          className={styles.icon()}
-        />
+        <>
+          <Icon
+            icon={icon}
+            size={linkTextIconSize(size)}
+            className={styles.icon()}
+          />
+          {/* An inline frame has no gap. */}
+          {inline ? "\u00A0" : null}
+        </>
       ) : null}
       <Text numberOfLines={numberOfLines} className={styles.text()}>
         {text}

@@ -1,0 +1,27 @@
+---
+title: Citation
+description: The source of a quote or an excerpt, as text or as a link.
+---
+
+import citationProps from "../../../generated/props/alouette/ui/data/Citation.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { CitationExample } from "../../../src/examples/data/CitationExample.tsx";
+
+# Citation
+
+Credits a source under an excerpt, or as the `citation` of a
+[`Blockquote`](./blockquote.mdx). It draws the dash before the source. With
+`href`, the source is a link.
+
+<Example>
+  <CitationExample />
+</Example>
+
+```tsx file="../../../src/examples/data/CitationExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={citationProps} name="Citation" />

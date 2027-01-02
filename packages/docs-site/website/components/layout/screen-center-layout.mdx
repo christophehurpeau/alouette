@@ -1,0 +1,37 @@
+---
+title: ScreenCenterLayout
+description: A screen with its content in the middle, a header above and a footer below.
+---
+
+import screenCenterLayoutProps from "../../../generated/props/alouette/ui/layout/ScreenCenterLayout.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScreenFrame } from "../../../src/components/ScreenFrame.tsx";
+import { ScreenCenterLayoutExample } from "../../../src/examples/layout/ScreenCenterLayoutExample.tsx";
+
+# ScreenCenterLayout
+
+For a sign-in, a splash or an empty screen: `content` is centered in the space
+`header` and `footer` leave.
+
+<Example bare>
+  <ScreenFrame>
+    <ScreenCenterLayoutExample />
+  </ScreenFrame>
+</Example>
+
+```tsx file="../../../src/examples/layout/ScreenCenterLayoutExample.tsx"
+
+```
+
+## Where to put it
+
+It fills its parent and does not scroll: put it in a
+[ScreenScrollView](./screen-scroll-view.mdx), or in an
+[AppLayout](./app-layout.mdx).
+
+The three slots are required: pass `null` for an empty one.
+
+## Props
+
+<PropsTable components={screenCenterLayoutProps} name="ScreenCenterLayout" />

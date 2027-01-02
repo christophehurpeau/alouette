@@ -75,6 +75,7 @@ export interface FilterMenuChipProps extends MenuTriggerParams {
   value?: string;
   /** The second line while no value is set: "Any", "All authors". */
   placeholder: string;
+  /** Before the two lines. */
   icon?: SVGIconElement;
   /** Replaces `icon` while hovered, focused or pressed, and while active. */
   activeIcon?: SVGIconElement;
@@ -89,7 +90,12 @@ export interface FilterMenuChipProps extends MenuTriggerParams {
    * with the reason and, on web, shows the reason on hover.
    */
   disabledReason?: string | null;
+  /**
+   * The side of the chip the `disabledReason` panel opens on, on web. Default
+   * and fallback are `Tooltip`'s `side`.
+   */
   tooltipSide?: TooltipProps["side"];
+  /** Pins an interaction state. In a Storybook only. */
   forceStyle?: PressableBoxProps["forceStyle"];
   className?: string;
 }

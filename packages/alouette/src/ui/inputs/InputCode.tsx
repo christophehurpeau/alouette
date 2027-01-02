@@ -166,12 +166,21 @@ export interface InputCodeProps extends Pick<
   VariantProps<typeof inputCodeVariants>,
   "forceStyle"
 > {
-  /** Number of characters, one cell each. */
+  /** Pins an interaction state. In a Storybook only. */
+  forceStyle?: VariantProps<typeof inputCodeVariants>["forceStyle"];
+  /** Number of characters, one cell each. Defaults to 6. */
   length?: number;
-  /** The code's alphabet: digits, or digits and uppercase letters. */
+  /**
+   * The code's alphabet: digits (`numeric`, the default), or digits and
+   * uppercase letters (`alphanumeric`). Any other character typed or pasted is
+   * dropped.
+   */
   mode?: InputCodeMode;
+  /** Controlled code. */
   value?: string;
+  /** Initial code for uncontrolled usage. */
   defaultValue?: string;
+  /** Called with the characters typed so far, those outside `mode` dropped. */
   onValueChange?: (code: string) => void;
   /** Fires once each time the last cell is filled, with the full code. */
   onComplete?: (code: string) => void;
@@ -183,18 +192,22 @@ export interface InputCodeProps extends Pick<
    * `FormItem`'s render params, next to `describedBy`.
    */
   invalid?: boolean;
+  /** Focuses the field when it mounts. */
   autoFocus?: boolean;
   /** On the row the parent lays out; the cells and the input are inside it. */
   className?: string;
   ref?: Ref<ComponentRef<typeof RNTextInput>>;
   testID?: string;
+  /** Accessible name, for a field no visible label names. */
   "aria-label"?: string;
+  /** Id of the visible label naming the field, `FormItem`'s `labelId`. */
   "aria-labelledby"?: string;
   /**
-   * react-native's types have no `aria-describedby` / `aria-required`, but
-   * react-native-web forwards both and native ignores unknown props.
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
    */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
 }
 

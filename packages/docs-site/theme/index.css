@@ -1,10 +1,12 @@
 /* Before the utilities, which are unlayered and win by order alone. */
 @import "../generated/react-native-web.css";
 @import "alouette/global.css";
+@import "alouette-editor/editor.css";
+@import "../generated/chosen-color-mode.css";
 
 @source "./**/*.{ts,tsx}";
 @source "../src/**/*.{ts,tsx}";
-@source "../../alouette/src/**/*.{ts,tsx}";
+@source "../../alouette*/src/**/*.{ts,tsx}";
 
 /* What the theme keeps of Rspress (the search panel, the code blocks) takes the
    tokens of alouette. Rspress puts the `dark` class on `html`, which is also
@@ -21,6 +23,9 @@
   --rp-c-text-2: var(--color-muted);
   --rp-c-text-3: var(--color-muted);
   --rp-c-link: var(--color-accent);
+  --rp-c-brand: var(--color-accent);
+  --rp-c-brand-dark: var(--color-accent);
+  --rp-c-brand-light: var(--color-accent);
   --rp-font-family-base: var(--font-body);
   --rp-font-family-mono: var(--font-mono);
   --rp-code-block-bg: var(--color-highlight);

@@ -1,0 +1,42 @@
+---
+title: AppLayout
+description: A header, an optional side rail and a footer around a screen, in one scrolling page.
+---
+
+import appLayoutProps from "../../../generated/props/alouette/ui/layout/AppLayout.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScreenFrame } from "../../../src/components/ScreenFrame.tsx";
+import { AppLayoutExample } from "../../../src/examples/layout/AppLayoutExample.tsx";
+
+# AppLayout
+
+A header, an optional side rail and a footer around the screen, scrolling
+together. When only some routes have a rail, use
+[AppShell](./app-shell.mdx). For an application with a fixed sidebar, use
+[AppSidebarLayout](./app-sidebar-layout.mdx).
+
+It is the scroll container: the screen in it is a `View`, never a
+[ScreenScrollView](./screen-scroll-view.mdx).
+
+<Example bare>
+  <ScreenFrame>
+    <AppLayoutExample />
+  </ScreenFrame>
+</Example>
+
+```tsx file="../../../src/examples/layout/AppLayoutExample.tsx"
+
+```
+
+## Height
+
+It fills its parent. On web, when the root has no height of its own, pass
+`className="h-screen"`.
+
+For a screen that scrolls its own parts, such as an editor or a map, use
+[`fill`](../../guides/app-shell.md#a-screen-that-scrolls-its-own-parts--fill).
+
+## Props
+
+<PropsTable components={appLayoutProps} name="AppLayout" />
