@@ -37,6 +37,8 @@ export { View } from "./ui/primitives/View";
 export type { TextProps, ParagraphProps } from "./ui/primitives/Text";
 export { Text, Paragraph } from "./ui/primitives/Text";
 export type { TextTruncation } from "./ui/primitives/TruncatedText";
+export type { HighlightedTextProps } from "./ui/primitives/HighlightedText";
+export { HighlightedText } from "./ui/primitives/HighlightedText";
 export type { ScrollViewProps } from "./ui/primitives/ScrollView";
 export { ScrollView } from "./ui/primitives/ScrollView";
 export type { FlatListProps } from "./ui/primitives/FlatList";

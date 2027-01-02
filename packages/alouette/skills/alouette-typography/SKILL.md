@@ -3,10 +3,13 @@ name: alouette-typography
 description: >
   Style alouette Text and Paragraph through className: combined family +
   weight utilities (font-body-bold, never font-bold), sizes, semantic color
-  tokens. Load when rendering any text.
+  tokens; HighlightedText marks what a search matched. Load when rendering any
+  text, or highlighting a query in search results or in a filtered list.
 sources:
   - packages/alouette/src/ui/primitives/Text.tsx
   - packages/alouette/src/ui/primitives/Text.stories.tsx
+  - packages/alouette/src/ui/primitives/HighlightedText.tsx
+  - packages/alouette/src/ui/primitives/findTextRanges.ts
   - packages/alouette/scripts/build-css.ts
   - CLAUDE.md
 ---
@@ -103,6 +106,27 @@ not set itself, so a run of a rich-text renderer is a plain `<Text>`:
 
 A nested `Text` that must differ sets that class itself. On native, a `View` between
 the two (an inline `Badge`) breaks inheritance.
+
+### Marking what a search matched
+
+`HighlightedText` is a `Text` whose parts matching `query` are marked, ignoring
+case and accents ("cafe" marks "café"). It takes the props of `Text`, with the
+content in `text`:
+
+```tsx
+import { HighlightedText } from "alouette";
+
+<HighlightedText text={project.name} query={search} numberOfLines={1} />;
+```
+
+A string is one phrase. When the search looks for each word on its own, split it:
+`query={search.split(" ")}`. The mark is in the bold body family, so a text in
+another one names its own: `className="font-mono"` with
+`highlightClassName="font-mono-bold"`.
+
+It marks a match, it does not filter: a result kept for another reason (its
+description matched) shows without a mark. Emphasis that is not a search match is a
+nested `<Text className="font-body-bold">`.
 
 ## Common Mistakes
 
