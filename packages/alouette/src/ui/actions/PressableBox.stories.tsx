@@ -1,9 +1,15 @@
-import { expect, mocked, spyOn, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { type ReactNode, useState } from "react";
 import { Box } from "../containers/Box";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story, neutralAndAccents } from "../story-components/Story";
+import {
+  countWarnings,
+  expectedWarnings,
+  silenceConsoleWarnings,
+} from "../story-components/consoleWarnings";
 import { PressableBox } from "./PressableBox";
 
 type ThisStory = StoryObj<typeof PressableBox>;
@@ -203,14 +209,34 @@ export const FocusRing: ThisStory = {
   },
 };
 
+function EnabledLater(): ReactNode {
+  const [enabled, setEnabled] = useState(false);
+  return (
+    <>
+      <PressableBox
+        className="px-m py-xs rounded-sm self-start"
+        onPress={() => {
+          setEnabled(true);
+        }}
+      >
+        <Text className="text-on-tonal">Enable</Text>
+      </PressableBox>
+      <Box className="bg-highlight p-m rounded-sm">
+        <PressableBox
+          accent="neutral"
+          disabled={!enabled}
+          className="px-m py-xs rounded-sm self-start"
+        >
+          <Text className="text-on-tonal">Dissolves once enabled</Text>
+        </PressableBox>
+      </Box>
+    </>
+  );
+}
+
 export const TonalGroundWarning: ThisStory = {
-  // The warning fires as the pressable mounts, before `play` could spy on it.
-  beforeEach: () => {
-    const warn = spyOn(console, "warn").mockImplementation(() => {});
-    return () => {
-      warn.mockRestore();
-    };
-  },
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: silenceConsoleWarnings,
   render: () => (
     <Story noDarkMode>
       <Story.Section title="Accented surface">
@@ -250,17 +276,26 @@ export const TonalGroundWarning: ThisStory = {
           </PressableBox>
         </Box>
       </Story.Section>
+      <Story.Section title="Enabled after it mounted">
+        <EnabledLater />
+      </Story.Section>
     </Story>
   ),
-  play: async () => {
-    const warnings = mocked(console.warn).mock.calls.filter(([message]) =>
-      String(message).includes("tonal pressable rests on its own ground"),
-    );
+  play: async ({ canvasElement }) => {
     // "Dissolves" and "Dissolves too"; never the neutral pressable on an
     // accented surface, the accented one on a white panel, or a soft one.
-    // A production build (`storybook build`, as Chromatic runs) drops the check.
-    await expect(warnings).toHaveLength(
-      process.env.NODE_ENV === "production" ? 0 : 2,
+    await expect(countWarnings("tonal pressable rests on its own ground")).toBe(
+      expectedWarnings(2),
+    );
+
+    // Its ground is still fading from the disabled one as the check first runs.
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Enable" }),
+    );
+    await waitFor(() =>
+      expect(countWarnings("tonal pressable rests on its own ground")).toBe(
+        expectedWarnings(3),
+      ),
     );
   },
 };

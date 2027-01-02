@@ -5,6 +5,7 @@ import { AccentScope } from "../containers/AccentScope";
 
 export interface GradientBackgroundProps {
   children?: ReactNode;
+  /** Accent of the gradient. Defaults to the inherited one. */
   accent?: Accent;
 }
 

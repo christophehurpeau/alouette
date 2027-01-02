@@ -1,0 +1,49 @@
+---
+title: MarkdownEditor
+description: Edit markdown with a toolbar, its markers left visible. A plain text area on native.
+---
+
+import * as MarkdownEditorStories from "../../../../alouette-editor/src/MarkdownEditor.stories.tsx";
+import markdownEditorProps from "../../../generated/props/alouette-editor/MarkdownEditor.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { MarkdownEditorExample } from "../../../src/examples/packages/MarkdownEditorExample.tsx";
+
+# MarkdownEditor
+
+Edits markdown, styled in place with its markers left visible. On native, it is a
+plain `TextArea` without a toolbar.
+
+To show a markdown text, use [Markdown](./markdown.mdx).
+
+```bash
+npm install alouette-editor
+```
+
+Then add its stylesheet and its `@source` to the CSS of the app:
+[Setup](../../guides/editor.md#setup).
+
+<Example bare>
+  <MarkdownEditorExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/MarkdownEditorExample.tsx"
+
+```
+
+In a form, with the app's own buttons in the toolbar, or with comments on
+passages: [Markdown and code editors](../../guides/editor.md#in-a-form).
+
+## A whole document
+
+Leave out `compact`.
+
+<StoryExample
+  stories={MarkdownEditorStories}
+  name="MarkdownEditorPreviewStory"
+/>
+
+## Props
+
+<PropsTable components={markdownEditorProps} name="MarkdownEditor" />

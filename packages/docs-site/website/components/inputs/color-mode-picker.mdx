@@ -1,0 +1,60 @@
+---
+title: ColorModePicker
+description: Let the user choose the light mode, the dark mode or the one of the system.
+---
+
+import colorModePickerProps from "../../../generated/props/alouette/ui/inputs/ColorModePicker.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ColorModePicker } from "alouette";
+import { ColorModePickerExample } from "../../../src/examples/inputs/ColorModePickerExample.tsx";
+
+# ColorModePicker
+
+It reports the choice only: store it, and pass it as is to a `ScopedTheme`, which
+resolves `system`. See [Theming](../../guides/theming.md).
+
+<Example bare>
+  <ColorModePickerExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/ColorModePickerExample.tsx"
+
+```
+
+By default, `system` is a badge on the chip of the current mode: pressing that
+chip locks the mode, pressing it again follows the system.
+
+## A chip for the system
+
+With `variant="with-system"`:
+
+<Example>
+  <ColorModePicker variant="with-system" />
+</Example>
+
+## On a lowered ground
+
+Its track vanishes there. In the sidebar of an
+[AppSidebarLayout](../layout/app-sidebar-layout.mdx), use a
+[Select](../inputs/select.mdx).
+
+```tsx
+<Select
+  variant="tonal"
+  aria-label="Color mode"
+  options={[
+    { label: "System", value: "system" },
+    { label: "Light", value: "light" },
+    { label: "Dark", value: "dark" },
+  ]}
+  value={preference}
+  onValueChange={(value) => {
+    setPreference(value as ColorModePreference);
+  }}
+/>
+```
+
+## Props
+
+<PropsTable components={colorModePickerProps} name="ColorModePicker" />

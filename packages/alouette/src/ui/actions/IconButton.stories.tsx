@@ -26,12 +26,12 @@ export default {
       description: {
         component: `### Variants
 - \`size\`: \`sm\` | \`md\` | any number (custom diameter px)
-- \`iconSize\`: \`"fill"\` makes the icon fill 80% of the button (default 50%)
-- \`variant\`: tonal | filled | outlined | soft (the glyph takes the accent on hover/focus)
+- \`iconSize\`: \`"fill"\` makes the icon fill 80% of the button (default 55%)
+- \`variant\`: tonal (default) | filled | soft (the glyph takes the accent on hover/focus/press)
 - \`activeIcon\`: replaces \`icon\` while the button is hovered, focused or pressed — usually the duotone twin
 - \`state\` + \`expectedDurationMs\`: as on \`Button\`, the spinner then the outcome take the glyph's place
 - \`action\`: a promise run on each press, from \`useAction\` or \`Action\`
-- Wrap in \`<AccentTheme accent="brand"/>\` (or any accent: brand|info|success|warning|danger) to switch the interactive token set; it composes with current light/dark mode`,
+- \`accent\`: brand | info | success | warning | danger | neutral; unset, the button takes the one of the \`<AccentScope>\` around it`,
       },
     },
   },

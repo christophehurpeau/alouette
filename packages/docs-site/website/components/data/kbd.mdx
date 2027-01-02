@@ -1,0 +1,37 @@
+---
+title: Kbd
+description: A key or a keyboard shortcut, drawn for the platform of the user.
+---
+
+import kbdProps from "../../../generated/props/alouette/ui/data/Kbd.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { KbdExample } from "../../../src/examples/data/KbdExample.tsx";
+
+# Kbd
+
+Shows a key or a shortcut, in a sentence or at the end of a row. It binds no key:
+the app listens to the keyboard.
+
+`children` is the text of one key. `keys` is a shortcut: `Mod` is Command on
+Apple platforms and Ctrl elsewhere.
+
+<Example>
+  <KbdExample />
+</Example>
+
+```tsx file="../../../src/examples/data/KbdExample.tsx"
+
+```
+
+## At the end of a row
+
+The shortcut is secondary to the label of the row: give it `text-muted`.
+
+```tsx
+<Kbd className="text-muted" keys={["Mod", "D"]} />
+```
+
+## Props
+
+<PropsTable components={kbdProps} name="Kbd" />

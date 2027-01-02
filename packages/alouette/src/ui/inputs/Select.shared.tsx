@@ -53,7 +53,9 @@ export interface SelectProps {
   value?: string;
   /** Initial value for uncontrolled usage. */
   defaultValue?: string;
+  /** Called with the `value` of the option picked, when it is another one. */
   onValueChange?: (value: string) => void;
+  /** Shown in the trigger while nothing is selected. */
   placeholder?: string;
   /** Leading glyph standing for what is chosen (a place, a team). */
   icon?: SVGIconElement;
@@ -73,11 +75,20 @@ export interface SelectProps {
    * `describedBy`.
    */
   invalid?: boolean;
+  /**
+   * Accent of the trigger; the list is neutral. Defaults to the inherited one.
+   */
   accent?: AccentOrNeutral;
+  /** Accessible name, for a field no visible label names. */
   "aria-label"?: string;
+  /** Id of the visible label naming the field, `FormItem`'s `labelId`. */
   "aria-labelledby"?: string;
-  /** Web only in effect, like on `InputText`. */
+  /**
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
+   */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
   testID?: string;
 }

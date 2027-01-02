@@ -18,7 +18,7 @@ export interface DecisionBarProps {
    */
   alternative?: ReactElement;
   /**
-   * Ends the decision without committing — Cancel, Discard, Not now. The bar
+   * Ends the decision without committing: Cancel, Discard, Not now. The bar
    * renders it, leftmost of the row, so a dismissal always looks the same.
    */
   onDismiss?: () => void;
@@ -27,17 +27,17 @@ export interface DecisionBarProps {
   /** Disables the dismiss action, e.g. while the primary one is pending. */
   dismissDisabled?: boolean;
   /**
-   * Which action carries the button material. "primary" (default) renders
-   * the dismiss action as a neutral `soft` text button. "dismiss" renders it
+   * Which action carries the button material. "primary" (default) renders the
+   * dismiss action as a neutral `soft` text button. "dismiss" renders it
    * neutral `filled`, for an irreversible decision where backing out is the
-   * expected answer — pass a `soft` `primary` with it.
+   * expected answer: pass a `soft` `primary` with it.
    */
   emphasis?: "dismiss" | "primary";
   className?: string;
 }
 
 /**
- * The row of actions ending a decision — a dialog's footer, an inline form's
+ * The row of actions ending a decision: a dialog's footer, an inline form's
  * Cancel and Save. It owns their order and alignment, so every decision reads
  * the same: right-aligned, dismiss, alternative, then primary. Too narrow for
  * one line, an action wrapped onto the next one fills its width.

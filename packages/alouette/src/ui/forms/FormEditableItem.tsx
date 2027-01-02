@@ -19,10 +19,10 @@ export interface FormEditableItemProps<TFieldValues extends FieldValues>
     FormEditorProps<TFieldValues> {}
 
 /**
- * An EditableItem whose editor is a modal owning its own Form — see
- * useFormEditorModal for how the edit is kept out of the screen's state.
- * Reach for FormEditableSection instead when the value is a block of several
- * lines rather than a summary that fits beside the label.
+ * An EditableItem whose editor is a modal owning its own Form. The Form mounts
+ * at each opening, on `defaultValues`, so an abandoned edit leaves nothing
+ * behind. Reach for FormEditableSection instead when the value is a block of
+ * several lines rather than a summary that fits beside the label.
  */
 export function FormEditableItem<TFieldValues extends FieldValues>({
   label,

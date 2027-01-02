@@ -27,7 +27,7 @@ All styling via \`className\`. \`<Text>\` defaults to \`font-body text-base\`, s
 ~~~
 
 ### Text vs Paragraph
-\`<Paragraph>\` is \`<Text>\` with \`role="paragraph"\` (a real \`<p>\` on web) and selectable content — use it for prose, one or more sentences. Everything else stays \`<Text>\`: a label, a heading, a stat, a URL, a single value, even alone on its line. A value with its own component keeps it (\`Code\`, \`CodeBlock\`, \`ExternalLinkText\`). A \`<p>\` holds inline children only — never a nested \`Paragraph\`, \`View\` or \`Surface\`.
+\`<Paragraph>\` is \`<Text>\` with \`role="paragraph"\` (a real \`<p>\` on web) and selectable content — use it for prose, one or more sentences. Everything else stays \`<Text>\`: a label, a heading, a stat, a URL, a single value, even alone on its line. A value with its own component keeps it (\`Code\`, \`CodeBlock\`, \`ExternalLinkText\`). A \`<p>\` holds inline children only — never a nested \`Paragraph\`, \`View\` or \`Box\`.
 
 ~~~tsx
 <Paragraph>Run <Code>pnpm build</Code> before deploying.</Paragraph>
@@ -103,7 +103,7 @@ function Colors() {
       <Text className="text-lg text-muted">text-muted — Secondary text</Text>
       <Story.SubSection title="Accent Colors - brand" accent="brand">
         <Text className="text-lg text-accent">text-accent — Accented text</Text>
-        <Box className="surface bg-highlight-accent">
+        <Box className="surface bg-interactive-filled-pressable">
           <Text className="text-lg text-on-accent">
             text-on-accent — Text on accent background
           </Text>

@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   ChartBarDuotoneIcon,
@@ -15,7 +15,9 @@ import {
 import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { Button } from "../actions/Button";
+import { Box } from "../containers/Box";
 import { DensityScope } from "../containers/DensityScope";
+import { SheetWithTabs } from "../layout/SheetWithTabs";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import type {
@@ -23,6 +25,11 @@ import type {
   SegmentedVariant,
 } from "../selection/SelectionContext";
 import { Story } from "../story-components/Story";
+import {
+  countWarnings,
+  expectedWarnings,
+  silenceConsoleWarnings,
+} from "../story-components/consoleWarnings";
 import { finishAnimations } from "../story-components/finishAnimations";
 import { NavBar } from "./NavBar";
 import { NavBarItem, type NavBarItemProps } from "./NavBarItem";
@@ -1001,5 +1008,56 @@ export const CountTestsNavBarStory: ThisStory = {
       await expect(dot.getBoundingClientRect().height).toBe(8);
       await expectInside(dot, compactIcons);
     }
+  },
+};
+
+export const TrackGroundWarning: ThisStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: silenceConsoleWarnings,
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="On a lowered ground: the track dissolves">
+        <View className="bg-lowered p-m">
+          <DestinationsNavBar label="Dissolves" />
+        </View>
+      </Story.Section>
+      <Story.Section title="On the screen">
+        <DestinationsNavBar label="On the screen" />
+      </Story.Section>
+      <Story.Section title="On a card">
+        <Box className="surface">
+          <DestinationsNavBar label="On a card" />
+        </Box>
+      </Story.Section>
+      <Story.Section title="In a sheet, whose row is lowered">
+        <View className="h-[120px] flex-row bg-lowered">
+          <SheetWithTabs
+            aria-label="Panels"
+            value="places"
+            tabs={null}
+            onValueChange={fn()}
+          >
+            <View className="p-m">
+              <DestinationsNavBar label="In a sheet" />
+            </View>
+          </SheetWithTabs>
+        </View>
+      </Story.Section>
+      <Story.Section title="On a lowered ground, hidden">
+        <View className="hidden bg-lowered p-m">
+          <DestinationsNavBar label="Hidden" />
+        </View>
+        <View className="bg-lowered p-m opacity-0">
+          <DestinationsNavBar label="Transparent" />
+        </View>
+      </Story.Section>
+    </Story>
+  ),
+  play: async () => {
+    await expect(countWarnings("the ground of its own track")).toBe(
+      expectedWarnings(1),
+    );
+    // The track is the control's own material, never a lowered panel.
+    await expect(countWarnings("lowered panel")).toBe(0);
   },
 };

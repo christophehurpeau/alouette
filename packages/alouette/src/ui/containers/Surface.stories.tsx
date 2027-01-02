@@ -1,13 +1,23 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { Button } from "../actions/Button";
+import { CodeBlock } from "../data/CodeBlock";
+import { AppSidebarLayout } from "../layout/AppSidebarLayout";
+import { NavBar } from "../navigation/NavBar";
+import { NavBarItem } from "../navigation/NavBarItem";
 import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
 import { StoryGrid } from "../story-components/StoryGrid";
+import {
+  countWarnings,
+  expectedWarnings,
+  silenceConsoleWarnings,
+} from "../story-components/consoleWarnings";
 import { Box } from "./Box";
+import { ModalPanel } from "./Modal";
 
 type ThisStory = StoryObj<typeof Box>;
 
@@ -42,7 +52,7 @@ export default {
 - \`surface\` is \`overflow-hidden bg-surface shadow-s surface-md\` with a background-color transition, on a \`Box\` (which carries \`accent\`): the ground fades when the accent or the mode changes
 - Any class after it overrides its own part, and every class takes a breakpoint prefix (\`surface-sm md:surface-lg\`)
 - Sizes (padding + radius as one class): \`surface-xxs\` · \`surface-xs\` · \`surface-sm\` · \`surface-md\` · \`surface-lg\`
-- Grounds: \`bg-surface\` · \`bg-highlight\` · \`bg-highlight-accent\` · \`bg-translucent\` · \`lowered\` (the recessed ground with its inset shadow)
+- Grounds: \`bg-surface\` · \`bg-highlight\` · \`bg-highlight-accent\` · \`bg-translucent\` · \`lowered\` (the recessed ground with its inset shadow), on the screen only: never inside a raised surface, where \`surface-flat\` takes its place
 - Elevation: \`shadow-s\` · \`shadow-m\` · \`shadow-l\`
 - Roles, used instead of \`surface\`: \`surface-flat\` (the card with no elevation — a hairline instead of the shadow — for a card inside a card or a dense grid) · \`surface-popover\` (the panel of Menu, Select and InputTextAutocomplete)
 
@@ -336,5 +346,68 @@ export const VariantsSurfaceStory: ThisStory = {
         initialBackground,
       );
     });
+  },
+};
+
+export const LoweredPanelWarning: ThisStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: silenceConsoleWarnings,
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="Lowered inside a raised surface: a mistake">
+        <Box className="surface gap-m">
+          <Box className="surface lowered surface-sm">
+            <Text>In a card</Text>
+          </Box>
+          <Box className="surface-flat surface-sm">
+            <Box className="surface lowered surface-xs">
+              <Text>In a flat card of a card</Text>
+            </Box>
+          </Box>
+          <CodeBlock>in a card</CodeBlock>
+        </Box>
+        <ModalPanel title="Install" onClose={fn()}>
+          <CodeBlock>in a dialog</CodeBlock>
+        </ModalPanel>
+      </Story.Section>
+      <Story.Section title="Flat inside a raised surface">
+        <Box className="surface gap-m">
+          <Box className="surface-flat surface-sm">
+            <Text>Flat</Text>
+          </Box>
+          <CodeBlock variant="flat">flat</CodeBlock>
+        </Box>
+      </Story.Section>
+      <Story.Section title="Lowered on the screen">
+        <Box className="surface lowered surface-sm">
+          <Text>On the screen</Text>
+        </Box>
+        <CodeBlock>on the screen</CodeBlock>
+      </Story.Section>
+      <Story.Section title="Lowered on the screen of an application layout">
+        <View className="h-[200px]">
+          <AppSidebarLayout
+            sidebarBreakpoint="md"
+            sidebar={<Text>Sidebar</Text>}
+          >
+            <CodeBlock>in the layout</CodeBlock>
+          </AppSidebarLayout>
+        </View>
+      </Story.Section>
+      <Story.Section title="The track of a control in a card">
+        <Box className="surface">
+          <NavBar aria-label="Views" defaultValue="/list">
+            <NavBarItem href="/list" label="List" />
+            <NavBarItem href="/board" label="Board" />
+          </NavBar>
+        </Box>
+      </Story.Section>
+    </Story>
+  ),
+  play: async () => {
+    await expect(countWarnings("lowered panel is inside a raised one")).toBe(
+      expectedWarnings(4),
+    );
+    await expect(countWarnings("the ground of its own track")).toBe(0);
   },
 };

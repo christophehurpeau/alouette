@@ -1,0 +1,33 @@
+---
+title: RangeCalendar
+description: Pick a first and a last day in a month that is always in view.
+---
+
+import rangeCalendarProps from "../../../generated/props/alouette/ui/inputs/date-time/RangeCalendar.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { RangeCalendarExample } from "../../../src/examples/inputs/RangeCalendarExample.tsx";
+
+# RangeCalendar
+
+Picks a first and a last day, in either order, in a month that is always in view.
+In a form, use [InputDateRange](../inputs/input-date-range.mdx), which opens it
+from a field. For one day, use [Calendar](../inputs/calendar.mdx).
+
+<Example>
+  <RangeCalendarExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/RangeCalendarExample.tsx"
+
+```
+
+Leave `today` out, unless a server renders the calendar: its day may not be the
+user's.
+
+A range may span a day refused by `isDateDisabled`, but neither starts nor ends on
+it.
+
+## Props
+
+<PropsTable components={rangeCalendarProps} name="RangeCalendar" />

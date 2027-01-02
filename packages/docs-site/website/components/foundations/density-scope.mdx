@@ -1,0 +1,49 @@
+---
+title: DensityScope
+description: Set the size of every control of an interface. Usage and props of the alouette DensityScope.
+---
+
+import densityScopeProps from "../../../generated/props/alouette/ui/containers/DensityScope.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { DensityScopeExample } from "../../../src/examples/foundations/DensityScopeExample.tsx";
+
+# DensityScope
+
+Sets the size of every control inside. Use `compact` for an interface driven by a
+mouse only, around the whole app. Without a scope, controls are `comfortable`,
+sized for touch.
+
+<Example>
+  <DensityScopeExample />
+</Example>
+
+```tsx file="../../../src/examples/foundations/DensityScopeExample.tsx"
+
+```
+
+Scopes nest: `density="comfortable"` restores the touch size inside a compact one.
+
+## In your own control
+
+Use the size classes, which follow the density: `min-h-control-sm`,
+`min-h-control-md`, `min-h-control-lg`. For a size set from JavaScript:
+
+- `useDensity()`: the density of the nearest scope, `"comfortable"` or
+  `"compact"`.
+- `controlHeightsPx`: the height of a control in px, by density then by size.
+
+| `controlHeightsPx` | `sm` | `md` | `lg` |
+| ------------------ | ---- | ---- | ---- |
+| `comfortable`      | 38   | 44   | 52   |
+| `compact`          | 32   | 36   | 44   |
+
+```tsx
+import { controlHeightsPx, useDensity } from "alouette";
+
+const height = controlHeightsPx[useDensity()].md;
+```
+
+## Props
+
+<PropsTable components={densityScopeProps} name="DensityScope" />

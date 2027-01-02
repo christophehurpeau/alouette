@@ -1,0 +1,36 @@
+---
+title: InteractiveIcon
+description: An icon replaced by another one while its pressable is hovered, focused or pressed.
+---
+
+import * as InteractiveIconStories from "../../../../alouette/src/ui/primitives/InteractiveIcon.stories.tsx";
+import interactiveIconProps from "../../../generated/props/alouette/ui/primitives/InteractiveIcon.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { InteractiveIconExample } from "../../../src/examples/primitives/InteractiveIconExample.tsx";
+
+# InteractiveIcon
+
+Swaps an icon, usually for its duotone twin, on the hover, the keyboard focus and
+the press of the `PressableBox` around it. The components with an
+`activeIcon` prop, such as `Button` and `NavBarItem`, do it themselves.
+
+<Example bare>
+  <InteractiveIconExample />
+</Example>
+
+```tsx file="../../../src/examples/primitives/InteractiveIconExample.tsx"
+
+```
+
+## Variants
+
+<StoryExample
+  stories={InteractiveIconStories}
+  name="InteractiveIconVariantsStory"
+/>
+
+## Props
+
+<PropsTable components={interactiveIconProps} name="InteractiveIcon" />

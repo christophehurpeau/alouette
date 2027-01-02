@@ -1,0 +1,47 @@
+---
+title: AppShell
+description: The shell of an app rendered once, whose routes bring their own side rail.
+---
+
+import appShellProps from "../../../generated/props/alouette/ui/layout/AppShell.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScreenFrame } from "../../../src/components/ScreenFrame.tsx";
+import { AppShellExample } from "../../../src/examples/layout/AppShellExample.tsx";
+
+# AppShell
+
+The shell rendered once in the root layout of an app, each route bringing its
+`AppShellMain` and, if it has one, its `AppShellSidebar`. When every route has the
+same shell, use [AppLayout](./app-layout.mdx).
+
+<Example bare>
+  <ScreenFrame>
+    <AppShellExample />
+  </ScreenFrame>
+</Example>
+
+```tsx file="../../../src/examples/layout/AppShellExample.tsx"
+
+```
+
+It scrolls and fills its parent as an [AppLayout](./app-layout.mdx#height) does.
+
+## The body of a route
+
+Put the `AppShellSidebar` before the `AppShellMain`, never inside it. With a
+router: [Shell composed per route](../../guides/app-shell.md#shell-composed-per-route).
+
+## Props
+
+### AppShell
+
+<PropsTable components={appShellProps} name="AppShell" />
+
+### AppShellSidebar
+
+<PropsTable components={appShellProps} name="AppShellSidebar" />
+
+### AppShellMain
+
+<PropsTable components={appShellProps} name="AppShellMain" />

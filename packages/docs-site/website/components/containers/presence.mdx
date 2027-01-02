@@ -1,0 +1,63 @@
+---
+title: Presence
+description: Animate content entering and leaving with PresenceOne and PresenceList.
+---
+
+import presenceProps from "../../../generated/props/alouette/ui/containers/Presence.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { PresenceOneExample } from "../../../src/examples/containers/PresenceOneExample.tsx";
+import { PresenceListExample } from "../../../src/examples/containers/PresenceListExample.tsx";
+
+# Presence
+
+Keeps an element which leaves mounted until its exit animation ends. When the
+element stays and only changes state, use a transition:
+[Animation](../../guides/animation.md). `Modal`, `Popover` and `Menu` are already
+animated.
+
+## PresenceOne
+
+Swaps one child for another when `activeKey` changes.
+
+<Example>
+  <PresenceOneExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/PresenceOneExample.tsx"
+
+```
+
+## PresenceList
+
+Animates each child added or removed.
+
+<Example>
+  <PresenceListExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/PresenceListExample.tsx"
+
+```
+
+## Exit duration
+
+Pass the duration of the exit animation, or it is cut short:
+
+| `enterClassName`      | `exitClassName`        | `exitDurationMs`                |
+| --------------------- | ---------------------- | ------------------------------- |
+| `animate-slide-in`    | `animate-slide-out`    | `animationDurationsMs.slide`    |
+| `animate-collapse-in` | `animate-collapse-out` | `animationDurationsMs.collapse` |
+| `animate-disclose-in` | `animate-disclose-out` | `animationDurationsMs.disclose` |
+| `animate-fade-in`     | `animate-fade-out`     | `animationDurationsMs.fade`     |
+| `animate-zoom-in`     | `animate-zoom-out`     | `animationDurationsMs.dismiss`  |
+
+## Props
+
+### PresenceOne
+
+<PropsTable components={presenceProps} name="PresenceOne" />
+
+### PresenceList
+
+<PropsTable components={presenceProps} name="PresenceList" />

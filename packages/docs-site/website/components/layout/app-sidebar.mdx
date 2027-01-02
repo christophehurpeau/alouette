@@ -1,0 +1,43 @@
+---
+title: AppSidebar
+description: "The sidebar of an application: brand, selects, navigation and account."
+---
+
+import appSidebarProps from "../../../generated/props/alouette/ui/layout/AppSidebar.json";
+import appSidebarAccountProps from "../../../generated/props/alouette/ui/layout/AppSidebarAccount.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { AppSidebarExample } from "../../../src/examples/layout/AppSidebarExample.tsx";
+
+# AppSidebar
+
+The `sidebar` of an [AppSidebarLayout](./app-sidebar-layout.mdx). The
+brand, the `header` and the `footer` stay in view: only the navigation scrolls.
+
+<Example bare>
+  <AppSidebarExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/AppSidebarExample.tsx"
+
+```
+
+## Ground
+
+It paints none: outside an `AppSidebarLayout`, put it on `bg-lowered`.
+
+## Account
+
+`AppSidebarAccount` goes in the `footer`. Its `MenuItem`s open above it. Where to put
+the light/dark switch, with or without an account:
+[An application with a sidebar](../../details/app-shell-app-sidebar-layout.md).
+
+## Props
+
+### AppSidebar
+
+<PropsTable components={appSidebarProps} name="AppSidebar" />
+
+### AppSidebarAccount
+
+<PropsTable components={appSidebarAccountProps} name="AppSidebarAccount" />

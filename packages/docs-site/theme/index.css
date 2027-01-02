@@ -1,0 +1,83 @@
+/* Before the utilities, which are unlayered and win by order alone. */
+@import "../generated/react-native-web.css";
+@import "alouette/global.css";
+@import "alouette-editor/editor.css";
+@import "../generated/chosen-color-mode.css";
+
+@source "./**/*.{ts,tsx}";
+@source "../src/**/*.{ts,tsx}";
+@source "../../alouette*/src/**/*.{ts,tsx}";
+
+/* What the theme keeps of Rspress (the search panel, the code blocks) takes the
+   tokens of alouette. Rspress puts the `dark` class on `html`, which is also
+   the one of alouette's dark palette. */
+:root {
+  --rp-c-bg: var(--color-highlight);
+  --rp-c-bg-soft: var(--color-surface);
+  --rp-c-bg-mute: var(--color-lowered);
+  --rp-c-bg-alt: var(--color-screen);
+  --rp-c-divider: var(--color-border-muted);
+  --rp-c-divider-light: var(--color-border-muted);
+  --rp-c-text-0: var(--color-sharp);
+  --rp-c-text-1: var(--color-sharp);
+  --rp-c-text-2: var(--color-muted);
+  --rp-c-text-3: var(--color-muted);
+  --rp-c-link: var(--color-accent);
+  --rp-c-brand: var(--color-accent);
+  --rp-c-brand-dark: var(--color-accent);
+  --rp-c-brand-light: var(--color-accent);
+  --rp-font-family-base: var(--font-body);
+  --rp-font-family-mono: var(--font-mono);
+  --rp-code-block-bg: var(--color-highlight);
+  --rp-code-block-color: var(--color-sharp);
+  --rp-code-title-bg: var(--color-surface);
+}
+
+/* The link of a heading to itself, in the margin while it is hovered. */
+.rp-header-anchor {
+  position: absolute;
+  margin-left: -0.9em;
+  color: var(--color-muted);
+  opacity: 0;
+  transition: opacity var(--motion-duration-fast);
+}
+
+:is(h1, h2, h3, h4):hover > .rp-header-anchor {
+  opacity: 1;
+}
+
+/* Doubled to win over the margins of Rspress, whatever the order. */
+.rp-codeblock.rp-codeblock {
+  margin: 0;
+  border-radius: var(--radius-sm);
+}
+
+.rp-search-panel__modal .rp-suggest-item--current .rp-suggest-item__link {
+  background-color: var(--color-lowered);
+}
+
+.rp-search-panel__modal
+  .rp-suggest-item--current
+  :is(
+    .rp-suggest-item__link,
+    .rp-suggest-item__icon,
+    .rp-suggest-item__statement,
+    .rp-suggest-item__mark,
+    .rp-suggest-item__title
+  ) {
+  color: var(--color-sharp);
+}
+
+.rp-search-panel__modal :is(.rp-suggest-item__icon, .rp-suggest-item__title) {
+  color: var(--color-muted);
+}
+
+.rp-search-panel__modal .rp-suggest-item__mark {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* The newline ending a file shown in a block. */
+.rp-codeblock code > .line:last-child:empty {
+  display: none;
+}

@@ -182,7 +182,8 @@ import { PortalAccentScope } from "alouette";
 ```
 
 Both `StableAccentScope` and `PortalAccentScope` take `mode` to force light or
-dark, as `AccentScope` does; without an `accent` they keep the inherited one.
+dark, and without an `accent` they keep the inherited one. `AccentScope` ignores
+`mode` without an `accent`: pass `accent="neutral"` with it to force the mode alone.
 
 ### Ship a custom palette for the existing accents
 

@@ -1,0 +1,23 @@
+---
+title: View
+description: The container every layout is made of.
+---
+
+import { Example } from "../../../src/components/Example.tsx";
+import { ViewExample } from "../../../src/examples/primitives/ViewExample.tsx";
+
+# View
+
+Arranges its children. It is a column: `flex-row` makes a row, `gap-*` spaces the
+children, and a class takes a breakpoint prefix. For a card or an accent, use
+[Box](../containers/box.mdx).
+
+Its props are those of the `View` of React Native, and `className`.
+
+<Example>
+  <ViewExample />
+</Example>
+
+```tsx file="../../../src/examples/primitives/ViewExample.tsx"
+
+```

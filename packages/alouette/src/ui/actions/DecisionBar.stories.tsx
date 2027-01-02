@@ -21,8 +21,23 @@ export default {
 <DecisionBar
   dismissText="Discard"
   onDismiss={close}
-  alternative={<ActionButton accent="neutral" text="Save draft" onPress={saveDraft} errorToMessage={toMessage} />}
-  primary={<ActionButton text="Publish" onPress={publish} errorToMessage={toMessage} />}
+  alternative={
+    <ActionButton
+      accent="neutral"
+      text="Save draft"
+      expectedDurationMs={100}
+      errorToMessage={toMessage}
+      onPress={saveDraft}
+    />
+  }
+  primary={
+    <ActionButton
+      text="Publish"
+      expectedDurationMs={1_000}
+      errorToMessage={toMessage}
+      onPress={publish}
+    />
+  }
 />
 ~~~
 

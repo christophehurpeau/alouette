@@ -48,7 +48,7 @@ export interface InteractiveIconProps extends IconProps {
 
 /**
  * Icon that swaps to `activeIcon` on the enclosing pressable's
- * hover/focus/press state. The pressable must carry the `group` class —
+ * hover/focus/press state. The pressable must carry the `group` class:
  * `PressableBox` and `SegmentedItem` both do.
  */
 export function InteractiveIcon({

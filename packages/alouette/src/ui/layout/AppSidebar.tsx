@@ -40,21 +40,21 @@ const appSidebarVariants = tv({
 
 export interface AppSidebarProps {
   /**
-   * Start of the top row — typically an `AppHeaderBrand`, whose title takes a
-   * smaller size than in a header and is cut to one line when still longer
-   * than the column leaves it.
+   * Start of the top row, typically an `AppHeaderBrand`, whose title takes a
+   * smaller size than in a header and is cut to one line when still longer than
+   * the column leaves it.
    */
   brand?: ReactNode;
-  /** End of the top row — `soft` `IconButton`s (search, notifications). */
+  /** End of the top row: `soft` `IconButton`s (search, notifications). */
   actions?: ReactNode;
   /**
-   * Pinned under the top row — the `Select`s choosing what the navigation
+   * Pinned under the top row: the `Select`s choosing what the navigation
    * applies to (a team, a site).
    */
   header?: ReactNode;
-  /** The scrolling body — a `SidebarNav`. */
+  /** The scrolling body: a `SidebarNav`. */
   children?: ReactNode;
-  /** Pinned at the bottom — typically an `AppSidebarAccount`. */
+  /** Pinned at the bottom, typically an `AppSidebarAccount`. */
   footer?: ReactNode;
   /** Merged over the frame; the width is `w-[280px]` by default. */
   className?: string;

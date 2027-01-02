@@ -16,6 +16,7 @@ export interface EditorBaseProps extends EditorAnnotationProps {
   value: string;
   /** Typing only. Omitted for a read-only editor. */
   onChange?: (value: string) => void;
+  /** The editor lost the focus. */
   onBlur?: () => void;
   /** The text can be selected and searched, not edited. */
   readOnly?: boolean;
@@ -23,9 +24,16 @@ export interface EditorBaseProps extends EditorAnnotationProps {
   disabled?: boolean;
   /** As on `TextArea`: danger border and `aria-invalid`. */
   invalid?: boolean;
+  /** Accessible name, for an editor no visible label names. */
   "aria-label"?: string;
+  /** Id of the visible label naming the editor, `FormItem`'s `labelId`. */
   "aria-labelledby"?: string;
+  /**
+   * Ids of the texts describing the editor, `FormItem`'s `describedBy`. Web
+   * only in effect.
+   */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
   /** On the outer column, the toolbar of `MarkdownEditor` included. */
   className?: string;

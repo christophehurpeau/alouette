@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   BackpackDuotoneIcon,
@@ -24,8 +24,14 @@ import { type ReactNode, useState } from "react";
 import type { Accent } from "../../core/AlouetteConfig";
 import { Button } from "../actions/Button";
 import { DensityScope } from "../containers/DensityScope";
+import { Modal, ModalPanel } from "../containers/Modal";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
+import {
+  countWarnings,
+  expectedWarnings,
+  silenceConsoleWarnings,
+} from "../story-components/consoleWarnings";
 import { finishAnimations } from "../story-components/finishAnimations";
 import { SidebarNav } from "./SidebarNav";
 import { SidebarNavItem } from "./SidebarNavItem";
@@ -552,5 +558,53 @@ export const CountTestsSidebarNavStory: ThisStory = {
     await userEvent.click(preferences, { pointerEventsCheck: 0 });
     await expect(preferences).not.toHaveAttribute("aria-current");
     await expect(dashboard).toHaveAttribute("aria-current", "page");
+  },
+};
+
+export const SelectedRowGroundWarning: ThisStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: silenceConsoleWarnings,
+  render: () => (
+    <Story noDarkMode>
+      <Story.Section title="On the white panel of a dialog: the selected row dissolves">
+        <ModalPanel title="Menu" onClose={fn()}>
+          <DemoSidebarNav label="Dissolves" />
+        </ModalPanel>
+      </Story.Section>
+      <Story.Section title="On a lowered ground">
+        <SidebarFrame>
+          <DemoSidebarNav label="On a lowered ground" />
+        </SidebarFrame>
+      </Story.Section>
+      <Story.Section title="On a white panel, without a selected row or disabled">
+        <ModalPanel title="Menu" onClose={fn()}>
+          <DemoSidebarNav label="Not selected" defaultValue="/elsewhere" />
+          <DemoSidebarNav disabled label="Disabled" />
+        </ModalPanel>
+      </Story.Section>
+    </Story>
+  ),
+  play: async () => {
+    await expect(countWarnings("selected row of a SidebarNav")).toBe(
+      expectedWarnings(1),
+    );
+  },
+};
+
+/** The dialog fades in: the check waits for it. */
+export const SelectedRowGroundWarningInAnOpenDialog: ThisStory = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: silenceConsoleWarnings,
+  render: () => (
+    <Modal visible title="Menu" onClose={fn()}>
+      <DemoSidebarNav label="Dissolves" />
+    </Modal>
+  ),
+  play: async () => {
+    await waitFor(() =>
+      expect(countWarnings("selected row of a SidebarNav")).toBe(
+        expectedWarnings(1),
+      ),
+    );
   },
 };

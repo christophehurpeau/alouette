@@ -1,0 +1,52 @@
+---
+title: SidebarNav
+description: The destinations of an app sidebar, as rows grouped in titled sections.
+---
+
+import sidebarNavProps from "../../../generated/props/alouette/ui/navigation/SidebarNav.json";
+import sidebarNavSectionProps from "../../../generated/props/alouette/ui/navigation/SidebarNavSection.json";
+import sidebarNavItemProps from "../../../generated/props/alouette/ui/navigation/SidebarNavItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { SidebarNavExample } from "../../../src/examples/navigation/SidebarNavExample.tsx";
+
+# SidebarNav
+
+The destinations of an app sidebar, as rows grouped by `SidebarNavSection`. For a
+short list without sections, use a vertical [NavBar](../navigation/nav-bar.mdx).
+For the sections of one page, use
+[TableOfContents](../navigation/table-of-contents.mdx).
+
+<Example bare>
+  <SidebarNavExample />
+</Example>
+
+```tsx file="../../../src/examples/navigation/SidebarNavExample.tsx"
+
+```
+
+## The ground
+
+The sidebar of an [AppSidebarLayout](../layout/app-sidebar-layout.mdx)
+brings its `lowered` ground. Anywhere else, give it one, as above: the current row is
+a raised chip, which vanishes on a white panel such as a `Modal`.
+
+## With a router
+
+Pass the current path as `value`. To navigate, pass the function of the router as
+`onValueChange`, or wrap each item in the `<Link asChild>` of Expo Router:
+[Navigation](../../guides/navigation.md#per-item-onpress-and-expo-router-links).
+
+## Props
+
+### SidebarNav
+
+<PropsTable components={sidebarNavProps} name="SidebarNav" />
+
+### SidebarNavSection
+
+<PropsTable components={sidebarNavSectionProps} name="SidebarNavSection" />
+
+### SidebarNavItem
+
+<PropsTable components={sidebarNavItemProps} name="SidebarNavItem" />

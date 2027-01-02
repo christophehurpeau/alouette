@@ -1,0 +1,41 @@
+---
+title: ToggleButton
+description: "A button which stays pressed: a favorite, a pin, a reaction with its count."
+---
+
+import * as ToggleButtonStories from "../../../../alouette/src/ui/actions/ToggleButton.stories.tsx";
+import toggleButtonProps from "../../../generated/props/alouette/ui/actions/ToggleButton.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { ToggleButtonExample } from "../../../src/examples/actions/ToggleButtonExample.tsx";
+
+# ToggleButton
+
+Keeps an on or off state on the item it belongs to. For an option named by its
+text alone, such as "Show archived", use `CheckboxButton`; for a line in a list of
+settings, use `Switch`.
+
+<Example>
+  <ToggleButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ToggleButtonExample.tsx"
+
+```
+
+Give it an `activeIcon`, the fill version of `icon`. Without it, only the color
+shows that the button is pressed.
+
+## Count
+
+An emoji is not a label: pass an `aria-label` with the count, such as "Like, 4".
+
+<StoryExample
+  stories={ToggleButtonStories}
+  name="ToggleButtonCountMotionStory"
+/>
+
+## Props
+
+<PropsTable components={toggleButtonProps} name="ToggleButton" />

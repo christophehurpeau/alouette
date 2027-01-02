@@ -1,0 +1,52 @@
+---
+title: GradientBackground
+description: An accent gradient behind a whole screen, fixed or scrolling with the content.
+---
+
+import gradientBackgroundProps from "../../../generated/props/alouette/ui/layout/GradientBackground.json";
+import gradientScrollViewProps from "../../../generated/props/alouette/ui/layout/GradientScrollView.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { GradientBackgroundExample } from "../../../src/examples/layout/GradientBackgroundExample.tsx";
+import { GradientScrollViewExample } from "../../../src/examples/layout/GradientScrollViewExample.tsx";
+
+# GradientBackground
+
+Fills its `relative` container, which needs a height, with a gradient. The content
+goes inside it. For something lighter, use [GlowBackground](./glow-background.mdx).
+
+<Example bare>
+  <GradientBackgroundExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/GradientBackgroundExample.tsx"
+
+```
+
+## In a screen that scrolls
+
+`GradientScrollView` is a `ScrollView` with the gradient behind its content.
+
+<Example bare>
+  <GradientScrollViewExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/GradientScrollViewExample.tsx"
+
+```
+
+## Buttons
+
+On the gradient, a `tonal` button is `accent="neutral"`. An accented button is
+`filled` or `soft`:
+[Button accents](../../guides/actions.md#button-accents).
+
+## Props
+
+### GradientBackground
+
+<PropsTable components={gradientBackgroundProps} name="GradientBackground" />
+
+### GradientScrollView
+
+<PropsTable components={gradientScrollViewProps} name="GradientScrollView" />

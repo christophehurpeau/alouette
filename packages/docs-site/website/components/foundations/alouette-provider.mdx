@@ -1,0 +1,39 @@
+---
+title: AlouetteProvider
+description: The provider every alouette app renders at its root, with its palette. Usage and props.
+---
+
+import alouetteProviderProps from "../../../generated/props/alouette/core/AlouetteProvider.json";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+
+# AlouetteProvider
+
+Wraps the whole app, once. It applies the light or dark mode of the system, and
+tells the components when the user asks for reduced motion.
+
+This is the root of an app, so nothing runs here:
+
+```tsx
+import { AlouetteProvider } from "alouette";
+import { themeVariables } from "alouette/defaultThemeVariables";
+
+export function App() {
+  return (
+    <AlouetteProvider themeVariables={themeVariables}>
+      <HomeScreen />
+    </AlouetteProvider>
+  );
+}
+```
+
+`themeVariables` must come from the same palette as the CSS the app imports. Web
+ignores it, so a mismatch only shows on a device. The CSS, the fonts and the
+metro config: [Installation](../../installation.md). A palette of your own:
+[theme-generator](./theme-generator.mdx).
+
+To apply a color mode chosen by the user, put a [ScopedTheme](./scoped-theme.mdx)
+inside.
+
+## Props
+
+<PropsTable components={alouetteProviderProps} name="AlouetteProvider" />

@@ -1,0 +1,55 @@
+---
+title: Action
+description: "Run a promise from any pressable, with its pending, success and failure states and the error under it."
+---
+
+import actionProps from "../../../generated/props/alouette/ui/actions/Action.json";
+import actionErrorMessageProps from "../../../generated/props/alouette/ui/actions/ActionErrorMessage.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ActionExample } from "../../../src/examples/actions/ActionExample.tsx";
+import { ActionErrorMessageExample } from "../../../src/examples/actions/ActionErrorMessageExample.tsx";
+
+# Action
+
+Runs the promise of a press for a pressable which takes an `action` prop:
+`IconButton`, `TooltipIconButton`, `MenuItem`, `PressableListItem`. For a
+button with a label, use [ActionButton](./action-button.mdx); for a split
+button, [ActionSplitButton](./action-split-button.mdx).
+
+<Example>
+  <ActionExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ActionExample.tsx"
+
+```
+
+Pass `action` to the pressable without `onPress`, `state` nor
+`expectedDurationMs`. How to choose `expectedDurationMs`, and how to show a
+refusal the server answers without an error:
+[Async actions](../../details/actions-async-actions.md).
+
+## The error elsewhere
+
+`Action` renders the error under the pressable. To place it under a whole row, or
+under the trigger of a `Menu`, call `useAction` and render an
+`ActionErrorMessage`. Here the request fails:
+
+<Example>
+  <ActionErrorMessageExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ActionErrorMessageExample.tsx"
+
+```
+
+## Props
+
+### Action
+
+<PropsTable components={actionProps} name="Action" />
+
+### ActionErrorMessage
+
+<PropsTable components={actionErrorMessageProps} name="ActionErrorMessage" />

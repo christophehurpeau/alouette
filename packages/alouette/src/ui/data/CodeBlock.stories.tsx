@@ -71,7 +71,7 @@ function ThemeSnippet({ variant, size, title }: ThemeSnippetProps): ReactNode {
       title={title}
     >{`import { writeTheme } from "alouette/theme-generator";
 
-writeTheme({ outDir: "./src", overrides: { brand: { hue: 280 } } });`}</CodeBlock>
+writeTheme({ outDir: "./src", overrides: { brand: { type: "accent", hue: 280 } } });`}</CodeBlock>
   );
 }
 
@@ -110,13 +110,7 @@ export const CodeBlockVariantsStory: ThisStory = {
         </Box>
       </Story.Section>
 
-      <Story.Section title="On a raised surface — lowered">
-        <Box className="surface">
-          <ThemeSnippet title="build-css.ts" />
-        </Box>
-      </Story.Section>
-
-      <Story.Section title="On a raised surface — flat">
+      <Story.Section title="On a raised surface: flat">
         <Box className="surface">
           <ThemeSnippet variant="flat" title="build-css.ts" />
         </Box>
@@ -145,8 +139,8 @@ export const CodeBlockTestsStory: ThisStory = {
         </Box>
       </Story.Section>
       <Story.Section title="Variant">
+        <CodeBlock>lowered</CodeBlock>
         <Box className="surface">
-          <CodeBlock>lowered</CodeBlock>
           <CodeBlock variant="flat">flat</CodeBlock>
         </Box>
       </Story.Section>

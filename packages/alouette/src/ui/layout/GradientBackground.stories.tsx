@@ -30,7 +30,7 @@ function Content() {
             <Button accent="neutral" text="Button" />
           </View>
         </Box>
-        <Box className="bg-highlight shadow-s p-xl rounded-sm">
+        <Box className="surface bg-highlight">
           <View className="gap-m">
             <Text className="text-sharp">Highlight</Text>
             <Button text="Button" />
@@ -45,7 +45,7 @@ function ScrollContent() {
   return (
     <View className="gap-xl min-w-[80%]">
       {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-        <Box key={i} className="bg-highlight shadow-s p-xl rounded-sm">
+        <Box key={i} className="surface bg-highlight">
           <View className="gap-m">
             <Text>Highlight {i}</Text>
             <Button text="Button" />

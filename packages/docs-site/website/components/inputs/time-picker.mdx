@@ -1,0 +1,26 @@
+---
+title: TimePicker
+description: Pick a time of day in columns of hours and minutes, always in view.
+---
+
+import timePickerProps from "../../../generated/props/alouette/ui/inputs/date-time/TimePicker.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { TimePickerExample } from "../../../src/examples/inputs/TimePickerExample.tsx";
+
+# TimePicker
+
+Picks a time of day in columns that are always in view. In a form, use
+[InputTime](../inputs/input-time.mdx), which opens them from a field.
+
+<Example>
+  <TimePickerExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/TimePickerExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={timePickerProps} name="TimePicker" />

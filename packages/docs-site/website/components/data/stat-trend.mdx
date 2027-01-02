@@ -1,0 +1,42 @@
+---
+title: StatTrend
+description: How the figure of a Stat moved, and whether it is good news.
+---
+
+import statTrendProps from "../../../generated/props/alouette/ui/data/StatTrend.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StatTrendExample } from "../../../src/examples/data/StatTrendExample.tsx";
+
+# StatTrend
+
+How a figure moved, passed to the `trend` of a [`Stat`](./stat.mdx).
+
+Set `sentiment`, or the trend stays gray: `direction` does not say whether the move
+is good.
+
+<Example>
+  <StatTrendExample />
+</Example>
+
+```tsx file="../../../src/examples/data/StatTrendExample.tsx"
+
+```
+
+## Other languages
+
+A screen reader gets English words ("down 0.4 pts vs last month, positive").
+Translate them with `formatAriaLabel`.
+
+```tsx
+<StatTrend
+  direction="up"
+  sentiment="positive"
+  label="12 % par rapport à mars"
+  formatAriaLabel={({ label }) => `en hausse de ${label}, positif`}
+/>
+```
+
+## Props
+
+<PropsTable components={statTrendProps} name="StatTrend" />

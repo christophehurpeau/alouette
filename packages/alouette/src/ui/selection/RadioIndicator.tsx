@@ -61,6 +61,7 @@ const radioIndicatorVariants = tv({
 
 export interface RadioIndicatorProps {
   selected: boolean;
+  /** The disabled look, from the pressable's own `disabled`. */
   disabled?: boolean;
   /** Takes the row's press on the ring alone, for a row that does not move. */
   withPressEffect?: boolean;

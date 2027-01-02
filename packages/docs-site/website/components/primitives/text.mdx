@@ -1,0 +1,39 @@
+---
+title: Text
+description: Text and prose, styled with classes.
+---
+
+import textProps from "../../../generated/props/alouette/ui/primitives/Text.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { TextExample } from "../../../src/examples/primitives/TextExample.tsx";
+
+# Text
+
+`Text` is for a label, a heading or a single value. `Paragraph` is for prose: a
+`<p>` on web, which the user can select. It takes inline children only: `Text`, `Code`,
+`ExternalLinkText`.
+
+Both are styled with `className` only. The family and the weight are one class:
+`font-body-bold`, never `font-bold`. All the classes:
+[Typography](../../guides/typography.md).
+
+<Example>
+  <TextExample />
+</Example>
+
+```tsx file="../../../src/examples/primitives/TextExample.tsx"
+
+```
+
+## Props
+
+Both also take the props of the `Text` of React Native.
+
+### Text
+
+<PropsTable components={textProps} name="Text" />
+
+### Paragraph
+
+<PropsTable components={textProps} name="Paragraph" />

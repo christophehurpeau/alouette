@@ -70,9 +70,13 @@ const checkboxCardVariants = tv({
 });
 
 export interface CheckboxCardProps {
+  /** Identifies the card in the group's `values`. */
   value: string;
+  /** Title of the card, and its accessible name. */
   label: string;
+  /** Muted text under the label, which also describes the card. */
   description?: string;
+  /** Before the texts. */
   icon?: SVGIconElement;
   disabled?: boolean;
   className?: string;

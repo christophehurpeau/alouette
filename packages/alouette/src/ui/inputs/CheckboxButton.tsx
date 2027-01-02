@@ -7,9 +7,13 @@ import { AccentScope } from "../containers/AccentScope";
 import { CheckboxIndicator } from "../selection/CheckboxIndicator";
 
 export interface CheckboxButtonProps {
+  /** The visible text, and the accessible name. */
   label: string;
+  /** Controlled state. */
   checked?: boolean;
+  /** Initial state for uncontrolled usage. Unchecked by default. */
   defaultChecked?: boolean;
+  /** Called with the state the press asks for. */
   onValueChange?: (checked: boolean) => void;
   /**
    * The accent of the box, and of the ground once checked; unchecked, the
@@ -17,6 +21,7 @@ export interface CheckboxButtonProps {
    * accent scope.
    */
   accent?: Accent;
+  /** Height of the button, as on `Button`. Defaults to `md`. */
   size?: ButtonSize;
   /**
    * `outlined` where the `tonal` ground is the one behind it: unchecked on a
@@ -29,15 +34,17 @@ export interface CheckboxButtonProps {
    * `aria-invalid`. From `FormItem`'s render params, next to `describedBy`.
    */
   invalid?: boolean;
+  /** Pins an interaction state. In a Storybook only. */
   forceStyle?: "focus" | "hover" | "press";
   className?: string;
   /** Names the button in place of `label`. */
   "aria-labelledby"?: string;
   /**
-   * react-native's types have no `aria-describedby` / `aria-required`, but
-   * react-native-web forwards both and native ignores unknown props.
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
    */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
   testID?: string;
 }

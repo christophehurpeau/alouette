@@ -54,7 +54,7 @@ interface ContactSection {
 
 function ContactRow({ name }: Contact): ReactNode {
   return (
-    <Box className="surface p-sm">
+    <Box className="surface surface-xs">
       <Text className="text-base">{name}</Text>
     </Box>
   );

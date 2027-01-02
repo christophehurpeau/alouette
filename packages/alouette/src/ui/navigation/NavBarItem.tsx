@@ -13,6 +13,7 @@ import {
   navItemAccessibleName,
   useVisibleNavItemCount,
 } from "./NavItemCount";
+import { isModifiedPress } from "./isModifiedPress";
 
 export interface NavBarItemProps extends NavItemCountProps {
   /**
@@ -21,20 +22,24 @@ export interface NavBarItemProps extends NavItemCountProps {
    * `<Link asChild>` injects it, so it does not have to be written twice.
    */
   href?: string;
+  /**
+   * The visible text, and the accessible name. In an icon bar, the name only.
+   */
   label: string;
+  /** Before the label. Required in an icon bar, which shows it alone. */
   icon?: SVGIconElement;
   /**
    * Replaces `icon` while the item is hovered, focused or pressed, and for as
-   * long as it is the current destination — a duotone twin of `icon`, usually.
+   * long as it is the current destination: a duotone twin of `icon`, usually.
    */
   activeIcon?: SVGIconElement;
   /** Accent tinting `activeIcon`, so the glyph changes color as well as weight. */
   activeAccent?: SegmentedItemProps["activeAccent"];
   disabled?: boolean;
   /**
-   * Handles the press instead of the group's `onValueChange` — this is what
-   * `<Link asChild>` injects. A NavBar whose items carry `onPress` must be
-   * controlled: its internal value never updates. A handler that navigates on
+   * Handles the press instead of the group's `onValueChange`: this is what
+   * `<Link asChild>` injects. A `NavBar` whose items carry `onPress` must be
+   * controlled, its internal value never updates. A handler that navigates on
    * web must call `event.preventDefault()`, as routers do.
    */
   onPress?: SegmentedItemProps["onPress"];
@@ -70,6 +75,7 @@ export function NavBarItem({
     href === undefined
       ? undefined
       : (event: GestureResponderEvent) => {
+          if (isModifiedPress(event)) return;
           event.preventDefault();
           onSelect(href);
         };

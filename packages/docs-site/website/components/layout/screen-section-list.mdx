@@ -1,0 +1,43 @@
+---
+title: ScreenSectionList
+description: A screen that is one long list cut into sections, each with its heading.
+---
+
+import screenSectionListProps from "../../../generated/props/alouette/ui/layout/ScreenSectionList.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScreenFrame } from "../../../src/components/ScreenFrame.tsx";
+import { ScreenSectionListExample } from "../../../src/examples/layout/ScreenSectionListExample.tsx";
+
+# ScreenSectionList
+
+A screen that is one long list cut into sections: only the rows near the view are
+rendered. Without sections, use
+[ScreenFlatList](./screen-flat-list.mdx).
+
+Never put it in an [AppLayout](./app-layout.mdx), where every row is
+rendered: give it the `header` and the `footer` of the app.
+
+<Example bare>
+  <ScreenFrame>
+    <ScreenSectionListExample />
+  </ScreenFrame>
+</Example>
+
+```tsx file="../../../src/examples/layout/ScreenSectionListExample.tsx"
+
+```
+
+## Section headings
+
+On iOS, they stick to the top while their section scrolls. On Android and web, set
+`stickySectionHeadersEnabled`. Give them a ground, or the rows show through.
+
+With a `header`, they do not stick by default:
+[A long list under the app's header](../../details/layout-long-list-screen.md).
+
+## Props
+
+The props of `SectionList`, and:
+
+<PropsTable components={screenSectionListProps} name="ScreenSectionList" />

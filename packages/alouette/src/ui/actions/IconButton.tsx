@@ -90,12 +90,18 @@ export interface IconButtonProps extends Omit<
   PressableBoxProps,
   "children" | "variant"
 > {
+  /**
+   * `tonal` (the default) is raised, `filled` is the accent's own fill. `soft`
+   * has no ground at rest, for a button inside a component's own frame: its
+   * glyph takes the accent on hover, focus and press.
+   */
   variant?: VariantProps<typeof iconButtonVariants>["variant"];
   /**
    * Forwarded to the underlying `PressableBox`, so the button can anchor a
    * `Popover` or a `Menu`. React 19 carries it in with the other props.
    */
   ref?: Ref<ComponentRef<typeof RNView>>;
+  /** The glyph, sized by the button and tinted by its `variant`. */
   icon: SVGIconElement;
   /** Replaces `icon` while the button is hovered, focused or pressed. */
   activeIcon?: SVGIconElement;
@@ -106,6 +112,7 @@ export interface IconButtonProps extends Omit<
   size?: number | "md" | "sm";
   /** When "fill", the icon takes 80% of the button; default uses 55%. */
   iconSize?: "fill";
+  /** Accessible name of the button, which has no visible text. */
   "aria-label": string;
   /** As on `Button`: the spinner, then the outcome, take the glyph's place. */
   state?: ButtonState;
@@ -127,10 +134,10 @@ export interface IconButtonProps extends Omit<
    */
   disabledReason?: string | null;
   /**
-   * The side of the button its tooltip opens on, on web — the
-   * `disabledReason` panel, and `TooltipIconButton`'s label: `left` or `right`
-   * beside a button in a vertical strip pinned to an edge of the screen.
-   * Default and fallback are `Tooltip`'s `side`.
+   * The side of the button its tooltip opens on, on web (the `disabledReason`
+   * panel, and `TooltipIconButton`'s label): `left` or `right` beside a button
+   * in a vertical strip pinned to an edge of the screen. Default and fallback
+   * are `Tooltip`'s `side`.
    */
   tooltipSide?: TooltipProps["side"];
 }

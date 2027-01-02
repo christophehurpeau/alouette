@@ -98,6 +98,10 @@ interface FilterableSelectBaseProps<TOption extends SelectOption> extends Omit<
   filterPlaceholder?: string;
   /** Shown in place of the list when nothing matches. Defaults to "No result". */
   emptyLabel?: string;
+  /**
+   * An icon button beside the filter input, given what it holds: to create what
+   * the list does not have.
+   */
   filterAction?: FilterableSelectAction;
   /**
    * Renders the pressable that opens the panel in place of the field, for a
@@ -126,11 +130,16 @@ export interface FilterableSelectProps<
 export interface FilterableMultipleSelectProps<
   TOption extends SelectOption = SelectOption,
 > extends FilterableSelectBaseProps<TOption> {
+  /**
+   * Selects several values: `values`, `defaultValues` and `onValuesChange`
+   * replace `value`, `defaultValue` and `onValueChange`.
+   */
   multiple: true;
   /** Controlled selected values. */
   values?: readonly string[];
   /** Initial selected values for uncontrolled usage. */
   defaultValues?: readonly string[];
+  /** Called with all the selected values, when `applyOn` says. */
   onValuesChange?: (values: string[]) => void;
   /**
    * When `onValuesChange` is called. `change` (the default) is at each press,

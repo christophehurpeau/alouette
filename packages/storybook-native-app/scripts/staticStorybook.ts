@@ -130,7 +130,9 @@ export function startStaticServer(staticDir: string): Promise<http.Server> {
       .pipe(response);
   });
   return new Promise((resolve) => {
-    server.listen(0, "127.0.0.1", () => resolve(server));
+    server.listen(0, "127.0.0.1", () => {
+      resolve(server);
+    });
   });
 }
 

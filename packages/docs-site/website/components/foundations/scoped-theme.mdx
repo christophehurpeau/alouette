@@ -1,0 +1,43 @@
+---
+title: ScopedTheme
+description: Apply a light, dark or system theme to a part of an app, and read the current one.
+---
+
+import scopedThemeProps from "../../../generated/props/alouette/ui/containers/ScopedTheme.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScopedThemeExample } from "../../../src/examples/foundations/ScopedThemeExample.tsx";
+
+# ScopedTheme
+
+Applies a theme to everything inside. Use it for the color mode the user chose,
+around the app. To set an accent, use [AccentScope](./accent-scope.mdx).
+
+<Example bare>
+  <ScopedThemeExample />
+</Example>
+
+```tsx file="../../../src/examples/foundations/ScopedThemeExample.tsx"
+
+```
+
+Pass the stored preference as it is, `"system"` included. Do not resolve it first
+with a hook: a prerendered page would flash
+([Theming](../../guides/theming.md)).
+
+## Hooks
+
+For what needs the mode in JavaScript, such as the style of a status bar.
+Everything else takes its colors from classes.
+
+- `useCurrentMode()`: the mode applied here, `"light"` or `"dark"`.
+- `useCurrentTheme()`: the theme applied here, with its accent: `"dark_brand"`.
+- `useResolvedColorMode(preference)`: the mode a stored preference
+  resolves to.
+- `useSystemColorMode()`: the mode of the system.
+
+On web, `"system"` reads as `"light"` until the page is hydrated.
+
+## Props
+
+<PropsTable components={scopedThemeProps} name="ScopedTheme" />

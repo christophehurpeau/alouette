@@ -7,7 +7,11 @@ import {
 import { useRadioContext } from "./RadioContext";
 
 export interface RadioButtonProps {
+  /** The group's `value` once this option is selected. */
   value: string;
+  /**
+   * The visible text, and the accessible name. In an icon group, the name only.
+   */
   label: string;
   /** Leading icon, and the only visible content in an icon group. */
   icon?: SVGIconElement;

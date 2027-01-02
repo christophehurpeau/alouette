@@ -253,7 +253,7 @@ export default {
   component: FormFieldArray,
   parameters: {
     componentSubtitle:
-      "A repeatable list of object fields backed by react-hook-form's useFieldArray. Must be used inside <Form>. Owns only the array label, the indented grouping, and add/remove buttons — `render` composes each item's own FormField(s) from the item path, so it stays agnostic about what an item contains.",
+      "A repeatable list backed by react-hook-form's useFieldArray, of objects or raw values. Must be used inside <Form>. It renders the array label and the add and remove buttons; `render` draws the fields of one item from its path.",
   },
 } satisfies Meta<typeof FormFieldArray>;
 

@@ -1,0 +1,49 @@
+---
+title: InputText
+description: Type a line of text, with the keyboard and the autocomplete of its mode.
+---
+
+import inputTextProps from "../../../generated/props/alouette/ui/inputs/InputText.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { InputTextExample } from "../../../src/examples/inputs/InputTextExample.tsx";
+
+# InputText
+
+For a text on one line. Use the field made for the value when there is one:
+[TextArea](../inputs/text-area.mdx),
+[InputPassword](../inputs/input-password.mdx),
+[InputSearch](../inputs/input-search.mdx),
+[InputCode](../inputs/input-code.mdx),
+[InputNumber](../inputs/input-number.mdx), [InputDate](../inputs/input-date.mdx) or
+[InputTime](../inputs/input-time.mdx).
+
+<Example>
+  <InputTextExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/InputTextExample.tsx"
+
+```
+
+Pass `mode` rather than `keyboardType` or `inputMode`, and `disabled`, never
+`editable={false}`. It also takes the props of the `TextInput` of React Native.
+
+It draws no label and no error message: in a form, they come from
+[FormField](../forms/form-field.mdx).
+
+## Slots
+
+`startSlot` and `endSlot` take an `Icon`, or an `IconButton` with `variant="soft"`
+and `size="sm"`, never a text.
+
+```tsx
+<InputText
+  aria-label="City"
+  startSlot={<Icon icon={<MapPinRegularIcon />} className="text-muted" />}
+/>
+```
+
+## Props
+
+<PropsTable components={inputTextProps} name="InputText" />

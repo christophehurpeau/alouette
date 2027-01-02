@@ -35,12 +35,20 @@ const anchoredPanelWidth = 280;
 export type PopoverCloseReason = "escape" | "outsidePress";
 
 export interface PopoverProps {
+  /**
+   * Controlled: the popover never closes by itself, it asks to through
+   * `onClose`.
+   */
   open: boolean;
+  /**
+   * The user backed out (`escape`) or pressed beside the content
+   * (`outsidePress`): set `open` to `false`.
+   */
   onClose: (reason: PopoverCloseReason) => void;
   /**
    * The popover is anchored under this element and matches its width. Native
    * ignores it and presents an overlay instead, because a `Modal` resigns the
-   * keyboard of whatever is behind it — an anchored dropdown over a focused
+   * keyboard of whatever is behind it: an anchored dropdown over a focused
    * input is not something the platform can render. Web falls back to the same
    * overlay when no anchor is given.
    */
@@ -55,11 +63,10 @@ export interface PopoverProps {
    */
   anchorRect?: EdgeRect;
   /**
-   * Which edge of the anchor the panel lines up with, across {@link side}: its
-   * left (`start`) or right (`end`) edge below or above it, its top (`start`)
-   * or bottom (`end`) edge beside it, or its middle (`center`). Anchored web only, like
-   * {@link anchorRef} — `end` is what a menu hanging off a small trigger near
-   * the right edge needs.
+   * Which edge of the anchor the panel lines up with, across `side`: its left
+   * (`start`) or right (`end`) edge below or above it, its top (`start`) or
+   * bottom (`end`) edge beside it, or its middle (`center`). `end` is what a menu hanging off a small
+   * trigger near the right edge needs. Anchored web only, like `anchorRef`.
    */
   align?: "center" | "end" | "start";
   /**
@@ -77,10 +84,10 @@ export interface PopoverProps {
    * the bottom of the viewport (a sidebar's account row), where a panel below
    * would open off-screen; `left` or `right` beside it, for a trigger in a
    * vertical strip pinned to an edge of the screen. Beside the anchor, the
-   * panel is never wider than the room left on that side and slides
-   * vertically back inside the viewport. The side is not flipped when it
-   * lacks room: the caller picks it. Anchored web only — native presents the
-   * same overlay whatever the side.
+   * panel is never wider than the room left on that side and slides vertically
+   * back inside the viewport. The side is not flipped when it lacks room: the
+   * caller picks it. Anchored web only: native presents the same overlay
+   * whatever the side.
    */
   side?: "bottom" | "left" | "right" | "top";
   /**
@@ -90,6 +97,7 @@ export interface PopoverProps {
    * not change while it is open.
    */
   placement?: "center" | "top";
+  /** Accent of the content. Defaults to the one around the popover. */
   accent?: PortalAccentScopeProps["accent"];
   /**
    * Names the content, which then takes the `dialog` role: a name is only

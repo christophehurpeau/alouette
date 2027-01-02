@@ -52,6 +52,10 @@ export interface ToolbarProps extends Omit<
 > {
   /** What the controls act on: "Formatting", "Selected deployments". */
   "aria-label": string;
+  /**
+   * Defaults to `horizontal`, which scrolls when it lacks room; a `vertical`
+   * bar does not.
+   */
   orientation?: ToolbarOrientation;
 }
 

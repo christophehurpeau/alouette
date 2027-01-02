@@ -25,7 +25,7 @@ const appSidebarAccountVariants = tv({
 export interface AppSidebarAccountProps {
   /** Account name: drives the initials and labels the trigger. */
   name: string;
-  /** Second line under the name — the email, the role. */
+  /** Second line under the name: the email, the role. */
   description?: string;
   /** Replaces the initials in the disc. */
   icon?: SVGIconElement;
@@ -33,7 +33,7 @@ export interface AppSidebarAccountProps {
    * an accent scope. */
   accent?: Accent;
   /**
-   * Rendered above the items — typically the `ColorModePicker`, the identity
+   * Rendered above the items, typically the `ColorModePicker`, the identity
    * being on the row already. A press there leaves the menu open.
    */
   header?: ReactNode;

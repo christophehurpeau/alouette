@@ -58,10 +58,10 @@ type DisclosureVariantProps = VariantProps<typeof disclosureVariants>;
 
 export interface DisclosureProps {
   /**
-   * The trigger's text, which stays visible in both states. Inline text
-   * content only — strings and nested `Text` / `Code` runs — as it renders
-   * inside a `Text` and names the trigger: never a link or another pressable
-   * (an interactive element inside a button). Content without text needs an
+   * The trigger's text, which stays visible in both states. Inline text content
+   * only, strings and nested `Text` / `Code` runs, as it renders inside a
+   * `Text` and names the trigger: never a link or another pressable (an
+   * interactive element inside a button). Content without text needs an
    * `aria-label`.
    */
   label: ReactNode;
@@ -86,17 +86,21 @@ export interface DisclosureProps {
    */
   guide?: boolean;
   children: ReactNode;
+  /** Controlled state. */
   expanded?: boolean;
+  /** Initial state for uncontrolled usage. Collapsed by default. */
   defaultExpanded?: boolean;
+  /** Called with the state the press asks for. */
   onExpandedChange?: (expanded: boolean) => void;
+  /** Disables the trigger: the content stays as it is, open or not. */
   disabled?: boolean;
   className?: string;
 }
 
 /**
- * A caret row that shows or hides the content below it — the WAI-ARIA
- * disclosure pattern. The content mounts only while expanded and animates with
- * the `disclose-*` tokens.
+ * A caret row that shows or hides the content below it, the WAI-ARIA disclosure
+ * pattern. The content mounts only while expanded and animates with the
+ * `disclose-*` tokens.
  */
 export function Disclosure({
   label,

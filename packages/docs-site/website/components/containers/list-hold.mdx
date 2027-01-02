@@ -1,0 +1,79 @@
+---
+title: ListHoldScope
+description: Keep a list updated in real time still while the user is about to press a row.
+---
+
+import heldListItemProps from "../../../generated/props/alouette/ui/containers/HeldListItem.json";
+import listHoldScopeProps from "../../../generated/props/alouette/ui/containers/ListHoldScope.json";
+import pendingUpdatesNoticeProps from "../../../generated/props/alouette/ui/containers/PendingUpdatesNotice.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ListHoldExample } from "../../../src/examples/containers/ListHoldExample.tsx";
+
+# ListHoldScope
+
+Stops a list updated in real time from moving while the pointer, a touch or the
+keyboard focus is in it, so that the user presses the intended row. For a list
+which changes only when the user acts, use [PresenceList](./presence.mdx).
+
+Press the button, then hold the pointer over the list: the message waits behind
+a notice.
+
+<Example bare>
+  <ListHoldExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/ListHoldExample.tsx"
+
+```
+
+- `ListHoldScope` goes around the lists, and shows the notice.
+- `useHeldList` gives the rows to render. Call it in a component inside the scope.
+- `HeldListItem` goes around each row, keyed by `entry.key`.
+
+Columns and groups, urgent rows, the text of the notice:
+[Live lists](../../guides/live-lists.md).
+
+## Hooks
+
+- `useHeldList(params)`: the entries to render, each with its `key`, `item`,
+  `placement` and `status`. For every list of the scope.
+- `useHoldWhile(active)`: holds the lists while `active`. For an overlay of your
+  own.
+- `useListHold()`: `held`, to show that the list is held, and `flush()`, to apply
+  the pending changes from your code.
+- `useReportGesture()`: a function which applies the pending changes of every
+  scope. For a keyboard shortcut, or a pressable which is not one of alouette's.
+
+`useHeldList` takes `items`, `keyOf`, and optionally `placementOf` (the group of a
+row, held with its order) and `isUrgent` (counted apart in the notice).
+
+## Without the components
+
+- `holdList(params)`: the entries of a held list, and its `pending` changes
+  (`added`, `removed`, `moved`, `urgent`). A pure function, without React.
+- `applyList(params)`: the entries once the changes are applied.
+- `listHoldTimingsMs`: `release`, the delay between the end of a hold and the
+  update; `settle`, how long presses are ignored after rows moved;
+  `afterGesture`, how long changes apply at once after a gesture. For a test
+  which waits for them.
+
+## Props
+
+### ListHoldScope
+
+<PropsTable components={listHoldScopeProps} name="ListHoldScope" />
+
+### HeldListItem
+
+<PropsTable components={heldListItemProps} name="HeldListItem" />
+
+### PendingUpdatesNotice
+
+The notice alone, to place it yourself. Render it even when `count` is 0, or a
+screen reader misses the first update.
+
+<PropsTable
+  components={pendingUpdatesNoticeProps}
+  name="PendingUpdatesNotice"
+/>

@@ -42,12 +42,19 @@ export type CodeBlockVariant = NonNullable<CodeBlockVariantProps["variant"]>;
 
 export interface CodeBlockProps extends CodeBlockVariantProps {
   /**
+   * Wraps long lines rather than scrolling them, for content read end to end (a
+   * shell command). Line breaks and indentation are kept.
+   */
+  wrap?: CodeBlockVariantProps["wrap"];
+  /** Size of the code: `md` (the default) is 14px, `sm` 12px. */
+  size?: CodeBlockVariantProps["size"];
+  /**
    * "lowered" (default) is an inset track, for a block on the screen. Use
    * "flat" when the block sits inside a raised surface (a `surface` card, a
    * Modal): no inset shadow, the card's own ground under a hairline.
    */
   variant?: CodeBlockVariant;
-  /** Label above the code — typically a file name or a language. */
+  /** Label above the code, typically a file name or a language. */
   title?: ReactNode;
   className?: string;
   children?: ReactNode;
@@ -55,12 +62,10 @@ export interface CodeBlockProps extends CodeBlockVariantProps {
 
 /**
  * A block of code on the lowered layer: an inset track holding mono text that
- * scrolls horizontally rather than wrapping. `variant="flat"` lays it flush
- * inside a raised surface instead. Display-only — never wrap it in a
- * pressable to make it copyable, put an IconButton beside it instead.
- *
- * `wrap` wraps long lines instead, for content read end to end rather than
- * scanned by column — a shell command. Line breaks and indentation are kept.
+ * scrolls horizontally rather than wrapping, unless `wrap` is set.
+ * `variant="flat"` lays it flush inside a raised surface instead. Display-only:
+ * never wrap it in a pressable to make it copyable, put an IconButton beside it
+ * instead.
  *
  * `role="code"` renders a `<code>` element on web; native keeps a plain Text.
  */

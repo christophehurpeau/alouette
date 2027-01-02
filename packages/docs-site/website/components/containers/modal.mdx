@@ -1,0 +1,32 @@
+---
+title: Modal
+description: A dialog above the screen, with a title, a scrolling body and a footer. Usage and props of the alouette Modal.
+---
+
+import modalProps from "../../../generated/props/alouette/ui/containers/Modal.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ModalExample } from "../../../src/examples/containers/ModalExample.tsx";
+
+# Modal
+
+A dialog above the screen. For a confirmation or an acknowledgement, use
+[AlertDialog](./alert-dialog.mdx). For a panel opened from a button, use
+[Popover](./popover.mdx).
+
+<Example>
+  <ModalExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/ModalExample.tsx"
+
+```
+
+The actions ending the dialog go in `footer`, in a
+[DecisionBar](../actions/decision-bar.mdx). The body scrolls by itself: put no
+`ScrollView` in it. Header actions and the `full` size:
+[Dialogs](../../guides/dialogs.md).
+
+## Props
+
+<PropsTable components={modalProps} name="Modal" />

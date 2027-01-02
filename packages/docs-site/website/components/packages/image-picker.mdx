@@ -1,0 +1,52 @@
+---
+title: ImagePicker
+description: Take images from the user, shown as thumbnails.
+---
+
+import * as ImagePickerStories from "../../../../alouette-files/src/ImagePicker.stories.tsx";
+import imagePickerProps from "../../../generated/props/alouette-files/ImagePicker.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { ImagePickerExample } from "../../../src/examples/packages/ImagePickerExample.tsx";
+
+# ImagePicker
+
+Takes images from the photo library on native, from the file dialog or a drop on
+web, and shows them as thumbnails. For other files, use
+[FileInput](./file-input.mdx).
+
+```bash
+npm install alouette-files
+npx expo install expo-image-picker # iOS and Android
+```
+
+Then add its `@source` to the CSS of the app:
+[Setup](../../guides/files.md#setup).
+
+<Example bare>
+  <ImagePickerExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/ImagePickerExample.tsx"
+
+```
+
+## Permissions
+
+It asks for none, but the plugin of `expo-image-picker` declares some. Turn them off
+in [the config of the app](../../guides/files.md#setup).
+
+## Upload
+
+The field uploads nothing. A file just picked is in `file` on web, in `uri` on
+native. To send the files, or show those already stored:
+[Sending the files](../../guides/files.md#sending-the-files).
+
+## Variants
+
+<StoryExample stories={ImagePickerStories} name="ImagePickerVariantsStory" />
+
+## Props
+
+<PropsTable components={imagePickerProps} name="ImagePicker" />

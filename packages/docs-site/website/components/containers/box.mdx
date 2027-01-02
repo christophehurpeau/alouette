@@ -1,0 +1,65 @@
+---
+title: Box
+description: A themed View, and the surface classes which make it a card. InteractiveBox, SafeAreaBox and their props.
+---
+
+import boxProps from "../../../generated/props/alouette/ui/containers/Box.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { BoxExample } from "../../../src/examples/containers/BoxExample.tsx";
+import { SurfacesExample } from "../../../src/examples/containers/SurfacesExample.tsx";
+
+# Box
+
+A `View` whose `accent` also applies to its content. With the `surface` class, it
+is a card. For a row or a column, use `View`.
+
+<Example bare>
+  <BoxExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/BoxExample.tsx"
+
+```
+
+## Surfaces
+
+<Example bare>
+  <SurfacesExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/SurfacesExample.tsx"
+
+```
+
+Which one to use, the sizes, and what never goes inside a card:
+[Layout](../../guides/layout.md).
+
+## InteractiveBox
+
+A pressable with the press, disabled and focus styles, but no ground. Use it only
+for a component with a look of its own. For a pressable card, use
+[PressableBox](../actions/pressable-box.mdx).
+
+## SafeAreaBox
+
+A `Box` padded by the safe-area insets of the device, which are 0 on web.
+`ScreenScrollView` and the lists of a screen already apply them:
+[Safe area](../foundations/safe-area.mdx).
+
+## Props
+
+### Box
+
+<PropsTable components={boxProps} name="Box" />
+
+`SafeAreaBox` takes the same props, without `style`.
+
+### InteractiveBox
+
+The props of a react-native `Pressable`, and:
+
+| Prop                      | Type                 | Description                                                                                   |
+| ------------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
+| `withFocusVisibleOutline` | `boolean \| "inset"` | The ring of the keyboard focus: outside, `"inset"` when the parent clips it, `false` for none |
+| `withPressEffect`         | `boolean`            | Drops the box by one pixel while pressed, `true` by default                                   |

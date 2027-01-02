@@ -1,12 +1,6 @@
-import {
-  type MouseEvent,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "../../core/ReducedMotionContext";
+import { isModifiedPress } from "./isModifiedPress";
 import { createScrollSpy } from "./scrollSpy.web";
 import type {
   SectionNavigation,
@@ -66,9 +60,7 @@ export function useSectionNavigation({
     () => ({
       addSection: spy.addSection,
       pressSection: ({ id, href, event, onPress }) => {
-        const { ctrlKey, metaKey, shiftKey } = event as unknown as MouseEvent;
-        // The browser opens the link in another tab or window.
-        if (ctrlKey || metaKey || shiftKey) return false;
+        if (isModifiedPress(event)) return false;
 
         onPress?.(event);
         if (event.isDefaultPrevented()) return false;

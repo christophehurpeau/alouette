@@ -1,0 +1,48 @@
+---
+title: SheetWithTabs
+description: Panels beside a screen, one at a time, in a sheet that folds to its tabs.
+---
+
+import sheetWithTabsProps from "../../../generated/props/alouette/ui/layout/SheetWithTabs.json";
+import sheetTabProps from "../../../generated/props/alouette/ui/layout/SheetTab.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { SheetWithTabsExample } from "../../../src/examples/layout/SheetWithTabsExample.tsx";
+
+# SheetWithTabs
+
+The panels the user opens beside a screen without leaving it: files, notes,
+details. Pressing the open tab folds the sheet: only its tabs stay.
+
+For the views of one screen, use [Tabs](../navigation/tabs.mdx). On a phone, show the
+panel as a screen of its own.
+
+<Example bare>
+  <SheetWithTabsExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/SheetWithTabsExample.tsx"
+
+```
+
+## Labels, rows and links
+
+`variant="label"` shows the text of the tabs. `side="top"` puts them in a row over the
+sheet, `side="left"` in the other column. With `navigation`, the tabs are links, each
+with its `href`, and the sheet holds the page: [examples](../../details/app-shell-sheet-with-tabs.md).
+
+## The row around it
+
+Open or folded, the row stays `bg-lowered`, with the screen as a raised panel on it.
+The width of the sheet and its content:
+[The panels beside a screen](../../guides/app-shell.md#sheetwithtabs--the-panels-beside-a-screen).
+
+## Props
+
+### SheetWithTabs
+
+<PropsTable components={sheetWithTabsProps} name="SheetWithTabs" />
+
+### SheetTab
+
+<PropsTable components={sheetTabProps} name="SheetTab" />

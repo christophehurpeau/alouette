@@ -1,0 +1,39 @@
+---
+title: ReorderableList
+description: A list the user puts in order, by dragging its rows or with buttons.
+---
+
+import reorderableListProps from "../../../generated/props/alouette-dnd/ReorderableList.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ReorderableListExample } from "../../../src/examples/packages/ReorderableListExample.tsx";
+
+# ReorderableList
+
+A list the user puts in order: rows are dragged by their handle on web, and
+moved by buttons on every platform.
+
+```bash
+npm install alouette-dnd
+```
+
+Then add its `@source` to the CSS of the app:
+[Setup](../../guides/dnd.md#setup).
+
+<Example bare>
+  <ReorderableListExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/ReorderableListExample.tsx"
+
+```
+
+## Keys and filtered lists
+
+`getKey` returns the id of the item, never its index. `onReorder` only returns the items
+the list was given: merge a filtered list into the whole one:
+[Common mistakes](../../guides/dnd.md#common-mistakes).
+
+## Props
+
+<PropsTable components={reorderableListProps} name="ReorderableList" />

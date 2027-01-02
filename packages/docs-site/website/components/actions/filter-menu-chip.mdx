@@ -1,0 +1,39 @@
+---
+title: FilterMenuChip
+description: "The trigger of the menu of a filter: its label over the value it is set to."
+---
+
+import * as FilterMenuChipStories from "../../../../alouette/src/ui/actions/FilterMenuChip.stories.tsx";
+import filterMenuChipProps from "../../../generated/props/alouette/ui/actions/FilterMenuChip.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { FilterMenuChipExample } from "../../../src/examples/actions/FilterMenuChipExample.tsx";
+
+# FilterMenuChip
+
+One filter of a list: it opens a [Menu](./menu.mdx) of `checked` items. For a
+filter which is only on or off, use `CheckboxButton`.
+
+<Example>
+  <FilterMenuChipExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/FilterMenuChipExample.tsx"
+
+```
+
+Clear the filter with an "Any" item in its menu, not with a button in the chip.
+
+## A row of filters
+
+"Clear" is a neutral `soft` button after the chips.
+
+<StoryExample
+  stories={FilterMenuChipStories}
+  name="FilterMenuChipPreviewStory"
+/>
+
+## Props
+
+<PropsTable components={filterMenuChipProps} name="FilterMenuChip" />

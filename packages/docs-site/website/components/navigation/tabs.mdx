@@ -1,0 +1,44 @@
+---
+title: Tabs
+description: Switch between views of the same screen.
+---
+
+import tabsProps from "../../../generated/props/alouette/ui/navigation/Tabs.json";
+import tabProps from "../../../generated/props/alouette/ui/navigation/Tab.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { TabsExample } from "../../../src/examples/navigation/TabsExample.tsx";
+
+# Tabs
+
+Switches between views of the same screen. Between routes, use
+[NavBar](../navigation/nav-bar.mdx). For a value of a form, use
+[RadioButton](../inputs/radio-button.mdx).
+
+<Example>
+  <TabsExample />
+</Example>
+
+```tsx file="../../../src/examples/navigation/TabsExample.tsx"
+
+```
+
+## The panel
+
+`Tabs` renders no panel. Render the view yourself, and tie it to its tab with
+`id`, `aria-controls` and `aria-labelledby`, as above.
+
+## Icon only
+
+`variant="icon"` shows the icons alone:
+[Icon-only pill](../../guides/navigation.md#icon-only-pill).
+
+## Props
+
+### Tabs
+
+<PropsTable components={tabsProps} name="Tabs" />
+
+### Tab
+
+<PropsTable components={tabProps} name="Tab" />

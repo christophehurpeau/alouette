@@ -1,0 +1,29 @@
+---
+title: ConnectionState
+description: A banner showing that the connection is lost, then back.
+---
+
+import connectionStateProps from "../../../generated/props/alouette/ui/feedback/ConnectionState.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ConnectionStateExample } from "../../../src/examples/feedback/ConnectionStateExample.tsx";
+
+# ConnectionState
+
+Shows the state of the connection at the top of a screen. It is hidden while
+`connected`, and a screen reader announces its changes.
+
+It slides in from outside its parent, which must be `relative overflow-hidden`. A
+`surface` already is `overflow-hidden`.
+
+<Example bare>
+  <ConnectionStateExample />
+</Example>
+
+```tsx file="../../../src/examples/feedback/ConnectionStateExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={connectionStateProps} name="ConnectionState" />

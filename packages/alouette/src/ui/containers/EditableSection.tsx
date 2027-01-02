@@ -9,25 +9,29 @@ import { View } from "../primitives/View";
 import { Box, type BoxProps } from "./Box";
 
 export interface EditableSectionProps extends Pick<BoxProps, "className"> {
+  /** Themes the whole section, the surface of its `className` included. */
   accent?: Accent;
   /** Heading of the section, and the label of the region for assistive tech. */
   title: string;
   /** Heading level announced for `title` (an `<h2>` on web by default). */
   titleLevel?: 2 | 3 | 4 | 5 | 6;
   /**
-   * Rendered beside the title — a Badge, or anything short. It stays out of
-   * the region's accessible name, which is the title alone.
+   * Rendered beside the title: a Badge, or anything short. It stays out of the
+   * region's accessible name, which is the title alone.
    */
   titleBadge?: ReactNode;
   /** Muted helper text under the title. */
   details?: ReactNode;
-  /** Names the edit button for assistive tech — it has no visible text. */
+  /** Names the edit button for assistive tech: it has no visible text. */
   editAriaLabel: string;
+  /** Glyph of the edit button. Defaults to a pencil. */
   editIcon?: SVGIconElement;
   /** Variant of the edit IconButton. Defaults to `tonal`, or `soft` when the
    * section has an `accent`, where a tonal ground would dissolve. */
   editIconVariant?: IconButtonProps["variant"];
+  /** Disables the edit button; the content does not change. */
   disabled?: boolean;
+  /** The edit button was pressed: open the editor. */
   onEdit: () => void;
   /** The read-only body: as many blocks as the section needs. */
   children: ReactNode;
@@ -40,8 +44,8 @@ export interface EditableSectionProps extends Pick<BoxProps, "className"> {
  * it with FormEditableSection for a react-hook-form modal, or compose your own
  * Modal from `onEdit`.
  *
- * It brings no material of its own — the caller picks it through `className`:
- * `surface` for a card, `surface lowered`, an outline, or nothing inside a
+ * It brings no material of its own. The caller picks it through `className`:
+ * `surface` for a card, `surface lowered`, `surface-flat`, or nothing inside a
  * container that already has one.
  */
 export function EditableSection({

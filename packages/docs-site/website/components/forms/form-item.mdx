@@ -1,0 +1,35 @@
+---
+title: FormItem
+description: A label, a help text and an error around one input, without a form library.
+---
+
+import * as FormItemStories from "../../../../alouette/src/ui/forms/FormItem.stories.tsx";
+import formItemProps from "../../../generated/props/alouette/ui/forms/FormItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { FormItemExample } from "../../../src/examples/forms/FormItemExample.tsx";
+
+# FormItem
+
+Puts a label, a help text and an error around one input. In a
+[Form](../forms/form.mdx), use [FormField](../forms/form-field.mdx), which fills
+it from the state of the form.
+
+Wire every parameter of `render` to the input, and focus it in `onLabelPress`.
+
+<Example>
+  <FormItemExample />
+</Example>
+
+```tsx file="../../../src/examples/forms/FormItemExample.tsx"
+
+```
+
+## Variants
+
+<StoryExample stories={FormItemStories} name="Variants" />
+
+## Props
+
+<PropsTable components={formItemProps} name="FormItem" />

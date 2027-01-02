@@ -1,0 +1,46 @@
+---
+title: Checkbox
+description: Check one or several options of a form, with CheckboxGroup and Checkbox.
+---
+
+import checkboxGroupProps from "../../../generated/props/alouette/ui/inputs/CheckboxGroup.json";
+import checkboxProps from "../../../generated/props/alouette/ui/inputs/Checkbox.json";
+import checkboxIndicatorProps from "../../../generated/props/alouette/ui/selection/CheckboxIndicator.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { CheckboxExample } from "../../../src/examples/inputs/CheckboxExample.tsx";
+
+# Checkbox
+
+Use a `CheckboxGroup` for several options of one question, and a `Checkbox` alone
+for an answer sent with a form. For a setting applied at once, use
+[Switch](../inputs/switch.mdx). For options that need a description, use
+[CheckboxCard](../inputs/checkbox-card.mdx).
+
+<Example>
+  <CheckboxExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/CheckboxExample.tsx"
+
+```
+
+## Content a label cannot hold
+
+`CheckboxIndicator` draws the box alone, for a row whose content holds a link or
+formatted text. You write the pressable around it:
+[Choice inputs](../../details/inputs-choice-inputs.md).
+
+## Props
+
+### CheckboxGroup
+
+<PropsTable components={checkboxGroupProps} name="CheckboxGroup" />
+
+### Checkbox
+
+<PropsTable components={checkboxProps} name="Checkbox" />
+
+### CheckboxIndicator
+
+<PropsTable components={checkboxIndicatorProps} name="CheckboxIndicator" />

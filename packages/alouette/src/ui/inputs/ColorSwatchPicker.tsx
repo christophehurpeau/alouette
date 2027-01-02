@@ -18,7 +18,6 @@ import {
 /** No `accent`: the swatches are the only colors the group shows. */
 export interface ColorSwatchPickerProps
   extends Omit<SelectionGroupProps, "accent">, SelectionFieldProps {
-  "aria-label"?: string;
   /** Layout only: the swatches wrap in the width the group is given. */
   className?: string;
 }

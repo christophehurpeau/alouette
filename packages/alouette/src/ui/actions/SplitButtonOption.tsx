@@ -3,6 +3,7 @@ import { MenuItem } from "./MenuItem";
 import { useSplitButtonContext } from "./SplitButtonContext";
 
 export interface SplitButtonOptionProps {
+  /** Identifies the option, and what `onPress` receives once it is selected. */
   value: string;
   /** The row's label, and the main button's text while it is selected. */
   label: string;
@@ -12,8 +13,8 @@ export interface SplitButtonOptionProps {
 }
 
 /**
- * One action of a {@link SplitButton}. Pressing it in the menu makes it the
- * main button's action without running it.
+ * One action of a `SplitButton`. Pressing it in the menu makes it the main
+ * button's action without running it.
  */
 export function SplitButtonOption({
   value,

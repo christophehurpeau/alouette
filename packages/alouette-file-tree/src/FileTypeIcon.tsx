@@ -50,6 +50,7 @@ const glyphs: Record<FileKind, SVGIconElement> = {
 export interface FileTypeIconProps {
   /** Only the path counts: the file is not read. */
   path: string;
+  /** Square size in px. Defaults to 16. */
   size?: number;
 }
 

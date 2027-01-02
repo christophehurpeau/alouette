@@ -1,0 +1,37 @@
+---
+title: CodeBlock
+description: Lines of code, on the screen or in a card.
+---
+
+import * as CodeBlockStories from "../../../../alouette/src/ui/data/CodeBlock.stories.tsx";
+import codeBlockProps from "../../../generated/props/alouette/ui/data/CodeBlock.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { CodeBlockExample } from "../../../src/examples/data/CodeBlockExample.tsx";
+
+# CodeBlock
+
+Shows lines of code. For a fragment inside a sentence, use [`Code`](./code.mdx).
+To edit code, use `CodeEditor` of `alouette-editor`.
+
+It is display only. Put a copy button beside it, never a pressable around it.
+
+<Example bare>
+  <CodeBlockExample />
+</Example>
+
+```tsx file="../../../src/examples/data/CodeBlockExample.tsx"
+
+```
+
+## Variants
+
+In a card or a `Modal`, use `variant="flat"`. When to wrap the long lines:
+[Code and quotes](../../details/data-code-and-quotes.md).
+
+<StoryExample stories={CodeBlockStories} name="CodeBlockVariantsStory" />
+
+## Props
+
+<PropsTable components={codeBlockProps} name="CodeBlock" />

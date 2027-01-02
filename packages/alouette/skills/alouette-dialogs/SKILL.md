@@ -62,7 +62,7 @@ function Example() {
 `title` is **required**: it is the visible heading and the accessible name (there
 is no `aria-label`). Use `hideCloseButton` to drop the corner close button (the
 modal stays dismissible), `role="alertdialog"` for an interruption that requires
-an explicit response.
+an explicit response. Without an `accent`, the modal takes the one around it.
 
 The header and the `footer` stay put while the body scrolls: don't rebuild that
 with an absolutely-positioned bar or a scroll listener.
@@ -335,29 +335,6 @@ Correct:
 ```
 
 A row placed in `children` scrolls away with the body.
-
-### MEDIUM Wrapping the Modal element in AccentScope
-
-Wrong:
-
-```tsx
-<AccentScope accent="danger">
-  <Modal visible={open} onClose={close} title="Delete project">
-    …
-  </Modal>
-</AccentScope>
-```
-
-Correct:
-
-```tsx
-<Modal accent="danger" visible={open} onClose={close} title="Delete project">
-  …
-</Modal>
-```
-
-The panel renders through a portal, so a surrounding scope never reaches it. For
-another portalled overlay: `PortalAccentScope` (alouette-theming).
 
 ### HIGH Building a confirmation out of a raw Modal
 

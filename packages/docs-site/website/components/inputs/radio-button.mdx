@@ -1,0 +1,51 @@
+---
+title: RadioButton
+description: Pick one of 2 to 4 short options, such as a period or a view.
+---
+
+import radioButtonGroupProps from "../../../generated/props/alouette/ui/inputs/RadioButtonGroup.json";
+import radioButtonProps from "../../../generated/props/alouette/ui/inputs/RadioButton.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { RadioButtonExample } from "../../../src/examples/inputs/RadioButtonExample.tsx";
+import { RadioButtonIconsExample } from "../../../src/examples/inputs/RadioButtonIconsExample.tsx";
+
+# RadioButton
+
+For a form value or a setting. To switch between views, use
+[Tabs](../navigation/tabs.mdx). To move between routes, use
+[NavBar](../navigation/nav-bar.mdx). For longer options, use [Radio](../inputs/radio.mdx).
+
+<Example>
+  <RadioButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/RadioButtonExample.tsx"
+
+```
+
+## Icons only
+
+`variant="icon"` shows the `icon` of each option. The `label` is its accessible
+name.
+
+<Example>
+  <RadioButtonIconsExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/RadioButtonIconsExample.tsx"
+
+```
+
+For the light and dark modes, use
+[ColorModePicker](../inputs/color-mode-picker.mdx).
+
+## Props
+
+### RadioButtonGroup
+
+<PropsTable components={radioButtonGroupProps} name="RadioButtonGroup" />
+
+### RadioButton
+
+<PropsTable components={radioButtonProps} name="RadioButton" />

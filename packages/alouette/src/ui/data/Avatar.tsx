@@ -66,12 +66,22 @@ function initialsFromName(name: string): string {
 }
 
 export interface AvatarProps extends AvatarVariantProps {
+  /** Diameter: `sm` 28px, `md` 32px (the default), `lg` 40px. */
+  size?: AvatarVariantProps["size"];
+  /** `circle` (the default), or `square` for a group among people. */
+  shape?: AvatarVariantProps["shape"];
   /**
-   * Rendered as up to two initials, unless {@link icon} or {@link image}
-   * replaces them. Names the avatar for assistive tech, which announces it as
-   * an image; without it, the avatar is decorative.
+   * Fill of the disc: the `emphasis` color (`solid`, the default) or the
+   * `enabled` one.
+   */
+  variant?: AvatarVariantProps["variant"];
+  /**
+   * Rendered as up to two initials, unless `icon` or `image` replaces them.
+   * Names the avatar for assistive tech, which announces it as an image;
+   * without it, the avatar is decorative.
    */
   name?: string;
+  /** In place of the initials. */
   icon?: SVGIconElement;
   /**
    * An `AvatarImage`, the picture of the person or account, in place of the
@@ -88,7 +98,7 @@ export interface AvatarProps extends AvatarVariantProps {
  * Accent disc standing for a person or an account: their picture, their
  * initials, or an icon. `shape="square"` stands for a group (a team, an
  * organisation) among people.
- * Display-only — a pressable one is a `PressableBox` wrapped around it.
+ * Display-only: a pressable one is a `PressableBox` around it.
  */
 export function Avatar({
   name,

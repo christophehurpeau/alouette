@@ -1,0 +1,37 @@
+---
+title: Breadcrumbs
+description: The path to the current page, each ancestor a link.
+---
+
+import breadcrumbsProps from "../../../generated/props/alouette/ui/navigation/Breadcrumbs.json";
+import breadcrumbItemProps from "../../../generated/props/alouette/ui/navigation/BreadcrumbItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { BreadcrumbsExample } from "../../../src/examples/navigation/BreadcrumbsExample.tsx";
+
+# Breadcrumbs
+
+Shows the path to the current page, each `BreadcrumbItem` a link to an ancestor.
+The last one rendered is the current page, as plain text.
+
+<Example>
+  <BreadcrumbsExample />
+</Example>
+
+```tsx file="../../../src/examples/navigation/BreadcrumbsExample.tsx"
+
+```
+
+Pass the function of the router as `onNavigate`, or wrap each item in
+`<Link asChild>`. Without either, a press reloads the app on web and does nothing on
+native.
+
+## Props
+
+### Breadcrumbs
+
+<PropsTable components={breadcrumbsProps} name="Breadcrumbs" />
+
+### BreadcrumbItem
+
+<PropsTable components={breadcrumbItemProps} name="BreadcrumbItem" />

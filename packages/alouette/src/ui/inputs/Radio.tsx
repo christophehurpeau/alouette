@@ -7,7 +7,9 @@ import { selectionRowVariants } from "../selection/selectionRowVariants";
 import { useRadioContext } from "./RadioContext";
 
 export interface RadioProps {
+  /** The group's `value` once this option is selected. */
   value: string;
+  /** The visible text, and the accessible name. */
   label: string;
   disabled?: boolean;
   /**

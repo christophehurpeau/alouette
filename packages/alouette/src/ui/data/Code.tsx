@@ -6,10 +6,11 @@ import { webTextRole } from "../primitives/webTextRole";
 export type CodeProps = TextProps;
 
 /**
- * Inline code — a mono-family fragment tinted on the highlight layer, meant to
- * sit inside a text flow (`<Paragraph>Run <Code>pnpm build</Code> first.</Paragraph>`).
- * No size class of its own: nested inside a `Text` it inherits the surrounding
- * size, so a code fragment never breaks the line rhythm.
+ * Inline code: a mono-family fragment tinted on the highlight layer, meant to
+ * sit inside a text flow (`<Paragraph>Run <Code>pnpm build</Code>
+ * first.</Paragraph>`). No size class of its own: nested inside a `Text` it
+ * inherits the surrounding size, so a code fragment never breaks the line
+ * rhythm.
  *
  * `role="code"` renders a `<code>` element on web; native keeps a plain Text.
  */

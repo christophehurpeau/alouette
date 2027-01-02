@@ -14,16 +14,16 @@ import {
 
 export interface ScreenListSlotsProps {
   /**
-   * Top chrome scrolled with the list — typically an `AppHeader`. It owns the
+   * Top chrome scrolled with the list, typically an `AppHeader`. It owns the
    * top safe-area inset (unless a `SafeAreaScope` declares a native header over
    * the screen, which the list then clears), and the frame takes the `bar`
-   * header's ground, so a pull past the top goes on showing the bar. It sits
-   * in the content container like any list header, so that container stays
+   * header's ground, so a pull past the top goes on showing the bar. It sits in
+   * the content container like any list header, so that container stays
    * unpadded and unboxed: the rows carry their own column (`page-container`).
    */
   header?: ReactNode;
   /**
-   * Bottom chrome closing the scrolled list — a `contentinfo` bar, kept at the
+   * Bottom chrome closing the scrolled list: a `contentinfo` bar, kept at the
    * bottom of the screen when the rows are too few to reach it.
    */
   footer?: ReactNode;

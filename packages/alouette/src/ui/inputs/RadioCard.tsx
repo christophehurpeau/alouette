@@ -76,9 +76,13 @@ const radioCardVariants = tv({
 });
 
 export interface RadioCardProps {
+  /** The group's `value` once this card is selected. */
   value: string;
+  /** Title of the card, and its accessible name. */
   label: string;
+  /** Muted text under the label, which also describes the card. */
   description?: string;
+  /** Before the texts. */
   icon?: SVGIconElement;
   disabled?: boolean;
   className?: string;

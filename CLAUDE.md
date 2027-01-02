@@ -12,6 +12,7 @@ pnpm lint               # oxfmt + oxlint + ESLint
 pnpm test               # Run unit tests (vitest, from the repo root)
 pnpm -C ./packages/storybook-native-app test:e2e # Run storybook stories tests
 pnpm tsc                # TypeScript check
+pnpm --filter docs-site build # Build the documentation site, which checks its links
 ```
 
 **Never start Storybook itself** (`pnpm storybook`, `storybook dev`, `expo start`, etc.) or any other long-running dev server — verifying stories/UI in the running app is the user's job. Running the Storybook **test suite** (which executes story `play` functions headlessly) is fine and encouraged to verify story changes.
@@ -69,6 +70,7 @@ pnpm workspaces monorepo:
 - `packages/alouette-markdown` — `Markdown`, apart from the core for its parser, `@tanstack/markdown`. `src/document/` is without React: only `parseBlocks.ts` and `isLinkDefinition.ts` call the parser, and the first gives the tree of `nodes.ts`, which the components draw. The text is cut into closed blocks (`scanLines.ts`, which follows the rules of the parser and changes with them), each one a memoized `MarkdownPiece`, so a text being written parses only its last one, made presentable by `settleMarkdown.ts`. The parser gives no position in the source: `findTasks.ts` locates a task by toggling boxes and parsing again. Nothing in a text acts by itself: links, images and tasks go through the app's functions
 - `packages/alouette-icons` — Auto-generated Phosphor icons integration
 - `packages/storybook-native-app` — Development playground / documentation
+- `packages/docs-site` — The documentation site: Rspress, whose `theme/` is an application of alouette. `scripts/generate.ts` writes its guides from `packages/alouette/skills`, so a guide is edited in its skill; only `website/index.md` and `website/components/` are written by hand. Every exported component has a page, which the build checks: load the `docs-site-page` skill to write one. Its example is a file of `src/examples/`, its variants a story (`StoryExample`), its props the types and their JSDoc (`generated/props/`), so the JSDoc of a public prop is public documentation. alouette is resolved to its sources: no build needed. Every page is prerendered, so the theme must render without a DOM, and is also published in markdown: a component with no text of its own renders it under `import.meta.env.SSG_MD`. `docs-site.yml` deploys it to GitHub Pages from main
 
 ### Two Storybooks, one story set
 
@@ -373,13 +375,22 @@ an accented `tonal` button, which is why `AlertDialog`'s confirm stays `tonal`
 secondary action beside a primary one: a `Modal` footer never holds a lone
 `soft` button — a single "Close" is a plain `tonal` `<Button>`.
 
-`PressableBox` checks exactly that, on web and outside production
-(`useTonalGroundWarningRef`): an accented `tonal` pressable at rest — its own
-`accent`, or one inherited from an accented theme — whose computed ground equals
-the first opaque ground behind it logs a warning. Native has no computed style,
-so the hook is a no-op there. `PressableBox.stories.tsx`'s `TonalGroundWarning`
-asserts it fires on an accented surface and not on a neutral pressable or a
-`bg-highlight` ground.
+`useGroundWarningRef` (`core/`) warns of exactly that, on web and outside
+production: native has no computed style, so the hook is a no-op there. It
+compares computed grounds as the element mounts, or once its entrance is over,
+and says nothing of a hidden one:
+
+- a `tonal` `PressableBox` at rest on its own ground (`TonalGroundWarning` in
+  `PressableBox.stories.tsx`);
+- a `SegmentedBar` on a `lowered` ground, where its track dissolves
+  (`TrackGroundWarning` in `NavBar.stories.tsx`);
+- the selected row of a `SidebarNav` on a `bg-highlight` panel
+  (`SelectedRowGroundWarning` in `SidebarNav.stories.tsx`);
+- a `lowered` `Box` (so a default `CodeBlock`) inside a raised surface: `lowered`
+  goes on the screen, `surface-flat` in a card or a dialog
+  (`LoweredPanelWarning` in `Surface.stories.tsx`). A `screen` or `lowered`
+  ground in between ends the search. The track of a control is its own
+  material: `SegmentedBar` is not a `Box` for that reason.
 
 `accent="neutral"` is accepted by `Button`, `IconButton`, `PressableBox`,
 `PressableListItem` and `CircularProgress`, on top of the scope components. It
@@ -497,7 +508,7 @@ and checkbox is 44px comfortable, 36px compact, menu included.
 When a control's segment should _look_ shorter than its control height, keep the
 full height on the tap target and shrink only the visible chip inside it — don't
 shrink the pressable. `SegmentedBar` / `SegmentedItem` (`src/ui/selection/`) implement this
-with a `surface lowered` `Box` as the in-flow flex container: the lowered surface
+with a `surface lowered` `View` as the in-flow flex container: the lowered surface
 is a real `control-md` bar with **zero vertical padding** (`py-0` overriding the
 `surface` padding, `min-h-control-md`), so each item pressable (`min-h-control-md`)
 fills the full height as the tap target, and centers a shorter visible chip

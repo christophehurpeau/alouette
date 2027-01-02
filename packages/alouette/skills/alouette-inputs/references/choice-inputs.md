@@ -385,6 +385,10 @@ By default it has two chips, `system` being a lock on the one it resolves to;
 `variant="with-system"` gives `system` its own. Translate it with `lightLabel`,
 `darkLabel`, `systemLabel`, `followingSystemLabel` and `aria-label`.
 
+Never put it on a `lowered` ground, such as an `AppSidebar`: its track is that same
+ground. Use a `Select` `variant="tonal"` there
+(alouette-app-shell/references/app-sidebar-layout.md).
+
 ## ColorSwatchPicker
 
 One color among a fixed set: the color of a label, a calendar or a project, or the

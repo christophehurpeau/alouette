@@ -1,0 +1,59 @@
+---
+title: Markdown
+description: Show a markdown text, also while it is being written.
+---
+
+import * as MarkdownStories from "../../../../alouette-markdown/src/Markdown.stories.tsx";
+import markdownProps from "../../../generated/props/alouette-markdown/Markdown.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { MarkdownExample } from "../../../src/examples/packages/MarkdownExample.tsx";
+
+# Markdown
+
+Shows a markdown text: a message, a note, a readme, or an answer a model is still
+writing, with `streaming`. To edit one, use [MarkdownEditor](./markdown-editor.mdx).
+
+```bash
+npm install alouette-markdown
+```
+
+Then add its `@source` to the CSS of the app:
+[Setup](../../guides/markdown.md#setup).
+
+<Example>
+  <MarkdownExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/MarkdownExample.tsx"
+
+```
+
+## Links, images and code
+
+Links to web pages open outside the app. Any other link is plain text, and an image
+is a link, until the app resolves them:
+[Links](../../guides/markdown.md#links), [Images](../../guides/markdown.md#images),
+[Code](../../guides/markdown.md#code).
+
+Declare the functions you pass outside the component, or memoize them, except
+`onTaskToggle`.
+
+## Without the markup
+
+`getMarkdownText` returns the words alone, for a search or a notification.
+
+```tsx
+import { getMarkdownText } from "alouette-markdown";
+
+getMarkdownText("The report is **ready**"); // "The report is ready"
+```
+
+## What it draws
+
+<StoryExample stories={MarkdownStories} name="MarkdownPreviewStory" />
+
+## Props
+
+<PropsTable components={markdownProps} name="Markdown" />

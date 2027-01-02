@@ -1,0 +1,51 @@
+---
+title: Styling helpers
+description: The functions to write a component with alouette classes, tv, twMerge, styled and useReducedMotion.
+---
+
+import { Example } from "../../../src/components/Example.tsx";
+import { StylingHelpersExample } from "../../../src/examples/foundations/StylingHelpersExample.tsx";
+
+# Styling helpers
+
+The functions to write a component with the classes of alouette. Import `tv` and
+`twMerge` from `alouette`: those of `tailwind-variants` and `tailwind-merge` do
+not know its classes.
+
+<Example>
+  <StylingHelpersExample />
+</Example>
+
+```tsx file="../../../src/examples/foundations/StylingHelpersExample.tsx"
+
+```
+
+- `tv(options)`: a function which returns the classes of a variant, merged with
+  the `className` it is given. Use it when the classes depend on a state. What
+  deserves a variant: [Styling conventions](../../guides/styling.md).
+- `twMerge(...classes)`: one string of classes, where the last of two
+  conflicting ones wins. Use it to merge a `className` without variants.
+- `styled(Component, classes)`: the component with default classes, which its
+  `className` overrides. `Component` must take a `className`.
+- `useReducedMotion()`: `true` when the user asks for reduced motion. Use it for
+  an animation run from JavaScript. The `animate-*` and `duration-*` classes
+  already follow it: [Animation](../../guides/animation.md).
+
+```tsx
+import { Text, View, twMerge } from "alouette";
+
+interface MemberProps {
+  name: string;
+  role: string;
+  className?: string;
+}
+
+export function Member({ name, role, className }: MemberProps) {
+  return (
+    <View className={twMerge("flex-row items-center gap-sm", className)}>
+      <Text className="font-body-bold">{name}</Text>
+      <Text className="text-muted">{role}</Text>
+    </View>
+  );
+}
+```

@@ -149,8 +149,13 @@ export interface CircularProgressProps extends ProgressLabelProps {
   /** Known completion percentage, 0-100. For an unknown percentage (e.g.
    * reconnecting, page transitions), use `IndeterminateCircularProgress` instead. */
   progress: number;
+  /**
+   * Fades the ring out, and hides it from assistive tech. It keeps its room.
+   */
   hidden?: boolean;
+  /** Defaults to the inherited accent, or `brand` outside an accent scope. */
   accent?: AccentScopeProps["accent"];
+  /** Diameter: `xs` 16px, `sm` 32px, `md` 64px (the default), `lg` 128px. */
   size?: CircularProgressSize;
 }
 
@@ -191,7 +196,9 @@ export interface IndeterminateCircularProgressProps extends ProgressLabelProps {
    * fast network unless a live measurement adapts it; in doubt, the lowest.
    */
   expectedDurationMs: number;
+  /** Defaults to the inherited accent, or `brand` outside an accent scope. */
   accent?: AccentScopeProps["accent"];
+  /** Diameter: `xs` 16px, `sm` 32px, `md` 64px (the default), `lg` 128px. */
   size?: CircularProgressSize;
   /**
    * Hides the ring from assistive tech: for a spinner inside a control that

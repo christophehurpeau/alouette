@@ -17,8 +17,11 @@ export interface ToggleButtonProps extends Omit<
   | "role"
   | "href"
 > {
+  /** Controlled state. */
   pressed?: boolean;
+  /** Initial state for uncontrolled usage. Released by default. */
   defaultPressed?: boolean;
+  /** Called with the state the press asks for. */
   onPressedChange?: (pressed: boolean) => void;
   /**
    * The accent of the pressed state; released, the toggle is neutral.

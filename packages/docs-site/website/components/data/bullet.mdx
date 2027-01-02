@@ -1,0 +1,26 @@
+---
+title: Bullet
+description: One row of a list, led by an accent icon.
+---
+
+import bulletProps from "../../../generated/props/alouette/ui/data/Bullet.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { BulletExample } from "../../../src/examples/data/BulletExample.tsx";
+
+# Bullet
+
+One row of a list led by an icon. The `Box` around the rows sets their gap, and the
+`accent` of their icons.
+
+<Example>
+  <BulletExample />
+</Example>
+
+```tsx file="../../../src/examples/data/BulletExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={bulletProps} name="Bullet" />

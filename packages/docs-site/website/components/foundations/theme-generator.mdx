@@ -1,0 +1,67 @@
+---
+title: theme-generator
+description: Generate the palette of an app from a few hues, in a build script, with alouette/theme-generator.
+---
+
+# theme-generator
+
+Generates the colors of an app, as CSS and as the `themeVariables` of
+[AlouetteProvider](./alouette-provider.mdx). Use it to change the color of the
+existing accents. It cannot add one.
+
+It runs in Node only, in a build script. Never import it from the app:
+
+```ts
+// scripts/build-theme.ts
+import { writeTheme } from "alouette/theme-generator";
+
+writeTheme({
+  outDir: "src",
+  overrides: { brand: { type: "accent", hue: 300 } },
+});
+```
+
+What it writes, and the imports to change in the app:
+[Custom palette](../../details/theming-custom-palette.md).
+
+## Options of writeTheme
+
+| Option                   | Default               | Description                                        |
+| ------------------------ | --------------------- | -------------------------------------------------- |
+| `outDir` (required)      |                       | The directory of the files, created if missing     |
+| `overrides`              | The alouette palette  | The accents to change, among `defaultPaletteSpecs` |
+| `srgbOnly`               | `false`               | Skips the OKLCH file                               |
+| `cssFileName`            | `"palette.css"`       | The OKLCH file takes the same name, with `-oklch`  |
+| `themeVariablesFileName` | `"themeVariables.ts"` | The module to pass to `AlouetteProvider`           |
+
+It returns the paths of the files: `cssPath`, `oklchCssPath`,
+`themeVariablesPath`.
+
+## A palette
+
+| Key              | Description                                                                    |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `type`           | `"accent"`, `"brightAccent"` (`warning` is one) or `"grayscale"`               |
+| `hue`            | The OKLCH hue, from 0 to 360                                                   |
+| `hueHi`, `hueLo` | The hue of the lightest and of the darkest colors, when they differ from `hue` |
+| `intensity`      | Multiplies the chroma: 1 by default, 0 for a gray                              |
+
+## Without writing files
+
+- `generateTheme(overrides)`: what `writeTheme` writes, in memory: `css`,
+  `oklchCss`, `themeVariables` and `oklchThemeVariables`.
+- `defaultPaletteSpecs`: the palettes of alouette, `grayscale`, `brand`, `danger`,
+  `info`, `success` and `warning`.
+- `resolvePaletteSpecs(overrides)`: the same with your overrides, and the
+  `brand-near`, `brand-far` and `brand-opposed` palettes derived from `brand`.
+- `createThemeScales(specs, gamut)`: the scales of every palette and mode, as
+  `buildPaletteCss` takes them.
+- `createColorScale(palette, mode)`: the 11 steps of a palette in hex, in `"light"`
+  or `"dark"`. For a color the tokens do not have.
+- `createOklchScale(palette, mode, gamut)`: the same steps as `lightness`, `chroma`
+  and `hue`, in the gamut `"srgb"` or `"p3"`.
+- `maxChroma({ lightness, hue, gamut })`: the largest chroma the gamut can show.
+- `buildPaletteCss(srgbScales)`, `buildOklchPaletteCss(p3Scales)` and
+  `buildThemeVariables(scales, format)`: the outputs of `generateTheme`, one by
+  one. Call them only with scales of your own, one per palette and mode, named
+  `"brand.light"`.

@@ -9,7 +9,6 @@ import { useRovingFocus } from "../selection/useRovingFocus";
 import { TabsContextProvider } from "./TabsContext";
 
 export interface TabsProps extends SelectionGroupProps {
-  "aria-label"?: string;
   /**
    * The bar fills the width it is given instead of hugging its tabs, which
    * grow into it.

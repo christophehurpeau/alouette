@@ -97,25 +97,33 @@ Each child must have a stable `key`. Adding a key animates that item in; removin
 one animates only that item out before unmounting.
 
 ```tsx
-import { PresenceList, InfoMessage, animationDurationsMs } from "alouette";
+import { Box, InfoMessage, PresenceList, animationDurationsMs } from "alouette";
 
-<PresenceList
-  exitDurationMs={animationDurationsMs.collapse}
-  enterClassName="animate-collapse-in"
-  exitClassName="animate-collapse-out"
-  className="overflow-hidden"
->
-  {items.map((item) => (
-    <InfoMessage
-      key={item.id}
-      onDismiss={() => remove(item.id)}
-      dismissIconAriaLabel="Dismiss"
-    >
-      {item.label}
-    </InfoMessage>
-  ))}
-</PresenceList>;
+<Box className="surface">
+  <PresenceList
+    exitDurationMs={animationDurationsMs.collapse}
+    enterClassName="animate-collapse-in"
+    exitClassName="animate-collapse-out"
+    className="overflow-hidden pb-xs"
+  >
+    {items.map((item) => (
+      <InfoMessage
+        key={item.id}
+        variant="flat"
+        onDismiss={() => remove(item.id)}
+        dismissIconAriaLabel="Dismiss"
+      >
+        {item.label}
+      </InfoMessage>
+    ))}
+  </PresenceList>
+</Box>;
 ```
+
+`collapse-*` animates the height, so the wrapper needs `overflow-hidden`, which cuts
+the shadow of a raised child. Here the messages are `flat`, as in any card. Raised
+ones, on the ground of the screen, each go in a `<View className="p-sm">` (which takes
+the `key`): the room of their shadow.
 
 `PresenceOne` puts the animation classes on its child, so the child must forward
 `className`; `PresenceList` wraps each child in its own `View`.

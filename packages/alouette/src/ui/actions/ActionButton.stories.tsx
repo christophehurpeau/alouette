@@ -22,6 +22,10 @@ export default {
 ~~~tsx
 <ActionButton
   text="Save"
+  expectedDurationMs={1_000}
+  errorToMessage={(error) =>
+    error instanceof Error ? error.message : "Failed"
+  }
   onPress={async () => {
     await saveChanges();
   }}

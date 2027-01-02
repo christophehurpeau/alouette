@@ -1,0 +1,40 @@
+---
+title: Disclosure
+description: A row which shows or hides the content below it. Variants and props of the alouette Disclosure.
+---
+
+import disclosureProps from "../../../generated/props/alouette/ui/containers/Disclosure.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { DisclosureExample } from "../../../src/examples/containers/DisclosureExample.tsx";
+import { DisclosureInTextExample } from "../../../src/examples/containers/DisclosureInTextExample.tsx";
+
+# Disclosure
+
+Hides secondary content behind a row with a caret. The content is mounted only
+while expanded: what the user typed in it is lost when it closes.
+
+<Example>
+  <DisclosureExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/DisclosureExample.tsx"
+
+```
+
+## Inside a text
+
+Among paragraphs, use `size="sm"`, and a `labelClassName` which gives the label the
+size and the color of the text.
+
+<Example>
+  <DisclosureInTextExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/DisclosureInTextExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={disclosureProps} name="Disclosure" />

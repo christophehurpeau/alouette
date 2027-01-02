@@ -69,10 +69,11 @@ export interface MenuItemProps {
   label: string;
   /** What the action does, under the label. */
   description?: string;
+  /** Before the label. */
   icon?: SVGIconElement;
   /** Replaces `icon` while the row is hovered, focused or pressed. */
   activeIcon?: SVGIconElement;
-  /** Colours the row's label and icon — `danger` for a destructive action. */
+  /** Colors the row's label and icon: `danger` for a destructive action. */
   accent?: Accent;
   /**
    * Makes the row one choice of a set (`menuitemradio`), checked or not; the
@@ -99,12 +100,13 @@ export interface MenuItemProps {
    * touch screen.
    */
   shortcut?: readonly KbdKey[];
+  /** Runs on press, then the menu closes. Not called when `action` is given. */
   onPress?: (event: GestureResponderEvent) => void;
 }
 
 /**
- * One action of a {@link Menu}. Pressing it runs `onPress` and closes the
- * menu, or runs `action` and closes it once the promise resolves.
+ * One action of a `Menu`. Pressing it runs `onPress` and closes the menu, or
+ * runs `action` and closes it once the promise resolves.
  */
 export function MenuItem({
   label,

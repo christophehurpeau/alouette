@@ -1,0 +1,51 @@
+---
+title: FileInput
+description: Take files of any type from the user, picked or dropped.
+---
+
+import fileInputProps from "../../../generated/props/alouette-files/FileInput.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { FileInputExample } from "../../../src/examples/packages/FileInputExample.tsx";
+
+# FileInput
+
+Takes files of any type: picked in the system's picker, or dropped on the field on
+web. For images, use [ImagePicker](./image-picker.mdx).
+
+```bash
+npm install alouette-files
+npx expo install expo-document-picker # iOS and Android
+```
+
+Then add its `@source` to the CSS of the app:
+[Setup](../../guides/files.md#setup).
+
+<Example bare>
+  <FileInputExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/FileInputExample.tsx"
+
+```
+
+## Sizes
+
+`formatFileSize(bytes, locale)` writes a size as the field does.
+
+```tsx
+import { formatFileSize } from "alouette-files/file-input";
+
+formatFileSize(184_320); // "180 KB"
+formatFileSize(1_572_864, "fr-FR"); // "1,5 MB"
+```
+
+## Upload
+
+The field uploads nothing. A file just picked is in `file` on web, in `uri` on
+native. To send the files, or show those already stored:
+[Sending the files](../../guides/files.md#sending-the-files).
+
+## Props
+
+<PropsTable components={fileInputProps} name="FileInput" />

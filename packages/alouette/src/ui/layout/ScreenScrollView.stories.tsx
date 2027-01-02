@@ -49,7 +49,7 @@ function Rows({ count }: RowsProps): ReactNode {
   return (
     <>
       {Array.from({ length: count }, (_, index) => (
-        <Box key={index} className="surface p-sm">
+        <Box key={index} className="surface surface-xs">
           <Text className="text-base">{`Item ${index + 1}`}</Text>
         </Box>
       ))}

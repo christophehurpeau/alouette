@@ -5,6 +5,7 @@ import { Paragraph, Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 
 export interface EmptyStateProps {
+  /** What is missing, as a glyph over the title. */
   icon: SVGIconElement;
   title: string;
   /** Muted prose under the title: why there is nothing, or what would fill it. */

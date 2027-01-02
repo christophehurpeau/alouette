@@ -1,0 +1,50 @@
+---
+title: InputTextAutocomplete
+description: Type a text, with the known values that match it suggested under the field.
+---
+
+import inputTextAutocompleteProps from "../../../generated/props/alouette/ui/inputs/InputTextAutocomplete.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { InputTextAutocompleteExample } from "../../../src/examples/inputs/InputTextAutocompleteExample.tsx";
+
+# InputTextAutocomplete
+
+For a text that may match a known value. To pick only among the options, use
+[FilterableSelect](../inputs/filterable-select.mdx). For a search field without
+suggestions, use [InputSearch](../inputs/input-search.mdx).
+
+<Example>
+  <InputTextAutocompleteExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/InputTextAutocompleteExample.tsx"
+
+```
+
+It holds two values: `value` is the option selected, `""` when there is none, and
+`inputValue` is the text.
+
+## Search bar
+
+Add `onSubmit`, called with the text on Enter when no option is highlighted. Call
+`focus()` on its `ref` from a keyboard shortcut.
+
+```tsx
+<InputTextAutocomplete
+  ref={searchRef}
+  aria-label="Search a city"
+  mode="search"
+  icon={<MagnifyingGlassRegularIcon />}
+  options={cities}
+  onValueChange={openCity}
+  onSubmit={openBestMatch}
+/>
+```
+
+## Props
+
+<PropsTable
+  components={inputTextAutocompleteProps}
+  name="InputTextAutocomplete"
+/>

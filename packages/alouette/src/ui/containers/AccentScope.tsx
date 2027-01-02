@@ -4,7 +4,17 @@ import { useCurrentColorMode } from "../../core/ThemeContext";
 import { ScopedTheme } from "./ScopedTheme";
 
 export interface AccentScopeProps {
+  /**
+   * Forces light or dark on the subtree. Ignored without an `accent`: pass
+   * `accent="neutral"` with it to force the mode alone. Defaults to the
+   * inherited mode.
+   */
   mode?: "dark" | "light";
+  /**
+   * Unset, no scope is rendered and the inherited theme stays. `neutral` drops
+   * an inherited accent. Setting or unsetting it remounts the subtree: an
+   * accent that toggles takes a `StableAccentScope`.
+   */
   accent?: AccentOrNeutral;
   children?: ReactNode;
 }

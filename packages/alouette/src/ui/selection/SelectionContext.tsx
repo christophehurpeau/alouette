@@ -29,9 +29,18 @@ export interface SelectionGroupProps {
   value?: string;
   /** Initial value for uncontrolled usage. */
   defaultValue?: string;
+  /**
+   * Called with the `value` of the item pressed (its `href` in a navigation),
+   * when it is another one than the current.
+   */
   onValueChange?: (value: string) => void;
+  /** Accent of the whole group. Defaults to the inherited one. */
   accent?: Accent;
+  /** Disables every item. An item can also be disabled alone. */
   disabled?: boolean;
+  /** Names the group, unless a visible title does (`aria-labelledby`). */
+  "aria-label"?: string;
+  /** Id of the visible title naming the group. */
   "aria-labelledby"?: string;
   children: ReactNode;
 }
@@ -47,10 +56,11 @@ export interface SelectionFieldProps {
    */
   invalid?: boolean;
   /**
-   * react-native's types have no `aria-describedby` / `aria-required`, but
-   * react-native-web forwards both and native ignores unknown props.
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
    */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
 }
 

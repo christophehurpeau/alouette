@@ -89,14 +89,30 @@ type AppHeaderVariantProps = Omit<
 
 export interface AppHeaderProps
   extends Omit<BoxProps, "children">, AppHeaderVariantProps {
+  /**
+   * `bar` (the default) has its own ground and shadow. `transparent` lets what
+   * is behind show through, for a landing hero.
+   */
+  variant?: AppHeaderVariantProps["variant"];
+  /**
+   * `boxed` (the default) caps the row at the width of the page column, `full`
+   * spans the screen.
+   */
+  contentWidth?: AppHeaderVariantProps["contentWidth"];
+  /**
+   * Place of the navigation on the single line, from `md` on web: next to the
+   * brand (`start`, the default) or in the middle (`center`).
+   */
+  navAlign?: AppHeaderVariantProps["navAlign"];
+  /** Paddings and gaps of the bar. Defaults to `md`. */
   size?: AppHeaderSize;
-  /** Start slot — typically an `AppHeaderBrand`. */
+  /** Start slot, typically an `AppHeaderBrand`. */
   brand?: ReactNode;
-  /** End slot — typically an `AppHeaderActions`. */
+  /** End slot, typically an `AppHeaderActions`. */
   actions?: ReactNode;
   /**
-   * Navigation slot — an `HeaderNav` or a `NavBar`. It owns the second line
-   * while the header is stacked, so give a `NavBar` `stretch` to fill that line.
+   * Navigation slot: a `HeaderNav` or a `NavBar`. It owns the second line while
+   * the header is stacked, so give a `NavBar` `stretch` to fill that line.
    */
   children?: ReactNode;
   /**
@@ -109,8 +125,8 @@ export interface AppHeaderProps
 
 /**
  * Application banner: brand, navigation and session actions on one boxed row
- * from `md` on web, the navigation next to the brand. Below it — and on native
- * at every width — the brand and the actions share the first line and the
+ * from `md` on web, the navigation next to the brand. Below it, and on native
+ * at every width, the brand and the actions share the first line and the
  * navigation spans the second.
  */
 export function AppHeader({

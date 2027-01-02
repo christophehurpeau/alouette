@@ -1,0 +1,30 @@
+---
+title: Switch
+description: Turn a setting on or off, applied at once.
+---
+
+import switchProps from "../../../generated/props/alouette/ui/inputs/Switch.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { SwitchExample } from "../../../src/examples/inputs/SwitchExample.tsx";
+
+# Switch
+
+For a setting applied at once, in a list of settings. In a toolbar or a header, use
+[CheckboxButton](../inputs/checkbox-button.mdx). For an answer sent with a form, use
+[Checkbox](../inputs/checkbox.mdx).
+
+<Example>
+  <SwitchExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/SwitchExample.tsx"
+
+```
+
+It draws no label: pass `aria-labelledby` with the id of the text beside it, or
+`aria-label`. Without `checked`, it starts off.
+
+## Props
+
+<PropsTable components={switchProps} name="Switch" />

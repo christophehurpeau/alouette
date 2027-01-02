@@ -1,0 +1,53 @@
+---
+title: Select
+description: Pick one value from a list that opens under the field.
+---
+
+import selectProps from "../../../generated/props/alouette/ui/inputs/Select.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { SelectExample } from "../../../src/examples/inputs/SelectExample.tsx";
+
+# Select
+
+For a single value. For a list too long to scan, or several values, use
+[FilterableSelect](../inputs/filterable-select.mdx). For a few options that can stay
+in view, use [Radio](../inputs/radio.mdx) or
+[RadioButton](../inputs/radio-button.mdx).
+
+<Example>
+  <SelectExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/SelectExample.tsx"
+
+```
+
+It draws no label: `aria-label` or `aria-labelledby` is required.
+
+Use `variant="tonal"` for a select that is not a form field, such as the team an
+app sidebar applies to.
+
+## Groups
+
+An entry of `options` may be a group, with an optional `icon` and `accent` for its
+header.
+
+```tsx
+<Select
+  aria-label="Project"
+  options={[
+    { label: "No project", value: "none" },
+    {
+      label: "In progress",
+      icon: <CircleHalfRegularIcon />,
+      accent: "info",
+      options: [{ label: "Search", value: "search" }],
+    },
+  ]}
+/>
+```
+
+## Props
+
+<PropsTable components={selectProps} name="Select" />

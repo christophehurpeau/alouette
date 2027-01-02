@@ -16,6 +16,7 @@ import {
   navItemAccessibleName,
   useVisibleNavItemCount,
 } from "../navigation/NavItemCount";
+import { isModifiedPress } from "../navigation/isModifiedPress";
 import type { SVGIconElement } from "../primitives/Icon";
 import { InteractiveIcon } from "../primitives/InteractiveIcon";
 import { Text } from "../primitives/Text";
@@ -412,8 +413,11 @@ export function SheetTab({
     tabValue === undefined
       ? undefined
       : (event: GestureResponderEvent) => {
-          // Routing is the app's: the anchor must not navigate on its own.
-          if (navigation) event.preventDefault();
+          if (navigation) {
+            if (isModifiedPress(event)) return;
+            // Routing is the app's: the anchor must not navigate on its own.
+            event.preventDefault();
+          }
           onPressTab(tabValue);
         };
 

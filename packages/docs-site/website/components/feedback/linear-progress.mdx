@@ -1,0 +1,41 @@
+---
+title: LinearProgress
+description: A progress bar at the top of its container, for a known or an unknown percentage.
+---
+
+import linearProgressProps from "../../../generated/props/alouette/ui/feedback/LinearProgress.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { LinearProgressExample } from "../../../src/examples/feedback/LinearProgressExample.tsx";
+
+# LinearProgress
+
+A bar pinned to the top of its container, which must be `relative
+overflow-hidden`. A `surface` already is `overflow-hidden`. When the percentage is unknown, use `IndeterminateLinearProgress`. For a ring in
+the flow, use [`CircularProgress`](./circular-progress.mdx).
+
+<Example bare>
+  <LinearProgressExample />
+</Example>
+
+```tsx file="../../../src/examples/feedback/LinearProgressExample.tsx"
+
+```
+
+## Unknown percentage
+
+Keep `IndeterminateLinearProgress` mounted and toggle `loading`: unmounting it
+cuts its exit animation off.
+
+## Props
+
+### LinearProgress
+
+<PropsTable components={linearProgressProps} name="LinearProgress" />
+
+### IndeterminateLinearProgress
+
+<PropsTable
+  components={linearProgressProps}
+  name="IndeterminateLinearProgress"
+/>

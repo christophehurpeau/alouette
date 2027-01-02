@@ -58,6 +58,7 @@ export interface TableOfContentsItemProps {
   value: string;
   /** Defaults to `#value`; web only. */
   href?: string;
+  /** Title of the section. */
   label: string;
   /**
    * Called on press, before the navigation. On web `event.preventDefault()`

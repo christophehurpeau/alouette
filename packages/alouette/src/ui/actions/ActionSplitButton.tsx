@@ -27,6 +27,7 @@ interface ActionSplitButtonActionProps {
    * the lowest.
    */
   expectedDurationMs: number;
+  /** Words a rejection of `onPress` for the message under the group. */
   errorToMessage: (error: unknown) => string;
   /**
    * Elevation of the failure message. Defaults to the raised "surface"; pass
@@ -50,7 +51,7 @@ export type ActionSplitButtonProps =
   | ActionSplitButtonUncontrolledProps;
 
 /**
- * The {@link SplitButton} counterpart of `ActionButton`: the main button runs
+ * The `SplitButton` counterpart of `ActionButton`: the main button runs
  * the selected option's promise, shows its pending, success and failure
  * states, and a rejection is rendered under the group.
  */

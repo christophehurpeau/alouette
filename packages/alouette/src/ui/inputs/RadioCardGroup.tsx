@@ -47,6 +47,11 @@ export function useRadioCardGroupAppearance(): RadioCardGroupAppearance {
 
 export interface RadioCardGroupProps
   extends SelectionGroupProps, SelectionFieldProps, RadioCardGroupVariantProps {
+  /**
+   * `list` (the default) is one card per line, `stack` lays the cards side by
+   * side over as many lines as they need.
+   */
+  layout?: RadioCardGroupVariantProps["layout"];
   /** The material every card shares: the selected card takes the accent, the
    * others the neutral theme. */
   variant?: RadioCardGroupVariant;

@@ -181,7 +181,14 @@ interface ButtonSizeProps {
 
 export interface ButtonProps
   extends Omit<PressableBoxProps, "children" | "variant">, ButtonSizeProps {
+  /**
+   * `tonal` (the default) is raised. `filled` is the accent's own fill, for the
+   * one action that must dominate. `soft` is a text button, for the secondary
+   * action beside a primary one. `outlined` is only for a design that asks for
+   * a frame.
+   */
   variant?: VariantProps<typeof buttonVariants>["variant"];
+  /** Before the label, in its color. */
   icon?: SVGIconElement;
   /** Replaces `icon` while the button is hovered, focused or pressed. */
   activeIcon?: SVGIconElement;
@@ -190,7 +197,13 @@ export interface ButtonProps
    * inherited accent, or `brand` outside an accent scope.
    */
   accent?: AccentOrNeutral;
+  /** The label: inline content only, it renders in a `Text`. */
   text: ReactNode;
+  /**
+   * `loading` covers the label with a spinner and ignores presses, `success`
+   * and `failed` with their icon, until the state changes. For a promise,
+   * `action` or an `ActionButton` drives it.
+   */
   state?: ButtonState;
   /**
    * The order of magnitude, in ms, the `loading` state is expected to last
@@ -210,9 +223,9 @@ export interface ButtonProps
    */
   disabledReason?: string | null;
   /**
-   * The side of the button the `disabledReason` panel opens on, on web —
-   * `left` or `right` beside a button in a vertical strip pinned to an edge of
-   * the screen. Default and fallback are `Tooltip`'s `side`.
+   * The side of the button the `disabledReason` panel opens on, on web: `left`
+   * or `right` beside a button in a vertical strip pinned to an edge of the
+   * screen. Default and fallback are `Tooltip`'s `side`.
    */
   tooltipSide?: TooltipProps["side"];
   /**
@@ -385,6 +398,7 @@ export function Button({
 
 // A link navigates: an `action` would replace the press that opens it on native.
 export interface ExternalLinkButtonProps extends Omit<ButtonProps, "action"> {
+  /** URL outside the app. Dropped while the button is disabled or loading. */
   href: string;
   /** How the link opens. Defaults to an in-app browser sheet / a new tab. */
   openLinkBehavior?: ExternalOpenLinkBehavior;
@@ -411,6 +425,7 @@ export function ExternalLinkButton({
 }
 
 export interface InternalLinkButtonProps extends Omit<ButtonProps, "action"> {
+  /** In-app destination. Dropped while the button is disabled or loading. */
   href: string;
 }
 

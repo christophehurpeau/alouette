@@ -16,7 +16,7 @@ function LinkTextSpan({
   onPress,
   "aria-label": ariaLabel,
 }: LinkTextFrameProps): ReactNode {
-  const styles = linkTextVariants({ size, disabled });
+  const styles = linkTextVariants({ size, disabled, inline: true });
   const press = disabled ? undefined : (onPress ?? undefined);
   // Untyped by react-native's Text, forwarded by react-native-web. A link is
   // activated by Enter, never by Space.

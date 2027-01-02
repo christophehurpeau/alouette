@@ -1,0 +1,28 @@
+---
+title: GlowBackground
+description: Soft colored glows from the top corners of a screen.
+---
+
+import glowBackgroundProps from "../../../generated/props/alouette/ui/layout/GlowBackground.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { GlowBackgroundExample } from "../../../src/examples/layout/GlowBackgroundExample.tsx";
+
+# GlowBackground
+
+Soft glows from the top corners, over the ground of the screen. For a color over
+the whole screen, use [GradientBackground](./gradient-background.mdx).
+
+Put it first in a `relative` container, so the content stays above it.
+
+<Example bare>
+  <GlowBackgroundExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/GlowBackgroundExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={glowBackgroundProps} name="GlowBackground" />

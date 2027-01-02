@@ -1,6 +1,9 @@
 import { type ReactNode, useRef } from "react";
 import { tv } from "../../core/tv";
-import { Box, type BoxProps } from "../containers/Box";
+import { useGroundWarningRef } from "../../core/useGroundWarningRef";
+import { AccentScope } from "../containers/AccentScope";
+import type { BoxProps } from "../containers/Box";
+import { View } from "../primitives/View";
 import { LeavingChipContext } from "./LeavingChipContext";
 import type {
   SegmentedOrientation,
@@ -17,9 +20,9 @@ import type {
 // `stretch` opts into the opposite, for a container that is meant to be filled
 // (the stacked line of an AppHeader). Where the container is content-sized
 // anyway — the `md` line of that same header — stretching changes nothing.
-// Nor does it shrink: Box is `shrink` and the bar overflow-hidden, so a long
-// sibling in the same row (a path, a title) would squeeze it under the width
-// of its chips and clip the last ones. A `flex-1` passed in `className` still
+// Nor does it shrink: the bar is overflow-hidden, so a long sibling in the same
+// row (a path, a title) would squeeze it under the width of its chips and clip
+// the last ones. A `flex-1` passed in `className` still
 // wins the merge.
 const segmentedBarVariants = tv({
   base: "isolate surface lowered shrink-0 items-stretch px-xs",
@@ -60,8 +63,13 @@ export interface SegmentedBarProps extends Omit<BoxProps, "role"> {
  * It is a `control-md` lowered surface with no vertical padding, so each item
  * pressable fills the full height (the tap target) while rendering a shorter
  * visible chip inside it.
+ *
+ * It is not a `Box`, which reports a lowered panel inside a raised one: the track
+ * is the control's own material, at its place on a card.
  */
 export function SegmentedBar({
+  ref,
+  accent,
   orientation,
   stretch,
   variant,
@@ -69,17 +77,21 @@ export function SegmentedBar({
   ...props
 }: SegmentedBarProps): ReactNode {
   const leavingChipRef = useRef<HTMLElement | undefined>(undefined);
+  const warningRef = useGroundWarningRef(ref, "segmentedTrack");
   return (
     <LeavingChipContext value={leavingChipRef}>
-      <Box
-        className={segmentedBarVariants({
-          orientation,
-          stretch,
-          variant,
-          className,
-        })}
-        {...props}
-      />
+      <AccentScope accent={accent}>
+        <View
+          ref={warningRef}
+          className={segmentedBarVariants({
+            orientation,
+            stretch,
+            variant,
+            className,
+          })}
+          {...props}
+        />
+      </AccentScope>
     </LeavingChipContext>
   );
 }

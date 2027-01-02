@@ -77,12 +77,14 @@ interface FileTreeBaseProps {
 }
 
 export interface FileTreeLabelProps extends FileTreeBaseProps {
+  /** Accessible name. Required without an `aria-labelledby`. */
   "aria-label": string;
   "aria-labelledby"?: never;
 }
 
 export interface FileTreeLabelledbyProps extends FileTreeBaseProps {
   "aria-label"?: never;
+  /** Id of a visible title, in place of `aria-label`. */
   "aria-labelledby": string;
 }
 

@@ -1,11 +1,11 @@
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button } from "../actions/Button";
 import { InputText } from "../inputs/InputText";
 import { View } from "../primitives/View";
 import { Story } from "../story-components/Story";
-import { Form } from "./Form";
+import { Form, FormValidationError } from "./Form";
 import { FormField } from "./FormField";
+import { FormSubmitButton } from "./FormSubmitButton";
 
 interface SignInValues {
   email: string;
@@ -13,6 +13,12 @@ interface SignInValues {
 
 function validateEmail(value: string): string | undefined {
   return value.trim().length === 0 ? "Email is required." : undefined;
+}
+
+function submitErrorToMessage(error: unknown): string {
+  return error instanceof FormValidationError
+    ? "Please fix the errors above."
+    : "Signing in failed.";
 }
 
 type ThisStory = StoryObj<typeof Form>;
@@ -30,10 +36,10 @@ export const FormStory: ThisStory = {
   name: "Form examples",
   render: () => (
     <Story noDarkMode>
-      <Story.Section title="Custom layout, built from FormField and a plain Button">
+      <Story.Section title="Custom layout, built from FormField and FormSubmitButton">
         <Form<SignInValues>
           defaultValues={{ email: "" }}
-          render={({ control, submit }) => (
+          render={({ control, submit, submission }) => (
             <View className="gap-l">
               <FormField
                 control={control}
@@ -60,11 +66,12 @@ export const FormStory: ThisStory = {
                   />
                 )}
               />
-              <Button
-                text="Sign in"
-                onPress={() => {
-                  submit().catch(() => {});
-                }}
+              <FormSubmitButton
+                label="Sign in"
+                expectedDurationMs={100}
+                submission={submission}
+                errorToMessage={submitErrorToMessage}
+                onPress={submit}
               />
             </View>
           )}

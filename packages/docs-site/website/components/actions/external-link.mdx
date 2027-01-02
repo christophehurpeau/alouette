@@ -1,0 +1,27 @@
+---
+title: ExternalLink
+description: "Give any pressable component a URL outside the app: a new tab on web, an in-app browser on native."
+---
+
+import externalLinkProps from "../../../generated/props/alouette/expo/ExternalLink.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ExternalLinkExample } from "../../../src/examples/actions/ExternalLinkExample.tsx";
+
+# ExternalLink
+
+Opens a URL outside the app from the component passed as `as`. For a button, use
+`ExternalLinkButton` ([Button](./button.mdx)); in a text, use
+[ExternalLinkText](./external-link-text.mdx).
+
+<Example>
+  <ExternalLinkExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ExternalLinkExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={externalLinkProps} name="ExternalLink" />

@@ -1,0 +1,28 @@
+---
+title: SimpleVForm
+description: A validated form laid out as a column of fields over its submit button.
+---
+
+import simpleVFormProps from "../../../generated/props/alouette/ui/forms/SimpleVForm.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { SimpleVFormExample } from "../../../src/examples/forms/SimpleVFormExample.tsx";
+
+# SimpleVForm
+
+A [Form](../forms/form.mdx) laid out as a column of fields over its submit
+button. For any other layout, use `Form`.
+
+With several fields, return a fragment from `render`: the column spaces them.
+
+<Example>
+  <SimpleVFormExample />
+</Example>
+
+```tsx file="../../../src/examples/forms/SimpleVFormExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={simpleVFormProps} name="SimpleVForm" />

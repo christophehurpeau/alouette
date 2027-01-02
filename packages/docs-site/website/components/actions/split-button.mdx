@@ -1,0 +1,34 @@
+---
+title: SplitButton
+description: "A button which runs one of several actions, and a caret to choose which."
+---
+
+import splitButtonProps from "../../../generated/props/alouette/ui/actions/SplitButton.json";
+import splitButtonOptionProps from "../../../generated/props/alouette/ui/actions/SplitButtonOption.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { SplitButtonExample } from "../../../src/examples/actions/SplitButtonExample.tsx";
+
+# SplitButton
+
+For alternatives: the user picks an option, then runs it with the main button. If
+picking must run the action, use a [Menu](./menu.mdx). If the action returns a
+promise, use [ActionSplitButton](./action-split-button.mdx).
+
+<Example>
+  <SplitButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/SplitButtonExample.tsx"
+
+```
+
+## Props
+
+### SplitButton
+
+<PropsTable components={splitButtonProps} name="SplitButton" />
+
+### SplitButtonOption
+
+<PropsTable components={splitButtonOptionProps} name="SplitButtonOption" />

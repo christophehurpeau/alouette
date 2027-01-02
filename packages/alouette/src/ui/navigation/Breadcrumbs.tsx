@@ -47,16 +47,19 @@ function BreadcrumbSlot({
 }
 
 export interface BreadcrumbsProps {
+  /** Names the landmark. Defaults to "Breadcrumb". */
   "aria-label"?: string;
   /** Icon drawn between two crumbs. Defaults to a caret. */
   separator?: SVGIconElement;
   /**
    * Called with the pressed crumb's `href`, for an app that routes in JS: the
-   * crumb then cancels the anchor's own navigation. Without it — and without an
-   * item `onPress` — the `<a>` navigates on web and native does nothing.
+   * crumb then cancels the anchor's own navigation. Without it, and without an
+   * item `onPress`, the `<a>` navigates on web and native does nothing.
    */
   onNavigate?: (href: string) => void;
+  /** Accent of the links. Defaults to the inherited one. */
   accent?: AccentOrNeutral;
+  /** Disables every link of the trail. */
   disabled?: boolean;
   /** `BreadcrumbItem`s, from the root down to the page being viewed. */
   children: ReactNode;

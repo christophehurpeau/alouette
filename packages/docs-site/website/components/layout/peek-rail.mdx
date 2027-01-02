@@ -1,0 +1,35 @@
+---
+title: PeekRail
+description: A side column that folds to a strip and shows over the content on hover.
+---
+
+import peekRailProps from "../../../generated/props/alouette/ui/layout/PeekRail.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { PeekRailExample } from "../../../src/examples/layout/PeekRailExample.tsx";
+
+# PeekRail
+
+The first column of a row, such as a list of conversations, folded to a strip when
+the row has no room for it. Folded, it shows over the content on hover, or once the
+button of the strip is pressed.
+
+For the navigation of an application, use
+[AppSidebarLayout](./app-sidebar-layout.mdx).
+
+<Example bare>
+  <PeekRailExample />
+</Example>
+
+```tsx file="../../../src/examples/layout/PeekRailExample.tsx"
+
+```
+
+## When to collapse
+
+Set `collapsed` from the width of the row, not from a breakpoint:
+[Measure the row](../../guides/app-shell.md#peekrail--a-side-column-that-folds-away).
+
+## Props
+
+<PropsTable components={peekRailProps} name="PeekRail" />

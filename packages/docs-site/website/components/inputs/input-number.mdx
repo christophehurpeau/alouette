@@ -1,0 +1,46 @@
+---
+title: InputNumber
+description: Type a number, or step it with minus and plus buttons.
+---
+
+import inputNumberProps from "../../../generated/props/alouette/ui/inputs/InputNumber.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { InputNumberExample } from "../../../src/examples/inputs/InputNumberExample.tsx";
+
+# InputNumber
+
+For a quantity, a count or an amount. For digits that are not a number to count (a
+postal code, a card number), use [InputText](../inputs/input-text.mdx) with
+`mode="number"`, which keeps the leading zeros.
+
+<Example>
+  <InputNumberExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/InputNumberExample.tsx"
+
+```
+
+A typed number is reported on blur or Enter, not at each keystroke. An empty field
+is `null`.
+
+## Decimals
+
+Pass the `locale` of the app, and `inputMode="decimal"` when the `step` is whole: the
+keyboard of a phone has no decimal separator without it.
+
+```tsx
+<InputNumber
+  aria-label="Price"
+  locale={locale}
+  inputMode="decimal"
+  min={0}
+  value={price}
+  onValueChange={setPrice}
+/>
+```
+
+## Props
+
+<PropsTable components={inputNumberProps} name="InputNumber" />

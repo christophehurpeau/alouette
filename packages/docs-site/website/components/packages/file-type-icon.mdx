@@ -1,0 +1,40 @@
+---
+title: FileTypeIcon
+description: The icon of a file's type, known from its path.
+---
+
+import * as FileTypeIconStories from "../../../../alouette-file-tree/src/FileTypeIcon.stories.tsx";
+import fileTypeIconProps from "../../../generated/props/alouette-file-tree/FileTypeIcon.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { FileTypeIconExample } from "../../../src/examples/packages/FileTypeIconExample.tsx";
+
+# FileTypeIcon
+
+The icon of a file's type, known from its path. Screen readers skip it: write the
+name of the file beside it. [FileOutline](./file-outline.mdx) draws it
+itself.
+
+```bash
+npm install alouette-file-tree
+```
+
+Then add its `@source` to the CSS of the app:
+[Setup](../../guides/file-tree.md#setup).
+
+<Example>
+  <FileTypeIconExample />
+</Example>
+
+```tsx file="../../../src/examples/packages/FileTypeIconExample.tsx"
+
+```
+
+## Known types
+
+<StoryExample stories={FileTypeIconStories} name="FileTypeIconVariantsStory" />
+
+## Props
+
+<PropsTable components={fileTypeIconProps} name="FileTypeIcon" />

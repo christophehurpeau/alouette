@@ -27,6 +27,7 @@ const footnoteDefinition = /^ {0,3}\[\^[^\n\]]+\]:/m;
  * declare it outside of the component, or memoize it.
  */
 export interface MarkdownProps {
+  /** The markdown to show. */
   text: string;
   /**
    * More text is coming: what is not finished is drawn as what it is about to

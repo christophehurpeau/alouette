@@ -44,7 +44,9 @@ const switchVariants = tv({
 });
 
 export interface SwitchProps {
+  /** Accent of the track while it is on. Defaults to the inherited one. */
   accent?: Accent;
+  /** Controlled state. Without it, the switch starts off and keeps its own. */
   checked?: boolean;
   disabled?: boolean;
   /**
@@ -53,16 +55,18 @@ export interface SwitchProps {
    */
   invalid?: boolean;
   forceStyle?: "focus" | "hover" | "press";
+  /** Called with the state the press asks for. */
   onValueChange?: (value: boolean) => void;
   /** Accessible name, for a switch no visible label names. */
   "aria-label"?: string;
   /** The visible label naming the switch, `FormItem`'s `labelId`. */
   "aria-labelledby"?: string;
   /**
-   * react-native's types have no `aria-describedby` / `aria-required`, but
-   * react-native-web forwards both and native ignores unknown props.
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
    */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
   testID?: string;
 }

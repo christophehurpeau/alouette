@@ -16,6 +16,10 @@ export interface PickerFieldProps {
    * next to `describedBy`.
    */
   invalid?: boolean;
+  /**
+   * Accent of the field, and of what is selected in its panel, which falls back
+   * to `brand` outside an accent scope. Defaults to the inherited one.
+   */
   accent?: AccentOrNeutral;
   /** Adds a press that empties the field to its panel. */
   clearable?: boolean;
@@ -24,10 +28,16 @@ export interface PickerFieldProps {
   /** The user is done with the field: it lost the focus, or its panel closed. */
   onBlur?: () => void;
   ref?: Ref<Focusable>;
+  /** Accessible name, for a field no visible label names. */
   "aria-label"?: string;
+  /** Id of the visible label naming the field, `FormItem`'s `labelId`. */
   "aria-labelledby"?: string;
-  /** Web only in effect, like on `InputText`. */
+  /**
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
+   */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
   testID?: string;
 }
@@ -42,5 +52,9 @@ export interface PickerTextFieldProps {
    * it to refuse the submission. Called before `onValueChange`.
    */
   onTextErrorChange?: (error: PickerTextError | null) => void;
+  /**
+   * Enter was pressed in the field, once its text has been read: submits a
+   * form.
+   */
   onSubmitEditing?: () => void;
 }

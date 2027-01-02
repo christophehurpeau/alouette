@@ -30,9 +30,10 @@ export interface FormEditableSectionProps<TFieldValues extends FieldValues>
 }
 
 /**
- * An EditableSection whose editor is a modal owning its own Form — see
- * useFormEditorModal for how the edit is kept out of the screen's state. The
- * body stays `children`, so the read-only content is written as plain JSX.
+ * An EditableSection whose editor is a modal owning its own Form. The Form
+ * mounts at each opening, on `defaultValues`, so an abandoned edit leaves
+ * nothing behind. The body stays `children`, so the read-only content is
+ * written as plain JSX.
  */
 export function FormEditableSection<TFieldValues extends FieldValues>({
   title,

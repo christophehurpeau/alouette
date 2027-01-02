@@ -1,0 +1,50 @@
+---
+title: SearchList
+description: Find and open one of a visible list, with a search field above it.
+---
+
+import searchListProps from "../../../generated/props/alouette/ui/inputs/SearchList.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { SearchListExample } from "../../../src/examples/inputs/SearchListExample.tsx";
+
+# SearchList
+
+For a project to open or a session to switch to. It holds no value. For a form
+value, use [FilterableSelect](../inputs/filterable-select.mdx). To filter a list
+of your own, use [InputSearch](../inputs/input-search.mdx).
+
+<Example>
+  <SearchListExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/SearchListExample.tsx"
+
+```
+
+It handles the arrow keys, Enter and Escape: add no key handling of your own.
+
+## Server search
+
+Pass `filterOption={() => true}`, and `pending` from the moment the query changes, a
+debounce included: without it, Enter opens an option of the previous results.
+
+```tsx
+<SearchList
+  aria-label="Search a project"
+  options={results}
+  filterOption={() => true}
+  pending={isFetching}
+  query={query}
+  onQueryChange={setQuery}
+  selectingValue={openingProject}
+  onSelect={({ value }) => openProject(value)}
+/>
+```
+
+Custom rows, filters above the list, and its height in a dialog:
+[Choice inputs](../../details/inputs-choice-inputs.md).
+
+## Props
+
+<PropsTable components={searchListProps} name="SearchList" />

@@ -1,0 +1,36 @@
+---
+title: PressableListItem
+description: "A pressable row of a list, with a caret at its end."
+---
+
+import pressableListItemProps from "../../../generated/props/alouette/ui/actions/PressableListItem.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { PressableListItemExample } from "../../../src/examples/actions/PressableListItemExample.tsx";
+
+# PressableListItem
+
+A row which opens something. For a pressable which is not a row, use
+[PressableBox](./pressable-box.mdx).
+
+<Example bare>
+  <PressableListItemExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/PressableListItemExample.tsx"
+
+```
+
+Put the list on the ground of the screen, not in a `surface`: each row has its own
+ground and shadow.
+
+## Controls in a row
+
+Use `trailing` for one icon button before the caret, usually the trigger of a
+[Menu](./menu.mdx), and `actions` for buttons under the content. On web, a row with
+`actions` needs a `role` other than `button`, and no `href`:
+[Pressable surfaces](../../details/actions-pressable-surfaces.md).
+
+## Props
+
+<PropsTable components={pressableListItemProps} name="PressableListItem" />

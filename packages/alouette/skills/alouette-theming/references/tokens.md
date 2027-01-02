@@ -86,6 +86,7 @@ Use as `shadow-*`: `s` · `m` · `l` · `lowered`.
 
 ## Theme names (ScopedTheme)
 
-`ScopedTheme theme={...}` accepts `"light"`, `"dark"`, or `"{mode}_{accent}"`
-(e.g. `"light_brand"`, `"dark_brand-opposed"`). Prefer the `accent` prop or
+`ScopedTheme theme={...}` accepts `"light"`, `"dark"`, `"system"` (the mode of the
+OS), or `"{mode}_{accent}"` (e.g. `"light_brand"`, `"dark_brand-opposed"`,
+`"system_info"`). Prefer the `accent` prop or
 `AccentScope` over composing theme names by hand.

@@ -78,6 +78,7 @@ export interface InputNumberProps extends Omit<
 > {
   /** `null` is an empty field; `undefined` leaves the field uncontrolled. */
   value?: number | null;
+  /** Initial value for uncontrolled usage. Empty by default. */
   defaultValue?: number | null;
   /**
    * The value changed: a button or an arrow key stepped it, or the typed text
@@ -90,8 +91,14 @@ export interface InputNumberProps extends Omit<
    * either separator.
    */
   locale?: string;
-  /** A negative `min` opens a keyboard that has the minus sign. */
+  /**
+   * The lowest value: a lower one typed is raised to it on blur or Enter. A
+   * negative `min` opens a keyboard that has the minus sign.
+   */
   min?: number;
+  /**
+   * The highest value: a higher one typed is lowered to it on blur or Enter.
+   */
   max?: number;
   /**
    * What the buttons and the arrow keys add or remove. It does not restrict

@@ -166,6 +166,10 @@ export type InputTextMode = keyof typeof MODE_PROPS;
 
 export interface InputTextProps
   extends Omit<RNTextInputProps, "editable" | "multiline">, InputVariantProps {
+  /** Pins an interaction state. In a Storybook only. */
+  forceStyle?: InputVariantProps["forceStyle"];
+  /** Several lines. `TextArea` is the same field with it set. */
+  multiline?: InputVariantProps["multiline"];
   /**
    * On the input itself. With a `startSlot` / `endSlot`, on the frame around
    * it instead: that frame is then the box the parent lays out, and the input
@@ -187,14 +191,18 @@ export interface InputTextProps
    * `aria-invalid`. From `FormItem`'s render params, next to `describedBy`.
    */
   invalid?: boolean;
+  /**
+   * The kind of value: sets the keyboard, the autofill, and the masking of
+   * `password`. A prop given beside it wins over what it sets.
+   */
   mode?: InputTextMode;
   ref?: Ref<ComponentRef<typeof RNTextInput>>;
   /**
-   * react-native's types have no `aria-describedby` / `aria-required`, but
-   * react-native-web forwards both and native ignores unknown props. Web only
-   * in effect: neither platform has an equivalent.
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
    */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
 }
 

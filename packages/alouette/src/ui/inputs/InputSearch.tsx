@@ -68,12 +68,17 @@ interface InputSearchBaseProps extends Omit<
 }
 
 export interface InputSearchLabelProps extends InputSearchBaseProps {
+  /**
+   * Accessible name. Required without an `aria-labelledby`: a placeholder is
+   * not a name.
+   */
   "aria-label": string;
   "aria-labelledby"?: never;
 }
 
 export interface InputSearchLabelledbyProps extends InputSearchBaseProps {
   "aria-label"?: never;
+  /** Id of a visible label, in place of `aria-label`. */
   "aria-labelledby": string;
 }
 

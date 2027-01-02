@@ -8,17 +8,23 @@ import { Text } from "../primitives/Text";
 import { View } from "../primitives/View";
 
 export interface EditableItemProps {
+  /** Names the value, on its left. */
   label: string;
-  /** Current value shown next to the label — a Badge, a Text, anything short. */
+  /** Current value shown next to the label: a Badge, a Text, anything short. */
   summary?: ReactNode;
   /** Muted helper text under the label. */
   details?: ReactNode;
-  /** Names the edit button for assistive tech — it has no visible text. */
+  /** Names the edit button for assistive tech: it has no visible text. */
   editAriaLabel: string;
+  /** Glyph of the edit button. Defaults to a pencil. */
   editIcon?: SVGIconElement;
+  /** Variant of the edit `IconButton`. Defaults to `tonal`. */
   variant?: IconButtonProps["variant"];
+  /** Accent of the edit button. Defaults to the inherited one. */
   accent?: Accent;
+  /** Disables the edit button; the value does not change. */
   disabled?: boolean;
+  /** The edit button was pressed: open the editor. */
   onEdit: () => void;
   /** Rendered under the row, when the value is too large for `summary`. */
   children?: ReactNode;

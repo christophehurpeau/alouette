@@ -40,19 +40,19 @@ function VisibilityCards(): ReactNode {
         value="public"
         icon={<GlobeRegularIcon />}
         label="Public"
-        description="Accessible à quiconque a ton lien"
+        description="Open to anyone with your link"
       />
       <RadioCard
         value="shared"
         icon={<UsersRegularIcon />}
-        label="Partagé"
-        description="Accessible aux personnes invitées"
+        label="Shared"
+        description="Open to the people you invite"
       />
       <RadioCard
         value="private"
         icon={<LockRegularIcon />}
-        label="Privé"
-        description="Accessible à toi seul"
+        label="Private"
+        description="Open to you alone"
       />
     </>
   );
@@ -125,19 +125,19 @@ function RadioCardGroupVariant({
             value="public"
             icon={<GlobeRegularIcon />}
             label="Public"
-            description="Tout le monde"
+            description="Everyone"
           />
           <RadioCard
             value="shared"
             icon={<UsersRegularIcon />}
-            label="Partagé"
-            description="Sur invitation"
+            label="Shared"
+            description="By invitation"
           />
           <RadioCard
             value="private"
             icon={<LockRegularIcon />}
-            label="Privé"
-            description="Toi seul"
+            label="Private"
+            description="Only you"
           />
         </RadioCardGroup>
       </Story.SubSection>
@@ -232,7 +232,7 @@ export const TestsRadioCardGroupStory: ThisStory = {
 
     const [group] = canvas.getAllByRole("radiogroup");
     const publicCard = canvas.getByRole("radio", { name: "Public" });
-    const sharedCard = canvas.getByRole("radio", { name: "Partagé" });
+    const sharedCard = canvas.getByRole("radio", { name: "Shared" });
 
     await expect(group).toBeInTheDocument();
     await expect(publicCard).toHaveAttribute("aria-checked", "true");
@@ -240,7 +240,7 @@ export const TestsRadioCardGroupStory: ThisStory = {
     // The label names the card and its description describes it: under the
     // radio role, the card's own text is not read.
     await expect(publicCard).toHaveAccessibleDescription(
-      "Accessible à quiconque a ton lien",
+      "Open to anyone with your link",
     );
     await expect(
       publicCard.getBoundingClientRect().height,
@@ -276,7 +276,7 @@ export const TestsRadioCardGroupStory: ThisStory = {
     await expect(publicCard).toHaveAttribute("aria-checked", "false");
 
     // One Tab stop, on the checked card; the arrows move and check, wrapping.
-    const privateCard = canvas.getByRole("radio", { name: "Privé" });
+    const privateCard = canvas.getByRole("radio", { name: "Private" });
     await expect(publicCard).toHaveAttribute("tabindex", "-1");
     await expect(sharedCard).toHaveAttribute("tabindex", "0");
     sharedCard.focus();
@@ -311,8 +311,8 @@ export const TestsStackRadioCardGroupStory: ThisStory = {
     const canvas = within(canvasElement);
 
     const publicCard = canvas.getByRole("radio", { name: "Public" });
-    const sharedCard = canvas.getByRole("radio", { name: "Partagé" });
-    const privateCard = canvas.getByRole("radio", { name: "Privé" });
+    const sharedCard = canvas.getByRole("radio", { name: "Shared" });
+    const privateCard = canvas.getByRole("radio", { name: "Private" });
 
     const publicRect = publicCard.getBoundingClientRect();
     const sharedRect = sharedCard.getBoundingClientRect();
@@ -337,14 +337,14 @@ export const TestsDisabledRadioCardGroupStory: ThisStory = {
             value="public"
             icon={<GlobeRegularIcon />}
             label="Public"
-            description="Accessible à quiconque a ton lien"
+            description="Open to anyone with your link"
           />
           <RadioCard
             disabled
             value="private"
             icon={<LockRegularIcon />}
-            label="Privé"
-            description="Accessible à toi seul"
+            label="Private"
+            description="Open to you alone"
           />
         </RadioCardGroup>
       </Story.Section>
@@ -353,8 +353,8 @@ export const TestsDisabledRadioCardGroupStory: ThisStory = {
           <RadioCard
             value="shared"
             icon={<UsersRegularIcon />}
-            label="Partagé"
-            description="Accessible aux personnes invitées"
+            label="Shared"
+            description="Open to the people you invite"
           />
         </RadioCardGroup>
       </Story.Section>
@@ -364,8 +364,8 @@ export const TestsDisabledRadioCardGroupStory: ThisStory = {
     const canvas = within(canvasElement);
 
     const publicCard = canvas.getByRole("radio", { name: "Public" });
-    const privateCard = canvas.getByRole("radio", { name: "Privé" });
-    const sharedCard = canvas.getByRole("radio", { name: "Partagé" });
+    const privateCard = canvas.getByRole("radio", { name: "Private" });
+    const sharedCard = canvas.getByRole("radio", { name: "Shared" });
 
     await expect(privateCard).toHaveAttribute("aria-disabled", "true");
 
@@ -382,13 +382,13 @@ export const TestsDisabledRadioCardGroupStory: ThisStory = {
 
     // The ring and the description are as readable as the label.
     const labelColor = getComputedStyle(
-      within(privateCard).getByText("Privé"),
+      within(privateCard).getByText("Private"),
     ).color;
     await expect(getComputedStyle(getRing(privateCard)).borderTopColor).toBe(
       labelColor,
     );
     await expect(
-      getComputedStyle(within(privateCard).getByText("Accessible à toi seul"))
+      getComputedStyle(within(privateCard).getByText("Open to you alone"))
         .color,
     ).toBe(labelColor);
 

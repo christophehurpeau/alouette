@@ -1,0 +1,31 @@
+---
+title: Popover
+description: Content above the page, anchored to an element on web. Usage and props of the alouette Popover.
+---
+
+import popoverProps from "../../../generated/props/alouette/ui/containers/Popover.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { PopoverExample } from "../../../src/examples/containers/PopoverExample.tsx";
+
+# Popover
+
+Shows content above the page, outside the clipping of any ancestor: anchored to
+an element on web, over the whole screen on native. For a list of actions, use
+[Menu](../actions/menu.mdx). To describe an element, use
+[Tooltip](./tooltip.mdx).
+
+<Example>
+  <PopoverExample />
+</Example>
+
+```tsx file="../../../src/examples/containers/PopoverExample.tsx"
+
+```
+
+It draws no panel: wrap the content in a `<Box className="surface-popover">`. With
+`width="content"`, give it a `max-w-[…]`, or a long line never wraps.
+
+## Props
+
+<PropsTable components={popoverProps} name="Popover" />

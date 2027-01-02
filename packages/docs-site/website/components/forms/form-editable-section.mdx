@@ -1,0 +1,36 @@
+---
+title: FormEditableSection
+description: A titled section with a button that edits its content in a dialog.
+---
+
+import formEditableSectionProps from "../../../generated/props/alouette/ui/forms/FormEditableSection.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { FormEditableSectionExample } from "../../../src/examples/forms/FormEditableSectionExample.tsx";
+
+# FormEditableSection
+
+A titled section whose content is edited in a dialog holding its own form. For a
+value that fits beside its label, use
+[FormEditableItem](../forms/form-editable-item.mdx). To open an editor of your own,
+use [EditableSection](../containers/editable-section.mdx).
+
+The section has no ground of its own: `className="surface"` makes it a card.
+
+<Example bare>
+  <FormEditableSectionExample />
+</Example>
+
+```tsx file="../../../src/examples/forms/FormEditableSectionExample.tsx"
+
+```
+
+## Saving
+
+Return the promise of the request from `onSubmit`: the dialog closes once it
+resolves, and stays open on the error if it rejects. See
+[Field arrays and editable rows](../../details/forms-field-arrays-and-editable-rows.md#edit-in-a-modal-sections-with-formeditablesection).
+
+## Props
+
+<PropsTable components={formEditableSectionProps} name="FormEditableSection" />

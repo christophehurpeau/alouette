@@ -1,0 +1,35 @@
+---
+title: IconButton
+description: "A round button with an icon alone. TooltipIconButton also shows its label on hover."
+---
+
+import iconButtonProps from "../../../generated/props/alouette/ui/actions/IconButton.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { IconButtonExample } from "../../../src/examples/actions/IconButtonExample.tsx";
+
+# IconButton
+
+A harmless action whose icon says what it does: close, go back, refresh. When the
+icon alone does not say it, use `TooltipIconButton`, which shows the
+`aria-label` on hover and keyboard focus on web. For an action with consequences,
+use a [Button](./button.mdx), which shows its text.
+
+<Example>
+  <IconButtonExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/IconButtonExample.tsx"
+
+```
+
+## Async
+
+An `onPress` returning a promise shows nothing of it. Pass `action` instead, from
+[Action](./action.mdx).
+
+## Props
+
+`TooltipIconButton` takes the same props.
+
+<PropsTable components={iconButtonProps} name="IconButton" />

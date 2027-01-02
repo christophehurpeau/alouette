@@ -1,0 +1,61 @@
+---
+title: Breakpoints
+description: Render another component tree per screen width, or read the current breakpoint.
+---
+
+import { Example } from "../../../src/components/Example.tsx";
+import { BreakpointsExample } from "../../../src/examples/foundations/BreakpointsExample.tsx";
+
+# Breakpoints
+
+Renders different components depending on the width of the screen. When only
+classes change, use a responsive class: `flex-col md:flex-row`
+([Responsive design](../../guides/responsive.md)).
+
+<Example>
+  <BreakpointsExample />
+</Example>
+
+```tsx file="../../../src/examples/foundations/BreakpointsExample.tsx"
+
+```
+
+A slot applies from its width up to the next slot given. `base` is required.
+Write the slots from the narrowest to the widest: in another order,
+`SwitchBreakpointsUsingDisplayNone` shows two of them at once.
+
+| Slot     | From   | Class |
+| -------- | ------ | ----- |
+| `base`   | 0      |       |
+| `small`  | 480px  | `sm:` |
+| `medium` | 768px  | `md:` |
+| `large`  | 1024px | `lg:` |
+| `wide`   | 1280px | `xl:` |
+
+## Which one
+
+- `SwitchBreakpointsUsingDisplayNone` mounts every slot and hides the others in
+  CSS. Use it for a prerendered page.
+- `SwitchBreakpointsUsingNull` mounts only the slot of the current width. Use it
+  for a slot which is heavy to mount.
+
+Both take the same slots as props.
+
+## In JavaScript
+
+- `useCurrentBreakpointName()`: the name of the current breakpoint, a
+  `BreakpointNameEnum`. Use it when a prop, not a class, depends on the width.
+- `useCurrentBreakpointNameFiltered(names)`: the largest of `names` which the
+  width reaches, or `"base"`. Use it when only some breakpoints matter.
+- `Breakpoints`: the widths in px (`Breakpoints.MEDIUM` is 768), to compare with a
+  width you measured.
+- `BreakpointNameEnum`: the names, to compare with what the hooks return.
+
+```tsx
+import { BreakpointNameEnum, Button, useCurrentBreakpointName } from "alouette";
+
+export function CreateButton() {
+  const isPhone = useCurrentBreakpointName() === BreakpointNameEnum.BASE;
+  return <Button size={isPhone ? "lg" : "md"} text="Create" />;
+}
+```

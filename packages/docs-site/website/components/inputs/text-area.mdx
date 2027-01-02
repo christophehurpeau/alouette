@@ -1,0 +1,27 @@
+---
+title: TextArea
+description: Type a text of several lines.
+---
+
+import textAreaProps from "../../../generated/props/alouette/ui/inputs/TextArea.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { TextAreaExample } from "../../../src/examples/inputs/TextAreaExample.tsx";
+
+# TextArea
+
+For notes, a comment or a description. On one line, use
+[InputText](../inputs/input-text.mdx), whose props it shares. To edit markdown or
+code, use the [editors](../../guides/editor.md).
+
+<Example>
+  <TextAreaExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/TextAreaExample.tsx"
+
+```
+
+## Props
+
+<PropsTable components={textAreaProps} name="TextArea" />

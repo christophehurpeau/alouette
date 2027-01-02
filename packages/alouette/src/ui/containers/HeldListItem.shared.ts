@@ -5,6 +5,10 @@ import { tv } from "../../core/tv";
 import type { HeldEntry } from "./holdList";
 
 export interface HeldListItemProps {
+  /**
+   * The entry `useHeldList` gave for this row, passed whole: its status says
+   * whether the row is drawn as live, arriving, gone or leaving.
+   */
   entry: HeldEntry<unknown>;
   children: ReactNode;
   className?: string;

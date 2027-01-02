@@ -21,6 +21,15 @@ sources: # repo-relative paths the skill documents
 
 Nothing else: `name` and `description` are what an agent reads, `sources` is what the status script diffs.
 
+## Each file is a public page
+
+`packages/docs-site/scripts/generate.ts` turns every `SKILL.md` and every reference into a page of the documentation site. It reads:
+
+- the title from the first `# ` heading, without its leading `alouette` and dash; `alouette-setup` and the migration references have a fixed one. A file without a heading fails the build.
+- the description from the `description: >` block, up to `Load when` or `Load for`: what comes before is a sentence for a human reader. The one-line form is not read. Without a description, as in a reference, the title stands in.
+- links to skill files and bare mentions of them (`alouette-x/SKILL.md`, `references/y.md`) outside code blocks, which become links to their pages. A path starts at the skills directory when it begins with `alouette-`, at the file itself otherwise. One that names no file fails the build.
+- the headings of Common Mistakes, whose severity word (`### HIGH …`) is dropped.
+
 ## Reconcile before a release
 
 `packages/alouette/package.json` still shows the last released version (the GitHub Action that bumps it and tags hasn't fired yet), and HEAD already holds what goes into the next one.
@@ -32,6 +41,8 @@ Nothing else: `name` and `description` are what an agent reads, `sources` is wha
 5. Re-run the script once the edits are done: it exits 1 under **invalid skills** (name ≠ directory, description missing or over 1024 chars, SKILL.md over 500 lines, a source that no longer exists).
 
 ## Add a skill for a new component
+
+A new exported component also needs a page in `packages/docs-site/website/components/`: the build of the site fails on one that no page there names. How to write it: [docs-site-page](../docs-site-page/SKILL.md).
 
 Prefer extending the skill that owns the domain; a new skill is warranted only for a domain none of the current ones covers. Copy an existing SKILL.md's frontmatter shape.
 

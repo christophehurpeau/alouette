@@ -10,6 +10,7 @@ import { selectionRowVariants } from "../selection/selectionRowVariants";
 import { useOptionalCheckboxContext } from "./CheckboxContext";
 
 export interface CheckboxProps {
+  /** The visible text, and the accessible name. */
   label: string;
   /** Required inside a CheckboxGroup: the value toggled in the group's `values`. */
   value?: string;
@@ -17,9 +18,12 @@ export interface CheckboxProps {
   checked?: boolean;
   /** Standalone only: initial checked state for uncontrolled usage. */
   defaultChecked?: boolean;
-  /** Standalone only. */
+  /** Standalone only: in a group, its `onValuesChange` is called instead. */
   onValueChange?: (checked: boolean) => void;
-  /** Standalone only: a grouped checkbox takes the group's accent. */
+  /**
+   * Standalone only: a grouped checkbox takes the group's accent. Defaults to
+   * the inherited accent, or `brand` outside an accent scope.
+   */
   accent?: Accent;
   disabled?: boolean;
   /**
@@ -30,10 +34,11 @@ export interface CheckboxProps {
   /** Names the checkbox in place of `label`. */
   "aria-labelledby"?: string;
   /**
-   * react-native's types have no `aria-describedby` / `aria-required`, but
-   * react-native-web forwards both and native ignores unknown props.
+   * Ids of the texts describing the field, `FormItem`'s `describedBy`. Untyped
+   * by react-native; web only in effect.
    */
   "aria-describedby"?: string;
+  /** From `FormItem`'s render params. Web only in effect. */
   "aria-required"?: boolean;
 }
 

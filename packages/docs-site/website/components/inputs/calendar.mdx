@@ -1,0 +1,33 @@
+---
+title: Calendar
+description: Pick one day in a month that is always in view.
+---
+
+import calendarProps from "../../../generated/props/alouette/ui/inputs/date-time/Calendar.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { CalendarExample } from "../../../src/examples/inputs/CalendarExample.tsx";
+
+# Calendar
+
+Picks one day in a month that is always in view. In a form, use
+[InputDate](../inputs/input-date.mdx), which opens it from a field. For a first
+and a last day, use [RangeCalendar](../inputs/range-calendar.mdx).
+
+The value is a `YYYY-MM-DD` string, never a `Date`:
+[Dates and times](../../guides/date-time.md#values).
+
+<Example>
+  <CalendarExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/CalendarExample.tsx"
+
+```
+
+Leave `today` out, unless a server renders the calendar: its day may not be the
+user's.
+
+## Props
+
+<PropsTable components={calendarProps} name="Calendar" />

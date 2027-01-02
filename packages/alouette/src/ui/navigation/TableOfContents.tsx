@@ -50,6 +50,7 @@ export interface TableOfContentsProps {
    * at the right edge of the screen.
    */
   panelSide?: "left" | "right";
+  /** Accent of the current section. Defaults to the inherited one. */
   accent?: AccentOrNeutral;
   /** `TableOfContentsItem`s, one per section of the page. */
   children: ReactNode;

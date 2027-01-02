@@ -1,0 +1,30 @@
+---
+title: ExternalLinkText
+description: "A text link to a URL outside the app, inside a sentence or alone."
+---
+
+import externalLinkTextProps from "../../../generated/props/alouette/ui/actions/ExternalLinkText.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ExternalLinkTextExample } from "../../../src/examples/actions/ExternalLinkTextExample.tsx";
+
+# ExternalLinkText
+
+A link to a URL outside the app, in a text. For a screen of the app, use
+[LinkText](./link-text.mdx); for a call to action, `ExternalLinkButton`
+([Button](./button.mdx)).
+
+<Example>
+  <ExternalLinkTextExample />
+</Example>
+
+```tsx file="../../../src/examples/actions/ExternalLinkTextExample.tsx"
+
+```
+
+To choose how the link opens, pass `openLinkBehavior`:
+[ExternalLink](./external-link.mdx).
+
+## Props
+
+<PropsTable components={externalLinkTextProps} name="ExternalLinkText" />

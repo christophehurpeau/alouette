@@ -7,6 +7,10 @@ import { TextAncestorContext, TextAncestorScope } from "./TextAncestorContext";
 import { webTextRole } from "./webTextRole";
 
 export interface TextProps extends RNTextProps {
+  /**
+   * Accent of this text, seen through an accent class: `<Text accent="info"
+   * className="text-accent">`. Alone, it does not color the text.
+   */
   accent?: Accent;
   ref?: Ref<ComponentRef<typeof RNText>>;
 }
@@ -41,7 +45,7 @@ export function Text({ className, accent, ...props }: TextProps): ReactNode {
 export type ParagraphProps = TextProps;
 
 /**
- * A block of prose — `Text` with `role="paragraph"` (a real `<p>` on web) and
+ * A block of prose: `Text` with `role="paragraph"` (a real `<p>` on web) and
  * selectable content (`select-auto`, which native Text is not by default).
  *
  * It is the wrapper for sentences, never for a single value: a URL, a code
@@ -50,9 +54,9 @@ export type ParagraphProps = TextProps;
  * Reach for `Paragraph` when the content is one or more sentences the reader
  * may want to select and copy.
  *
- * Its children are inline only — `Text`, `Code`, `ExternalLinkText`. A `<p>`
- * takes no block content, so nesting another `Paragraph` or a `View` inside
- * one is invalid DOM on web.
+ * Its children are inline only: `Text`, `Code`, `ExternalLinkText`. A `<p>`
+ * takes no block content, so nesting another `Paragraph` or a `View` inside one
+ * is invalid DOM on web.
  */
 export function Paragraph({ className, ...props }: ParagraphProps): ReactNode {
   return (

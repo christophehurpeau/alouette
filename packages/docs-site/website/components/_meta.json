@@ -1,0 +1,57 @@
+[
+  {
+    "type": "dir",
+    "name": "foundations",
+    "label": "Foundations"
+  },
+  {
+    "type": "dir",
+    "name": "layout",
+    "label": "Layout"
+  },
+  {
+    "type": "dir",
+    "name": "actions",
+    "label": "Actions"
+  },
+  {
+    "type": "dir",
+    "name": "containers",
+    "label": "Containers"
+  },
+  {
+    "type": "dir",
+    "name": "data",
+    "label": "Data"
+  },
+  {
+    "type": "dir",
+    "name": "feedback",
+    "label": "Feedback"
+  },
+  {
+    "type": "dir",
+    "name": "forms",
+    "label": "Forms"
+  },
+  {
+    "type": "dir",
+    "name": "inputs",
+    "label": "Inputs"
+  },
+  {
+    "type": "dir",
+    "name": "navigation",
+    "label": "Navigation"
+  },
+  {
+    "type": "dir",
+    "name": "primitives",
+    "label": "Primitives"
+  },
+  {
+    "type": "dir",
+    "name": "packages",
+    "label": "Other packages"
+  }
+]

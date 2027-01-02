@@ -1,0 +1,34 @@
+---
+title: Badge
+description: A pill labelling something with a status, a count or a category.
+---
+
+import * as BadgeStories from "../../../../alouette/src/ui/data/Badge.stories.tsx";
+import badgeProps from "../../../generated/props/alouette/ui/data/Badge.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { BadgeExample } from "../../../src/examples/data/BadgeExample.tsx";
+
+# Badge
+
+Labels something with a status, a count or a category. It is display only: put a
+link [beside it](../../guides/data.md), never around it.
+
+It takes no `className` and never stretches: place it with the `View` around it.
+
+<Example>
+  <BadgeExample />
+</Example>
+
+```tsx file="../../../src/examples/data/BadgeExample.tsx"
+
+```
+
+## Variants
+
+<StoryExample stories={BadgeStories} name="BadgeVariantsStory" />
+
+## Props
+
+<PropsTable components={badgeProps} name="Badge" />

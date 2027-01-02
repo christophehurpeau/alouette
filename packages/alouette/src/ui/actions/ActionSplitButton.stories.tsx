@@ -39,7 +39,7 @@ export default {
 - \`onPress\` receives the selected option's \`value\`; the promise it returns drives the main button's \`state\`, as \`ActionButton\` does
 - The caret is disabled while the promise is pending, so the action cannot be swapped under it
 - A rejection is mapped by \`errorToMessage\` and rendered under the group; \`errorMessageVariant="flat"\` inside a raised surface
-- Every other prop is \`SplitButton\`'s, except \`state\`, which it owns`,
+- Every other prop is \`SplitButton\`'s, except \`action\` and \`state\`, which it owns`,
       },
     },
   },

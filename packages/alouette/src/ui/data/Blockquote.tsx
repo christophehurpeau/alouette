@@ -32,8 +32,9 @@ export interface BlockquoteFrameProps {
    * `CodeBlock`. A quote that is only text is a `Blockquote`.
    */
   children?: ReactNode;
-  /** Attribution rendered under the quote — usually a `<Citation>`. */
+  /** Attribution rendered under the quote, usually a `<Citation>`. */
   citation?: ReactNode;
+  /** Accent of the rule on the leading edge. Defaults to the inherited one. */
   accent?: Accent;
   className?: string;
 }
@@ -66,6 +67,8 @@ type BlockquoteVariantProps = VariantProps<typeof blockquoteQuote>;
 
 export interface BlockquoteProps
   extends Omit<BlockquoteFrameProps, "children">, BlockquoteVariantProps {
+  /** Size of the text: `md` (the default) is 18px, `sm` 16px. */
+  size?: BlockquoteVariantProps["size"];
   /** The quoted text: inline content only, it renders a `<p>` on web. */
   children?: ReactNode;
 }

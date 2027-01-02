@@ -42,15 +42,21 @@ const pressableListItemVariants = tv({
 });
 
 export interface PressableListItemProps {
+  /**
+   * `tonal` (the default) is a raised card, `filled` the accent's own fill,
+   * `outlined` a bordered card.
+   */
   variant?: Exclude<PressableBoxProps["variant"], "soft">;
+  /** Accent of the row. Defaults to the inherited one. */
   accent?: PressableBoxProps["accent"];
+  /** Defaults to `link` when `href` is set and `button` otherwise. */
   role?: PressableBoxProps["role"];
   /** With `trailing`, for the margins and the width only: the row's padding places the control. */
   className?: string;
   /**
-   * Names the row. Without it the row is announced by its contents — every
-   * label, badge and date it holds, in one breath — so a row carrying more
-   * than a title needs one ("Open Add dark mode").
+   * Names the row. Without it the row is announced by its contents (every
+   * label, badge and date it holds, in one breath), so a row carrying more than
+   * a title needs one ("Open Add dark mode").
    */
   "aria-label"?: string;
   /**
@@ -58,8 +64,8 @@ export interface PressableListItemProps {
    * a visible target in the status bar); native ignores it and routes from
    * `onPress`, which expo Router's `<Link asChild>` injects alongside it.
    *
-   * Only for a row that holds no link of its own: `actions` — and any link in
-   * `children` — would then nest inside the anchor, which is invalid HTML and
+   * Only for a row that holds no link of its own: `actions`, and any link in
+   * `children`, would then nest inside the anchor, which is invalid HTML and
    * loses the inner link to assistive tech. Such a row stays a `button`.
    */
   href?: string;
@@ -96,7 +102,10 @@ export interface PressableListItemProps {
    * look; a link row drops its `href`, which nothing would cancel.
    */
   disabled?: boolean;
-  /** Required unless `action` is passed. */
+  /**
+   * What the press runs, unless `action` does. A row with neither does nothing,
+   * but for an `href` on web.
+   */
   onPress?: (event: GestureResponderEvent) => void;
   /** Set by a `ContextMenu` on native, where it replaces the row's press. */
   onLongPress?: PressableBoxProps["onLongPress"];

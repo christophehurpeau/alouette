@@ -14,20 +14,25 @@ import type { LinkTextSizeProps } from "./linkTextVariants";
 
 export interface ExternalLinkTextProps
   extends Omit<InteractiveBoxProps, "children">, LinkTextSizeProps {
+  /** Size of the label: `md` (the default) is 16px, `sm` 14px, `xs` 12px. */
+  size?: LinkTextSizeProps["size"];
+  /** URL outside the app. Dropped while the link is disabled. */
   href: string;
   /** How the link opens. Defaults to an in-app browser sheet / a new tab. */
   openLinkBehavior?: ExternalOpenLinkBehavior;
+  /** The label: inline content only, it renders in a `Text`. */
   text: ReactNode;
   /**
    * Leading affordance icon. Defaults to the external-link arrow; `null`
    * renders the label alone.
    */
   icon?: SVGIconElement | null;
+  /** Accent of the label and its icon. Defaults to the inherited one. */
   accent?: AccentOrNeutral;
 }
 
 /**
- * Inline text link to an external destination — the lightweight alternative to
+ * Inline text link to an external destination, the lightweight alternative to
  * `ExternalLinkButton` when the link is part of a text flow rather than a call
  * to action.
  */

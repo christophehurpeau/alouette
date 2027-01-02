@@ -31,6 +31,7 @@ function GradientScrollViewInner({
 
 export interface GradientScrollViewProps extends RNScrollViewProps {
   children?: ReactNode;
+  /** Accent of the gradient and of the content. */
   accent: Accent;
   ref?: Ref<ComponentRef<typeof RNScrollView>>;
 }

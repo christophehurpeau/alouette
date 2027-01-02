@@ -1,0 +1,41 @@
+---
+title: InputTime
+description: A form field for a time of day, picked in columns or typed on web.
+---
+
+import * as InputTimeStories from "../../../../alouette/src/ui/inputs/date-time/InputTime.stories.tsx";
+import inputTimeProps from "../../../generated/props/alouette/ui/inputs/date-time/InputTime.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { StoryExample } from "../../../src/components/StoryExample.tsx";
+import { InputTimeExample } from "../../../src/examples/inputs/InputTimeExample.tsx";
+
+# InputTime
+
+A field for a time of day, picked in columns or, on web, typed: `14:30`, `1430`
+or `2:30 pm`. To keep the columns in view, use
+[TimePicker](../inputs/time-picker.mdx).
+
+<Example>
+  <InputTimeExample />
+</Example>
+
+```tsx file="../../../src/examples/inputs/InputTimeExample.tsx"
+
+```
+
+Set `clearable` on an optional field: native has no text to erase.
+
+## In a form
+
+On web, a text that is not a time, or one out of bounds, stays in the field over a
+`null` value. Refuse it with `onTextErrorChange`, or the form submits an empty time:
+[Dates and times](../../guides/date-time.md#in-a-form).
+
+## Variants
+
+<StoryExample stories={InputTimeStories} name="InputTimeVariantsStory" />
+
+## Props
+
+<PropsTable components={inputTimeProps} name="InputTime" />

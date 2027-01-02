@@ -1,0 +1,42 @@
+---
+title: ScreenFlatList
+description: A screen that is one long list, with the header and the footer of the app.
+---
+
+import screenFlatListProps from "../../../generated/props/alouette/ui/layout/ScreenFlatList.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ScreenFrame } from "../../../src/components/ScreenFrame.tsx";
+import { ScreenFlatListExample } from "../../../src/examples/layout/ScreenFlatListExample.tsx";
+
+# ScreenFlatList
+
+A screen that is one long list: only the rows near the view are rendered. With
+rows in sections, use [ScreenSectionList](./screen-section-list.mdx). For a
+short screen, use
+[ScreenScrollView](./screen-scroll-view.mdx).
+
+Never put it in an [AppLayout](./app-layout.mdx), where every row is
+rendered: give it the `header` and the `footer` of the app.
+
+<Example bare>
+  <ScreenFrame>
+    <ScreenFlatListExample />
+  </ScreenFrame>
+</Example>
+
+```tsx file="../../../src/examples/layout/ScreenFlatListExample.tsx"
+
+```
+
+## Padding
+
+With a `header` or a `footer`, do not pad the content container: wrap each row in
+a `page-container`:
+[A long list under the app's header](../../details/layout-long-list-screen.md).
+
+## Props
+
+The props of `FlatList`, and:
+
+<PropsTable components={screenFlatListProps} name="ScreenFlatList" />
