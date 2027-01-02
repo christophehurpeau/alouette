@@ -47,7 +47,7 @@ function Brand(): ReactNode {
 function ColorModeRow(): ReactNode {
   const [preference, setPreference] = useColorModePreference();
   return (
-    <View className="flex-row items-center justify-between gap-sm px-m">
+    <View className="flex-row items-center justify-between gap-sm">
       <Text className="text-sm text-muted">Color mode</Text>
       <ColorModePicker value={preference} onValueChange={setPreference} />
     </View>
@@ -97,7 +97,13 @@ function Site({ components }: DocLayoutProps): ReactNode {
           <AppSidebar
             brand={<Brand />}
             header={<SearchTrigger onPress={openSearch} />}
-            footer={<ColorModeRow />}
+            footer={
+              // The track of the picker is the ground of the sidebar: it
+              // needs a raised one to show.
+              <View className="surface rounded-full py-xxs pl-m pr-xxs">
+                <ColorModeRow />
+              </View>
+            }
           >
             <DocsNavigation />
           </AppSidebar>
@@ -147,11 +153,15 @@ function Site({ components }: DocLayoutProps): ReactNode {
       >
         <View className="gap-m">
           <ColorModeRow />
-          <DocsNavigation
-            onNavigate={() => {
-              setMenuOpen(false);
-            }}
-          />
+          {/* The ground of the sidebar, which the current page stands out of:
+              its chip is the white of the modal. */}
+          <View className="lowered rounded-sm p-xs">
+            <DocsNavigation
+              onNavigate={() => {
+                setMenuOpen(false);
+              }}
+            />
+          </View>
         </View>
       </Modal>
       <SearchPanel focused={searchOpen} setFocused={setSearchOpen} />
