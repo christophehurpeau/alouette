@@ -1,0 +1,6 @@
+[
+  "index",
+  "installation",
+  { "type": "dir", "name": "guides", "label": "Guides" },
+  { "type": "dir", "name": "components", "label": "Components" }
+]

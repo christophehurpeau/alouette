@@ -23,7 +23,8 @@
     "**/storybook.requires.ts",
     "/.design-sync/",
     "/.ds-sync/",
-    "/ds-bundle/"
+    "/ds-bundle/",
+    "**/generated-docs/"
   ],
   "overrides": [
     {

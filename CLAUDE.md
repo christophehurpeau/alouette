@@ -12,6 +12,7 @@ pnpm lint               # oxfmt + oxlint + ESLint
 pnpm test               # Run unit tests (vitest, from the repo root)
 pnpm -C ./packages/storybook-native-app test:e2e # Run storybook stories tests
 pnpm tsc                # TypeScript check
+pnpm --filter docs-site build # Build the documentation site, which checks its links
 ```
 
 **Never start Storybook itself** (`pnpm storybook`, `storybook dev`, `expo start`, etc.) or any other long-running dev server — verifying stories/UI in the running app is the user's job. Running the Storybook **test suite** (which executes story `play` functions headlessly) is fine and encouraged to verify story changes.
@@ -69,6 +70,7 @@ pnpm workspaces monorepo:
 - `packages/alouette-markdown` — `Markdown`, apart from the core for its parser, `@tanstack/markdown`. `src/document/` is without React: only `parseBlocks.ts` and `isLinkDefinition.ts` call the parser, and the first gives the tree of `nodes.ts`, which the components draw. The text is cut into closed blocks (`scanLines.ts`, which follows the rules of the parser and changes with them), each one a memoized `MarkdownPiece`, so a text being written parses only its last one, made presentable by `settleMarkdown.ts`. The parser gives no position in the source: `findTasks.ts` locates a task by toggling boxes and parsing again. Nothing in a text acts by itself: links, images and tasks go through the app's functions
 - `packages/alouette-icons` — Auto-generated Phosphor icons integration
 - `packages/storybook-native-app` — Development playground / documentation
+- `packages/docs-site` — The documentation site: Rspress, whose `theme/` is an application of alouette. `scripts/generate.ts` writes its guides from `packages/alouette/skills`, so a guide is edited in its skill; only `website/index.md` and `website/components/` are written by hand. A component page takes its examples from the stories (`StoryExample`) and its props from the types (`generated/props/`). alouette is resolved to its sources: no build needed. Every page is prerendered, so the theme must render without a DOM, and is also published in markdown: a component with no text of its own renders it under `import.meta.env.SSG_MD`
 
 ### Two Storybooks, one story set
 

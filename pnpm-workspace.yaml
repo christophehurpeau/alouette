@@ -25,6 +25,11 @@ minimumReleaseAgeExclude:
 nodeLinker: hoisted
 overrides:
   "@expo/metro-config>lightningcss": 1.30.1
+  # Rspress asks for a later patch of React than the one React Native pins: a
+  # second copy would be bundled in the documentation site.
+  "@rspress/core>@types/react": 19.3.0
+  "@rspress/core>react": 19.3.0
+  "@rspress/core>react-dom": 19.3.0
 packages:
   - packages/*
 permissions:

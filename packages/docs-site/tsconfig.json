@@ -1,0 +1,28 @@
+{
+  "extends": [
+    "@pob/root/tsconfigs/strict.json",
+    "@pob/root/tsconfigs/targets/expo.json"
+  ],
+  "include": [
+    "scripts/**/*.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "theme/**/*.ts",
+    "theme/**/*.tsx",
+    "./*.ts"
+  ],
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsc/tsbuildinfo",
+    "incremental": true,
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "paths": {
+      "alouette-icons": ["../../packages/alouette-icons/lib"],
+      "alouette-icons/*": ["../../packages/alouette-icons/lib/*"],
+      "alouette": ["../../packages/alouette/src"],
+      "alouette/*": ["../../packages/alouette/src/*"]
+    }
+  }
+}

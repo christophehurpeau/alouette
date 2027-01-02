@@ -1,0 +1,6 @@
+/generated-docs/
+/generated/
+# Written by scripts/generate.ts from the skills shipped with alouette.
+/website/installation.md
+/website/details/
+/website/guides/

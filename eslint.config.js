@@ -13,6 +13,7 @@ export default [
       "**/.design-sync/**",
       "**/.ds-sync/**",
       "**/ds-bundle/**",
+      "**/generated-docs/**",
     ],
   },
   ...pobTypescriptReactConfigs.node,
@@ -94,6 +95,28 @@ export default [
     ],
     rules: {
       "import-x/no-unresolved": ["error", { ignore: ["^alouette(/|$)"] }],
+    },
+  },
+  // docs-site resolves alouette to its sources (rspress.config.ts).
+  {
+    files: ["packages/docs-site/**/*.{ts,tsx}"],
+    rules: {
+      "import-x/no-unresolved": ["error", { ignore: ["^alouette(/|$)"] }],
+    },
+  },
+  // Rspress asks for a later patch of React than the one React Native pins:
+  // pnpm-workspace.yaml overrides it.
+  {
+    files: ["packages/docs-site/package.json"],
+    rules: {
+      "check-package-dependencies/no-direct-duplicate-dependencies": [
+        "error",
+        {
+          onlyWarnsFor: {
+            "@rspress/core": ["react", "react-dom", "@types/react"],
+          },
+        },
+      ],
     },
   },
   // react-native-css (NativeWind v5's native engine) breaks at runtime with

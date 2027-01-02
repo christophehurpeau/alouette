@@ -25,6 +25,28 @@ things wired before any component renders correctly: the metro plugin, the
 PostCSS config, the CSS entry with source globs, the provider, and the fonts.
 Everything targets ios/android/web from the same code.
 
+## Install
+
+```bash
+npm install alouette
+npm install nativewind@5.0.0-rc.2 tailwindcss@^4 \
+  react-native-reanimated react-native-svg
+npm install @expo-google-fonts/sora
+```
+
+`alouette-icons` comes with `alouette`. The version of `nativewind` is exact: it
+is the one alouette is built against. Add `react-dom` for web, and
+`expo-web-browser` for the external links.
+
+An AI agent working in the project gets the guides of the installed version as
+skills: `pnpm approve alouette` with pnpm 12, or the command alouette ships.
+
+```bash
+pnpm exec alouette-install-skills
+npx --no alouette-install-skills
+yarn alouette-install-skills
+```
+
 ## Setup
 
 `metro.config.cjs`:
