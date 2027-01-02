@@ -57,11 +57,11 @@ export interface PopoverProps {
   /**
    * Which edge of the anchor the panel lines up with, across {@link side}: its
    * left (`start`) or right (`end`) edge below or above it, its top (`start`)
-   * or bottom (`end`) edge beside it. Anchored web only, like
+   * or bottom (`end`) edge beside it, or its middle (`center`). Anchored web only, like
    * {@link anchorRef} — `end` is what a menu hanging off a small trigger near
    * the right edge needs.
    */
-  align?: "end" | "start";
+  align?: "center" | "end" | "start";
   /**
    * `anchor` (the default) makes the panel as wide as the anchor, which is what
    * a field dropdown wants; `content` lets it size to its own content, for a
