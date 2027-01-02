@@ -1,13 +1,13 @@
 import { useCallback, useState } from "react";
 import { reportListGesture } from "./listGesture";
 
-export interface UseControllableValueParams<TValue extends string> {
+export interface UseControllableValueParams<TValue extends number | string> {
   value: TValue | undefined;
   defaultValue: TValue | undefined;
   onValueChange?: (value: TValue) => void;
 }
 
-export function useControllableValue<TValue extends string = string>({
+export function useControllableValue<TValue extends number | string = string>({
   value: controlledValue,
   defaultValue,
   onValueChange,
