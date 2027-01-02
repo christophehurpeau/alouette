@@ -26,9 +26,11 @@ import { useSheetWithTabsContext } from "./SheetWithTabsContext";
 // frame — the place of the tab, the same box in both layers, so the shape falls
 // under the pressable without being measured.
 // preview — on hover, the tab starts to come out of the sheet: its own outline,
-// flat and see-through, filled while pressed. A ground of another shape would
-// read as a button laid over the tab. Folded, there is no sheet to come out of.
-// It takes no pointer: its curves reach over the neighbors.
+// flat, of the sheet's ground where they join and fading away from it, filled
+// while pressed. A ground of another shape, or cut off from the sheet by its
+// edge, would read as a button laid over the tab. Folded, there is no sheet to
+// come out of. It takes no pointer: its curves reach over the neighbors. It is
+// as large as the outline with its curves, which the mask would cut otherwise.
 // gutter — the padding of a label in a row, as an element for it to give way
 // before the label is cut, in a row short of room.
 // labelFit — in less than 24px, a letter and its ellipsis, the browser paints a
@@ -40,7 +42,8 @@ const sheetTabVariants = tv({
   slots: {
     frame: "relative h-control-md flex-row items-center rounded-sm",
     preview:
-      "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-fast ease-standard",
+      "pointer-events-none absolute opacity-0 transition-opacity duration-fast ease-standard web:group-active:[mask-image:none]",
+    outline: "absolute",
     content: "flex-row items-center",
     glyph: "shrink-0",
     foreground: "transition-[color] duration-fast ease-standard",
@@ -55,10 +58,14 @@ const sheetTabVariants = tv({
       icon: { frame: "min-w-control-md shrink-0 justify-center" },
       label: { content: "min-w-0 shrink gap-xs" },
     },
-    side: { left: {}, right: {}, top: {} },
+    side: {
+      left: { outline: "inset-y-[12px] left-0 right-px" },
+      right: { outline: "inset-y-[12px] left-px right-0" },
+      top: { outline: "inset-x-[12px] top-0 bottom-px" },
+    },
     stretch: { true: {}, false: {} },
     folded: {
-      true: { preview: "rounded-sm bg-screen" },
+      true: { preview: "inset-0 rounded-sm bg-screen" },
       false: {},
     },
     shown: { true: {}, false: {} },
@@ -73,6 +80,30 @@ const sheetTabVariants = tv({
     },
   },
   compoundVariants: [
+    {
+      folded: false,
+      side: "left",
+      class: {
+        preview:
+          "-inset-y-[12px] left-0 -right-px web:[mask-image:linear-gradient(to_left,black_15%,rgb(0_0_0/0.4))]",
+      },
+    },
+    {
+      folded: false,
+      side: "right",
+      class: {
+        preview:
+          "-inset-y-[12px] -left-px right-0 web:[mask-image:linear-gradient(to_right,black_15%,rgb(0_0_0/0.4))]",
+      },
+    },
+    {
+      folded: false,
+      side: "top",
+      class: {
+        preview:
+          "-inset-x-[12px] top-0 -bottom-px web:[mask-image:linear-gradient(to_top,black_15%,rgb(0_0_0/0.4))]",
+      },
+    },
     {
       variant: "label",
       side: "top",
@@ -93,10 +124,16 @@ const sheetTabVariants = tv({
       shown: false,
       disabled: false,
       class: {
-        preview: "group-hover:opacity-60 group-active:opacity-100",
+        preview: "group-hover:opacity-100 group-active:opacity-100",
         foreground:
           "text-muted group-hover:text-sharp group-focus-visible:text-sharp group-active:text-sharp",
       },
+    },
+    {
+      folded: true,
+      shown: false,
+      disabled: false,
+      class: { preview: "group-hover:opacity-60" },
     },
     { shown: true, disabled: false, class: { foreground: "text-accent" } },
     {
@@ -309,7 +346,11 @@ export function SheetTab({
           {...mergeTooltipTriggerProps(pressableProps, triggerProps)}
         >
           <View className={styles.preview()}>
-            {folded ? null : <SheetTabOutline side={side} />}
+            {folded ? null : (
+              <View className={styles.outline()}>
+                <SheetTabOutline side={side} />
+              </View>
+            )}
           </View>
           {gutter}
           {content}
