@@ -460,7 +460,11 @@ export type { AppSidebarProps } from "./ui/layout/AppSidebar";
 export { AppSidebar } from "./ui/layout/AppSidebar";
 export type { PeekRailProps } from "./ui/layout/PeekRail";
 export { PeekRail } from "./ui/layout/PeekRail";
-export type { SheetWithTabsProps } from "./ui/layout/SheetWithTabs";
+export type {
+  SheetWithTabsNavigationProps,
+  SheetWithTabsPanelsProps,
+  SheetWithTabsProps,
+} from "./ui/layout/SheetWithTabs";
 export { SheetWithTabs } from "./ui/layout/SheetWithTabs";
 export type { SheetTabProps } from "./ui/layout/SheetTab";
 export { SheetTab } from "./ui/layout/SheetTab";
