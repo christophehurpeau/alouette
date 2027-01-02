@@ -1,18 +1,24 @@
 ---
 name: alouette-dialogs
 description: >
-  Content above the screen: Modal for a general dialog, AlertDialog and its
-  presets for a confirmation or an acknowledgement, async ones included,
-  Popover for content that must escape a clipping ancestor. Load when adding a
-  modal, a confirmation, an alert dialog, or a custom dropdown panel. A list
-  of actions off a trigger is alouette-menus.
+  Content above the screen: Modal for a general dialog, Drawer for a panel
+  sliding from an edge of the screen, AlertDialog and its presets for a
+  confirmation or an acknowledgement, async ones included, Popover for content
+  that must escape a clipping ancestor. Load when adding a modal, a drawer, a
+  side sheet, a bottom sheet, a filter panel, a mobile navigation menu, a
+  confirmation, an alert dialog, or a custom dropdown panel. A list of actions
+  off a trigger is alouette-menus.
 sources:
   - packages/alouette/src/ui/containers/Modal.tsx
+  - packages/alouette/src/ui/containers/Drawer.tsx
+  - packages/alouette/src/ui/containers/DialogPanel.tsx
+  - packages/alouette/src/ui/containers/DialogOverlay.tsx
   - packages/alouette/src/ui/containers/AlertDialog.tsx
   - packages/alouette/src/ui/containers/Popover.tsx
   - packages/alouette/src/ui/containers/Popover.web.tsx
   - packages/alouette/src/ui/containers/PortalAccentScope.tsx
   - packages/alouette/src/ui/containers/Modal.stories.tsx
+  - packages/alouette/src/ui/containers/Drawer.stories.tsx
   - packages/alouette/src/ui/containers/AlertDialog.stories.tsx
   - packages/alouette/src/ui/containers/Popover.stories.tsx
   - packages/alouette/src/ui/containers/useDocumentScrollLock.web.ts
@@ -125,6 +131,40 @@ a decision (a hint, a link beside the actions).
   …
 </Modal>
 ```
+
+### Drawer — a panel at an edge of the screen
+
+`Drawer` takes the header, `footer` and `visible` / `onClose` of `Modal`, and
+slides from its `side`: `"right"` (default) for a detail pane or filters,
+`"left"` for the navigation of a phone, `"bottom"` for a bottom sheet, as tall as
+its content. The body scrolls, so no `ScrollView` inside. `size` caps the width of
+a side drawer.
+
+```tsx
+<Drawer
+  visible={open}
+  onClose={close}
+  title="Filters"
+  footer={
+    <DecisionBar
+      dismissText="Clear"
+      onDismiss={clear}
+      primary={<Button text="Apply" onPress={apply} />}
+    />
+  }
+>
+  {filters}
+</Drawer>
+```
+
+- `Modal`: a question, or a short task that interrupts the screen.
+- `Drawer`: what is read or edited beside the screen it came from. It is modal
+  too: the page behind it cannot be used until it closes.
+- `PeekRail` (alouette-app-shell): a column of the page itself, usable along with
+  the rest, which folds away when the width runs out.
+
+A navigation in a drawer closes it from the `onPress` of its items: a route change
+does not. On native, a drawer needs the app's `SafeAreaProvider`.
 
 ### AlertDialog — confirmations
 
@@ -336,7 +376,7 @@ Correct:
 
 A row placed in `children` scrolls away with the body.
 
-### MEDIUM Wrapping the Modal element in AccentScope
+### MEDIUM Wrapping the Modal or Drawer element in AccentScope
 
 Wrong:
 

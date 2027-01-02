@@ -116,6 +116,18 @@
   --animate-panel-in: panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-panel-out: panel-out 120ms cubic-bezier(0.4, 0, 1, 1) 0s 1 forwards;
   --animate-rise-in: rise-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-drawer-in-right: drawer-in-right 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-drawer-out-right: drawer-out-right 200ms cubic-bezier(0.4, 0, 1, 1)
+    0s 1 forwards;
+  --animate-drawer-in-left: drawer-in-left 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-drawer-out-left: drawer-out-left 200ms cubic-bezier(0.4, 0, 1, 1) 0s
+    1 forwards;
+  --animate-drawer-in-bottom: drawer-in-bottom 300ms
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-drawer-out-bottom: drawer-out-bottom 200ms
+    cubic-bezier(0.4, 0, 1, 1) 0s 1 forwards;
+  --animate-backdrop-out: fade-out 200ms cubic-bezier(0.4, 0, 1, 1) 0s 1
+    forwards;
   --animate-caret-blink: caret-blink 1000ms step-end infinite;
   --animate-pulse: pulse 2000ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-crawl: crawl 6000ms linear infinite;
@@ -215,6 +227,13 @@
     --animate-panel-in: none;
     --animate-panel-out: none;
     --animate-rise-in: none;
+    --animate-drawer-in-right: none;
+    --animate-drawer-out-right: none;
+    --animate-drawer-in-left: none;
+    --animate-drawer-out-left: none;
+    --animate-drawer-in-bottom: none;
+    --animate-drawer-out-bottom: none;
+    --animate-backdrop-out: none;
     --animate-caret-blink: none;
     --animate-pulse: none;
     --animate-crawl: none;
@@ -382,6 +401,60 @@
   }
   to {
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-out-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawer-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawer-out-bottom {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
   }
 }
 

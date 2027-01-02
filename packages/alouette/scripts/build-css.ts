@@ -80,6 +80,15 @@ const animateTokens = {
   "panel-out": `panel-out ${animationDurationsMs.dismiss}ms ${easings.exit} ${holdLastFrame}`,
   // A dialog, whose modal already fades: the panel only moves into place.
   "rise-in": `rise-in ${animationDurationsMs.fade}ms ${easings.enter}`,
+  // A drawer, from its edge of the screen and back to it, over a backdrop which
+  // fades in with `fade-in` and has to be gone with the panel.
+  "drawer-in-right": `drawer-in-right ${animationDurationsMs.fade}ms ${easings.enter}`,
+  "drawer-out-right": `drawer-out-right ${animationDurationsMs.panel}ms ${easings.exit} ${holdLastFrame}`,
+  "drawer-in-left": `drawer-in-left ${animationDurationsMs.fade}ms ${easings.enter}`,
+  "drawer-out-left": `drawer-out-left ${animationDurationsMs.panel}ms ${easings.exit} ${holdLastFrame}`,
+  "drawer-in-bottom": `drawer-in-bottom ${animationDurationsMs.fade}ms ${easings.enter}`,
+  "drawer-out-bottom": `drawer-out-bottom ${animationDurationsMs.panel}ms ${easings.exit} ${holdLastFrame}`,
+  "backdrop-out": `fade-out ${animationDurationsMs.panel}ms ${easings.exit} ${holdLastFrame}`,
   // The drawn caret of InputCode: a step, like a real text caret.
   "caret-blink": `caret-blink ${animationDurationsMs.caret}ms step-end infinite`,
   // Tailwind's own pulse, redeclared so reduced motion zeroes it with the rest.
@@ -446,6 +455,60 @@ ${Object.entries(variables)
   }
   to {
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-out-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawer-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawer-out-bottom {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
   }
 }
 
