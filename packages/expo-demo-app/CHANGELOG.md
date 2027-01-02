@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.14.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%406.13.0...expo-demo-app%406.14.0) (2027-01-02)
+
+Version bump for dependency: alouette
+
+
 ## [6.13.0](https://github.com/christophehurpeau/alouette/compare/expo-demo-app%406.12.0...expo-demo-app%406.13.0) (2027-01-02)
 
 Version bump for dependency: alouette

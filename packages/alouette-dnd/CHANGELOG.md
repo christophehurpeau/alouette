@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.11.0](https://github.com/christophehurpeau/alouette/compare/alouette-dnd%400.10.0...alouette-dnd%400.11.0) (2027-01-02)
+
+Version bump for dependency: alouette
+Version bump for dependency: alouette
+
+
 ## [0.10.0](https://github.com/christophehurpeau/alouette/compare/alouette-dnd%400.9.0...alouette-dnd%400.10.0) (2027-01-02)
 
 Version bump for dependency: alouette

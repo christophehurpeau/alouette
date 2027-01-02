@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [27.14.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.13.0...alouette%4027.14.0) (2027-01-02)
+
+### Features
+
+* **alouette:** add accents that go with brand, and marks ([#717](https://github.com/christophehurpeau/alouette/issues/717))
+* **alouette:** add BarChart ([#725](https://github.com/christophehurpeau/alouette/issues/725))
+* **alouette:** add BreakdownBar and ChartLegend ([#722](https://github.com/christophehurpeau/alouette/issues/722))
+* **alouette:** add horizontal, labeled and navigation tabs to SheetWithTabs ([#729](https://github.com/christophehurpeau/alouette/issues/729))
+
 ## [27.13.0](https://github.com/christophehurpeau/alouette/compare/alouette%4027.12.0...alouette%4027.13.0) (2027-01-02)
 
 ### Features
