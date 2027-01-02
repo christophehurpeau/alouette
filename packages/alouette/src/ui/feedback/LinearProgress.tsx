@@ -4,26 +4,22 @@ import { useAccentOrInheritedOrBrand } from "../../core/ThemeContext";
 import { tv } from "../../core/tv";
 import { AccentScope } from "../containers/AccentScope";
 import { View } from "../primitives/View";
+import { LinearBarFill, linearBarVariants } from "./linearBar";
 import { type ProgressLabelProps, clampProgress } from "./progressbar";
 import { useSimulatedProgress } from "./useSimulatedProgress";
 
 export type LinearProgressSize = "lg" | "md" | "sm" | "xs";
 
 const track = tv({
-  base: "absolute inset-x-0 top-0 z-10 overflow-hidden transition-opacity duration-fade",
+  extend: linearBarVariants,
+  base: "absolute inset-x-0 top-0 z-10 transition-opacity duration-fade",
   variants: {
-    size: {
-      xs: "h-[2px]",
-      sm: "h-[4px]",
-      md: "h-[6px]",
-      lg: "h-[8px]",
-    },
     hidden: {
       true: "opacity-0",
       false: "opacity-100",
     },
   },
-  defaultVariants: { size: "md", hidden: false },
+  defaultVariants: { hidden: false },
 });
 
 interface LinearProgressBarProps extends ProgressLabelProps {
@@ -58,10 +54,7 @@ function LinearProgressBar({
         aria-valuenow={value === undefined ? undefined : Math.round(value)}
         className={track({ size, hidden })}
       >
-        <View
-          className="h-full bg-accent transition-[width] duration-progress ease-out"
-          style={{ width: `${fill}%` }}
-        />
+        <LinearBarFill percent={fill} />
       </View>
     </AccentScope>
   );

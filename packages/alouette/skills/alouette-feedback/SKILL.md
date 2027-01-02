@@ -4,9 +4,10 @@ description: >
   Tell the user what happened or what is going on, in place: InfoMessage,
   ConfirmationMessage, WarningMessage and ErrorMessage banners,
   ConnectionState for the network, progress bars and rings with a known or
-  unknown percentage, skeleton placeholders, EmptyState. Load when showing
-  inline status, alerts, dismissible notices, connection status, progress, a
-  loading state, or an empty list. A button or a form already renders its own
+  unknown percentage, Meter for a measurement within a range, skeleton
+  placeholders, EmptyState. Load when showing inline status, alerts,
+  dismissible notices, connection status, progress, a quota or usage bar, a
+  password strength, a score, a loading state, or an empty list. A button or a form already renders its own
   failure.
 sources:
   - packages/alouette/src/ui/feedback/Message.tsx
@@ -17,6 +18,9 @@ sources:
   - packages/alouette/src/ui/feedback/CircularProgress.tsx
   - packages/alouette/src/ui/feedback/useSimulatedProgress.ts
   - packages/alouette/src/ui/feedback/progressbar.ts
+  - packages/alouette/src/ui/feedback/Meter.tsx
+  - packages/alouette/src/ui/feedback/Meter.stories.tsx
+  - packages/alouette/src/ui/feedback/meterReading.ts
   - packages/alouette/src/ui/feedback/EmptyState.tsx
   - packages/alouette/src/ui/feedback/EmptyState.stories.tsx
   - packages/alouette/scripts/build-css.ts
@@ -211,6 +215,56 @@ import { IndeterminateCircularProgress, IndeterminateLinearProgress } from "alou
 
 A pending **action** needs neither: `ActionButton` already renders the ring
 (alouette-actions).
+
+## Measurements
+
+`Meter` shows a reading within a known range: storage used, a quota, a score, a
+battery level. A progress moves toward completion and may be unknown; a meter
+goes either way, and its value can be good or bad. It fills the width of its
+container, in the flow.
+
+```tsx
+import { Meter } from "alouette";
+
+<Meter
+  label="Storage"
+  value={used}
+  max={quota}
+  valueLabel={`${used} GB of ${quota} GB`}
+  low={quota * 0.7}
+  high={quota * 0.9}
+  optimum={0}
+  showStatus
+/>;
+```
+
+`low` and `high` cut the range in three, and `optimum` says which end is good:
+the region holding it is `success`, the next one `warning`, the far one
+`danger`. Set it to `min` when lower is better (a quota), to `max` when higher is
+(a battery), and leave it out when the middle is. The status colors the fill and
+is announced; `showStatus` also writes it under the bar, for a status the rest of
+the screen does not tell. Never compute an `accent` from the value: pass the
+thresholds, and `accent` only for a color that means something else.
+
+`formatStatus` words the status, in English by default. `segments` draws the bar
+in blocks, for a reading in steps:
+
+```tsx
+<Meter
+  label="Password strength"
+  value={strength} // 0 to 4
+  max={4}
+  segments={4}
+  low={2}
+  high={3}
+  optimum={4}
+  formatStatus={(status) => t(`passwordStrength.${status}`)}
+  showStatus
+/>
+```
+
+Without a `label`, name it with `aria-label` or `aria-labelledby`. Without a
+`valueLabel`, a percentage of the range is announced.
 
 ## Loading placeholders
 
