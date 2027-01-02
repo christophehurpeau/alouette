@@ -87,4 +87,4 @@ keeps it visible and apart from the others when there is one. A `brand` without 
 - `notes`: a derived accent that came out as the color of a state. Nothing is wrong, but do
   not use it where that state shows, or override it.
 
-A palette generated before 27.13 has none of them: run the script again before using them.
+A palette generated before 27.14 has none of them: run the script again before using them.

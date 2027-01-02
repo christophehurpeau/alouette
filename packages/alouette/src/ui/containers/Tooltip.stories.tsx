@@ -36,7 +36,7 @@ For a disabled button, pass \`disabledReason\` to \`Button\`, \`IconButton\` or 
 
 The handlers sit on the described element itself, so spread \`triggerProps\` last, or merge them with \`mergeTooltipTriggerProps(ownProps, triggerProps)\` to keep the element's own \`aria-describedby\` and handlers. \`content={null}\` renders the element alone, in the same tree. \`describes={false}\` shows the panel without describing the element, for content its accessible name already carries (\`TooltipIconButton\`). The panel opens above the element, or below it when there is no room above, and lines up with its right edge near the right of the viewport.
 
-\`side\` asks for a side: \`bottom\` mirrors the default, and \`left\` / \`right\` open the panel beside the element, top edges lined up — for an element in a vertical strip pinned to an edge of the screen, where a panel above would cover its neighbour. A side beside the element without room for a full 280px panel gives way to the opposite one, then to above or below. A disabled button takes the same choice as \`tooltipSide\`.
+\`side\` asks for a side: \`bottom\` mirrors the default, and \`left\` / \`right\` open the panel beside the element, centered on it — for an element in a vertical strip pinned to an edge of the screen, where a panel above would cover its neighbour. A side beside the element without room for a full 280px panel gives way to the opposite one, then to above or below. A disabled button takes the same choice as \`tooltipSide\`.
 
 ### Usage
 ~~~tsx
@@ -526,6 +526,11 @@ async function closeTooltip(trigger: HTMLElement): Promise<void> {
   );
 }
 
+function verticalCenter(element: Element): number {
+  const { top, bottom } = element.getBoundingClientRect();
+  return (top + bottom) / 2;
+}
+
 // Separated from the trigger by the panel's own margin (`mr-xxs` / `ml-xxs`).
 async function expectOnTheLeft(
   panel: HTMLElement,
@@ -625,8 +630,8 @@ export const TooltipSideLeftStory: ThisStory = {
     await userEvent.hover(terminal);
     const tooltip = await findTooltip();
     await expectOnTheLeft(tooltip, terminal);
-    await expect(tooltip.getBoundingClientRect().top).toBeCloseTo(
-      terminal.getBoundingClientRect().top,
+    await expect(verticalCenter(tooltip)).toBeCloseTo(
+      verticalCenter(terminal),
       0,
     );
     await expectInViewport(tooltip);
@@ -639,9 +644,9 @@ export const TooltipSideLeftStory: ThisStory = {
     await expectOnTheLeft(reason, pullRequest);
     const reasonRect = reason.getBoundingClientRect();
     await expect(reasonRect.width).toBeCloseTo(280, 0);
-    // Top edges lined up, it would run past the bottom of the viewport.
-    await expect(reasonRect.top).toBeLessThan(
-      pullRequest.getBoundingClientRect().top,
+    // Centered, it would run past the bottom of the viewport.
+    await expect(verticalCenter(reason)).toBeLessThan(
+      verticalCenter(pullRequest),
     );
     await expect(Math.round(reasonRect.bottom)).toBeLessThanOrEqual(
       window.innerHeight - 8,
@@ -694,10 +699,7 @@ export const TooltipSideRightStory: ThisStory = {
     await userEvent.hover(sort);
     const tooltip = await findTooltip();
     await expectOnTheRight(tooltip, sort);
-    await expect(tooltip.getBoundingClientRect().top).toBeCloseTo(
-      sort.getBoundingClientRect().top,
-      0,
-    );
+    await expect(verticalCenter(tooltip)).toBeCloseTo(verticalCenter(sort), 0);
     await expectInViewport(tooltip);
   },
 };

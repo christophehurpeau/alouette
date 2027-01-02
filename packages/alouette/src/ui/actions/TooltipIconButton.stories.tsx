@@ -13,6 +13,11 @@ import { TooltipIconButton } from "./TooltipIconButton";
 
 type ThisStory = StoryObj<typeof TooltipIconButton>;
 
+function verticalCenter(element: Element): number {
+  const { top, bottom } = element.getBoundingClientRect();
+  return (top + bottom) / 2;
+}
+
 export default {
   title: "alouette/Actions/TooltipIconButton",
   component: TooltipIconButton,
@@ -145,8 +150,8 @@ export const TooltipIconButtonSideStripStory: ThisStory = {
     await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
       terminal.getBoundingClientRect().left,
     );
-    await expect(label.getBoundingClientRect().top).toBeCloseTo(
-      terminal.getBoundingClientRect().top,
+    await expect(verticalCenter(label)).toBeCloseTo(
+      verticalCenter(terminal),
       0,
     );
     await userEvent.unhover(terminal);
@@ -162,10 +167,7 @@ export const TooltipIconButtonSideStripStory: ThisStory = {
     await expect(reason.getBoundingClientRect().right).toBeLessThanOrEqual(
       diffs.getBoundingClientRect().left,
     );
-    await expect(reason.getBoundingClientRect().top).toBeCloseTo(
-      diffs.getBoundingClientRect().top,
-      0,
-    );
+    await expect(verticalCenter(reason)).toBeCloseTo(verticalCenter(diffs), 0);
   },
 };
 

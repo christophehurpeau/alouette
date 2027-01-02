@@ -13,7 +13,7 @@ type ThemeVariables = Record<`--${string}`, string>;
  * consumed by `ScopedTheme` (feeds NativeWind's `VariableContextProvider`). This is the shape of `generateTheme(...).themeVariables`.
  *
  * The themes of `brand-near`, `brand-far` and `brand-opposed` are optional: a
- * map generated before 27.13 has none, and still type-checks.
+ * map generated before 27.14 has none, and still type-checks.
  */
 export type ThemeVariablesMap = Partial<
   Record<BrandRelationTheme, ThemeVariables>
