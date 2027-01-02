@@ -11,7 +11,8 @@ export const getInlineText = (nodes: readonly MarkdownInline[]): string =>
         case "code":
           return node.text;
         case "image":
-          return node.alt;
+          // its address is what is shown of it
+          return node.alt === "" ? node.src : node.alt;
         case "lineBreak":
           return "\n";
         case "footnoteReference":
@@ -40,7 +41,7 @@ export const getBlocksText = (nodes: readonly MarkdownBlock[]): string =>
         case "heading":
           return [getInlineText(node.children)];
         case "code":
-          return [node.text];
+          return [node.title ?? node.language ?? "", node.text].filter(Boolean);
         case "list":
         case "footnotes":
           return node.items.map(({ children }) => getBlocksText(children));
@@ -63,8 +64,9 @@ export const getBlocksText = (nodes: readonly MarkdownBlock[]): string =>
     .join("\n");
 
 /**
- * The words of a markdown text, without its markup: for a search, a preview on
- * one line, a notification.
+ * The words `Markdown` shows of a text, without its markup: for a search, a
+ * preview on one line, a notification. They include the title of a code block,
+ * or its language, and the address of an image which has no text.
  */
 export const getMarkdownText = (text: string): string => {
   const blocks = parseBlocks(text);

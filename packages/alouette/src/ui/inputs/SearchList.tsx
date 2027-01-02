@@ -69,6 +69,12 @@ export interface SearchListProps<
    */
   onSubmit?: (query: string) => void;
   /**
+   * More options of this same query are on their way: the same spinner as
+   * `pending`, and those already shown can be chosen. `pending` is for options
+   * left from the previous query, which Enter does not choose.
+   */
+  pendingMore?: boolean;
+  /**
    * Defaults to a case-insensitive substring of the label. Return `true` for
    * options the app already filtered (a server search).
    */
@@ -162,6 +168,7 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
   className,
   listClassName,
   pending = false,
+  pendingMore = false,
   ...inputProps
 }: SearchListProps<TOption>): ReactNode {
   const listId = useId();
@@ -211,7 +218,7 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
       ? highlightedOption
       : shownOptions.find(({ disabled }) => !disabled);
     if (option) choose(option);
-    else if (!hasOptions && !selecting) onSubmit?.(submitted);
+    else if (!hasOptions && !selecting && !pendingMore) onSubmit?.(submitted);
   };
 
   // react-native-web calls `onKeyPress` on keydown. Enter is `onSubmit`, which
@@ -314,7 +321,7 @@ export function SearchList<TOption extends SelectOption = SelectOption>({
         {...inputProps}
         {...comboboxProps}
         aria-label={ariaLabel}
-        pending={pending}
+        pending={pending || pendingMore}
         value={query}
         onValueChange={setQuery}
         onKeyPress={isWeb ? onKeyPress : undefined}
