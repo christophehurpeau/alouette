@@ -52,6 +52,10 @@ It returns the paths of the files: `cssPath`, `oklchCssPath`,
   `oklchCss`, `themeVariables` and `oklchThemeVariables`.
 - `defaultPaletteSpecs`: the palettes of alouette, `grayscale`, `brand`, `danger`,
   `info`, `success` and `warning`.
+- `resolvePaletteSpecs(overrides)`: the same with your overrides, and the
+  `brand-near`, `brand-far` and `brand-opposed` palettes derived from `brand`.
+- `createThemeScales(specs, gamut)`: the scales of every palette and mode, as
+  `buildPaletteCss` takes them.
 - `createColorScale(palette, mode)`: the 11 steps of a palette in hex, in `"light"`
   or `"dark"`. For a color the tokens do not have.
 - `createOklchScale(palette, mode, gamut)`: the same steps as `lightness`, `chroma`

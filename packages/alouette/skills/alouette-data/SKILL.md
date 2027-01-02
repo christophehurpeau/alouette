@@ -8,7 +8,8 @@ description: >
   shortcut), Blockquote and Citation, Disclosure (collapsible content). Load
   when showing a status chip, an icon list, an avatar, a dashboard of KPIs or
   metrics, a value or section with an edit affordance, code, a shortcut hint, a
-  quote, or collapsible details. A markdown text is alouette-markdown.
+  quote, or collapsible details. A markdown text is alouette-markdown, a
+  total and its parts or a legend alouette-charts.
 sources:
   - packages/alouette/src/ui/data/Badge.tsx
   - packages/alouette/src/ui/data/Badge.stories.tsx

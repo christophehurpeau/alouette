@@ -185,7 +185,7 @@ Alouette ships a universal component set styled through `className`:
 - **Containers** — `Box` (raised with the `surface` utility), `InteractiveBox`, `SafeAreaBox`, `Popover`, `ScopedTheme`, `AccentScope`, `PresenceOne`, `PresenceList`
 - **Inputs** — `InputText`, `InputCode`, `InputTextAutocomplete`, `TextArea`, `Switch`, `CheckboxButton`, `InputDate`, `InputDateRange`, `InputTime`, `Calendar`, `RangeCalendar`, `TimePicker`
 - **Feedback** — `Message`, `InfoMessage`, `ConfirmationMessage`, `WarningMessage`, `EmptyState`
-- **Data** — `PressableBox`, `PressableListItem`
+- **Data** — `PressableBox`, `PressableListItem`, `BreakdownBar`, `ChartLegend`
 - **Layout** — `GradientBackground`, `GradientScrollView`, `GlowBackground`, `SectionTitle`
 - **Primitives** — `View`, `Text`, `Paragraph`, `Icon`, `ScrollView`, `Separator`
 - **Responsive** — `SwitchBreakpointsUsingDisplayNone`, `SwitchBreakpointsUsingNull`, `useCurrentBreakpointName`
@@ -302,7 +302,7 @@ That writes three files, all marked `DO NOT EDIT` and already formatter-stable:
 and `src/palette-oklch.css`, the OKLCH / display-p3 overlay. Re-run it whenever
 the palette params change, and commit the output. Pass `srgbOnly: true` to skip
 the OKLCH file entirely. `generateTheme` returns the same content in memory
-(`{ css, oklchCss, themeVariables, oklchThemeVariables }`) if the app would
+(`{ css, oklchCss, themeVariables, oklchThemeVariables, warnings, notes }`) if the app would
 rather write the files itself.
 
 The OKLCH file is how the palette gets wide-gamut colors on web while staying
@@ -342,6 +342,8 @@ export function App() {
 `"grayscale"`), `hue` (0–360), optional `hueHi` / `hueLo` (hue ramp across the
 lightness range) and `intensity` (chroma multiplier). The accent set is fixed —
 `generateTheme` re-colors the existing accents, it does not add new ones.
+`brand-near`, `brand-far` and `brand-opposed` are derived from `brand`, and go with
+it whatever its hue, unless they are overridden too.
 
 ### Color format: hex everywhere, OKLCH as a web opt-in
 

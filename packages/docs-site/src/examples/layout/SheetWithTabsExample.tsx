@@ -1,6 +1,12 @@
 import { SheetTab, SheetWithTabs, Text, View } from "alouette";
-import { FilesRegularIcon } from "alouette-icons/phosphor-icons/Files";
-import { NoteRegularIcon } from "alouette-icons/phosphor-icons/Note";
+import {
+  FilesDuotoneIcon,
+  FilesRegularIcon,
+} from "alouette-icons/phosphor-icons/Files";
+import {
+  NoteDuotoneIcon,
+  NoteRegularIcon,
+} from "alouette-icons/phosphor-icons/Note";
 import { type ReactNode, useState } from "react";
 
 export function SheetWithTabsExample(): ReactNode {
@@ -18,8 +24,18 @@ export function SheetWithTabsExample(): ReactNode {
         className="max-w-[320px]"
         tabs={
           <>
-            <SheetTab value="files" label="Files" icon={<FilesRegularIcon />} />
-            <SheetTab value="notes" label="Notes" icon={<NoteRegularIcon />} />
+            <SheetTab
+              value="files"
+              label="Files"
+              icon={<FilesRegularIcon />}
+              activeIcon={<FilesDuotoneIcon />}
+            />
+            <SheetTab
+              value="notes"
+              label="Notes"
+              icon={<NoteRegularIcon />}
+              activeIcon={<NoteDuotoneIcon />}
+            />
           </>
         }
       >

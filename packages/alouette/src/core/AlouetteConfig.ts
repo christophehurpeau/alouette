@@ -1,4 +1,16 @@
-export type Accent = "brand" | "danger" | "info" | "success" | "warning";
+/**
+ * An accent derived from `brand`, named after its place on the color wheel: it
+ * goes with `brand` whatever hue the theme chose. It tells two things apart,
+ * where `danger`, `info`, `success` and `warning` say how something is.
+ */
+export type BrandRelation = "brand-far" | "brand-near" | "brand-opposed";
+export type Accent =
+  | BrandRelation
+  | "brand"
+  | "danger"
+  | "info"
+  | "success"
+  | "warning";
 export type AccentOrNeutral = Accent | "neutral";
 export type AlouetteModeTheme = "dark" | "light";
 export type AlouetteTheme =

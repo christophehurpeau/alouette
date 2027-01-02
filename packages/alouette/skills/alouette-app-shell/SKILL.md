@@ -5,8 +5,8 @@ description: >
   for a header, an optional rail and a footer; AppSidebarLayout for an
   application (a dashboard, a back office) navigated from a fixed sidebar;
   PeekRail for a side column that folds away; SheetWithTabs for the panels
-  beside a screen; AppHeader with its brand, navigation, actions and session
-  slots. Load when building an app header or top bar, a site or app shell, a
+  beside or under a screen, or a page joined to its navigation tabs; AppHeader
+  with its brand, navigation, actions and session slots. Load when building an app header or top bar, a site or app shell, a
   sidebar layout, a collapsible side column, side panels or an inspector, a
   brand logo, or the sign-in button or account menu of a header.
 sources:
@@ -299,8 +299,18 @@ const [panel, setPanel] = useState<string | null>(null);
     className="max-w-[420px]"
     tabs={
       <>
-        <SheetTab value="files" label="Files" icon={<FilesRegularIcon />} />
-        <SheetTab value="notes" label="Notes" icon={<NoteRegularIcon />} />
+        <SheetTab
+          value="files"
+          label="Files"
+          icon={<FilesRegularIcon />}
+          activeIcon={<FilesDuotoneIcon />}
+        />
+        <SheetTab
+          value="notes"
+          label="Notes"
+          icon={<NoteRegularIcon />}
+          activeIcon={<NoteDuotoneIcon />}
+        />
       </>
     }
   >
@@ -315,14 +325,19 @@ const [panel, setPanel] = useState<string | null>(null);
 - The open sheet fills its row, so cap it with a `max-w-*`, which it ignores once
   folded. For a width known at runtime only (the user drags it), wrap the sheet in a
   `flex-row` of that width while `panel` is not `null`.
+- Give each tab its duotone `activeIcon`: it fills as the tab comes out on hover, and
+  stays while the tab is shown.
 - Put `surface` cards straight in it, as on a screen: no `surface` around them all.
 - The content stays mounted while folded, as it was when last open: `children`
   passed meanwhile show once it opens again. To keep the state of a panel when
   another one is shown, keep each of them mounted too, the others `hidden`.
-- Its tabs are icons only, a few of them. Views with a text label are `Tabs`
-  (alouette-navigation/SKILL.md).
-- Not for a phone, where the sheet leaves no room for the screen: show the panel as
-  a screen of its own.
+- Not beside a screen on a phone, where the sheet leaves it no room: show the panel
+  as a screen of its own.
+
+`side="top"` puts the tabs in a row over the sheet (`left` is the other column),
+`variant="label"` shows their text, and `navigation` makes them the links of an app
+around its page:
+[references/sheet-with-tabs.md](references/sheet-with-tabs.md).
 
 ## A screen that scrolls its own parts — `fill`
 

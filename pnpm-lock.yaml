@@ -28,8 +28,8 @@ importers:
         specifier: 31.5.0
         version: 31.5.0
       '@reviewtools/cli':
-        specifier: 0.5.0
-        version: 0.5.0(@typescript/typescript6@6.0.2)
+        specifier: 0.5.1
+        version: 0.5.1(@typescript/typescript6@6.0.2)
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -3152,8 +3152,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@reviewtools/cli@0.5.0':
-    resolution: {integrity: sha512-s/ZWMZesx116QQKlNuprBm9yI5xFRzpP67jGrSBPXkbh4874dH59WHSNI6TRXKMINfHh3wEY4UZ4Qt+2MWNvHw==}
+  '@reviewtools/cli@0.5.1':
+    resolution: {integrity: sha512-qKTvHz079YrZ+MYtB73FzCDrU5hib0SvHsj1gHCn2HYEr0lElHxwXqjRiDyCBF9fYxle6G7ODea+U58qyNbeQA==}
     engines: {node: '>=24.6.0'}
     hasBin: true
     peerDependencies:
@@ -3162,8 +3162,8 @@ packages:
       typescript:
         optional: true
 
-  '@reviewtools/shared@0.5.0':
-    resolution: {integrity: sha512-ZfVX0E9siAp+w1rqvgr/rgdrhN+AAoc6fPtp0VwCKQiPiff06R6cDYro1JeHGeSkDilqPPcV+pPYg9Mlr/el2Q==}
+  '@reviewtools/shared@0.5.1':
+    resolution: {integrity: sha512-yobi9G2amUN5ZQkYigHtK912MdbEgdbqXIiT0PBguztv+pq2KcltvHrH/fB1orFrDYrJWT7vmK6rYdny2HCWJA==}
     engines: {node: '>=24.6.0'}
 
   '@rolldown/binding-android-arm-eabi@1.6.0':
@@ -10482,14 +10482,14 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@reviewtools/cli@0.5.0(@typescript/typescript6@6.0.2)':
+  '@reviewtools/cli@0.5.1(@typescript/typescript6@6.0.2)':
     dependencies:
-      '@reviewtools/shared': 0.5.0
+      '@reviewtools/shared': 0.5.1
       playwright: 1.66.1
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@reviewtools/shared@0.5.0': {}
+  '@reviewtools/shared@0.5.1': {}
 
   '@rolldown/binding-android-arm-eabi@1.6.0':
     optional: true

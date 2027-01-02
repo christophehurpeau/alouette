@@ -21,7 +21,9 @@ const serializeThemeVariables = (
       const entries = Object.entries(variables)
         .map(([name, value]) => `    "${name}": "${value}",`)
         .join("\n");
-      return `  ${theme}: {\n${entries}\n  },`;
+      // A hyphen (`light_brand-near`) is what makes a formatter keep the quotes.
+      const key = theme.includes("-") ? `"${theme}"` : theme;
+      return `  ${key}: {\n${entries}\n  },`;
     })
     .join("\n")}\n}`;
 
@@ -35,7 +37,7 @@ import type { ThemeVariablesMap } from "alouette";
  * Resolved CSS-variable maps for every theme, paired with the generated palette
  * CSS. Pass to \`<AlouetteProvider themeVariables={...}>\`.
  */
-export const themeVariables: ThemeVariablesMap = ${serializeThemeVariables(themeVariables)};
+export const themeVariables: Required<ThemeVariablesMap> = ${serializeThemeVariables(themeVariables)};
 `;
 
 export interface WriteThemeParams {
@@ -63,6 +65,9 @@ export interface WriteThemeResult {
    */
   oklchCssPath: string | undefined;
   themeVariablesPath: string;
+  /** What was printed: see `generateTheme`'s `warnings` and `notes`. */
+  warnings: string[];
+  notes: string[];
 }
 
 /**
@@ -84,7 +89,10 @@ export const writeTheme = ({
   cssFileName = "palette.css",
   themeVariablesFileName = "themeVariables.ts",
 }: WriteThemeParams): WriteThemeResult => {
-  const { css, oklchCss, themeVariables } = generateTheme(overrides);
+  const { css, oklchCss, themeVariables, warnings, notes } =
+    generateTheme(overrides);
+  for (const warning of warnings) console.warn(`alouette palette: ${warning}`);
+  for (const note of notes) console.info(`alouette palette: ${note}`);
 
   mkdirSync(outDir, { recursive: true });
 
@@ -101,7 +109,13 @@ ${css}`,
   writeFileSync(themeVariablesPath, themeVariablesModule(themeVariables));
 
   if (srgbOnly) {
-    return { cssPath, oklchCssPath: undefined, themeVariablesPath };
+    return {
+      cssPath,
+      oklchCssPath: undefined,
+      themeVariablesPath,
+      warnings,
+      notes,
+    };
   }
 
   const oklchCssPath = join(outDir, cssFileName.replace(/\.css$/, "-oklch$&"));
@@ -113,5 +127,5 @@ ${css}`,
 ${oklchCss}`,
   );
 
-  return { cssPath, oklchCssPath, themeVariablesPath };
+  return { cssPath, oklchCssPath, themeVariablesPath, warnings, notes };
 };

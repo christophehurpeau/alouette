@@ -71,6 +71,7 @@ const popoverVariants = tv({
     align: {
       start: { box: "justify-start" },
       end: { box: "justify-end" },
+      center: { box: "justify-center" },
     },
     width: {
       anchor: { panel: "w-full" },
@@ -101,6 +102,10 @@ const popoverVariants = tv({
     { side: "left", align: "end", class: { motion: "origin-bottom-right" } },
     { side: "right", align: "start", class: { motion: "origin-top-left" } },
     { side: "right", align: "end", class: { motion: "origin-bottom-left" } },
+    { side: "bottom", align: "center", class: { motion: "origin-top" } },
+    { side: "top", align: "center", class: { motion: "origin-bottom" } },
+    { side: "left", align: "center", class: { motion: "origin-right" } },
+    { side: "right", align: "center", class: { motion: "origin-left" } },
     // As wide as the anchor, the panel unrolls from the whole edge.
     { side: "bottom", width: "anchor", class: { motion: "origin-top" } },
     { side: "top", width: "anchor", class: { motion: "origin-bottom" } },
@@ -207,6 +212,18 @@ function offsetIntoViewport(
   );
 }
 
+/** Where the alignment puts the panel, along an edge of its box. */
+function alignedStart(
+  align: PopoverAlign,
+  boxStart: number,
+  boxSize: number,
+  panelSize: number,
+): number {
+  if (align === "start") return boxStart;
+  const slack = boxSize - panelSize;
+  return boxStart + (align === "center" ? slack / 2 : slack);
+}
+
 interface PanelOffsetParams {
   side: PopoverSide;
   align: PopoverAlign;
@@ -229,13 +246,13 @@ function crossAxisOffset({
   position,
 }: PanelOffsetParams): Point {
   if (isLateral(side)) {
-    const naturalTop = align === "end" ? box.bottom - panel.height : box.top;
+    const naturalTop = alignedStart(align, box.top, box.height, panel.height);
     return {
       x: 0,
       y: offsetIntoViewport(naturalTop, panel.height, position.viewportHeight),
     };
   }
-  const naturalLeft = align === "end" ? box.right - panel.width : box.left;
+  const naturalLeft = alignedStart(align, box.left, box.width, panel.width);
   return {
     x: offsetIntoViewport(naturalLeft, panel.width, position.viewportWidth),
     y: 0,

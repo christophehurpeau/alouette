@@ -14,7 +14,7 @@ import { SheetWithTabsExample } from "../../../src/examples/layout/SheetWithTabs
 The panels the user opens beside a screen without leaving it: files, notes,
 details. Pressing the open tab folds the sheet: only its tabs stay.
 
-For views with a text label, use [Tabs](../navigation/tabs.mdx). On a phone, show the
+For the views of one screen, use [Tabs](../navigation/tabs.mdx). On a phone, show the
 panel as a screen of its own.
 
 <Example bare>
@@ -24,6 +24,12 @@ panel as a screen of its own.
 ```tsx file="../../../src/examples/layout/SheetWithTabsExample.tsx"
 
 ```
+
+## Labels, rows and links
+
+`variant="label"` shows the text of the tabs. `side="top"` puts them in a row over the
+sheet, `side="left"` in the other column. With `navigation`, the tabs are links, each
+with its `href`, and the sheet holds the page: [examples](../../details/app-shell-sheet-with-tabs.md).
 
 ## The row around it
 

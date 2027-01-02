@@ -58,6 +58,8 @@ export default defineConfig({
       "react-native-css/components/Text",
       "react-native-css/components/TextInput",
       "react-native-css/components/View",
+      // The stories generate palettes.
+      "colorjs.io",
     ],
     exclude: ["alouette-icons"],
   },

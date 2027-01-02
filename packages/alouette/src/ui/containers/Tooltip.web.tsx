@@ -5,7 +5,6 @@ import {
   type ReactNode,
   type RefObject,
   useCallback,
-  useEffect,
   useId,
   useRef,
   useState,
@@ -13,83 +12,11 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { View as RNView } from "react-native";
-import { tv } from "../../core/tv";
-import { Text } from "../primitives/Text";
-import { View } from "../primitives/View";
-import { Popover } from "./Popover";
 import type { TooltipProps } from "./Tooltip";
+import { TooltipPanel } from "./TooltipPanel";
 import type { TooltipTriggerProps } from "./mergeTooltipTriggerProps";
-
-// Long enough to cross the gap between the trigger and the panel, so the
-// pointer can move onto the panel without closing it (WCAG 1.4.13).
-const hoverEndDelayMs = 100;
-// Matches the panel's `max-w-[280px]`, and is the room a side beside the
-// trigger needs for the panel to open there.
-const panelMaxWidth = 280;
-// Below this much room above or below the trigger, the panel opens on the
-// other one when it has more.
-const minVerticalSpace = 120;
-
-const tooltipPanelVariants = tv({
-  base: "surface-popover max-w-[280px]",
-  variants: {
-    side: {
-      top: "mb-xxs",
-      bottom: "mt-xxs",
-      left: "mr-xxs",
-      right: "ml-xxs",
-    },
-  },
-});
-
-type TooltipSide = NonNullable<TooltipProps["side"]>;
-
-interface Placement {
-  side: TooltipSide;
-  align: "end" | "start";
-}
-
-function verticalSideFor(
-  rect: DOMRect,
-  asked: "bottom" | "top",
-): "bottom" | "top" {
-  const spaceAbove = rect.top;
-  const spaceBelow = window.innerHeight - rect.bottom;
-  if (asked === "top") {
-    return spaceAbove < minVerticalSpace && spaceBelow > spaceAbove
-      ? "bottom"
-      : "top";
-  }
-  return spaceBelow < minVerticalSpace && spaceAbove > spaceBelow
-    ? "top"
-    : "bottom";
-}
-
-function lateralSideFor(
-  rect: DOMRect,
-  asked: "left" | "right",
-): "left" | "right" | undefined {
-  const spaceLeft = rect.left;
-  const spaceRight = window.innerWidth - rect.right;
-  if (asked === "left") {
-    if (spaceLeft >= panelMaxWidth) return "left";
-    return spaceRight >= panelMaxWidth ? "right" : undefined;
-  }
-  if (spaceRight >= panelMaxWidth) return "right";
-  return spaceLeft >= panelMaxWidth ? "left" : undefined;
-}
-
-function placementFor(trigger: HTMLElement, asked: TooltipSide): Placement {
-  const rect = trigger.getBoundingClientRect();
-  if (asked === "left" || asked === "right") {
-    const lateralSide = lateralSideFor(rect, asked);
-    if (lateralSide) return { side: lateralSide, align: "start" };
-  }
-  return {
-    side: verticalSideFor(rect, asked === "bottom" ? "bottom" : "top"),
-    align: rect.left + panelMaxWidth > window.innerWidth ? "end" : "start",
-  };
-}
+import { type TooltipPlacement, tooltipPlacementFor } from "./tooltipPlacement";
+import { useHoverEnd } from "./useHoverEnd";
 
 function subscribeNever(): () => void {
   return () => {};
@@ -114,41 +41,27 @@ export function Tooltip({
   const descriptionId = useId();
   const isClient = useIsClient();
   const anchorRef = useRef<HTMLElement | null>(null);
-  const hoverEndTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [placement, setPlacement] = useState<Placement>({
+  const [placement, setPlacement] = useState<TooltipPlacement>({
     side: "top",
     align: "start",
   });
-
-  useEffect(() => {
-    return () => {
-      clearTimeout(hoverEndTimerRef.current);
-    };
+  const endHover = useCallback(() => {
+    setHovered(false);
   }, []);
+  const hoverEnd = useHoverEnd(endHover);
 
   const close = useCallback(() => {
-    clearTimeout(hoverEndTimerRef.current);
+    hoverEnd.cancel();
     setHovered(false);
     setFocused(false);
-  }, []);
-
-  function cancelHoverEnd(): void {
-    clearTimeout(hoverEndTimerRef.current);
-  }
-
-  function scheduleHoverEnd(): void {
-    clearTimeout(hoverEndTimerRef.current);
-    hoverEndTimerRef.current = setTimeout(() => {
-      setHovered(false);
-    }, hoverEndDelayMs);
-  }
+  }, [hoverEnd]);
 
   function anchorTo(trigger: HTMLElement): void {
-    cancelHoverEnd();
+    hoverEnd.cancel();
     anchorRef.current = trigger;
-    setPlacement(placementFor(trigger, side));
+    setPlacement(tooltipPlacementFor(trigger, side));
   }
 
   // The handlers sit on the trigger itself rather than on a wrapper: no box
@@ -166,7 +79,7 @@ export function Tooltip({
           anchorTo(currentTarget);
           setHovered(true);
         },
-        onPointerLeave: scheduleHoverEnd,
+        onPointerLeave: hoverEnd.schedule,
         onFocus: (event) => {
           const { currentTarget } = event as unknown as FocusEvent<HTMLElement>;
           // A click leaves the focus behind: only the keyboard focus shows it.
@@ -195,27 +108,15 @@ export function Tooltip({
           )
         : null}
       {content ? (
-        <Popover
+        <TooltipPanel
           open={hovered || focused}
-          side={placement.side}
-          align={placement.align}
-          width="content"
+          content={content}
+          placement={placement}
           anchorRef={anchorRef as RefObject<ComponentRef<typeof RNView> | null>}
           onClose={close}
-        >
-          {/* The trigger already carries the content, as its description or
-              its name: the panel is its visual twin, hidden so it is not read
-              twice. */}
-          <View
-            aria-hidden
-            role="tooltip"
-            className={tooltipPanelVariants({ side: placement.side })}
-            onPointerEnter={cancelHoverEnd}
-            onPointerLeave={scheduleHoverEnd}
-          >
-            <Text className="text-sm">{content}</Text>
-          </View>
-        </Popover>
+          onPointerEnter={hoverEnd.cancel}
+          onPointerLeave={hoverEnd.schedule}
+        />
       ) : null}
     </>
   );

@@ -11,3 +11,14 @@ export function resolveRovingIndex(
   if (step === "last") return count - 1;
   return (current + step + count) % count;
 }
+
+/** The index a step lands on among `count` items, stopping at the ends. */
+export function resolveClampedIndex(
+  step: RovingStep,
+  current: number,
+  count: number,
+): number {
+  if (step === "first") return 0;
+  if (step === "last") return count - 1;
+  return Math.min(Math.max(current + step, 0), count - 1);
+}

@@ -180,8 +180,7 @@ for (const skillFile of skillFiles) {
   const prerequisites = body
     .slice(0, heading)
     .trim()
-    .replace(/^This skill/, "This guide")
-    .replaceAll(/\balouette-[a-z-]+\b/g, (name) => `${name}/SKILL.md`);
+    .replace(/^This skill/, "This guide");
   const text = linkPages(
     skillFile,
     body

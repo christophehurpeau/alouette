@@ -2,7 +2,21 @@ import { describe, expect, it, vi } from "vitest";
 import Color from "colorjs.io";
 import type { AlouetteTheme } from "../core/AlouetteConfig.ts";
 import { themeVariables as defaultThemeVariables } from "../defaultThemeVariablesSrgb.ts";
+import type { ThemeScales } from "./buildTheme.ts";
+import { buildPaletteCss, buildThemeVariables } from "./buildTheme.ts";
+import { createOklchScale } from "./createColorScale.ts";
 import { generateTheme } from "./generateTheme.ts";
+import { defaultPaletteSpecs } from "./paletteSpecs.ts";
+
+/** The marks of the brand family follow `brand` in every theme. */
+const withoutBrandMarks = (
+  variables: Record<string, string>,
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(variables).filter(
+      ([name]) => !name.startsWith("--color-mark-brand"),
+    ),
+  );
 
 // mock Platform.OS from "react-native" to "ios" so that the default themeVariables are generated for iOS
 vi.mock("react-native", async () => {
@@ -26,12 +40,12 @@ describe("generateTheme", () => {
   });
 
   it("emits the @theme color defaults plus the theme blocks", () => {
-    // Twelve explicit themes, then the six system ones twice: light, and dark
-    // under the media query.
+    // Eighteen explicit themes, then the nine system ones twice: light, and
+    // dark under the media query.
     const { css, oklchCss } = generateTheme();
     expect(css).toContain("@theme {");
-    expect(css.match(/^\s+\.[a-z_]+ \{$/gm) ?? []).toHaveLength(24);
-    expect(oklchCss.match(/^\s+\.[a-z_]+ \{$/gm) ?? []).toHaveLength(24);
+    expect(css.match(/^\s+\.[a-z_-]+ \{$/gm) ?? []).toHaveLength(36);
+    expect(oklchCss.match(/^\s+\.[a-z_-]+ \{$/gm) ?? []).toHaveLength(36);
   });
 
   it("keeps the theme blocks behind a web-only feature query", () => {
@@ -43,8 +57,10 @@ describe("generateTheme", () => {
     );
 
     expect(insideSupports).toBeDefined();
-    expect(beforeSupports).not.toMatch(/^\s+\.[a-z_]+ \{$/m);
-    expect(insideSupports!.match(/^\s+\.[a-z_]+ \{$/gm) ?? []).toHaveLength(24);
+    expect(beforeSupports).not.toMatch(/^\s+\.[a-z_-]+ \{$/m);
+    expect(insideSupports!.match(/^\s+\.[a-z_-]+ \{$/gm) ?? []).toHaveLength(
+      36,
+    );
   });
 
   it("resolves the system themes and the root in CSS, leaving explicit ones out of the media query", () => {
@@ -62,6 +78,9 @@ describe("generateTheme", () => {
         ":root:has(.system)",
         ".system",
         ".system_brand",
+        ".system_brand-near",
+        ".system_brand-far",
+        ".system_brand-opposed",
         ".system_info",
         ".system_success",
         ".system_warning",
@@ -94,8 +113,8 @@ describe("generateTheme", () => {
     // selector makes every themed ancestor match a nested element at the same
     // specificity, so file order decides instead of the closest theme.
     const { css, oklchCss } = generateTheme();
-    expect(css).not.toMatch(/^\s+\.[a-z_]+(,| [^{]).*\{$/m);
-    expect(oklchCss).not.toMatch(/^\s+\.[a-z_]+(,| [^{]).*\{$/m);
+    expect(css).not.toMatch(/^\s+\.[a-z_-]+(,| [^{]).*\{$/m);
+    expect(oklchCss).not.toMatch(/^\s+\.[a-z_-]+(,| [^{]).*\{$/m);
   });
 
   it("keeps oklch out of the base palette, and behind @supports in the overlay", () => {
@@ -118,7 +137,7 @@ describe("generateTheme", () => {
     );
   });
 
-  it("re-colors only the overridden accent, leaving the rest identical", () => {
+  it("re-colors brand and what derives from it, leaving the rest identical", () => {
     const { themeVariables } = generateTheme({
       brand: { type: "accent", hue: 300 },
     });
@@ -132,9 +151,9 @@ describe("generateTheme", () => {
         ).not.toStrictEqual(defaultThemeVariables[theme]);
       } else {
         expect(
-          themeVariables[theme],
+          withoutBrandMarks(themeVariables[theme]),
           `${theme} should be unchanged`,
-        ).toStrictEqual(defaultThemeVariables[theme]);
+        ).toStrictEqual(withoutBrandMarks(defaultThemeVariables[theme]));
       }
     }
   });
@@ -154,12 +173,39 @@ describe("generateTheme", () => {
     expect(shadowVars("dark_danger")).toStrictEqual(shadowVars("dark"));
   });
 
+  it("declares the named marks in the base themes only", () => {
+    const { css } = generateTheme();
+    const accentBlocks = [...css.matchAll(/\.[a-z]+_[a-z-]+ \{([^}]*)\}/g)];
+    expect(accentBlocks).toHaveLength(32);
+    for (const [, block = ""] of accentBlocks) {
+      expect(block).toContain("--color-mark:");
+      expect(block).not.toContain("--color-mark-");
+    }
+  });
+
+  it("takes scales built by hand without the derived accents", () => {
+    const scales = Object.fromEntries(
+      Object.entries(defaultPaletteSpecs).flatMap(([name, spec]) => [
+        [`${name}.light`, createOklchScale(spec, "light", "srgb")],
+        [`${name}.dark`, createOklchScale(spec, "dark", "srgb")],
+      ]),
+    ) as ThemeScales;
+    const css = buildPaletteCss(scales);
+
+    expect(css).toContain(".light_danger {");
+    expect(css).not.toContain("brand-near");
+    expect(Object.keys(buildThemeVariables(scales))).toHaveLength(12);
+  });
+
   it("leaves grayscale base tokens untouched when an accent is overridden", () => {
     const { themeVariables } = generateTheme({
       brand: { type: "accent", hue: 300 },
     });
     // The base light/dark themes carry only grayscale-sourced tokens.
-    expect(themeVariables.light).toStrictEqual(defaultThemeVariables.light);
-    expect(themeVariables.dark).toStrictEqual(defaultThemeVariables.dark);
+    for (const mode of ["light", "dark"] as const) {
+      expect(withoutBrandMarks(themeVariables[mode])).toStrictEqual(
+        withoutBrandMarks(defaultThemeVariables[mode]),
+      );
+    }
   });
 });

@@ -17,6 +17,7 @@ export type {
   AlouetteModeTheme,
   AlouetteScopedTheme,
   AlouetteTheme,
+  BrandRelation,
   ColorModePreference,
   Accent,
   AccentOrNeutral,
@@ -383,6 +384,11 @@ export type { EditableInlineProps } from "./ui/data/EditableInline";
 export { EditableInline } from "./ui/data/EditableInline";
 export type { EditableItemProps } from "./ui/data/EditableItem";
 export { EditableItem } from "./ui/data/EditableItem";
+export type { BreakdownBarProps, BreakdownPart } from "./ui/data/BreakdownBar";
+export { BreakdownBar } from "./ui/data/BreakdownBar";
+export type { ChartLegendEntry, ChartLegendProps } from "./ui/data/ChartLegend";
+export { ChartLegend } from "./ui/data/ChartLegend";
+export type { ChartSeries } from "./ui/data/chartSeries";
 export type { StatProps, StatTrendPlacement } from "./ui/data/Stat";
 export { Stat } from "./ui/data/Stat";
 export type { StatTrendProps, StatTrendSize } from "./ui/data/StatTrend";
@@ -460,7 +466,11 @@ export type { AppSidebarProps } from "./ui/layout/AppSidebar";
 export { AppSidebar } from "./ui/layout/AppSidebar";
 export type { PeekRailProps } from "./ui/layout/PeekRail";
 export { PeekRail } from "./ui/layout/PeekRail";
-export type { SheetWithTabsProps } from "./ui/layout/SheetWithTabs";
+export type {
+  SheetWithTabsNavigationProps,
+  SheetWithTabsPanelsProps,
+  SheetWithTabsProps,
+} from "./ui/layout/SheetWithTabs";
 export { SheetWithTabs } from "./ui/layout/SheetWithTabs";
 export type { SheetTabProps } from "./ui/layout/SheetTab";
 export { SheetTab } from "./ui/layout/SheetTab";

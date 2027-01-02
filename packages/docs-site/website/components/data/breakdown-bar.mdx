@@ -1,0 +1,39 @@
+---
+title: BreakdownBar
+description: Show a total and the parts it is made of on one bar, such as storage by type.
+---
+
+import breakdownBarProps from "../../../generated/props/alouette/ui/data/BreakdownBar.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { BreakdownBarExample } from "../../../src/examples/data/BreakdownBarExample.tsx";
+
+# BreakdownBar
+
+A total and up to four named parts, on one bar. For the progress of a task, use
+[LinearProgress](../feedback/linear-progress.mdx). For one figure, use [Stat](./stat.mdx).
+
+<Example>
+  <BreakdownBarExample />
+</Example>
+
+```tsx file="../../../src/examples/data/BreakdownBarExample.tsx"
+
+```
+
+Give the same `parts` to a [ChartLegend](./chart-legend.mdx). When the legend gives every
+value, hide the bar with `aria-hidden`. Without one, say the breakdown in `aria-label`.
+
+## Bars to compare
+
+Alone, a bar is always full. Give several bars the same `max`, the largest total.
+
+## Many parts
+
+Add up the smallest in one "Other" part, in `bg-mark-neutral`. When the parts have no name
+of their own, such as votes, pass `withTooltips` to read them one by one:
+[Charts](../../guides/charts.md).
+
+## Props
+
+<PropsTable components={breakdownBarProps} name="BreakdownBar" />

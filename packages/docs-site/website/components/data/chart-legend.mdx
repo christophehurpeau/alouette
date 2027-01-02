@@ -1,0 +1,33 @@
+---
+title: ChartLegend
+description: Name what each color of a chart stands for, with its value when the chart does not show it.
+---
+
+import chartLegendProps from "../../../generated/props/alouette/ui/data/ChartLegend.json";
+import { Example } from "../../../src/components/Example.tsx";
+import { PropsTable } from "../../../src/components/PropsTable.tsx";
+import { ChartLegendExample } from "../../../src/examples/data/ChartLegendExample.tsx";
+
+# ChartLegend
+
+What each color of a chart stands for. For a single series, leave it out: the title of the
+chart names it.
+
+<Example>
+  <ChartLegendExample />
+</Example>
+
+```tsx file="../../../src/examples/data/ChartLegendExample.tsx"
+
+```
+
+Define the series once, and give the same array to the chart and to the legend. Add
+`valueLabel` when the chart does not write the values, as under a
+[BreakdownBar](./breakdown-bar.mdx).
+
+A color belongs to its series, never to its rank: hiding one must not recolor the others.
+Which colors to take, and in which order: [Theming](../../guides/theming.md).
+
+## Props
+
+<PropsTable components={chartLegendProps} name="ChartLegend" />

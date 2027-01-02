@@ -45,6 +45,18 @@ Reference as `bg-*`, `text-*`, `border-*`, `outline-*`.
 | `screen-gradient-middle` | `via-screen-gradient-middle` |
 | `screen-gradient-end`    | `to-screen-gradient-end`     |
 
+### Marks
+
+The fill of a small shape without text: a dot, a bar, a part of a total. How to assign them:
+[Color a dot, a bar, a part](../SKILL.md#color-a-dot-a-bar-a-part-the-marks).
+
+| Token                                                                   | className examples                 | Use                                         |
+| ----------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------- |
+| `mark`                                                                  | `bg-mark`                          | The mark of the accent around it            |
+| `mark-brand`, `mark-brand-opposed`, `mark-brand-near`, `mark-brand-far` | `bg-mark-brand`, `fill-mark-brand` | Categories and series, in that order        |
+| `mark-neutral`                                                          | `bg-mark-neutral`                  | The rest added up, or no state, never alone |
+| `mark-success`, `mark-warning`, `mark-danger`, `mark-info`              | `bg-mark-danger`                   | States                                      |
+
 ### Interactive tokens
 
 The `interactive-*` families belong to the state variants of `Button`,
@@ -75,6 +87,6 @@ Use as `shadow-*`: `s` · `m` · `l` · `lowered`.
 ## Theme names (ScopedTheme)
 
 `ScopedTheme theme={...}` accepts `"light"`, `"dark"`, `"system"` (the mode of the
-OS), or `"{mode}_{accent}"` (e.g. `"light_brand"`, `"dark_danger"`,
+OS), or `"{mode}_{accent}"` (e.g. `"light_brand"`, `"dark_brand-opposed"`,
 `"system_info"`). Prefer the `accent` prop or
 `AccentScope` over composing theme names by hand.

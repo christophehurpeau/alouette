@@ -52,6 +52,16 @@ const tokenSwatchVariants = tv({
       "interactive-pressable": "bg-(--color-interactive-pressable)",
       "interactive-hover": "bg-(--color-interactive-hover)",
       translucent: "bg-(--color-translucent)",
+      mark: "bg-(--color-mark)",
+      "mark-brand": "bg-(--color-mark-brand)",
+      "mark-brand-opposed": "bg-(--color-mark-brand-opposed)",
+      "mark-brand-near": "bg-(--color-mark-brand-near)",
+      "mark-brand-far": "bg-(--color-mark-brand-far)",
+      "mark-neutral": "bg-(--color-mark-neutral)",
+      "mark-success": "bg-(--color-mark-success)",
+      "mark-warning": "bg-(--color-mark-warning)",
+      "mark-danger": "bg-(--color-mark-danger)",
+      "mark-info": "bg-(--color-mark-info)",
       "disabled-sharp": "bg-(--color-disabled-sharp)",
       "disabled-muted": "bg-(--color-disabled-muted)",
       muted: "bg-(--color-muted)",
@@ -104,6 +114,16 @@ interface TokenSwatchProps {
     | "interactive-tonal-hover"
     | "interactive-tonal-pressable"
     | "lowered"
+    | "mark"
+    | "mark-brand"
+    | "mark-brand-far"
+    | "mark-brand-near"
+    | "mark-brand-opposed"
+    | "mark-danger"
+    | "mark-info"
+    | "mark-neutral"
+    | "mark-success"
+    | "mark-warning"
     | "muted"
     | "on-accent-muted"
     | "on-accent"
@@ -179,6 +199,7 @@ function AccentTokens({ accent }: AccentTokensProps): ReactNode {
         <TokenSwatch token="border-muted" />
       </TokenGroup>
       <TokenGroup group="Specials">
+        <TokenSwatch token="mark" />
         <TokenSwatch token="selection" />
       </TokenGroup>
       <TokenGroup group="Interactive">
@@ -218,6 +239,17 @@ function ThemeTokens({ themeMode }: ThemeTokensProps): ReactNode {
           <TokenSwatch token="disabled-muted" />
           <TokenSwatch token="muted" />
         </TokenGroup>
+        <TokenGroup group="Marks">
+          <TokenSwatch token="mark-brand" />
+          <TokenSwatch token="mark-brand-opposed" />
+          <TokenSwatch token="mark-brand-near" />
+          <TokenSwatch token="mark-brand-far" />
+          <TokenSwatch token="mark-neutral" />
+          <TokenSwatch token="mark-success" />
+          <TokenSwatch token="mark-warning" />
+          <TokenSwatch token="mark-danger" />
+          <TokenSwatch token="mark-info" />
+        </TokenGroup>
         <TokenGroup group="Form">
           <TokenSwatch token="form-border-disabled" />
           <TokenSwatch token="form-placeholder" />
@@ -235,6 +267,9 @@ function ThemeTokens({ themeMode }: ThemeTokensProps): ReactNode {
       {accentsWithoutNeutral.map((accent) => (
         <AccentTokens key={accent} accent={accent} />
       ))}
+      <AccentTokens accent="brand-opposed" />
+      <AccentTokens accent="brand-near" />
+      <AccentTokens accent="brand-far" />
     </Story.Section>
   );
 }

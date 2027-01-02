@@ -18,7 +18,10 @@ import type { AccentName } from "./paletteSpecs.ts";
 import type { Mode, ScaleNum } from "./tokenScaleMap.ts";
 import { tokenScaleMap } from "./tokenScaleMap.ts";
 
-export type ThemeScales = Record<`${AccentName}.${Mode}`, OklchScale>;
+/** The steps of an accent, and the fill of its marks (step 8 when left out). */
+export type ThemeScale = OklchScale & { mark?: OklchColor };
+
+export type ThemeScales = Record<`${AccentName}.${Mode}`, ThemeScale>;
 
 export type ColorFormatName = "oklch" | "srgb";
 
@@ -27,6 +30,9 @@ export type ColorFormatName = "oklch" | "srgb";
 const accentEmitOrder: AccentName[] = [
   "grayscale",
   "brand",
+  "brand-near",
+  "brand-far",
+  "brand-opposed",
   "info",
   "success",
   "warning",
@@ -84,7 +90,7 @@ interface ColorAtParams {
   scales: ThemeScales;
   mode: Mode;
   accentName: AccentName;
-  step: ScaleNum;
+  step: ScaleNum | "mark";
 }
 
 const colorAt = ({
@@ -92,7 +98,17 @@ const colorAt = ({
   mode,
   accentName,
   step,
-}: ColorAtParams): OklchColor => scales[`${accentName}.${mode}`][step];
+}: ColorAtParams): OklchColor => {
+  const scale = scales[`${accentName}.${mode}`];
+  return step === "mark" ? (scale.mark ?? scale[8]) : scale[step];
+};
+
+/**
+ * Scales built by hand from `defaultPaletteSpecs` have none for the accents
+ * derived from `brand`: their themes and marks are left out.
+ */
+const hasScale = (scales: ThemeScales, accentName: AccentName): boolean =>
+  (scales as Partial<ThemeScales>)[`${accentName}.light`] !== undefined;
 
 interface BuildThemeVarsParams {
   scales: ThemeScales;
@@ -121,13 +137,10 @@ const buildThemeVars = ({
       continue;
     }
 
+    const source = resolved.source === "self" ? accentName : resolved.source;
+    if (!hasScale(scales, source)) continue;
     const serialized = format.serialize(
-      colorAt({
-        scales,
-        mode,
-        accentName: resolved.source === "grayscale" ? "grayscale" : accentName,
-        step: resolved.step,
-      }),
+      colorAt({ scales, mode, accentName: source, step: resolved.step }),
     );
     vars[token] = resolved.alpha
       ? format.withAlpha(serialized, resolved.alpha)
@@ -160,7 +173,7 @@ interface ThemeTarget {
   accentName: AccentName;
 }
 
-const themeTargets: ThemeTarget[] = [
+const allThemeTargets: ThemeTarget[] = [
   ...(["light", "dark"] as const).map((mode): ThemeTarget => ({
     theme: mode,
     mode,
@@ -174,6 +187,9 @@ const themeTargets: ThemeTarget[] = [
     })),
   ),
 ];
+
+const getThemeTargets = (scales: ThemeScales): ThemeTarget[] =>
+  allThemeTargets.filter(({ accentName }) => hasScale(scales, accentName));
 
 interface EmitThemeBlocksParams {
   scales: ThemeScales;
@@ -239,6 +255,7 @@ const emitThemeBlocks = ({
   format,
   indent,
 }: EmitThemeBlocksParams): string => {
+  const themeTargets = getThemeTargets(scales);
   const explicitBlocks = themeTargets.map(({ theme, mode, accentName }) =>
     emitBlock({
       scales,
@@ -301,7 +318,7 @@ ${rules}
 /**
  * The base palette CSS for a set of sRGB scales: the `@theme` color defaults
  * (light grayscale, which generate the color utilities) and the `.<theme>`
- * selector blocks — the twelve explicit ones and the six `.system*` ones that
+ * selector blocks — the explicit ones and the `.system*` ones that
  * follow `prefers-color-scheme` — all in hex.
  *
  * Hex is the only format native can compile, so this file alone is a complete
@@ -397,7 +414,7 @@ export const buildThemeVariables = (
   };
 
   return Object.fromEntries(
-    themeTargets.map(({ theme, mode, accentName }) => [
+    getThemeTargets(scales).map(({ theme, mode, accentName }) => [
       theme,
       prefixVars(
         accentName === "grayscale"
